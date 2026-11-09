@@ -1,0 +1,187 @@
+[
+  {
+    "method": "POST",
+    "route": "/api/order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/bulk-orders",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/cancel-order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/bulk-cancel",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/trigger-order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/close-position",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/modify-order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/twap-order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/twap-cancel",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/cancel-by-cloid",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/bulk-modify-orders",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/schedule-cancel",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/update-isolated-margin",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/set-leverage",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/set-key",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/clear-key",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/hl",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/chart-candles",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/cvd-scan",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/market-subscribe",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/preload-hint",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/bot/start",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/bot/stop",
+    "auditIntercept": true
+  },
+  {
+    "method": "GET",
+    "route": "/api/bot/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/has-saved-key",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/key-address",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/metrics",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/jev/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/analyze",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/jev/signal",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/signal",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/classify-news",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/pre-trade-audit",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/evaluate-mispricing",
+    "auditIntercept": false
+  },
+  {
+    "method": "PUT",
+    "route": "/api/color-palette-templates",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/dom-profile/reset",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/dom-profile/reset-policy",
+    "auditIntercept": true
+  }
+]

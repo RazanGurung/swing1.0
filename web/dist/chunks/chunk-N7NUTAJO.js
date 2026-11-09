@@ -1,0 +1,1 @@
+var e={};function c(t){e=t}var o=(...t)=>e.applyTicketPrice?.(...t),r=(...t)=>e.setOrderType?.(...t),i=(...t)=>e.setSide?.(...t),p=(...t)=>e.updateSummary?.(...t),s=(...t)=>e.syncLimitAutoTrackState?.(...t);export{c as a,o as b,r as c,i as d,p as e,s as f};

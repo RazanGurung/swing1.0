@@ -1,0 +1,1107 @@
+{
+  "date": "2026-10-27",
+  "status": "passed",
+  "scope": "Complete safe-consolidation follow-up; no funded trading or native Windows console acceptance claimed.",
+  "changes": [
+    "Shared cross-platform startup and vendor-only atomic signed Go build helper",
+    "Optional reusable Go cache; disposable default preserved",
+    "Static ESM dependency cycles eliminated through narrow synchronous command boundaries and read-only modules",
+    "Shared parsed ESM inventory/regression gate",
+    "DOM reset choice captured before async import; two failing-before/passing-after race regressions"
+  ],
+  "regression": {
+    "frontend": {
+      "suites": 202,
+      "passed": 1969
+    },
+    "goRace": {
+      "topLevelPassed": 800,
+      "testAndSubtestPassed": 1123,
+      "packageResults": 29,
+      "skippedTests": [
+        "TestExportSigningParity"
+      ]
+    },
+    "pythonPassed": 166,
+    "nodeHarnessPassed": 24,
+    "vet": "passed",
+    "staticcheck": "passed",
+    "launcher": "Native macOS readiness, ownership, occupied-port refusal, graceful drain, spaces in path and failed-build preservation passed",
+    "windows": "amd64 cross-build passed; interactive native console acceptance remains open",
+    "primitiveRaster": {
+      "ok": true,
+      "cases": [
+        {
+          "label": "both",
+          "maxDifference": 0,
+          "coloredPixels": 5557
+        },
+        {
+          "label": "both-unchanged",
+          "maxDifference": 0,
+          "coloredPixels": 5557
+        },
+        {
+          "label": "both-overview",
+          "maxDifference": 0,
+          "coloredPixels": 5135
+        },
+        {
+          "label": "pan",
+          "maxDifference": 0,
+          "coloredPixels": 5354
+        },
+        {
+          "label": "zoom",
+          "maxDifference": 0,
+          "coloredPixels": 5730
+        },
+        {
+          "label": "price-scale",
+          "maxDifference": 0,
+          "coloredPixels": 4949
+        },
+        {
+          "label": "invert",
+          "maxDifference": 0,
+          "coloredPixels": 5134
+        },
+        {
+          "label": "log-scale",
+          "maxDifference": 0,
+          "coloredPixels": 5139
+        },
+        {
+          "label": "retina-resize",
+          "maxDifference": 0,
+          "coloredPixels": 11401
+        },
+        {
+          "label": "shared-time-slot",
+          "maxDifference": 0,
+          "coloredPixels": 5107
+        },
+        {
+          "label": "ha-only",
+          "maxDifference": 0,
+          "coloredPixels": 3880
+        },
+        {
+          "label": "palette",
+          "maxDifference": 0,
+          "coloredPixels": 3880
+        },
+        {
+          "label": "live-candle",
+          "maxDifference": 0,
+          "coloredPixels": 3880
+        },
+        {
+          "label": "renko-only",
+          "maxDifference": 0,
+          "coloredPixels": 4332
+        },
+        {
+          "label": "projection",
+          "maxDifference": 0,
+          "coloredPixels": 28074
+        },
+        {
+          "label": "projection-unchanged",
+          "maxDifference": 0,
+          "coloredPixels": 28074
+        },
+        {
+          "label": "projection-pan",
+          "maxDifference": 0,
+          "coloredPixels": 26940
+        },
+        {
+          "label": "projection-shared-time-slot",
+          "maxDifference": 0,
+          "coloredPixels": 26861
+        },
+        {
+          "label": "projection-price-scale",
+          "maxDifference": 0,
+          "coloredPixels": 24742
+        },
+        {
+          "label": "projection-invert",
+          "maxDifference": 0,
+          "coloredPixels": 14466
+        },
+        {
+          "label": "projection-log",
+          "maxDifference": 0,
+          "coloredPixels": 14314
+        },
+        {
+          "label": "projection-palette",
+          "maxDifference": 0,
+          "coloredPixels": 14845
+        },
+        {
+          "label": "projection-retina-resize",
+          "maxDifference": 0,
+          "coloredPixels": 24408
+        }
+      ],
+      "timings": [
+        {
+          "label": "projection",
+          "draws": 100,
+          "directMs": 149.09999990463257,
+          "cachedMs": 73.20000004768372
+        }
+      ]
+    },
+    "movedBodyParity": {
+      "twapStatus": "byte-identical",
+      "accountTabCounts": "byte-identical",
+      "commandDispatch": "synchronous injected handlers; existing session capture retained"
+    },
+    "buildCache": {
+      "samples": [
+        {
+          "mode": "cold",
+          "durationMs": 60794.896667,
+          "sha256": "00f77993706f2fe6da4f9eacfc92e2ec8895d7ab86aa58d33d132b100525bb05"
+        },
+        {
+          "mode": "warm",
+          "durationMs": 3660.8367909999943,
+          "sha256": "00f77993706f2fe6da4f9eacfc92e2ec8895d7ab86aa58d33d132b100525bb05"
+        }
+      ],
+      "speedup": 16.606830661356327
+    }
+  },
+  "importGraph": {
+    "before": {
+      "modules": 224,
+      "staticCycleSizes": [
+        31
+      ]
+    },
+    "after": {
+      "modules": 230,
+      "staticCycles": [],
+      "dynamicImports": [
+        {
+          "from": "web/src/main.js",
+          "to": "web/src/streams/market-ws.js"
+        },
+        {
+          "from": "web/src/ui/chart-indicator-ui.js",
+          "to": "web/src/services/market-session.js"
+        },
+        {
+          "from": "web/src/ui/chart-indicator-ui.js",
+          "to": "web/src/services/market-session.js"
+        },
+        {
+          "from": "web/src/ui/chart-indicator-ui.js",
+          "to": "web/src/services/rvwap-source-service.js"
+        },
+        {
+          "from": "web/src/ui/layout-density.js",
+          "to": "web/src/render/scanner.js"
+        },
+        {
+          "from": "web/src/ui/market-ui.js",
+          "to": "web/src/chart/chart-render.js"
+        },
+        {
+          "from": "web/src/ui/tabs.js",
+          "to": "web/src/streams/market-ws.js"
+        },
+        {
+          "from": "web/src/ui/tabs.js",
+          "to": "web/src/services/trading-service.js"
+        },
+        {
+          "from": "web/src/ui/tabs.js",
+          "to": "web/src/services/trading-service-scale.js"
+        },
+        {
+          "from": "web/src/ui/tabs.js",
+          "to": "web/src/services/trading-service-twap.js"
+        },
+        {
+          "from": "web/src/ui/tabs.js",
+          "to": "web/src/services/market-session.js"
+        },
+        {
+          "from": "web/src/streams/market-render-runtime.js",
+          "to": "web/src/ui/controls.js"
+        },
+        {
+          "from": "web/src/streams/market-stream.js",
+          "to": "web/src/chart/chart-render.js"
+        },
+        {
+          "from": "web/src/streams/market-stream.js",
+          "to": "web/src/chart/lightweight-chart.js"
+        },
+        {
+          "from": "web/src/streams/market-stream.js",
+          "to": "web/src/services/market-service.js"
+        },
+        {
+          "from": "web/src/streams/market-ws.js",
+          "to": "web/src/services/market-service.js"
+        },
+        {
+          "from": "web/src/streams/market-ws.js",
+          "to": "web/src/services/chart-candle-service.js"
+        },
+        {
+          "from": "web/src/services/chart-candle-service.js",
+          "to": "web/src/chart/chart-render.js"
+        },
+        {
+          "from": "web/src/services/chart-candle-service.js",
+          "to": "web/src/ui/topbar.js"
+        },
+        {
+          "from": "web/src/services/chart-candle-service.js",
+          "to": "web/src/render/dom-ladder.js"
+        },
+        {
+          "from": "web/src/services/market-session.js",
+          "to": "web/src/streams/market-ws.js"
+        },
+        {
+          "from": "web/src/services/market-session.js",
+          "to": "web/src/services/chart-candle-service.js"
+        },
+        {
+          "from": "web/src/services/market-session.js",
+          "to": "web/src/services/rvwap-source-service.js"
+        },
+        {
+          "from": "web/src/services/playbooks.js",
+          "to": "web/src/ui/tabs.js"
+        },
+        {
+          "from": "web/src/services/rvwap-source-service.js",
+          "to": "web/src/render/scanner.js"
+        },
+        {
+          "from": "web/src/services/rvwap-source-service.js",
+          "to": "web/src/chart/chart-render.js"
+        },
+        {
+          "from": "web/src/services/rvwap-source-service.js",
+          "to": "web/src/render/scanner.js"
+        },
+        {
+          "from": "web/src/render/dom-ladder.js",
+          "to": "web/src/services/dom-profile-service.js"
+        },
+        {
+          "from": "web/src/render/dom-ladder.js",
+          "to": "web/src/services/dom-profile-service.js"
+        },
+        {
+          "from": "web/src/render/dom-ladder.js",
+          "to": "web/src/services/dom-profile-service.js"
+        },
+        {
+          "from": "web/src/render/layout-scheduler.js",
+          "to": "web/src/render/trades.js"
+        },
+        {
+          "from": "web/src/render/layout-scheduler.js",
+          "to": "web/src/render/dom-ladder.js"
+        },
+        {
+          "from": "web/src/render/layout-scheduler.js",
+          "to": "web/src/chart/chart-levels.js"
+        },
+        {
+          "from": "web/src/render/layout-scheduler.js",
+          "to": "web/src/chart/chart-render.js"
+        },
+        {
+          "from": "web/src/render/scanner.js",
+          "to": "web/src/render/trades.js"
+        },
+        {
+          "from": "web/src/render/scanner.js",
+          "to": "web/src/render/mispricing.js"
+        },
+        {
+          "from": "web/src/render/ui-state.js",
+          "to": "web/src/render/scanner.js"
+        },
+        {
+          "from": "web/src/render/ui-state.js",
+          "to": "web/src/render/scanner-detail.js"
+        },
+        {
+          "from": "web/src/bootstrap/optional-trading-loader.js",
+          "to": "web/src/bootstrap/optional-trading-runtime.js"
+        }
+      ]
+    }
+  },
+  "live": {
+    "initialAttempt": {
+      "status": "failed",
+      "scope": "live",
+      "diagnosticProfile": false,
+      "exitCode": 1,
+      "gates": [
+        {
+          "name": "harness-tests",
+          "status": "passed"
+        },
+        {
+          "name": "readiness",
+          "status": "passed"
+        },
+        {
+          "name": "health",
+          "status": "passed"
+        },
+        {
+          "name": "chart-history",
+          "status": "passed"
+        },
+        {
+          "name": "recovery",
+          "status": "passed"
+        },
+        {
+          "name": "chart",
+          "status": "passed"
+        },
+        {
+          "name": "scanner",
+          "status": "passed"
+        },
+        {
+          "name": "book",
+          "status": "failed"
+        },
+        {
+          "name": "artifacts unchanged",
+          "status": "passed"
+        }
+      ],
+      "fundedTrading": "Not tested; isolated runtime without copied credentials or bot state."
+    },
+    "initialFailure": "DOM reset selector read mutable value after lazy import; fixed and reproduced by daily/manual regressions. Original failed run retained.",
+    "final": {
+      "status": "passed",
+      "scope": "live",
+      "diagnosticProfile": false,
+      "exitCode": 0,
+      "gates": [
+        {
+          "name": "harness-tests",
+          "status": "passed"
+        },
+        {
+          "name": "readiness",
+          "status": "passed"
+        },
+        {
+          "name": "health",
+          "status": "passed"
+        },
+        {
+          "name": "chart-history",
+          "status": "passed"
+        },
+        {
+          "name": "recovery",
+          "status": "passed"
+        },
+        {
+          "name": "chart",
+          "status": "passed"
+        },
+        {
+          "name": "scanner",
+          "status": "passed"
+        },
+        {
+          "name": "book",
+          "status": "passed"
+        },
+        {
+          "name": "artifacts unchanged",
+          "status": "passed"
+        }
+      ],
+      "fundedTrading": "Not tested; isolated runtime without copied credentials or bot state."
+    },
+    "history": {
+      "checks": 14,
+      "closedCandlesCompared": 360,
+      "differences": 0
+    },
+    "chartChecks": 653,
+    "scanner": {
+      "passed": 26,
+      "failed": 0,
+      "durationMs": 360000,
+      "backgroundMs": 60000,
+      "samples": 34,
+      "finalHydration": {
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      }
+    },
+    "bookChecks": 57,
+    "persistenceRepeat": {
+      "status": "passed",
+      "scope": "book",
+      "diagnosticProfile": false,
+      "exitCode": 0,
+      "gates": [
+        {
+          "name": "harness-tests",
+          "status": "passed"
+        },
+        {
+          "name": "readiness",
+          "status": "passed"
+        },
+        {
+          "name": "health",
+          "status": "passed"
+        },
+        {
+          "name": "book",
+          "status": "passed"
+        },
+        {
+          "name": "profile-checkpoint",
+          "status": "passed"
+        },
+        {
+          "name": "profile-restart",
+          "status": "passed"
+        },
+        {
+          "name": "artifacts unchanged",
+          "status": "passed"
+        }
+      ],
+      "fundedTrading": "Not tested; isolated runtime without copied credentials or bot state."
+    },
+    "profileCheckpoint": 13,
+    "profileRestart": 10
+  },
+  "release": {
+    "status": "passed",
+    "liveFingerprintsChecked": 237,
+    "liveFingerprintMismatches": [],
+    "releaseFiles": 210,
+    "releaseLogicalBytes": 2093312,
+    "compressionPairs": 140,
+    "compressionErrors": [],
+    "backend": {
+      "bytes": 26278960,
+      "sha256": "00f77993706f2fe6da4f9eacfc92e2ec8895d7ab86aa58d33d132b100525bb05"
+    },
+    "windowsAmd64": {
+      "bytes": 28195328,
+      "sha256": "90094dfd1a0bf1dafffbeaaa3d3bf2154eb45c3f0ef08cf1d90953a2323c0b27"
+    },
+    "entry": "/dist/main-CK6B226R.js",
+    "strictSignatureVerification": "passed"
+  },
+  "cleanup": {
+    "obsoleteFilesPruned": 138,
+    "obsoleteBytesPruned": 4392036,
+    "finalPrune": {
+      "write": false,
+      "reachableAssets": 70,
+      "removedFiles": 0,
+      "removedBytes": 0,
+      "removed": []
+    },
+    "footprintAllocatedKiB": {
+      ".": 272052,
+      "web/dist": 2624,
+      "web/node_modules": 84924,
+      "vendor": 52776,
+      "data": 90312,
+      "docs": 6704,
+      "hyperliquid-server": 25664
+    },
+    "retained": [
+      "source and tests",
+      "vendor",
+      "web/node_modules",
+      "fonts",
+      "settings and saved data",
+      "current release and compressed assets"
+    ],
+    "note": "Snapshot autosaves during the earlier operator runtime changed data size independently; footprint changes are not attributed entirely to cleanup."
+  },
+  "savedCandles": {
+    "status": "passed",
+    "series": 1009,
+    "candles": 2852192,
+    "errors": [],
+    "errorCount": 0,
+    "observedGaps": 24,
+    "gapSeries": [
+      {
+        "coin": "ZEC",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:DRAM",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "XRP",
+        "interval": "15m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:SPCX",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "MON",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "AAVE",
+        "interval": "5m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:CXMT",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:GOLD",
+        "interval": "15m",
+        "gaps": 2
+      },
+      {
+        "coin": "xyz:SP500",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "SOL",
+        "interval": "15m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:SKHY",
+        "interval": "15m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:INTC",
+        "interval": "5m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:MSTR",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "TAO",
+        "interval": "5m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:XYZ100",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "NEAR",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "XMR",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "SOL",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:GOOGL",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:SKHY",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:NVDA",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:TSLA",
+        "interval": "15m",
+        "gaps": 1
+      },
+      {
+        "coin": "BNB",
+        "interval": "15m",
+        "gaps": 1
+      }
+    ],
+    "scope": "Saved-data structure and arithmetic; does not prove agreement with current exchange data.",
+    "sha256": "a06ccdead540889c54214db0167351f6ca85116101b59ec97000ae31b37406b4",
+    "version": 2,
+    "savedAtMs": 1793130887673,
+    "ageMs": 1407978,
+    "gapQualification": "Gaps are observations: closed market sessions and unavailable history are not classified as corrupt data."
+  },
+  "runtime": {
+    "ports": {
+      "5001": {
+        "listening": false
+      },
+      "5002": {
+        "listening": false
+      },
+      "9223": {
+        "listening": false
+      }
+    },
+    "operator": "Port 5001 was healthy initially and stopped during verification; this task did not signal or restart that operator. Isolated test runtimes are closed."
+  },
+  "sourceChanges": [
+    {
+      "path": "Makefile",
+      "status": "modified",
+      "beforeBytes": 3648,
+      "afterBytes": 3174,
+      "beforeSha256": "c060a2fb83dd587b2beb2a6fe7116af7aa78c3f4d5f8fbaad96f5876c623c4a4",
+      "sha256": "dca1da9d599ef7a42081a763f18860f224a91d4513f9e809faa1d387045eff0a"
+    },
+    {
+      "path": "scripts/architecture_audit/inventory.py",
+      "status": "modified",
+      "beforeBytes": 4034,
+      "afterBytes": 3126,
+      "beforeSha256": "57cdff8030c8f65fda247974f193ad73acd1c4a549e8b8cde684a7496c939fcb",
+      "sha256": "e8b1d6d6d74c6a13c2084ad127583254e862368c1174642ba60033309236ab9b"
+    },
+    {
+      "path": "scripts/go-task.mjs",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 3063,
+      "beforeSha256": null,
+      "sha256": "8cc1e8129fced61413dfaa383830a02cda7827183a9b7079515e23f4da25b962"
+    },
+    {
+      "path": "scripts/launch.mjs",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 5439,
+      "beforeSha256": null,
+      "sha256": "973360cc60b0750c67e8ffe08b314c1fa2880fb30c3af7d47b069ce995412ced"
+    },
+    {
+      "path": "scripts/lib/frontend-imports.mjs",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 2217,
+      "beforeSha256": null,
+      "sha256": "e04ab6b6b438da29865f5280378cafd43d484be847cd6b43b620f1d19252f424"
+    },
+    {
+      "path": "scripts/lib/frontend-imports.test.mjs",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 499,
+      "beforeSha256": null,
+      "sha256": "11c13c23604f73b4f81ab74e19bcafb02695d3034ef2c46b9d5606e4f9179f03"
+    },
+    {
+      "path": "scripts/lib/launch.test.mjs",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 4459,
+      "beforeSha256": null,
+      "sha256": "ff1fde31a4fa527c17062236fc0017eeb2d9ea9efafef0ee1390870328285091"
+    },
+    {
+      "path": "start (Mac).command",
+      "status": "modified",
+      "beforeBytes": 4895,
+      "afterBytes": 253,
+      "beforeSha256": "4de5e1666dedd9a8e05e1dc4a518a4628128e90c0c5ade6f0225832b77dedbc6",
+      "sha256": "8c2008b95a9b00b596dc4aed9c103fc58a1efb98abf39cec51bc357d9cf7afbc"
+    },
+    {
+      "path": "start (Windows).bat",
+      "status": "modified",
+      "beforeBytes": 1781,
+      "afterBytes": 163,
+      "beforeSha256": "272b6a41702cee4f805ed6c196e92dcc380386a551147a9439b4fb6b3e093a10",
+      "sha256": "2a63df50fe832876fd422ca0ff8432ea4a6f9f3f82d265f13e4af35ac1f10194"
+    },
+    {
+      "path": "web/src/chart/__tests__/chart-interactions.test.js",
+      "status": "modified",
+      "beforeBytes": 23980,
+      "afterBytes": 24024,
+      "beforeSha256": "c7b6be448aff31be044c40d26516dd82657740932f29da538479571f52855317",
+      "sha256": "fb79f31be1be5fd4e2b58ca0bd8e3c452263672d00791320461e7e1a1429de04"
+    },
+    {
+      "path": "web/src/chart/chart-interactions.js",
+      "status": "modified",
+      "beforeBytes": 26931,
+      "afterBytes": 26941,
+      "beforeSha256": "91ca70200393f8b364b4bee2728a6d89c705fbf021772e4722e08145ee37dc75",
+      "sha256": "15d5d78797f88dfcf51e8bdfce32cb134c6dc1981a34fa9c4cd486c93c23e842"
+    },
+    {
+      "path": "web/src/main.js",
+      "status": "modified",
+      "beforeBytes": 22168,
+      "afterBytes": 22564,
+      "beforeSha256": "3ddd7d976e41e005f4f23ddb5f38f59fa473e6f46f8377d9021e13312460a426",
+      "sha256": "7b58448f73f1a868a00d44aac4812eb620f78bd5883cc0c9f134cbe3ed67a0be"
+    },
+    {
+      "path": "web/src/render/__tests__/dom-reset-control.test.js",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 1501,
+      "beforeSha256": null,
+      "sha256": "8766e3057296fe5320f769d10e38ff8b592fdf77e2f28d190bf29d72ccb63cc7"
+    },
+    {
+      "path": "web/src/render/__tests__/scheduler.test.js",
+      "status": "modified",
+      "beforeBytes": 3065,
+      "afterBytes": 3085,
+      "beforeSha256": "94ac8f4ffbf8f5e6ace59a7895672f47efbb10f7f3cdfd3b1828f9bb2b657e1e",
+      "sha256": "9c2e7491b23e5c7098c057af1e35b0de67a738801590afea2da65b4018c124f2"
+    },
+    {
+      "path": "web/src/render/account-tab-counts.js",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 403,
+      "beforeSha256": null,
+      "sha256": "a3e41bc897716e8aac5920db9ba641ffbc0ee717b66ac4513c9b02d63ba04345"
+    },
+    {
+      "path": "web/src/render/dom-ladder.js",
+      "status": "modified",
+      "beforeBytes": 47215,
+      "afterBytes": 47250,
+      "beforeSha256": "e03142e8744f2fa1d5e2ae44542c47044cca93cc90a752f9cdd19d0a72b652d1",
+      "sha256": "0171f5b890a526c5109bd849ae51f012646b09616d55db1b308119541f9323d5"
+    },
+    {
+      "path": "web/src/render/scheduler.js",
+      "status": "modified",
+      "beforeBytes": 1581,
+      "afterBytes": 1591,
+      "beforeSha256": "96ab0ee1eaac27270d1e1007af2cbd2216ac7b9726027c5eb5a7e24a33323143",
+      "sha256": "6c1e6b07b3e81ee306a8b537f016c5244abe4965aed53aa1f96b7533f4acefe2"
+    },
+    {
+      "path": "web/src/render/ui-state.js",
+      "status": "modified",
+      "beforeBytes": 6072,
+      "afterBytes": 5737,
+      "beforeSha256": "7f50b0b9e4ee290fbb6a0afeffa8f5ff94608bce03510ba6dd0e4665c7b37835",
+      "sha256": "0c07d4110184fced823d850b7e57883072f405c42fd0e8a1cb17b4c641b9f2cd"
+    },
+    {
+      "path": "web/src/services/__tests__/trading-service.test.js",
+      "status": "modified",
+      "beforeBytes": 45733,
+      "afterBytes": 45743,
+      "beforeSha256": "4dc8a922522a7addd2a841b9abbcafd6368c54223f06f4a34806a999a79e3dff",
+      "sha256": "147a99c87f0d35e993d0fbcfb57299d0ed52a4028bd699834109dcf09fc75a1b"
+    },
+    {
+      "path": "web/src/services/__tests__/wallet-service.test.js",
+      "status": "modified",
+      "beforeBytes": 4256,
+      "afterBytes": 4266,
+      "beforeSha256": "d4b6dd11a72bb0a558a5aaa276631233e889e04375f2e4f0c29dc9318d8ea1c8",
+      "sha256": "1704b0d7755add77a2fd457db09e493f3a43eac839cbdd625d027791ff918a5e"
+    },
+    {
+      "path": "web/src/services/__tests__/wiring-stress.test.js",
+      "status": "modified",
+      "beforeBytes": 19493,
+      "afterBytes": 19513,
+      "beforeSha256": "f620ba47cb315eb18f7df5a134758cbdf6286a8e70f38c08911f43045348d42a",
+      "sha256": "eba3f41f7789a8b152881cc0dcaa9c7b0604879f0491307c572f21bec7f18787"
+    },
+    {
+      "path": "web/src/services/market-reference-runtime.js",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 968,
+      "beforeSha256": null,
+      "sha256": "2d969f1da4178bd85fa56c38edcc202d08b1e869607afcb0b0f7bf4d23799215"
+    },
+    {
+      "path": "web/src/services/market-service.js",
+      "status": "modified",
+      "beforeBytes": 8075,
+      "afterBytes": 7444,
+      "beforeSha256": "2e402dd534bb11da452e8ad313702fc8f30101b381c494b1e512a207d194c9b2",
+      "sha256": "8b9138768a5d1ca9a99c025231d30bbbc8dc26127cf03b0056be29b1c7c44fa8"
+    },
+    {
+      "path": "web/src/services/trading-service-scale.js",
+      "status": "modified",
+      "beforeBytes": 9660,
+      "afterBytes": 9670,
+      "beforeSha256": "531a9b847db188417505a58da765837a243c956143d38b5aa0afbdb1a5125d36",
+      "sha256": "a554fe4c33f12ba34fdfe020d34bd8df79732e0e3a5a481d2347b7388b091766"
+    },
+    {
+      "path": "web/src/services/trading-service-twap.js",
+      "status": "modified",
+      "beforeBytes": 7747,
+      "afterBytes": 5271,
+      "beforeSha256": "3c528a1999465ac681044a837a766806694f2c001106aa42fed3692afb849e79",
+      "sha256": "2c2ec68af7d8d45c7721fb4a6179885a8289e41e2b4cc5d479b22dd34cdea907"
+    },
+    {
+      "path": "web/src/services/wallet-service.js",
+      "status": "modified",
+      "beforeBytes": 9126,
+      "afterBytes": 9136,
+      "beforeSha256": "61e616979d0cd6079cfa01775dded65db316894bdcd415ab15488f70bf1bbc62",
+      "sha256": "2840b0e287ff52bf0cc11ee1b6d6244e1a67673e1d10b3517f76311ca8a9bc60"
+    },
+    {
+      "path": "web/src/state/__tests__/coin-meta-price-precision.test.js",
+      "status": "modified",
+      "beforeBytes": 6181,
+      "afterBytes": 6219,
+      "beforeSha256": "f56ec1d6ae8af542e5796b08183e13cd30baedd7f68a97262769d0469ce26fb0",
+      "sha256": "e23a55028f191446d0963b5a4ba7a4f31497e516302db83ae582575ff9569955"
+    },
+    {
+      "path": "web/src/streams/__tests__/market-render-runtime.test.js",
+      "status": "modified",
+      "beforeBytes": 7637,
+      "afterBytes": 7657,
+      "beforeSha256": "ccdb6ac6f5df18a8d0407f430349663c860627a81ce0340a714d622e6f820339",
+      "sha256": "a6e9d9b47dbbee3ad65f6cb3d07f039f0b26f2a7e62c90b706cade2f463ca621"
+    },
+    {
+      "path": "web/src/streams/__tests__/market-ws.test.js",
+      "status": "modified",
+      "beforeBytes": 45229,
+      "afterBytes": 45273,
+      "beforeSha256": "0af9681763a4e0f43a0915753c869b18cbef396b54a465df0d3d9eba567550f1",
+      "sha256": "cdaa87a1c68bcb7ec827cbf5ff299073a1b3f83984ef0d66aeee6a5442055f2d"
+    },
+    {
+      "path": "web/src/streams/account-stream-ui.js",
+      "status": "modified",
+      "beforeBytes": 4713,
+      "afterBytes": 4698,
+      "beforeSha256": "d5a3f665d296b9cf529c5a3825726f4198b697506273c2d06039f0f530c48a91",
+      "sha256": "d79c8a1f3da4ac41ec7a46d4f824bea4d052a8d813d6ca6b7fa6e10f5e741ae4"
+    },
+    {
+      "path": "web/src/streams/market-render-runtime.js",
+      "status": "modified",
+      "beforeBytes": 3276,
+      "afterBytes": 3286,
+      "beforeSha256": "075a347dad37c181c8e0115813ad6984e1796b6ae5d4b36096e1a4fbcc171bfc",
+      "sha256": "3098f6da187f05795489be7b6e5d94de6adb9fa82f6e30c0c679f81e842a04d3"
+    },
+    {
+      "path": "web/src/streams/market-ws.js",
+      "status": "modified",
+      "beforeBytes": 33546,
+      "afterBytes": 33556,
+      "beforeSha256": "55b23189ab7c4d3c2918e8291e52c21244cc9185dbef4c1611ccde51af0894ec",
+      "sha256": "36313cc294a3d4ed7bd7bb17f94119f4df81ff6de43a9be6c35d5b8dd79c7855"
+    },
+    {
+      "path": "web/src/ui/__tests__/action-bindings.test.js",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 1256,
+      "beforeSha256": null,
+      "sha256": "135c4e7ce1615a944484b4825fe4fc4abbcc6781d31d621ea3681d9e87eb65c2"
+    },
+    {
+      "path": "web/src/ui/__tests__/chart-line-labels.test.js",
+      "status": "modified",
+      "beforeBytes": 3500,
+      "afterBytes": 3583,
+      "beforeSha256": "e07adb06c425f8535976a1543e5ff439172179f024567401f41685b7dabf0eca",
+      "sha256": "f9d69549e0e078263eef09bd6a9fff6ea7aa31fbb8c154c4313dbf2ec3a76d6a"
+    },
+    {
+      "path": "web/src/ui/__tests__/topbar.test.js",
+      "status": "modified",
+      "beforeBytes": 3933,
+      "afterBytes": 3973,
+      "beforeSha256": "9700f1e721b8928206f9526aa876dc262f2019fe1bea8e7c6d4ca6a66cab4d71",
+      "sha256": "17ac0baaf318745407f77f95d62aff885119b0be119ef11b856911811ebaeb1f"
+    },
+    {
+      "path": "web/src/ui/chart-line-actions.js",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 645,
+      "beforeSha256": null,
+      "sha256": "3c318e7347fa2b184f6aa73f3389593816e62c63b728711666b6e1105f9c9db9"
+    },
+    {
+      "path": "web/src/ui/chart-line-labels.js",
+      "status": "modified",
+      "beforeBytes": 16342,
+      "afterBytes": 16305,
+      "beforeSha256": "dce1c76342957be576de87e6cc11067cb148fb01e1fff24287cd91117eb968f3",
+      "sha256": "9cacacd3cf49eb86d0f0a28596ba0cbf5a244d4f64fd98221c60ed5ce12ee7d5"
+    },
+    {
+      "path": "web/src/ui/market-reference-ui.js",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 3795,
+      "beforeSha256": null,
+      "sha256": "1759c64cff983524b4c1a1744bd71fc54c60f37130c0c66b7e0783824713e2c8"
+    },
+    {
+      "path": "web/src/ui/market-ui.js",
+      "status": "modified",
+      "beforeBytes": 7544,
+      "afterBytes": 4133,
+      "beforeSha256": "107a1d46454a7d352c0193b3533f3b28fefb44ce5e7b92159c9686e119c7029e",
+      "sha256": "322b023a230fbe0368d3f80b4090c630c9b6cc476db3b4a0b95e73df97bba267"
+    },
+    {
+      "path": "web/src/ui/tabs.js",
+      "status": "modified",
+      "beforeBytes": 14295,
+      "afterBytes": 14457,
+      "beforeSha256": "eac4d8fb2716fa884037e9b8c39a8fda066ca4ef726c9b840b5c78553f83a467",
+      "sha256": "35a8d31190ab96dae0278001e4ab3821799a46af8cb14044acfc9264f6a38b4f"
+    },
+    {
+      "path": "web/src/ui/ticket-actions.js",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 609,
+      "beforeSha256": null,
+      "sha256": "cecf9ad84cb3df249ac4949acbcbebbd5b10e15d3069b48d1c4aa30a75de7106"
+    },
+    {
+      "path": "web/src/ui/topbar.js",
+      "status": "modified",
+      "beforeBytes": 2811,
+      "afterBytes": 2821,
+      "beforeSha256": "55eaae8bb7c2757f2c686e797d936ecf841770de921c218c79c08ae0a62becc9",
+      "sha256": "a1433f6f575846bb95f2ba9df43216a4393297a3df2eae12d53bc3fb38036c36"
+    },
+    {
+      "path": "web/src/ui/twap-status.js",
+      "status": "added",
+      "beforeBytes": 0,
+      "afterBytes": 2766,
+      "beforeSha256": null,
+      "sha256": "c7c17b30b046e3c0542b7350c2299e402289e6c66963c31049afa815efab06bc"
+    }
+  ],
+  "sourceInventory": {
+    "path": "/private/tmp/pez-final-release-20261027/inventory-final/source-inventory.json",
+    "sha256": "e1ee15cc60a733c3fd693428ee7f9ca28afdd9acf09a8c02e4ae1ef5ab148719"
+  },
+  "evidence": {
+    "root": "/private/tmp/pez-final-release-20261027",
+    "sourceBefore": "source-before.tgz",
+    "sourcePatch": "source.patch",
+    "completeLive": "live-final/summary.json",
+    "profileRestart": "book-final/summary.json",
+    "initialFailedLive": "live/summary.json",
+    "logs": [
+      "go-race.jsonl",
+      "web-final-fixed.log",
+      "harness-final.log",
+      "python.log",
+      "vet.log",
+      "staticcheck.log",
+      "reset-control-before.log",
+      "reset-control-after.log",
+      "compact-final.log"
+    ],
+    "note": "Large disposable test/compiler caches and cross-build executable removed after their measurements; compact evidence/logs/source backup retained outside the workspace."
+  },
+  "documentation": [
+    {
+      "path": "README.md",
+      "sha256": "0a59db00074fe34d01ce833b0b42fb46f710bfafac02d751e0d8e5d69d3ca925"
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "397b2e97d66f551d069bccd98da896746f5207e64e2056ae66db51a3d5ab0c10"
+    },
+    {
+      "path": "docs/PROJECT_STATUS.md",
+      "sha256": "2d5d49785050baaa62c684ccceb69cd6168ee558fe0b33424b08c1759e3def9b"
+    },
+    {
+      "path": "docs/PROJECT_STATUS_HISTORY.md",
+      "sha256": "fedfeb19c23d80e7558dac0cba0077c88df0e0bf307d721089d3d02d582b8164"
+    },
+    {
+      "path": "docs/FINAL_CLEANUP_2026-10-27.md",
+      "sha256": "087c0f91be2fa31b4bdfe5907787700936743f148e9df78ec38bd993d121a513"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "960a4e429e0ea65e4ac44076519005e6cb036b5f24ade1730556eb982976f721"
+    },
+    {
+      "path": "docs/DEPENDENCIES.md",
+      "sha256": "98fcba7a251df7bf5f9cb9dfc1d5b11d7ea2f7291813817ee864a2f16656a774"
+    },
+    {
+      "path": "docs/CHART.md",
+      "sha256": "d0c560dd50f9ccd84bcbfe21ae049c140804d3c407ac49d2ca3105173e57041a"
+    },
+    {
+      "path": "docs/FUTURE_WORK_2026-10-27.md",
+      "sha256": "f0ae5cee33daab6a878284f3f7f0bb9597b819cabe2aa67a484b313b5480ec0e"
+    },
+    {
+      "path": "docs/CODEBASE_CLEANUP_2026-10-27.md",
+      "sha256": "fa6b4e615690022e8ed3505167e636b59f9ae15f8eeda7f56d6293d608fd6e4f"
+    }
+  ],
+  "finalVerification": "Changed-source hashes, all 237 live fingerprints, static graph, signature, documentation links and disposable-cache removal rechecked after documentation/compaction."
+}

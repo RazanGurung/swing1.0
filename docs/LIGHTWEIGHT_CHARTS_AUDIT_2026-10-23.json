@@ -1,0 +1,153 @@
+{
+  "auditDate": "2026-10-23",
+  "libraryVersion": "5.2.1",
+  "applicationChangesApplied": false,
+  "validation": {
+    "frontend": {
+      "status": "passed",
+      "files": 55,
+      "tests": 696,
+      "log": "/private/tmp/pez-chart-audit-vitest.log"
+    },
+    "temporaryCharacterizationTests": {
+      "status": "passed",
+      "tests": 3,
+      "retainedInApplication": false,
+      "logs": [
+        "/private/tmp/pez-chart-audit-probes.log",
+        "/private/tmp/pez-chart-audit-gap-probe.log"
+      ]
+    },
+    "backendFreshTargeted": {
+      "status": "passed",
+      "topLevelTests": 22,
+      "testAndSubtestPasses": 49,
+      "packages": {
+        "hyperliquid-go/internal/infrastructure/candlecache": 25,
+        "hyperliquid-go/internal/handlers/websocket": 9,
+        "hyperliquid-go/cmd/server": 15
+      },
+      "log": "/private/tmp/pez-chart-audit-go-targeted.jsonl"
+    },
+    "backendBroad": {
+      "cachedPasses": 3,
+      "freshFullRun": "blocked at TCP listener test",
+      "log": "/private/tmp/pez-chart-audit-store-fresh.log"
+    },
+    "live": {
+      "status": "blocked",
+      "reason": "listen tcp 127.0.0.1:5002: bind: operation not permitted",
+      "harnessTestsPassed": 12,
+      "releaseArtifactsUnchanged": true,
+      "summary": "/private/tmp/pez-chart-audit-live/summary.json"
+    },
+    "productionAdapterBundle": {
+      "status": "passed",
+      "bytes": 193448,
+      "filesWritten": 0,
+      "browserValidation": false
+    }
+  },
+  "controllerReproductions": {
+    "projection": {
+      "canonical": {
+        "t": 1792756800000,
+        "o": 110,
+        "h": 112,
+        "l": 109,
+        "c": 111,
+        "v": 2
+      },
+      "projected": {
+        "t": 1792756800000,
+        "o": 100,
+        "h": 112,
+        "l": 100,
+        "c": 111,
+        "v": 2
+      }
+    },
+    "eviction": {
+      "canonicalTimes": [
+        1700000060,
+        1700000120
+      ],
+      "nativeTimes": [
+        1700000000,
+        1700000060,
+        1700000120
+      ],
+      "debug": {
+        "setDataCount": 1,
+        "updateCount": 2,
+        "authoritativeUpdateCount": 1,
+        "projectedUpdateCount": 1,
+        "reconciliationSetDataCount": 0,
+        "headEvictionSetDataCount": 0,
+        "rejectedUpdateCount": 0,
+        "rejectedUpdateReasons": {}
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "priority": "P1",
+      "title": "Projection-first rollover bypasses native head eviction",
+      "evidence": "direct controller reproduction"
+    },
+    {
+      "id": "F2",
+      "priority": "P1",
+      "title": "Active chart drops server provenance and records stale proof as newly verified",
+      "evidence": "service characterization test and source trace"
+    },
+    {
+      "id": "F3",
+      "priority": "P1",
+      "title": "Recovery range excludes requested old boundary and tail advance does not prove gap coverage",
+      "evidence": "service characterization test and recovery source trace"
+    },
+    {
+      "id": "F4",
+      "priority": "P2",
+      "title": "One absent 1m bucket does not request verification",
+      "evidence": "stream characterization test"
+    },
+    {
+      "id": "F5",
+      "priority": "P2",
+      "title": "Forming projection replaces exchange open with previous close",
+      "evidence": "direct controller reproduction; intentional existing test contract"
+    }
+  ],
+  "sourceSha256": {
+    "web/package.json": "a645141fbacdab79e6d5ee720b6c2a5335ece706de4ea5cc01c0e32a1d99efa8",
+    "web/lightweight-charts-build.mjs": "90ae7305c68f2faf69aea7e5df1f36de18a51a11d72b1dab16f3f744d397e8a5",
+    "web/src/chart/lightweight-chart-core.js": "f88942c8208bfa5c98116c1714636cddbf6d0f39f69fd78c4bc8f6f90ec06b28",
+    "web/src/chart/lightweight-chart-series.js": "051de4b8c7a6042f98b4afd1f6afc3654fa49443a28bf60853f6250303f435a4",
+    "web/src/chart/lightweight-chart.js": "c194a8d6d5c50a5af2c4fb96bae1d03759d9934e3eac113a2d1e5e0d1a25fe07",
+    "web/src/chart/live-candle-projection.js": "c868e072ba32a191a3632f88b52e1ae38389cbc684e93e9c928e828cce544cb5",
+    "web/src/chart/chart-history-loader.js": "b95b38d43f67b2719c5985e102f9de3c10ed1ad261b846088f9bc83b45034fe1",
+    "web/src/services/api.js": "41cda4e6a532e2ee6c05849e3dd07997090edb21fd199f3059d28da8aeed8fbd",
+    "web/src/services/chart-candle-service.js": "425c1e8cd68f79f44099eff9f6b053a90696f4df19e5c7e7f1a1e810feac2b39",
+    "web/src/state/market-candles.js": "de076c1b326c6b5dee67f8bb1aaed871eca947b63ba05308a2a95fb314fe450c",
+    "web/src/streams/market-ws.js": "6536c3b6163e8c828a6cb8576222c968fccabf54b4c372425a9361d499a9edfc",
+    "web/src/streams/market-price-runtime.js": "f9d818bf7f0095bb215df55a5cc4668bf29a602adcd6cde01146ed396547acac",
+    "cmd/server/chart_candles.go": "ffbd939e849ebce8a5a80ad7db7c24fa322a053f22a1fa449de467cc7071fc6a",
+    "internal/infrastructure/candlecache/store.go": "a3766a979cb327a0e3e198f5df08bb98c9ff179498c225f96d6beb2f7ee77868",
+    "internal/handlers/websocket/market_ws.go": "f083515e58a7a0f55be11bb754bdea656d6e2fa510799923060197102253b94a"
+  },
+  "externalReferences": [
+    "https://tradingview.github.io/lightweight-charts/tutorials/demos/realtime-updates",
+    "https://tradingview.github.io/lightweight-charts/tutorials/demos/infinite-history",
+    "https://tradingview.github.io/lightweight-charts/docs/panes",
+    "https://tradingview.github.io/lightweight-charts/docs/plugins/series-primitives",
+    "https://raw.githubusercontent.com/Tucsky/aggr/master/src/services/historicalService.ts",
+    "https://raw.githubusercontent.com/Tucsky/aggr/master/package.json",
+    "https://raw.githubusercontent.com/louisnw01/lightweight-charts-python/main/lightweight_charts/abstract.py",
+    "https://github.com/marketcalls/openalgo-mobile/blob/main/TRADINGVIEW_CHARTS_IMPLEMENTATION.md",
+    "https://github.com/MalkinK/oakview",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "before": {
+    "files": 6597,
+    "bytes": 258271450
+  },
+  "afterBeforeReport": {
+    "files": 6571,
+    "bytes": 257256610
+  },
+  "removedFunctions": [
+    "loadCVDScanCandles",
+    "rollingTimeMean",
+    "decodeSnapshotSeries"
+  ],
+  "goUnreachableFunctionsAfter": 0,
+  "frontendReachability": {
+    "scanned": 450,
+    "unreferencedFrontendModules": []
+  },
+  "cacheCleanup": {
+    "goBuildCacheFiles": 17418,
+    "goBuildCacheBytes": 1821064793,
+    "reviewScratchFiles": 69,
+    "reviewScratchBytes": 3847577
+  },
+  "prunedBundles": {
+    "files": 24,
+    "bytes": 941927
+  },
+  "finalAssetGraph": {
+    "write": false,
+    "reachableAssets": 42,
+    "removedFiles": 0,
+    "removedBytes": 0,
+    "removed": []
+  },
+  "compression": {
+    "variantsVerified": 84
+  },
+  "validation": {
+    "raceTestAndSubtestPasses": 263,
+    "raceTopLevelPasses": 194,
+    "raceFailures": 0,
+    "goVet": "passed",
+    "signedServerBuild": "passed",
+    "savedDataFilesPreserved": 104
+  },
+  "serverSHA256": "d90dcba223b43332e994e32b550d3be5c7e87272c53c31f469c31ba98ae3c595",
+  "maintainedTests": {
+    "filesReviewed": 329,
+    "exactDuplicateGroups": 0,
+    "retainedInWorkspace": true,
+    "omittedFromArchive": true
+  },
+  "archive": "/Users/kevinwestlund/Desktop/pez_HL318-clean-20261025.zip",
+  "ports": "Project operator and test/debug listeners closed"
+}

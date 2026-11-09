@@ -1,0 +1,96 @@
+{
+  "reviewedAtUTC": "2026-10-27T03:27:25.569543+00:00",
+  "scope": "investigation and temporary Go overlay candidate only",
+  "operatorPID": 17937,
+  "runtime": {
+    "health": {
+      "api_healthy": true,
+      "bybit_liquidations": {
+        "ready": true,
+        "requestedTopics": 282,
+        "subscribedTopics": 282,
+        "rejectedTopics": 0
+      },
+      "cached_prices": 1587,
+      "market_websocket": true,
+      "ready": true,
+      "status": "ok",
+      "stream_clients": 1,
+      "uptime_seconds": 2072.454655041
+    },
+    "readiness": {
+      "bybitLiquidations": {
+        "ready": true,
+        "requestedTopics": 282,
+        "subscribedTopics": 282,
+        "rejectedTopics": 0
+      },
+      "ready": true
+    }
+  },
+  "executableSHA256": "aabb916f5a3f321b5446e74d2d9788db12fa34bd79ae8bfcc4d15dc854196fd3",
+  "applicationSourcesMatchAcceptedRelease": true,
+  "findings": [
+    {
+      "name": "closed read renews already finalized history",
+      "beforeFetches": 3,
+      "candidateFetches": 0,
+      "expiryCycles": 3
+    },
+    {
+      "name": "already-satisfied queued repair still fetches",
+      "beforeRedundantFetches": 1
+    },
+    {
+      "name": "same-priority earlier range not absorbed",
+      "missedRangeMs": 14400000,
+      "unresolvedGapCorrectlyRetained": true
+    }
+  ],
+  "characterizationLog": "=== RUN   TestInvestigationFinalizedClosedReadsDoNotRenewLiveTails\n    refresh_investigation_overlay_test.go:48: three reads of already-finalized closed history triggered 3 upstream reads\n    refresh_investigation_overlay_test.go:49: closed-only consumers renewed forming tails 3 times\n--- FAIL: TestInvestigationFinalizedClosedReadsDoNotRenewLiveTails (0.00s)\n=== RUN   TestInvestigationQueuedRepairRechecksNewerAuthoritativeProof\n    refresh_investigation_overlay_test.go:71: already-satisfied queued repair still issued 1 upstream reads\n    refresh_investigation_overlay_test.go:72: queued work repeated an already verified range 1 times\n--- FAIL: TestInvestigationQueuedRepairRechecksNewerAuthoritativeProof (0.00s)\n=== RUN   TestInvestigationQueuedFlightAbsorbsEarlierRepairRange\n    refresh_investigation_overlay_test.go:94: coalesced earlier demand started at 1793064241914, required <= 1793049841914; retained gap=1793049841914\n    refresh_investigation_overlay_test.go:96: queued same-priority flight ignored the earlier range by 14400000ms\n--- FAIL: TestInvestigationQueuedFlightAbsorbsEarlierRepairRange (0.00s)\nFAIL\nFAIL\thyperliquid-go/internal/infrastructure/candlecache\t0.552s\nFAIL\n",
+  "candidateProbeLog": "=== RUN   TestInvestigationFinalizedClosedReadsDoNotRenewLiveTails\n    refresh_investigation_overlay_test.go:48: three reads of already-finalized closed history triggered 0 upstream reads\n--- PASS: TestInvestigationFinalizedClosedReadsDoNotRenewLiveTails (0.15s)\nPASS\nok  \thyperliquid-go/internal/infrastructure/candlecache\t1.660s\n",
+  "candidateExistingRegressionResults": {
+    "passedTestsAndSubtests": 273,
+    "skipped": 0,
+    "failures": [],
+    "packages": [
+      "hyperliquid-go/cmd/server",
+      "hyperliquid-go/internal/infrastructure/candlecache"
+    ]
+  },
+  "metrics": {
+    "startUTC": "2026-10-27T03:17:21.032644+00:00",
+    "endUTC": "2026-10-27T03:22:11.335971+00:00",
+    "seconds": 290.30332708358765,
+    "deltas": {
+      "pez_candle_budget_wait_seconds_sum": 4194.2807251599515,
+      "pez_candle_budget_wait_seconds_count": 194.0,
+      "pez_candle_serve_total{source=\"hydrate_hit\"}": 22.0,
+      "pez_candle_serve_total{source=\"hydrate_pending\"}": 26.0,
+      "pez_cvd_scan_series_total{result=\"store\"}": 270.0,
+      "pez_http_requests_total{method=\"GET\",route=\"/api/24h-changes\",status=\"200\"}": 5.0,
+      "pez_http_requests_total{method=\"GET\",route=\"/api/dom-profile\",status=\"200\"}": 57.0,
+      "pez_http_requests_total{method=\"GET\",route=\"/api/market-movers\",status=\"200\"}": 5.0,
+      "pez_http_requests_total{method=\"GET\",route=\"/api/news\",status=\"200\"}": 2.0,
+      "pez_http_requests_total{method=\"GET\",route=\"/api/stock-mispricing\",status=\"200\"}": 19.0,
+      "pez_http_requests_total{method=\"GET\",route=\"/metrics\",status=\"200\"}": 1.0,
+      "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"200\"}": 22.0,
+      "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"202\"}": 26.0,
+      "pez_http_requests_total{method=\"POST\",route=\"/api/cvd-scan\",status=\"200\"}": 10.0,
+      "pez_http_requests_total{method=\"POST\",route=\"/api/preload-hint\",status=\"200\"}": 2.0,
+      "pez_info_lane_queue_seconds_count{lane=\"background\"}": 90.0,
+      "pez_info_lane_queue_seconds_count{lane=\"enrichment\"}": 133.0
+    }
+  },
+  "probeSource": "package candlecache\n\nimport (\n \"context\"\n \"sync/atomic\"\n \"testing\"\n \"time\"\n)\n\nfunc investigationSeries(t *testing.T, s *Store, now int64) *series {\n t.Helper()\n s.OnMarketWSReconnect()\n s.RegisterSeries(\"PROBE\", \"1h\", 100*dayMs)\n ser:=s.getSeries(\"PROBE\",\"1h\")\n width:=intervalMs(\"1h\");boundary:=now/width*width\n ser.mu.Lock()\n ser.coverageStartMs=now-101*dayMs\n ser.verifiedFromMs=boundary-width\n ser.verifiedThroughMs=now-4*60*1000\n ser.feedUnavailable=true\n ser.candles=[]Candle{\n {OpenMs:boundary-width,Symbol:\"PROBE\",Interval:\"1h\",Open:\"100\",High:\"101\",Low:\"99\",Close:\"100\",Volume:\"10\",Trades:1},\n {OpenMs:boundary,Symbol:\"PROBE\",Interval:\"1h\",Open:\"100\",High:\"101\",Low:\"99\",Close:\"100\",Volume:\"10\",Trades:1},\n }\n ser.mu.Unlock()\n return ser\n}\n\nfunc TestInvestigationFinalizedClosedReadsDoNotRenewLiveTails(t *testing.T){\n now:=time.Now().UnixMilli();width:=intervalMs(\"1h\");boundary:=now/width*width\n if now-boundary<5*60*1000 {t.Skip(\"requires a finalized proof older than the two-minute live estimate\")}\n var calls atomic.Int32\n done:=make(chan struct{},8)\n ctx,cancel:=context.WithCancel(context.Background());defer cancel()\n s:=New(func(context.Context,string,string,int64,int64)([]Candle,error){calls.Add(1);done<-struct{}{};return nil,nil},1000000)\n s.lifecycleCtx=ctx\n ser:=investigationSeries(t,s,now)\n body:=snapshotBody(\"PROBE\",\"1h\",now-90*dayMs,now)\n for cycle:=0;cycle<3;cycle++ {\n  // Model successive proof-expiry cycles while the closed-bar boundary stays\n  // unchanged. Closed history is already REST-finalized for each read.\n  ser.mu.Lock();ser.verifiedThroughMs=now-4*60*1000;ser.verifiedFromMs=boundary-width;ser.mu.Unlock()\n  if _,proof,ok:=s.ServeClosedInfoRequest(body);!ok || proof.VerifiedThroughMs<boundary {t.Fatal(\"fixture has no finalized closed history\")}\n  select {case <-done:case <-time.After(50*time.Millisecond):}\n  deadline:=time.Now().Add(time.Second)\n  for {if _,exists:=s.tailRepairs.Load(\"PROBE|1h\");!exists{break};if time.Now().After(deadline){t.Fatal(\"repair did not finish\")};time.Sleep(time.Millisecond)}\n }\n t.Logf(\"three reads of already-finalized closed history triggered %d upstream reads\",calls.Load())\n if calls.Load()!=0 {t.Errorf(\"closed-only consumers renewed forming tails %d times\",calls.Load())}\n}\n\nfunc TestInvestigationQueuedRepairRechecksNewerAuthoritativeProof(t *testing.T){\n var calls atomic.Int32\n ctx,cancel:=context.WithCancel(context.Background());defer cancel()\n s:=New(func(context.Context,string,string,int64,int64)([]Candle,error){calls.Add(1);return nil,nil},1000000)\n s.lifecycleCtx=ctx\n now:=time.Now().UnixMilli();ser:=investigationSeries(t,s,now);from:=now-2*intervalMs(\"1h\")\n ser.mu.Lock();ser.unverifiedGapFromMs=from;ser.gapGen=1;ser.mu.Unlock()\n s.budget.priorityAdmission<-struct{}{}\n done:=make(chan struct{})\n go func(){s.repairOnDemand(\"PROBE\",\"1h\",from);close(done)}()\n deadline:=time.Now().Add(time.Second)\n for {s.budget.mu.Lock();queued:=s.budget.repairWaiters>0;s.budget.mu.Unlock();if queued{break};if time.Now().After(deadline){t.Fatal(\"repair did not queue\")};time.Sleep(time.Millisecond)}\n // An independent interactive request repairs exactly the queued operation's\n // gap and range while that operation is still waiting for admission.\n s.applyFetchedRange(ser,nil,from,time.Now().UnixMilli(),1)\n ser.mu.RLock();satisfied:=ser.unverifiedGapFromMs==0 && ser.verifiedFromMs<=from && ser.verifiedThroughMs>=now;ser.mu.RUnlock()\n if !satisfied {t.Fatal(\"authoritative repair did not satisfy queued work\")}\n <-s.budget.priorityAdmission\n select {case <-done:case <-time.After(time.Second):t.Fatal(\"queued repair did not finish\")}\n t.Logf(\"already-satisfied queued repair still issued %d upstream reads\",calls.Load())\n if calls.Load()!=0 {t.Errorf(\"queued work repeated an already verified range %d times\",calls.Load())}\n}\n\nfunc TestInvestigationQueuedFlightAbsorbsEarlierRepairRange(t *testing.T){\n starts:=make(chan int64,2)\n ctx,cancel:=context.WithCancel(context.Background());defer cancel()\n s:=New(func(_ context.Context,_ string,_ string,from,_ int64)([]Candle,error){starts<-from;return nil,nil},1000000)\n s.lifecycleCtx=ctx\n now:=time.Now().UnixMilli();ser:=investigationSeries(t,s,now)\n recent:=now-2*intervalMs(\"1h\");earlier:=now-6*intervalMs(\"1h\")\n ser.mu.Lock();ser.unverifiedGapFromMs=recent;ser.gapGen=1;ser.mu.Unlock()\n s.budget.priorityAdmission<-struct{}{}\n done:=make(chan struct{})\n go func(){s.repairOnDemand(\"PROBE\",\"1h\",recent);close(done)}()\n deadline:=time.Now().Add(time.Second)\n for {s.budget.mu.Lock();queued:=s.budget.repairWaiters>0;s.budget.mu.Unlock();if queued{break};if time.Now().After(deadline){t.Fatal(\"repair did not queue\")};time.Sleep(time.Millisecond)}\n ser.mu.Lock();ser.unverifiedGapFromMs=earlier;ser.gapGen++;ser.mu.Unlock()\n s.repairOnDemand(\"PROBE\",\"1h\",earlier)\n <-s.budget.priorityAdmission\n select {case <-done:case <-time.After(time.Second):t.Fatal(\"flight did not finish\")}\n from:=<-starts\n ser.mu.RLock();retained:=ser.unverifiedGapFromMs;ser.mu.RUnlock()\n t.Logf(\"coalesced earlier demand started at %d, required <= %d; retained gap=%d\",from,earlier,retained)\n if retained==0 {t.Fatal(\"earlier gap incorrectly cleared\")}\n if from>earlier {t.Errorf(\"queued same-priority flight ignored the earlier range by %dms\",from-earlier)}\n}\n",
+  "closedPolicyCandidate": {
+    "file": "internal/infrastructure/candlecache/store.go",
+    "before": "healTail := historyReady &&",
+    "after": "healTail := policy.purpose != closedRead && historyReady &&"
+  },
+  "applicationEdits": false,
+  "rebuild": false,
+  "restart": false,
+  "budgetOrFreshnessChanges": false,
+  "rawEvidenceDirectory": "/private/tmp/pez-refresh-investigation-20261026/"
+}

@@ -1,0 +1,450 @@
+[
+  {
+    "id": "v0_baseline",
+    "name": "Variant 0: Current Live Baseline (Static % & Heuristic)",
+    "flips": 2670,
+    "rapid_flips": 680,
+    "horizons": {
+      "24h": {
+        "n": 14584,
+        "win_rate": 48.55,
+        "mean_ret": -0.006,
+        "profit_factor": 0.997,
+        "mfe_mae_ratio": 1.01,
+        "stop_out_rate": 20.78
+      },
+      "48h": {
+        "n": 14584,
+        "win_rate": 48.9,
+        "mean_ret": 0.109,
+        "profit_factor": 1.046,
+        "mfe_mae_ratio": 1.03,
+        "stop_out_rate": 30.89
+      },
+      "72h": {
+        "n": 14584,
+        "win_rate": 48.73,
+        "mean_ret": 0.067,
+        "profit_factor": 1.023,
+        "mfe_mae_ratio": 1.03,
+        "stop_out_rate": 36.94
+      },
+      "7d": {
+        "n": 14584,
+        "win_rate": 46.68,
+        "mean_ret": -0.564,
+        "profit_factor": 0.882,
+        "mfe_mae_ratio": 0.98,
+        "stop_out_rate": 50.13
+      },
+      "14d": {
+        "n": 14584,
+        "win_rate": 46.92,
+        "mean_ret": -0.422,
+        "profit_factor": 0.936,
+        "mfe_mae_ratio": 1.0,
+        "stop_out_rate": 57.82
+      },
+      "30d": {
+        "n": 14584,
+        "win_rate": 46.61,
+        "mean_ret": 0.027,
+        "profit_factor": 1.003,
+        "mfe_mae_ratio": 1.02,
+        "stop_out_rate": 64.78
+      },
+      "60d": {
+        "n": 14584,
+        "win_rate": 49.88,
+        "mean_ret": 0.432,
+        "profit_factor": 1.028,
+        "mfe_mae_ratio": 1.06,
+        "stop_out_rate": 70.29
+      }
+    }
+  },
+  {
+    "id": "v1_stabilized",
+    "name": "Variant 1: Stabilized Swing Architecture (Fixed 2.5% Window + Macro Gating)",
+    "flips": 2006,
+    "rapid_flips": 439,
+    "horizons": {
+      "24h": {
+        "n": 14282,
+        "win_rate": 48.33,
+        "mean_ret": -0.034,
+        "profit_factor": 0.981,
+        "mfe_mae_ratio": 1.0,
+        "stop_out_rate": 21.2
+      },
+      "48h": {
+        "n": 14282,
+        "win_rate": 48.69,
+        "mean_ret": 0.087,
+        "profit_factor": 1.037,
+        "mfe_mae_ratio": 1.01,
+        "stop_out_rate": 30.53
+      },
+      "72h": {
+        "n": 14282,
+        "win_rate": 48.67,
+        "mean_ret": 0.072,
+        "profit_factor": 1.024,
+        "mfe_mae_ratio": 1.02,
+        "stop_out_rate": 35.82
+      },
+      "7d": {
+        "n": 14282,
+        "win_rate": 46.42,
+        "mean_ret": -0.307,
+        "profit_factor": 0.934,
+        "mfe_mae_ratio": 1.01,
+        "stop_out_rate": 47.77
+      },
+      "14d": {
+        "n": 14282,
+        "win_rate": 47.59,
+        "mean_ret": 0.02,
+        "profit_factor": 1.003,
+        "mfe_mae_ratio": 1.06,
+        "stop_out_rate": 54.91
+      },
+      "30d": {
+        "n": 14282,
+        "win_rate": 46.72,
+        "mean_ret": 0.453,
+        "profit_factor": 1.045,
+        "mfe_mae_ratio": 1.07,
+        "stop_out_rate": 61.06
+      },
+      "60d": {
+        "n": 14282,
+        "win_rate": 50.5,
+        "mean_ret": 1.347,
+        "profit_factor": 1.09,
+        "mfe_mae_ratio": 1.11,
+        "stop_out_rate": 66.31
+      }
+    }
+  },
+  {
+    "id": "v2_sigma_gating",
+    "name": "Variant 2: \u03c3-Normalized Level Retests (Z-score: 0.05\u03c3 to 0.75\u03c3)",
+    "flips": 2998,
+    "rapid_flips": 811,
+    "horizons": {
+      "24h": {
+        "n": 20736,
+        "win_rate": 49.02,
+        "mean_ret": 0.002,
+        "profit_factor": 1.001,
+        "mfe_mae_ratio": 1.0,
+        "stop_out_rate": 21.45
+      },
+      "48h": {
+        "n": 20736,
+        "win_rate": 49.52,
+        "mean_ret": 0.106,
+        "profit_factor": 1.046,
+        "mfe_mae_ratio": 1.02,
+        "stop_out_rate": 30.01
+      },
+      "72h": {
+        "n": 20736,
+        "win_rate": 49.41,
+        "mean_ret": 0.058,
+        "profit_factor": 1.02,
+        "mfe_mae_ratio": 1.03,
+        "stop_out_rate": 34.97
+      },
+      "7d": {
+        "n": 20736,
+        "win_rate": 47.73,
+        "mean_ret": -0.373,
+        "profit_factor": 0.921,
+        "mfe_mae_ratio": 1.0,
+        "stop_out_rate": 45.83
+      },
+      "14d": {
+        "n": 20736,
+        "win_rate": 47.97,
+        "mean_ret": -0.156,
+        "profit_factor": 0.976,
+        "mfe_mae_ratio": 1.04,
+        "stop_out_rate": 52.28
+      },
+      "30d": {
+        "n": 20736,
+        "win_rate": 46.91,
+        "mean_ret": -0.169,
+        "profit_factor": 0.984,
+        "mfe_mae_ratio": 1.01,
+        "stop_out_rate": 57.59
+      },
+      "60d": {
+        "n": 20736,
+        "win_rate": 48.68,
+        "mean_ret": -0.632,
+        "profit_factor": 0.961,
+        "mfe_mae_ratio": 0.99,
+        "stop_out_rate": 61.46
+      }
+    }
+  },
+  {
+    "id": "v3_sigma_stops",
+    "name": "Variant 3: \u03c3-Adaptive Invalidation Stops (Level \u00b1 0.6\u03c3)",
+    "flips": 1956,
+    "rapid_flips": 411,
+    "horizons": {
+      "24h": {
+        "n": 13745,
+        "win_rate": 48.62,
+        "mean_ret": 0.001,
+        "profit_factor": 1.0,
+        "mfe_mae_ratio": 0.99,
+        "stop_out_rate": 16.19
+      },
+      "48h": {
+        "n": 13745,
+        "win_rate": 48.88,
+        "mean_ret": 0.121,
+        "profit_factor": 1.051,
+        "mfe_mae_ratio": 1.01,
+        "stop_out_rate": 24.93
+      },
+      "72h": {
+        "n": 13745,
+        "win_rate": 48.97,
+        "mean_ret": 0.093,
+        "profit_factor": 1.031,
+        "mfe_mae_ratio": 1.02,
+        "stop_out_rate": 31.0
+      },
+      "7d": {
+        "n": 13745,
+        "win_rate": 46.55,
+        "mean_ret": -0.296,
+        "profit_factor": 0.936,
+        "mfe_mae_ratio": 1.0,
+        "stop_out_rate": 44.01
+      },
+      "14d": {
+        "n": 13745,
+        "win_rate": 47.64,
+        "mean_ret": 0.064,
+        "profit_factor": 1.01,
+        "mfe_mae_ratio": 1.06,
+        "stop_out_rate": 52.09
+      },
+      "30d": {
+        "n": 13745,
+        "win_rate": 46.5,
+        "mean_ret": 0.246,
+        "profit_factor": 1.025,
+        "mfe_mae_ratio": 1.06,
+        "stop_out_rate": 59.14
+      },
+      "60d": {
+        "n": 13745,
+        "win_rate": 50.38,
+        "mean_ret": 1.084,
+        "profit_factor": 1.072,
+        "mfe_mae_ratio": 1.09,
+        "stop_out_rate": 65.07
+      }
+    }
+  },
+  {
+    "id": "v4_band_walk",
+    "name": "Variant 4: +1\u03c3 Bullish Band Walk Entries in Macro Bull Stack",
+    "flips": 1970,
+    "rapid_flips": 415,
+    "horizons": {
+      "24h": {
+        "n": 13931,
+        "win_rate": 48.53,
+        "mean_ret": -0.003,
+        "profit_factor": 0.998,
+        "mfe_mae_ratio": 0.99,
+        "stop_out_rate": 22.1
+      },
+      "48h": {
+        "n": 13931,
+        "win_rate": 48.75,
+        "mean_ret": 0.113,
+        "profit_factor": 1.048,
+        "mfe_mae_ratio": 1.01,
+        "stop_out_rate": 31.87
+      },
+      "72h": {
+        "n": 13931,
+        "win_rate": 48.86,
+        "mean_ret": 0.078,
+        "profit_factor": 1.026,
+        "mfe_mae_ratio": 1.02,
+        "stop_out_rate": 37.41
+      },
+      "7d": {
+        "n": 13931,
+        "win_rate": 46.49,
+        "mean_ret": -0.311,
+        "profit_factor": 0.933,
+        "mfe_mae_ratio": 1.0,
+        "stop_out_rate": 49.57
+      },
+      "14d": {
+        "n": 13931,
+        "win_rate": 47.48,
+        "mean_ret": 0.052,
+        "profit_factor": 1.008,
+        "mfe_mae_ratio": 1.06,
+        "stop_out_rate": 56.71
+      },
+      "30d": {
+        "n": 13931,
+        "win_rate": 46.41,
+        "mean_ret": 0.273,
+        "profit_factor": 1.027,
+        "mfe_mae_ratio": 1.06,
+        "stop_out_rate": 62.77
+      },
+      "60d": {
+        "n": 13931,
+        "win_rate": 50.27,
+        "mean_ret": 1.139,
+        "profit_factor": 1.076,
+        "mfe_mae_ratio": 1.1,
+        "stop_out_rate": 67.76
+      }
+    }
+  },
+  {
+    "id": "v5_sigma_climax",
+    "name": "Variant 5: Multi-Sigma Climax Mean-Reversion (\u00b12.0\u03c3 Exhaustion)",
+    "flips": 2012,
+    "rapid_flips": 437,
+    "horizons": {
+      "24h": {
+        "n": 13789,
+        "win_rate": 48.69,
+        "mean_ret": 0.005,
+        "profit_factor": 1.003,
+        "mfe_mae_ratio": 0.99,
+        "stop_out_rate": 21.9
+      },
+      "48h": {
+        "n": 13789,
+        "win_rate": 48.93,
+        "mean_ret": 0.123,
+        "profit_factor": 1.052,
+        "mfe_mae_ratio": 1.01,
+        "stop_out_rate": 31.58
+      },
+      "72h": {
+        "n": 13789,
+        "win_rate": 49.03,
+        "mean_ret": 0.094,
+        "profit_factor": 1.032,
+        "mfe_mae_ratio": 1.02,
+        "stop_out_rate": 37.13
+      },
+      "7d": {
+        "n": 13789,
+        "win_rate": 46.67,
+        "mean_ret": -0.28,
+        "profit_factor": 0.94,
+        "mfe_mae_ratio": 1.0,
+        "stop_out_rate": 49.28
+      },
+      "14d": {
+        "n": 13789,
+        "win_rate": 47.64,
+        "mean_ret": 0.063,
+        "profit_factor": 1.01,
+        "mfe_mae_ratio": 1.06,
+        "stop_out_rate": 56.47
+      },
+      "30d": {
+        "n": 13789,
+        "win_rate": 46.49,
+        "mean_ret": 0.23,
+        "profit_factor": 1.023,
+        "mfe_mae_ratio": 1.06,
+        "stop_out_rate": 62.53
+      },
+      "60d": {
+        "n": 13789,
+        "win_rate": 50.4,
+        "mean_ret": 1.08,
+        "profit_factor": 1.072,
+        "mfe_mae_ratio": 1.09,
+        "stop_out_rate": 67.55
+      }
+    }
+  },
+  {
+    "id": "v6_full_sigma",
+    "name": "Variant 6: Fully Integrated \u03c3-Enhanced System (Z-gating + \u03c3-stops + Band Walk + Climax)",
+    "flips": 3068,
+    "rapid_flips": 845,
+    "horizons": {
+      "24h": {
+        "n": 20952,
+        "win_rate": 49.01,
+        "mean_ret": 0.003,
+        "profit_factor": 1.002,
+        "mfe_mae_ratio": 1.0,
+        "stop_out_rate": 15.45
+      },
+      "48h": {
+        "n": 20952,
+        "win_rate": 49.47,
+        "mean_ret": 0.103,
+        "profit_factor": 1.044,
+        "mfe_mae_ratio": 1.02,
+        "stop_out_rate": 23.35
+      },
+      "72h": {
+        "n": 20952,
+        "win_rate": 49.36,
+        "mean_ret": 0.048,
+        "profit_factor": 1.016,
+        "mfe_mae_ratio": 1.03,
+        "stop_out_rate": 28.85
+      },
+      "7d": {
+        "n": 20952,
+        "win_rate": 47.77,
+        "mean_ret": -0.373,
+        "profit_factor": 0.921,
+        "mfe_mae_ratio": 0.99,
+        "stop_out_rate": 40.9
+      },
+      "14d": {
+        "n": 20952,
+        "win_rate": 47.87,
+        "mean_ret": -0.162,
+        "profit_factor": 0.975,
+        "mfe_mae_ratio": 1.03,
+        "stop_out_rate": 48.25
+      },
+      "30d": {
+        "n": 20952,
+        "win_rate": 46.84,
+        "mean_ret": -0.155,
+        "profit_factor": 0.985,
+        "mfe_mae_ratio": 1.01,
+        "stop_out_rate": 54.63
+      },
+      "60d": {
+        "n": 20952,
+        "win_rate": 48.65,
+        "mean_ret": -0.578,
+        "profit_factor": 0.964,
+        "mfe_mae_ratio": 0.99,
+        "stop_out_rate": 59.56
+      }
+    }
+  }
+]

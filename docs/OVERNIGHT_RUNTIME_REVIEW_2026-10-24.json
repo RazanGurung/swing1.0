@@ -1,0 +1,1617 @@
+{
+  "status": "core checks passed; preparation delays remain",
+  "observedAtUtc": "2026-10-24T15:57:10.303279+00:00",
+  "operatorPort": 5001,
+  "operatorPID": 57781,
+  "processStartLocal": "2026-10-23 23:11:46 America/Vancouver",
+  "binarySha256": "007565210db66c40a93d7e738315001ee292fa3c3e841aeea51ce2d6c79d2e10",
+  "sourceDrift": [],
+  "healthAfter": {
+    "observedAt": "2026-10-24T15:55:16.182Z",
+    "health": {
+      "api_healthy": true,
+      "bybit_liquidations": {
+        "ready": true,
+        "requestedTopics": 282,
+        "subscribedTopics": 282,
+        "rejectedTopics": 0
+      },
+      "cached_prices": 1843,
+      "market_websocket": true,
+      "ready": true,
+      "status": "ok",
+      "stream_clients": 1,
+      "uptime_seconds": 4176.641173125
+    },
+    "ready": {
+      "bybitLiquidations": {
+        "ready": true,
+        "requestedTopics": 282,
+        "subscribedTopics": 282,
+        "rejectedTopics": 0
+      },
+      "ready": true
+    },
+    "silver5m": {
+      "status": 202,
+      "proof": {
+        "verifiedThroughMs": 1792856962162,
+        "verifiedFromMs": 1792821832001,
+        "fetchedAtMs": 1792857112905,
+        "coverageStartMs": 1791031500000,
+        "gapFromMs": 0,
+        "revision": 230189,
+        "serverTimeMs": 1792857316181
+      }
+    }
+  },
+  "checkpointBeforeReads": {
+    "header": {
+      "version": 2,
+      "savedAtMs": 1792856749078
+    },
+    "series": [
+      {
+        "coin": "BTC",
+        "interval": "1h",
+        "lookbackMs": 18000000000,
+        "coverageStartMs": 1774251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856623702,
+        "verifiedFromMs": 1792850400000,
+        "fetchedAtMs": 1792856625194,
+        "revision": 197529,
+        "lastNeededMs": 1792856748200,
+        "rows": 5168,
+        "first": 1774252800000,
+        "last": 1792854000000
+      },
+      {
+        "coin": "xyz:SILVER",
+        "interval": "4h",
+        "lookbackMs": 51854400000,
+        "coverageStartMs": 1734472306912,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856677702,
+        "verifiedFromMs": 1792828800000,
+        "fetchedAtMs": 1792856680703,
+        "revision": 230896,
+        "lastNeededMs": 1792856741057,
+        "rows": 1816,
+        "first": 1766707200000,
+        "last": 1792843200000
+      },
+      {
+        "coin": "xyz:SILVER",
+        "interval": "15m",
+        "lookbackMs": 4500000000,
+        "coverageStartMs": 1787751949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792789017127,
+        "verifiedFromMs": 1792761149978,
+        "fetchedAtMs": 1792789522407,
+        "revision": 3053,
+        "lastNeededMs": 1792856741057,
+        "rows": 5596,
+        "first": 1787752800000,
+        "last": 1792788300000
+      },
+      {
+        "coin": "xyz:SP500",
+        "interval": "4h",
+        "lookbackMs": 51854400000,
+        "coverageStartMs": 1734472307079,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856590706,
+        "verifiedFromMs": 1792828800000,
+        "fetchedAtMs": 1792856592223,
+        "revision": 314559,
+        "lastNeededMs": 1792856741056,
+        "rows": 1321,
+        "first": 1773835200000,
+        "last": 1792843200000
+      },
+      {
+        "coin": "BTC",
+        "interval": "15m",
+        "lookbackMs": 4500000000,
+        "coverageStartMs": 1787751949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792818897961,
+        "verifiedFromMs": 1792802697961,
+        "fetchedAtMs": 1792818899203,
+        "revision": 51920,
+        "lastNeededMs": 1792856741055,
+        "rows": 5629,
+        "first": 1787752800000,
+        "last": 1792818000000
+      },
+      {
+        "coin": "xyz:SP500",
+        "interval": "15m",
+        "lookbackMs": 4500000000,
+        "coverageStartMs": 1787751949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1791350916967,
+        "verifiedFromMs": 1791334716967,
+        "fetchedAtMs": 1791350917109,
+        "revision": 118,
+        "lastNeededMs": 1792856741056,
+        "rows": 3998,
+        "first": 1787752800000,
+        "last": 1791350100000
+      },
+      {
+        "coin": "ETH",
+        "interval": "5m",
+        "lookbackMs": 1500000000,
+        "coverageStartMs": 1791057000000,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856730195,
+        "verifiedFromMs": 1792856179634,
+        "fetchedAtMs": 1792856731688,
+        "revision": 650408,
+        "lastNeededMs": 1792856741055,
+        "rows": 6000,
+        "first": 1791057000000,
+        "last": 1792856700000
+      },
+      {
+        "coin": "HYPE",
+        "interval": "30m",
+        "lookbackMs": 9000000000,
+        "coverageStartMs": 1783251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856733247,
+        "verifiedFromMs": 1792854000000,
+        "fetchedAtMs": 1792856734695,
+        "revision": 886177,
+        "lastNeededMs": 1792856741055,
+        "rows": 5336,
+        "first": 1783252800000,
+        "last": 1792855800000
+      },
+      {
+        "coin": "xyz:SP500",
+        "interval": "5m",
+        "lookbackMs": 1500000000,
+        "coverageStartMs": 1791057000000,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856596763,
+        "verifiedFromMs": 1792856100000,
+        "fetchedAtMs": 1792856601194,
+        "revision": 313740,
+        "lastNeededMs": 1792856741056,
+        "rows": 6000,
+        "first": 1791057000000,
+        "last": 1792856700000
+      },
+      {
+        "coin": "BTC",
+        "interval": "4h",
+        "lookbackMs": 72000000000,
+        "coverageStartMs": 1720251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856741064,
+        "verifiedFromMs": 1792828800000,
+        "fetchedAtMs": 1792856742191,
+        "revision": 1026676,
+        "lastNeededMs": 1792856748200,
+        "rows": 5042,
+        "first": 1720252800000,
+        "last": 1792843200000
+      },
+      {
+        "coin": "HYPE",
+        "interval": "5m",
+        "lookbackMs": 1500000000,
+        "coverageStartMs": 1791057000000,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856734695,
+        "verifiedFromMs": 1792856181128,
+        "fetchedAtMs": 1792856736208,
+        "revision": 886633,
+        "lastNeededMs": 1792856741055,
+        "rows": 6000,
+        "first": 1791057000000,
+        "last": 1792856700000
+      },
+      {
+        "coin": "HYPE",
+        "interval": "1h",
+        "lookbackMs": 18000000000,
+        "coverageStartMs": 1774251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856512353,
+        "verifiedFromMs": 1792850400000,
+        "fetchedAtMs": 1792856632717,
+        "revision": 4670,
+        "lastNeededMs": 1792856741055,
+        "rows": 5168,
+        "first": 1774252800000,
+        "last": 1792854000000
+      },
+      {
+        "coin": "HYPE",
+        "interval": "15m",
+        "lookbackMs": 4500000000,
+        "coverageStartMs": 1787751949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792819028784,
+        "verifiedFromMs": 1792802828784,
+        "fetchedAtMs": 1792819030276,
+        "revision": 1596,
+        "lastNeededMs": 1792856741055,
+        "rows": 5630,
+        "first": 1787752800000,
+        "last": 1792818900000
+      },
+      {
+        "coin": "GRAM",
+        "interval": "4h",
+        "lookbackMs": 51854400000,
+        "coverageStartMs": 1735332981880,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856578717,
+        "verifiedFromMs": 1792828800000,
+        "fetchedAtMs": 1792856581703,
+        "revision": 2544,
+        "lastNeededMs": 1792856741060,
+        "rows": 686,
+        "first": 1782979200000,
+        "last": 1792843200000
+      },
+      {
+        "coin": "SUI",
+        "interval": "15m",
+        "lookbackMs": 4500000000,
+        "coverageStartMs": 1787751949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1788233473232,
+        "lastNeededMs": 1792856741063,
+        "rows": 535,
+        "first": 1787752800000,
+        "last": 1788233400000
+      },
+      {
+        "coin": "HYPE",
+        "interval": "4h",
+        "lookbackMs": 58971710322,
+        "coverageStartMs": 1718985599999,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856731689,
+        "verifiedFromMs": 1792828800000,
+        "fetchedAtMs": 1792856733247,
+        "revision": 887313,
+        "lastNeededMs": 1792856741055,
+        "rows": 4130,
+        "first": 1733385600000,
+        "last": 1792843200000
+      },
+      {
+        "coin": "xyz:SP500",
+        "interval": "30m",
+        "lookbackMs": 9000000000,
+        "coverageStartMs": 1783251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856592223,
+        "verifiedFromMs": 1792854000000,
+        "fetchedAtMs": 1792856596763,
+        "revision": 313373,
+        "lastNeededMs": 1792856741056,
+        "rows": 5336,
+        "first": 1783252800000,
+        "last": 1792855800000
+      },
+      {
+        "coin": "GRAM",
+        "interval": "1h",
+        "lookbackMs": 18000000000,
+        "coverageStartMs": 1769172993259,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856512328,
+        "verifiedFromMs": 1792850400000,
+        "fetchedAtMs": 1792856620701,
+        "revision": 1217,
+        "lastNeededMs": 1792856741061,
+        "rows": 2743,
+        "first": 1782982800000,
+        "last": 1792854000000
+      },
+      {
+        "coin": "GRAM",
+        "interval": "15m",
+        "lookbackMs": 4500000000,
+        "coverageStartMs": 1787751949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792798531482,
+        "verifiedFromMs": 1792782331482,
+        "fetchedAtMs": 1792798532606,
+        "revision": 708,
+        "lastNeededMs": 1792856741062,
+        "rows": 5607,
+        "first": 1787752800000,
+        "last": 1792798200000
+      },
+      {
+        "coin": "ETH",
+        "interval": "30m",
+        "lookbackMs": 9000000000,
+        "coverageStartMs": 1783251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856728697,
+        "verifiedFromMs": 1792854000000,
+        "fetchedAtMs": 1792856730195,
+        "revision": 650053,
+        "lastNeededMs": 1792856741055,
+        "rows": 5336,
+        "first": 1783252800000,
+        "last": 1792855800000
+      },
+      {
+        "coin": "SUI",
+        "interval": "4h",
+        "lookbackMs": 72000000000,
+        "coverageStartMs": 1720251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792825406324,
+        "verifiedFromMs": 1792800000000,
+        "fetchedAtMs": 1792837199720,
+        "revision": 1524,
+        "lastNeededMs": 1792856741060,
+        "rows": 5040,
+        "first": 1720252800000,
+        "last": 1792814400000
+      },
+      {
+        "coin": "xyz:SILVER",
+        "interval": "30m",
+        "lookbackMs": 9000000000,
+        "coverageStartMs": 1783251949077,
+        "gapStateKnown": true,
+        "unverifiedGapFromMs": 1792825200000,
+        "verifiedThroughMs": 1792825412665,
+        "verifiedFromMs": 1792819800000,
+        "fetchedAtMs": 1792825420276,
+        "revision": 229815,
+        "lastNeededMs": 1792856741057,
+        "rows": 5328,
+        "first": 1783252800000,
+        "last": 1792855800000
+      },
+      {
+        "coin": "xyz:SILVER",
+        "interval": "1h",
+        "lookbackMs": 18000000000,
+        "coverageStartMs": 1774251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856632402,
+        "verifiedFromMs": 1792850400000,
+        "fetchedAtMs": 1792856703226,
+        "revision": 4434,
+        "lastNeededMs": 1792856741057,
+        "rows": 5168,
+        "first": 1774252800000,
+        "last": 1792854000000
+      },
+      {
+        "coin": "SUI",
+        "interval": "1h",
+        "lookbackMs": 18000000000,
+        "coverageStartMs": 1774251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856512325,
+        "verifiedFromMs": 1792850400000,
+        "fetchedAtMs": 1792856617707,
+        "revision": 1394,
+        "lastNeededMs": 1792856741061,
+        "rows": 5168,
+        "first": 1774252800000,
+        "last": 1792854000000
+      },
+      {
+        "coin": "ETH",
+        "interval": "4h",
+        "lookbackMs": 72000000000,
+        "coverageStartMs": 1720251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856727204,
+        "verifiedFromMs": 1792828800000,
+        "fetchedAtMs": 1792856728697,
+        "revision": 651116,
+        "lastNeededMs": 1792856741055,
+        "rows": 5042,
+        "first": 1720252800000,
+        "last": 1792843200000
+      },
+      {
+        "coin": "xyz:SP500",
+        "interval": "1h",
+        "lookbackMs": 18000000000,
+        "coverageStartMs": 1774251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856572409,
+        "verifiedFromMs": 1792850400000,
+        "fetchedAtMs": 1792856655213,
+        "revision": 1400,
+        "lastNeededMs": 1792856741056,
+        "rows": 5168,
+        "first": 1774252800000,
+        "last": 1792854000000
+      },
+      {
+        "coin": "BTC",
+        "interval": "30m",
+        "lookbackMs": 9000000000,
+        "coverageStartMs": 1783251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856625194,
+        "verifiedFromMs": 1792854000000,
+        "fetchedAtMs": 1792856626703,
+        "revision": 1025679,
+        "lastNeededMs": 1792856751208,
+        "rows": 5336,
+        "first": 1783252800000,
+        "last": 1792855800000
+      },
+      {
+        "coin": "SUI",
+        "interval": "30m",
+        "lookbackMs": 9000000000,
+        "coverageStartMs": 1783251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1791517213724,
+        "verifiedFromMs": 1791208800000,
+        "fetchedAtMs": 1791517216131,
+        "revision": 50,
+        "lastNeededMs": 1792856741064,
+        "rows": 4592,
+        "first": 1783252800000,
+        "last": 1791516600000
+      },
+      {
+        "coin": "ETH",
+        "interval": "15m",
+        "lookbackMs": 4500000000,
+        "coverageStartMs": 1787751949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792818737199,
+        "verifiedFromMs": 1792796400000,
+        "fetchedAtMs": 1792818737661,
+        "revision": 17,
+        "lastNeededMs": 1792856741055,
+        "rows": 5629,
+        "first": 1787752800000,
+        "last": 1792818000000
+      },
+      {
+        "coin": "GRAM",
+        "interval": "5m",
+        "lookbackMs": 1500000000,
+        "coverageStartMs": 1791056700000,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856583198,
+        "verifiedFromMs": 1792856100000,
+        "fetchedAtMs": 1792856584702,
+        "revision": 2359,
+        "lastNeededMs": 1792856741063,
+        "rows": 6000,
+        "first": 1791056700000,
+        "last": 1792856400000
+      },
+      {
+        "coin": "ETH",
+        "interval": "1h",
+        "lookbackMs": 18000000000,
+        "coverageStartMs": 1774251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856512350,
+        "verifiedFromMs": 1792850400000,
+        "fetchedAtMs": 1792856631191,
+        "revision": 1483,
+        "lastNeededMs": 1792856752368,
+        "rows": 5168,
+        "first": 1774252800000,
+        "last": 1792854000000
+      },
+      {
+        "coin": "xyz:SILVER",
+        "interval": "5m",
+        "lookbackMs": 1500000000,
+        "coverageStartMs": 1791031500000,
+        "gapStateKnown": true,
+        "unverifiedGapFromMs": 1792822500000,
+        "verifiedThroughMs": 1792822132001,
+        "verifiedFromMs": 1792821600000,
+        "fetchedAtMs": 1792822136512,
+        "revision": 230151,
+        "lastNeededMs": 1792856741057,
+        "rows": 6000,
+        "first": 1791031500000,
+        "last": 1792856700000
+      },
+      {
+        "coin": "GRAM",
+        "interval": "30m",
+        "lookbackMs": 9000000000,
+        "coverageStartMs": 1783251949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856581703,
+        "verifiedFromMs": 1792854000000,
+        "fetchedAtMs": 1792856583198,
+        "revision": 2358,
+        "lastNeededMs": 1792856741063,
+        "rows": 5336,
+        "first": 1783252800000,
+        "last": 1792855800000
+      },
+      {
+        "coin": "SUI",
+        "interval": "5m",
+        "lookbackMs": 1500000000,
+        "coverageStartMs": 1790751949077,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1791517202273,
+        "verifiedFromMs": 1791209400000,
+        "fetchedAtMs": 1791517213723,
+        "revision": 49,
+        "lastNeededMs": 1792856741064,
+        "rows": 2551,
+        "first": 1790752200000,
+        "last": 1791517200000
+      },
+      {
+        "coin": "BTC",
+        "interval": "5m",
+        "lookbackMs": 1500000000,
+        "coverageStartMs": 1791057000000,
+        "gapStateKnown": true,
+        "verifiedThroughMs": 1792856742192,
+        "verifiedFromMs": 1792856326703,
+        "fetchedAtMs": 1792856743725,
+        "revision": 1025964,
+        "lastNeededMs": 1792856752698,
+        "rows": 6000,
+        "first": 1791057000000,
+        "last": 1792856700000
+      }
+    ]
+  },
+  "history": {
+    "startedAt": "2026-10-24T15:49:22.079Z",
+    "checks": [
+      {
+        "ok": true,
+        "label": "BTC current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "BTC",
+          "observedAt": "2026-10-24T15:49:22.151Z",
+          "closed": 33,
+          "fallback": 0,
+          "ms": 63,
+          "proof": "{\"verifiedThroughMs\":1792856875811,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792856882050,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":1027024,\"serverTimeMs\":1792856962142}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "ETH current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "ETH",
+          "observedAt": "2026-10-24T15:49:22.155Z",
+          "closed": 33,
+          "fallback": 0,
+          "ms": 4,
+          "proof": "{\"verifiedThroughMs\":1792856948515,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792856950968,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":651350,\"serverTimeMs\":1792856962153}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "HYPE current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "HYPE",
+          "observedAt": "2026-10-24T15:49:22.160Z",
+          "closed": 33,
+          "fallback": 0,
+          "ms": 4,
+          "proof": "{\"verifiedThroughMs\":1792856954769,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792856957325,\"coverageStartMs\":1718985599999,\"gapFromMs\":0,\"revision\":887522,\"serverTimeMs\":1792856962158}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "xyz:SP500 current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "xyz:SP500",
+          "observedAt": "2026-10-24T15:49:22.416Z",
+          "closed": 33,
+          "fallback": 0,
+          "ms": 131,
+          "proof": "{\"verifiedThroughMs\":1792856962285,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962413,\"coverageStartMs\":1734472307079,\"gapFromMs\":0,\"revision\":314602,\"serverTimeMs\":1792856962413}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "xyz:SILVER current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "xyz:SILVER",
+          "observedAt": "2026-10-24T15:51:57.762Z",
+          "closed": 33,
+          "fallback": 0,
+          "ms": 5,
+          "proof": "{\"verifiedThroughMs\":1792857082578,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792857082703,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230927,\"serverTimeMs\":1792857117759}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "BTC 15m completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "BTC",
+          "interval": "15m",
+          "compared": 94,
+          "differences": [],
+          "ms": 135,
+          "store": false,
+          "proof": "{\"verifiedThroughMs\":1792857117763,\"verifiedFromMs\":1792770300000,\"fetchedAtMs\":1792857117892,\"coverageStartMs\":1787751949077,\"gapFromMs\":0,\"revision\":51921,\"serverTimeMs\":1792857117893}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "BTC 1h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "BTC",
+          "interval": "1h",
+          "compared": 22,
+          "differences": [],
+          "ms": 6,
+          "store": true,
+          "proof": "{\"verifiedThroughMs\":1792857031831,\"verifiedFromMs\":1792850400000,\"fetchedAtMs\":1792857033349,\"coverageStartMs\":1774251949077,\"gapFromMs\":0,\"revision\":198080,\"serverTimeMs\":1792857118201}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "BTC 4h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "BTC",
+          "interval": "4h",
+          "compared": 4,
+          "differences": [],
+          "ms": 6,
+          "store": true,
+          "proof": "{\"verifiedThroughMs\":1792857030333,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792857031831,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":1027228,\"serverTimeMs\":1792857118410}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "ETH 15m completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "ETH",
+          "interval": "15m",
+          "compared": 94,
+          "differences": [],
+          "ms": 131,
+          "store": false,
+          "proof": "{\"verifiedThroughMs\":1792857118542,\"verifiedFromMs\":1792770300000,\"fetchedAtMs\":1792857118668,\"coverageStartMs\":1787751949077,\"gapFromMs\":0,\"revision\":18,\"serverTimeMs\":1792857118668}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "ETH 1h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "ETH",
+          "interval": "1h",
+          "compared": 22,
+          "differences": [],
+          "ms": 128,
+          "store": false,
+          "proof": "{\"verifiedThroughMs\":1792857118829,\"verifiedFromMs\":1792767600000,\"fetchedAtMs\":1792857118954,\"coverageStartMs\":1774251949077,\"gapFromMs\":0,\"revision\":1486,\"serverTimeMs\":1792857118954}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "ETH 4h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "ETH",
+          "interval": "4h",
+          "compared": 4,
+          "differences": [],
+          "ms": 4,
+          "store": true,
+          "proof": "{\"verifiedThroughMs\":1792857084354,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792857085854,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":651496,\"serverTimeMs\":1792857119093}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "HYPE 15m completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "HYPE",
+          "interval": "15m",
+          "compared": 94,
+          "differences": [],
+          "ms": 131,
+          "store": false,
+          "proof": "{\"verifiedThroughMs\":1792857119220,\"verifiedFromMs\":1792770300000,\"fetchedAtMs\":1792857119348,\"coverageStartMs\":1787751949077,\"gapFromMs\":0,\"revision\":1597,\"serverTimeMs\":1792857119348}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "HYPE 1h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "HYPE",
+          "interval": "1h",
+          "compared": 22,
+          "differences": [],
+          "ms": 131,
+          "store": false,
+          "proof": "{\"verifiedThroughMs\":1792857119482,\"verifiedFromMs\":1792767600000,\"fetchedAtMs\":1792857119611,\"coverageStartMs\":1774251949077,\"gapFromMs\":0,\"revision\":4673,\"serverTimeMs\":1792857119611}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "HYPE 4h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "HYPE",
+          "interval": "4h",
+          "compared": 4,
+          "differences": [],
+          "ms": 8,
+          "store": true,
+          "proof": "{\"verifiedThroughMs\":1792857088831,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792857090352,\"coverageStartMs\":1718985599999,\"gapFromMs\":0,\"revision\":887685,\"serverTimeMs\":1792857119760}"
+        }
+      }
+    ],
+    "parity": [
+      {
+        "coin": "BTC",
+        "interval": "15m",
+        "compared": 94,
+        "differences": [],
+        "ms": 135,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1792857117763,\"verifiedFromMs\":1792770300000,\"fetchedAtMs\":1792857117892,\"coverageStartMs\":1787751949077,\"gapFromMs\":0,\"revision\":51921,\"serverTimeMs\":1792857117893}"
+      },
+      {
+        "coin": "BTC",
+        "interval": "1h",
+        "compared": 22,
+        "differences": [],
+        "ms": 6,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1792857031831,\"verifiedFromMs\":1792850400000,\"fetchedAtMs\":1792857033349,\"coverageStartMs\":1774251949077,\"gapFromMs\":0,\"revision\":198080,\"serverTimeMs\":1792857118201}"
+      },
+      {
+        "coin": "BTC",
+        "interval": "4h",
+        "compared": 4,
+        "differences": [],
+        "ms": 6,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1792857030333,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792857031831,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":1027228,\"serverTimeMs\":1792857118410}"
+      },
+      {
+        "coin": "ETH",
+        "interval": "15m",
+        "compared": 94,
+        "differences": [],
+        "ms": 131,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1792857118542,\"verifiedFromMs\":1792770300000,\"fetchedAtMs\":1792857118668,\"coverageStartMs\":1787751949077,\"gapFromMs\":0,\"revision\":18,\"serverTimeMs\":1792857118668}"
+      },
+      {
+        "coin": "ETH",
+        "interval": "1h",
+        "compared": 22,
+        "differences": [],
+        "ms": 128,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1792857118829,\"verifiedFromMs\":1792767600000,\"fetchedAtMs\":1792857118954,\"coverageStartMs\":1774251949077,\"gapFromMs\":0,\"revision\":1486,\"serverTimeMs\":1792857118954}"
+      },
+      {
+        "coin": "ETH",
+        "interval": "4h",
+        "compared": 4,
+        "differences": [],
+        "ms": 4,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1792857084354,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792857085854,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":651496,\"serverTimeMs\":1792857119093}"
+      },
+      {
+        "coin": "HYPE",
+        "interval": "15m",
+        "compared": 94,
+        "differences": [],
+        "ms": 131,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1792857119220,\"verifiedFromMs\":1792770300000,\"fetchedAtMs\":1792857119348,\"coverageStartMs\":1787751949077,\"gapFromMs\":0,\"revision\":1597,\"serverTimeMs\":1792857119348}"
+      },
+      {
+        "coin": "HYPE",
+        "interval": "1h",
+        "compared": 22,
+        "differences": [],
+        "ms": 131,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1792857119482,\"verifiedFromMs\":1792767600000,\"fetchedAtMs\":1792857119611,\"coverageStartMs\":1774251949077,\"gapFromMs\":0,\"revision\":4673,\"serverTimeMs\":1792857119611}"
+      },
+      {
+        "coin": "HYPE",
+        "interval": "4h",
+        "compared": 4,
+        "differences": [],
+        "ms": 8,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1792857088831,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792857090352,\"coverageStartMs\":1718985599999,\"gapFromMs\":0,\"revision\":887685,\"serverTimeMs\":1792857119760}"
+      }
+    ],
+    "cvd": [
+      {
+        "coin": "BTC",
+        "observedAt": "2026-10-24T15:49:22.151Z",
+        "closed": 33,
+        "fallback": 0,
+        "ms": 63,
+        "proof": "{\"verifiedThroughMs\":1792856875811,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792856882050,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":1027024,\"serverTimeMs\":1792856962142}"
+      },
+      {
+        "coin": "ETH",
+        "observedAt": "2026-10-24T15:49:22.155Z",
+        "closed": 33,
+        "fallback": 0,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856948515,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792856950968,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":651350,\"serverTimeMs\":1792856962153}"
+      },
+      {
+        "coin": "HYPE",
+        "observedAt": "2026-10-24T15:49:22.160Z",
+        "closed": 33,
+        "fallback": 0,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856954769,\"verifiedFromMs\":1792828800000,\"fetchedAtMs\":1792856957325,\"coverageStartMs\":1718985599999,\"gapFromMs\":0,\"revision\":887522,\"serverTimeMs\":1792856962158}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:49:22.285Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 125,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230920,\"serverTimeMs\":1792856962282}"
+      },
+      {
+        "coin": "xyz:SP500",
+        "observedAt": "2026-10-24T15:49:22.416Z",
+        "closed": 33,
+        "fallback": 0,
+        "ms": 131,
+        "proof": "{\"verifiedThroughMs\":1792856962285,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962413,\"coverageStartMs\":1734472307079,\"gapFromMs\":0,\"revision\":314602,\"serverTimeMs\":1792856962413}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:49:27.426Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 6,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230920,\"serverTimeMs\":1792856967423}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:49:32.435Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 6,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230920,\"serverTimeMs\":1792856972433}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:49:37.442Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 5,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230920,\"serverTimeMs\":1792856977439}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:49:42.450Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 6,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230920,\"serverTimeMs\":1792856982446}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:49:47.458Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 6,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230921,\"serverTimeMs\":1792856987454}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:49:52.464Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 2,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230921,\"serverTimeMs\":1792856992463}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:49:57.469Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230921,\"serverTimeMs\":1792856997468}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:02.475Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230922,\"serverTimeMs\":1792857002473}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:07.481Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230922,\"serverTimeMs\":1792857007479}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:12.486Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 3,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230922,\"serverTimeMs\":1792857012485}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:17.494Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 6,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230922,\"serverTimeMs\":1792857017492}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:22.502Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 5,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230922,\"serverTimeMs\":1792857022499}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:27.508Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230922,\"serverTimeMs\":1792857027505}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:32.517Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230922,\"serverTimeMs\":1792857032515}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:37.523Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 3,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230922,\"serverTimeMs\":1792857037522}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:42.529Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230922,\"serverTimeMs\":1792857042527}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:47.535Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230923,\"serverTimeMs\":1792857047532}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:52.540Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 3,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230923,\"serverTimeMs\":1792857052539}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:50:57.547Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 5,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230924,\"serverTimeMs\":1792857057545}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:02.552Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230924,\"serverTimeMs\":1792857062550}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:07.564Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 10,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230924,\"serverTimeMs\":1792857067557}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:12.570Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230924,\"serverTimeMs\":1792857072568}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:17.576Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792856962160,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792856962282,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230924,\"serverTimeMs\":1792857077575}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:22.705Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 127,
+        "proof": "{\"verifiedThroughMs\":1792857082578,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792857082703,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230925,\"serverTimeMs\":1792857082703}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:27.715Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 7,
+        "proof": "{\"verifiedThroughMs\":1792857082578,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792857082703,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230926,\"serverTimeMs\":1792857087711}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:32.722Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 6,
+        "proof": "{\"verifiedThroughMs\":1792857082578,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792857082703,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230926,\"serverTimeMs\":1792857092719}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:37.729Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 4,
+        "proof": "{\"verifiedThroughMs\":1792857082578,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792857082703,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230926,\"serverTimeMs\":1792857097727}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:42.737Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 7,
+        "proof": "{\"verifiedThroughMs\":1792857082578,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792857082703,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230926,\"serverTimeMs\":1792857102734}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:47.745Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 5,
+        "proof": "{\"verifiedThroughMs\":1792857082578,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792857082703,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230926,\"serverTimeMs\":1792857107743}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:52.754Z",
+        "closed": 33,
+        "fallback": 33,
+        "ms": 6,
+        "proof": "{\"verifiedThroughMs\":1792857082578,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792857082703,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230927,\"serverTimeMs\":1792857112751}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T15:51:57.762Z",
+        "closed": 33,
+        "fallback": 0,
+        "ms": 5,
+        "proof": "{\"verifiedThroughMs\":1792857082578,\"verifiedFromMs\":1792368000000,\"fetchedAtMs\":1792857082703,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":230927,\"serverTimeMs\":1792857117759}"
+      }
+    ],
+    "finishedAt": "2026-10-24T15:51:59.892Z",
+    "ok": true
+  },
+  "browser": {
+    "startedAt": "2026-10-24T15:52:59.861Z",
+    "captures": [
+      {
+        "label": "initial",
+        "at": "2026-10-24T15:53:02.849Z",
+        "selection": {
+          "coin": "BTC",
+          "timeframe": "4h",
+          "chartSession": {
+            "status": "ready",
+            "coin": "BTC",
+            "timeframe": "4h"
+          }
+        },
+        "rows": 1140,
+        "first": 1776441600000,
+        "last": 1792843200000,
+        "proof": {
+          "hasEvidence": true,
+          "verifiedFromMs": 1776441181660,
+          "verifiedThroughMs": 1792857181660,
+          "coverageStartMs": 1720251949077,
+          "gapFromMs": 0,
+          "fetchedAtMs": 1792857182085,
+          "revision": 1027325,
+          "serverTimeMs": 1792857182085,
+          "truncatedBeforeMs": 0,
+          "maxAgeMs": 900000,
+          "liveMaxAgeMs": 120000,
+          "receivedAt": 1792857182095,
+          "status": "verified"
+        },
+        "chartCreateCount": 1,
+        "rejectedUpdateCount": 0,
+        "updateCount": 22,
+        "setDataCount": 3,
+        "invalid": 0,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "visible": {
+          "from": 1776441600,
+          "to": 1792843200
+        },
+        "cvd": {
+          "attached": true,
+          "rowCount": 1139,
+          "lastTime": 1792828800,
+          "lastValue": -4587.179960000002,
+          "lastIsAnchor": false,
+          "resetCount": 28,
+          "lastResetTime": 1792368000,
+          "baselineVisible": true,
+          "anchorTimeframe": "1W-MON00",
+          "anchorStartTime": 0
+        }
+      },
+      {
+        "label": "GRAM:1h",
+        "at": "2026-10-24T15:53:11.260Z",
+        "selection": {
+          "coin": "GRAM",
+          "timeframe": "1h",
+          "chartSession": {
+            "status": "ready",
+            "coin": "GRAM",
+            "timeframe": "1h"
+          }
+        },
+        "rows": 2743,
+        "first": 1782982800000,
+        "last": 1792854000000,
+        "proof": {
+          "hasEvidence": true,
+          "verifiedFromMs": 1792792382993,
+          "verifiedThroughMs": 1792857182993,
+          "coverageStartMs": 1769172993259,
+          "gapFromMs": 0,
+          "fetchedAtMs": 1792857184133,
+          "revision": 1222,
+          "serverTimeMs": 1792857190157,
+          "truncatedBeforeMs": 0,
+          "maxAgeMs": 900000,
+          "liveMaxAgeMs": 120000,
+          "receivedAt": 1792857190178,
+          "status": "verified"
+        },
+        "chartCreateCount": 1,
+        "rejectedUpdateCount": 0,
+        "updateCount": 29,
+        "setDataCount": 5,
+        "invalid": 0,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "visible": {
+          "from": 1782982800,
+          "to": 1792854000
+        },
+        "cvd": {
+          "attached": true,
+          "rowCount": 2742,
+          "lastTime": 1792850400,
+          "lastValue": -5289899,
+          "lastIsAnchor": false,
+          "resetCount": 17,
+          "lastResetTime": 1792368000,
+          "baselineVisible": true,
+          "anchorTimeframe": "1W-MON00",
+          "anchorStartTime": 0
+        },
+        "readyMs": 7397
+      },
+      {
+        "label": "BTC:15m",
+        "at": "2026-10-24T15:53:12.480Z",
+        "selection": {
+          "coin": "BTC",
+          "timeframe": "15m",
+          "chartSession": {
+            "status": "ready",
+            "coin": "BTC",
+            "timeframe": "15m"
+          }
+        },
+        "rows": 5000,
+        "first": 1788357600000,
+        "last": 1792856700000,
+        "proof": {
+          "hasEvidence": true,
+          "verifiedFromMs": 1792770300000,
+          "verifiedThroughMs": 1792857117763,
+          "coverageStartMs": 1787751949077,
+          "gapFromMs": 0,
+          "fetchedAtMs": 1792857117892,
+          "revision": 51921,
+          "serverTimeMs": 1792857191268,
+          "truncatedBeforeMs": 0,
+          "maxAgeMs": 900000,
+          "liveMaxAgeMs": 120000,
+          "receivedAt": 1792857191296,
+          "status": "verified"
+        },
+        "chartCreateCount": 1,
+        "rejectedUpdateCount": 0,
+        "updateCount": 45,
+        "setDataCount": 7,
+        "invalid": 0,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "visible": {
+          "from": 1788357600,
+          "to": 1792856700
+        },
+        "cvd": {
+          "attached": true,
+          "rowCount": 4999,
+          "lastTime": 1792855800,
+          "lastValue": -7184.295929999999,
+          "lastIsAnchor": false,
+          "resetCount": 8,
+          "lastResetTime": 1792368000,
+          "baselineVisible": true,
+          "anchorTimeframe": "1W-MON00",
+          "anchorStartTime": 0
+        },
+        "readyMs": 214
+      },
+      {
+        "label": "xyz:SILVER:4h",
+        "at": "2026-10-24T15:53:15.952Z",
+        "selection": {
+          "coin": "xyz:SILVER",
+          "timeframe": "4h",
+          "chartSession": {
+            "status": "ready",
+            "coin": "xyz:SILVER",
+            "timeframe": "4h"
+          }
+        },
+        "rows": 1140,
+        "first": 1776441600000,
+        "last": 1792843200000,
+        "proof": {
+          "hasEvidence": true,
+          "verifiedFromMs": 1792368000000,
+          "verifiedThroughMs": 1792857082578,
+          "coverageStartMs": 1734472306912,
+          "gapFromMs": 0,
+          "fetchedAtMs": 1792857082703,
+          "revision": 230930,
+          "serverTimeMs": 1792857194742,
+          "truncatedBeforeMs": 0,
+          "maxAgeMs": 900000,
+          "liveMaxAgeMs": 120000,
+          "receivedAt": 1792857194758,
+          "status": "verified"
+        },
+        "chartCreateCount": 1,
+        "rejectedUpdateCount": 0,
+        "updateCount": 48,
+        "setDataCount": 9,
+        "invalid": 0,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "visible": {
+          "from": 1776441600,
+          "to": 1792843200
+        },
+        "cvd": {
+          "attached": true,
+          "rowCount": 1139,
+          "lastTime": 1792828800,
+          "lastValue": -975382.8800000002,
+          "lastIsAnchor": false,
+          "resetCount": 28,
+          "lastResetTime": 1792368000,
+          "baselineVisible": true,
+          "anchorTimeframe": "1W-MON00",
+          "anchorStartTime": 0
+        },
+        "readyMs": 2469
+      },
+      {
+        "label": "BTC:1h",
+        "at": "2026-10-24T15:53:17.170Z",
+        "selection": {
+          "coin": "BTC",
+          "timeframe": "1h",
+          "chartSession": {
+            "status": "ready",
+            "coin": "BTC",
+            "timeframe": "1h"
+          }
+        },
+        "rows": 4560,
+        "first": 1776441600000,
+        "last": 1792854000000,
+        "proof": {
+          "hasEvidence": true,
+          "verifiedFromMs": 1792850400000,
+          "verifiedThroughMs": 1792857171698,
+          "coverageStartMs": 1774251949077,
+          "gapFromMs": 0,
+          "fetchedAtMs": 1792857173202,
+          "revision": 198197,
+          "serverTimeMs": 1792857195961,
+          "truncatedBeforeMs": 0,
+          "maxAgeMs": 900000,
+          "liveMaxAgeMs": 120000,
+          "receivedAt": 1792857195989,
+          "status": "verified"
+        },
+        "chartCreateCount": 1,
+        "rejectedUpdateCount": 0,
+        "updateCount": 60,
+        "setDataCount": 11,
+        "invalid": 0,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "visible": {
+          "from": 1776441600,
+          "to": 1792854000
+        },
+        "cvd": {
+          "attached": true,
+          "rowCount": 4559,
+          "lastTime": 1792850400,
+          "lastValue": -5540.514829999998,
+          "lastIsAnchor": false,
+          "resetCount": 28,
+          "lastResetTime": 1792368000,
+          "baselineVisible": true,
+          "anchorTimeframe": "1W-MON00",
+          "anchorStartTime": 0
+        },
+        "readyMs": 211
+      },
+      {
+        "label": "live-after-10s",
+        "at": "2026-10-24T15:53:27.175Z",
+        "selection": {
+          "coin": "BTC",
+          "timeframe": "1h",
+          "chartSession": {
+            "status": "ready",
+            "coin": "BTC",
+            "timeframe": "1h"
+          }
+        },
+        "rows": 4560,
+        "first": 1776441600000,
+        "last": 1792854000000,
+        "proof": {
+          "hasEvidence": true,
+          "verifiedFromMs": 1792850400000,
+          "verifiedThroughMs": 1792857171698,
+          "coverageStartMs": 1774251949077,
+          "gapFromMs": 0,
+          "fetchedAtMs": 1792857173202,
+          "revision": 198197,
+          "serverTimeMs": 1792857195961,
+          "truncatedBeforeMs": 0,
+          "maxAgeMs": 900000,
+          "liveMaxAgeMs": 120000,
+          "receivedAt": 1792857195989,
+          "status": "verified"
+        },
+        "chartCreateCount": 1,
+        "rejectedUpdateCount": 0,
+        "updateCount": 177,
+        "setDataCount": 11,
+        "invalid": 0,
+        "duplicates": 0,
+        "outOfOrder": 0,
+        "visible": {
+          "from": 1776441600,
+          "to": 1792854000
+        },
+        "cvd": {
+          "attached": true,
+          "rowCount": 4559,
+          "lastTime": 1792850400,
+          "lastValue": -5540.514829999998,
+          "lastIsAnchor": false,
+          "resetCount": 28,
+          "lastResetTime": 1792368000,
+          "baselineVisible": true,
+          "anchorTimeframe": "1W-MON00",
+          "anchorStartTime": 0
+        }
+      }
+    ],
+    "errors": [],
+    "httpErrors": [],
+    "assets": [
+      "http://127.0.0.1:5001/dist/main-AMWOWWKU.js"
+    ],
+    "scanner": {
+      "hydration": {
+        "ready": 21,
+        "total": 32,
+        "pending": 11
+      },
+      "pending": [
+        {
+          "coin": "DOGE",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "ENA",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "LIT",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "PUMP",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "SOL",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "UNI",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "VVV",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "WLD",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "XRP",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "ZRO",
+          "reason": "missing verification"
+        },
+        {
+          "coin": "xyz:BRENTOIL",
+          "reason": "missing verification"
+        }
+      ]
+    },
+    "ok": true,
+    "finishedAt": "2026-10-24T15:53:27.176Z"
+  },
+  "metricObservations": {
+    "pez_market_upstream_reconnect_total{phase=\"read\"}": {
+      "before": 32.0,
+      "after": 32.0,
+      "delta": 0.0
+    },
+    "pez_market_upstream_reconnect_total{phase=\"dial\"}": {
+      "before": 1.0,
+      "after": 1.0,
+      "delta": 0.0
+    },
+    "pez_liquidation_upstream_reconnect_total{source=\"bybit\"}": {
+      "before": 24.0,
+      "after": 24.0,
+      "delta": 0.0
+    },
+    "process_resident_memory_bytes": {
+      "before": 1333231616.0,
+      "after": 1322483712.0,
+      "delta": -10747904.0
+    },
+    "pez_candle_budget_wait_seconds_count": {
+      "before": 2242.0,
+      "after": 2497.0,
+      "delta": 255.0
+    },
+    "pez_candle_budget_wait_seconds_sum": {
+      "before": 168693.87332663767,
+      "after": 177546.75686305563,
+      "delta": 8852.883536417969
+    }
+  },
+  "httpErrorCounters": {},
+  "macSleepEvidence": [
+    "2026-10-24 02:54:16 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 02:54:18 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 1012 secs ",
+    "2026-10-24 03:11:10 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 03:11:12 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 490 secs  ",
+    "2026-10-24 03:19:22 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/Maintenance Using BATT (Charge:100%) 150 secs  ",
+    "2026-10-24 03:21:52 -0700 Sleep               \tEntering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 934 secs  ",
+    "2026-10-24 03:37:26 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 03:37:28 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 911 secs  ",
+    "2026-10-24 03:52:39 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 03:52:41 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 944 secs  ",
+    "2026-10-24 04:08:25 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 04:08:27 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 715 secs  ",
+    "2026-10-24 04:20:22 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/Maintenance Using BATT (Charge:100%) 6 secs    ",
+    "2026-10-24 04:20:28 -0700 Sleep               \tEntering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 1031 secs ",
+    "2026-10-24 04:37:39 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 150 secs  ",
+    "2026-10-24 04:40:09 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 944 secs  ",
+    "2026-10-24 04:55:53 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 04:55:55 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 982 secs  ",
+    "2026-10-24 05:12:17 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 05:12:19 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 543 secs  ",
+    "2026-10-24 05:21:22 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/Maintenance Using BATT (Charge:100%) 5 secs    ",
+    "2026-10-24 05:21:27 -0700 Sleep               \tEntering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 1019 secs ",
+    "2026-10-24 05:38:26 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 05:38:28 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 965 secs  ",
+    "2026-10-24 05:54:33 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/Maintenance Using BATT (Charge:100%) 30 secs   ",
+    "2026-10-24 05:55:03 -0700 Sleep               \tEntering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 940 secs  ",
+    "2026-10-24 06:10:43 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 06:10:45 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 698 secs  ",
+    "2026-10-24 06:22:23 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/Maintenance Using BATT (Charge:100%) 5 secs    ",
+    "2026-10-24 06:22:28 -0700 Sleep               \tEntering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 1026 secs ",
+    "2026-10-24 06:39:34 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 06:39:36 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 999 secs  ",
+    "2026-10-24 06:56:15 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 30 secs   ",
+    "2026-10-24 06:56:45 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 1068 secs ",
+    "2026-10-24 07:14:33 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 07:14:35 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 528 secs  ",
+    "2026-10-24 07:23:23 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/Maintenance Using BATT (Charge:100%) 6 secs    ",
+    "2026-10-24 07:23:29 -0700 Sleep               \tEntering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 1065 secs ",
+    "2026-10-24 07:41:14 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi.0x02 rtc/SleepService Using BATT (Charge:100%) 2 secs    ",
+    "2026-10-24 07:41:16 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 726 secs  ",
+    "2026-10-24 07:53:22 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:100%) 7 secs    ",
+    "2026-10-24 07:53:29 -0700 Sleep               \tEntering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:100%) 72 secs   ",
+    "2026-10-24 07:54:41 -0700 Wake                \tWake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) lid SMC.OutboxNotEmpty/HID Activity Using BATT (Charge:100%)           ",
+    "2026-10-24 08:16:49 -0700 Sleep               \tEntering Sleep state due to 'Clamshell Sleep':TCPKeepAlive=active Using Batt (Charge:98%) 423 secs  ",
+    "2026-10-24 08:23:52 -0700 Wake                \tWake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) USB-C_plug SMC.OutboxNotEmpty/Notification Using AC (Charge:98%)           "
+  ],
+  "limits": [
+    "Baseline checkpoint was captured before active reads; subsequent reads can initiate normal repairs",
+    "SILVER CVD recovery took approximately 155 seconds after the first read",
+    "Fresh-browser scanner snapshot was 21/32 verified; no full scanner soak performed",
+    "Spot-check latencies include series warmed by earlier API reads",
+    "No source changes, server restart, trading actions, or operator-browser control"
+  ]
+}

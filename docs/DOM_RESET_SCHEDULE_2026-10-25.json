@@ -1,0 +1,84 @@
+{
+  "feature": "Universal UTC DOM profile and whale marker reset schedule",
+  "default": "weekly, Monday 00:00 UTC",
+  "modes": [
+    "weekly",
+    "daily",
+    "manual"
+  ],
+  "activation": "Built; start the normal Mac launcher and refresh. No stop/restart command was sent to operator PID 82827; it had exited by the final check and port 5001 was closed. Exit cause not established.",
+  "frontend": {
+    "testsPassed": 1951,
+    "testFiles": 199
+  },
+  "backend": {
+    "raceResults": 1089,
+    "topLevelTests": 789,
+    "packages": 22,
+    "goVet": "passed"
+  },
+  "live": {
+    "status": "passed",
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "book",
+        "status": "passed"
+      },
+      {
+        "name": "profile-checkpoint",
+        "status": "passed"
+      },
+      {
+        "name": "profile-restart",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "bookChecks": 57,
+    "profileChecks": {
+      "profile-checkpoint": 13,
+      "profile-restart": 10
+    }
+  },
+  "sourceFingerprints": {
+    "internal/infrastructure/domprofile/reset_policy.go": "a216be8d96a3e2d6041030920479ae7ac6c8144db008b82026bdd321dccb6227",
+    "internal/infrastructure/domprofile/store.go": "5bb5803310254be2750f36c11d151189586ce6b337523f0250b33be0a04b705c",
+    "internal/infrastructure/domprofile/persist.go": "280734ce5800e302e6c1ab19479d9f5ed61a860854e5e4b62b38b1df8526c7a1",
+    "internal/handlers/websocket/dom_profile.go": "d1b508d868ec4b50c0f57fb129a47ba60bed2a99da2e734413aafa85cf737692",
+    "cmd/server/main.go": "6728ed1410b2ecae13569304d83ec64f67aac151e2538e8eb4f4e5355039d794",
+    "internal/middleware/api-route-policy.json": "11a43b20c25055cb57561f8fe9e8cc3a83e9702b9ae0253380736f73cdfe1025",
+    "web/index.html": "256c6c326ab224ada90a786379abd02900fefea736141b82d0e45a4b59142e89",
+    "web/styles.css": "79655a41db681b31b9c0ca0449359358c67781be6b52757c38d05820147bd782",
+    "web/src/state/dom-profile.js": "c62ef3ab6981d871c6f8a41b83fbf39c283a3bd3e064d4a2bfc77c03f5665a54",
+    "web/src/state/dom-ladder-state.js": "229932dffd3d23f19b067a228dcff128455dd3d65642f71a8c2381627d582b34",
+    "web/src/state/whale-response.js": "3e9321675d52d638d1653b13bf4f4b0e4b622c0a101143e2d1f042604fe7f6bb",
+    "web/src/services/dom-profile-service.js": "665602e83a9803613b53a56d0e010b73d2b922823362d44355a7226c5e5455ba",
+    "web/src/render/dom-ladder.js": "e03142e8744f2fa1d5e2ae44542c47044cca93cc90a752f9cdd19d0a72b652d1",
+    "scripts/chart_live_smoke.mjs": "8ed27a7f4da8b34a161ed99998510fa79975fedd337b875a9bc60a21c0cc375a",
+    "scripts/dom_profile_live_smoke.mjs": "dbfb5b5f63668ddd354869a17031c24e6f1f301b13a834c4463fd40c10373e6f"
+  },
+  "serverSHA256": "4a15dbdc219633c5f4bea48ac19b4ee10df5943ef15e24e8b60b6c3645e6466b",
+  "frontendEntry": "/dist/main-WIP2HGIS.js",
+  "rawEvidence": "/tmp/pez-dom-reset-20261025",
+  "limitations": [
+    "Calendar rollover is simulated in store tests; live browser tests use ordinary current-time data.",
+    "No operator profile reset or trading mutation; no funded execution test."
+  ],
+  "compressionVariantsVerified": 84,
+  "signatureVerified": true
+}

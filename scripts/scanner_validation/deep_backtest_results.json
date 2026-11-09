@@ -1,0 +1,471 @@
+[
+  {
+    "name": "Variant 0: Current Live Baseline",
+    "flips": 2707,
+    "rapid_flips": 683,
+    "horizons": {
+      "24h": {
+        "n": 15238,
+        "win_rate": 48.75,
+        "mean_ret": 0.06,
+        "profit_factor": 1.035,
+        "avg_mfe": 3.75,
+        "avg_mae": -3.59,
+        "asymmetry": 1.04,
+        "stop_out_rate": 24.29
+      },
+      "48h": {
+        "n": 15238,
+        "win_rate": 49.23,
+        "mean_ret": 0.224,
+        "profit_factor": 1.096,
+        "avg_mfe": 5.39,
+        "avg_mae": -5.04,
+        "asymmetry": 1.07,
+        "stop_out_rate": 37.45
+      },
+      "72h": {
+        "n": 15238,
+        "win_rate": 48.98,
+        "mean_ret": 0.209,
+        "profit_factor": 1.071,
+        "avg_mfe": 6.66,
+        "avg_mae": -6.23,
+        "asymmetry": 1.07,
+        "stop_out_rate": 45.82
+      },
+      "7d": {
+        "n": 15238,
+        "win_rate": 46.92,
+        "mean_ret": -0.326,
+        "profit_factor": 0.932,
+        "avg_mfe": 10.03,
+        "avg_mae": -9.91,
+        "asymmetry": 1.01,
+        "stop_out_rate": 63.68
+      },
+      "14d": {
+        "n": 15238,
+        "win_rate": 47.43,
+        "mean_ret": -0.021,
+        "profit_factor": 0.997,
+        "avg_mfe": 14.46,
+        "avg_mae": -13.87,
+        "asymmetry": 1.04,
+        "stop_out_rate": 72.78
+      },
+      "30d": {
+        "n": 15238,
+        "win_rate": 46.61,
+        "mean_ret": 0.25,
+        "profit_factor": 1.025,
+        "avg_mfe": 21.57,
+        "avg_mae": -20.51,
+        "asymmetry": 1.05,
+        "stop_out_rate": 81.05
+      }
+    }
+  },
+  {
+    "name": "Variant 1: 30D/90D Support Gating Fix",
+    "flips": 2771,
+    "rapid_flips": 728,
+    "horizons": {
+      "24h": {
+        "n": 15561,
+        "win_rate": 48.83,
+        "mean_ret": 0.058,
+        "profit_factor": 1.034,
+        "avg_mfe": 3.73,
+        "avg_mae": -3.57,
+        "asymmetry": 1.04,
+        "stop_out_rate": 23.8
+      },
+      "48h": {
+        "n": 15561,
+        "win_rate": 49.23,
+        "mean_ret": 0.211,
+        "profit_factor": 1.091,
+        "avg_mfe": 5.35,
+        "avg_mae": -5.02,
+        "asymmetry": 1.06,
+        "stop_out_rate": 36.68
+      },
+      "72h": {
+        "n": 15561,
+        "win_rate": 48.98,
+        "mean_ret": 0.192,
+        "profit_factor": 1.065,
+        "avg_mfe": 6.61,
+        "avg_mae": -6.21,
+        "asymmetry": 1.06,
+        "stop_out_rate": 44.89
+      },
+      "7d": {
+        "n": 15561,
+        "win_rate": 46.86,
+        "mean_ret": -0.344,
+        "profit_factor": 0.928,
+        "avg_mfe": 9.98,
+        "avg_mae": -9.89,
+        "asymmetry": 1.01,
+        "stop_out_rate": 62.39
+      },
+      "14d": {
+        "n": 15561,
+        "win_rate": 47.4,
+        "mean_ret": -0.016,
+        "profit_factor": 0.998,
+        "avg_mfe": 14.4,
+        "avg_mae": -13.83,
+        "asymmetry": 1.04,
+        "stop_out_rate": 71.31
+      },
+      "30d": {
+        "n": 15561,
+        "win_rate": 46.7,
+        "mean_ret": 0.296,
+        "profit_factor": 1.03,
+        "avg_mfe": 21.53,
+        "avg_mae": -20.46,
+        "asymmetry": 1.05,
+        "stop_out_rate": 79.41
+      }
+    }
+  },
+  {
+    "name": "Variant 2: Gating Fix + 'Touch vs Bounce' Confirmation",
+    "flips": 2921,
+    "rapid_flips": 801,
+    "horizons": {
+      "24h": {
+        "n": 16664,
+        "win_rate": 48.65,
+        "mean_ret": 0.049,
+        "profit_factor": 1.029,
+        "avg_mfe": 3.66,
+        "avg_mae": -3.51,
+        "asymmetry": 1.04,
+        "stop_out_rate": 25.79
+      },
+      "48h": {
+        "n": 16664,
+        "win_rate": 49.05,
+        "mean_ret": 0.195,
+        "profit_factor": 1.084,
+        "avg_mfe": 5.26,
+        "avg_mae": -4.95,
+        "asymmetry": 1.06,
+        "stop_out_rate": 38.88
+      },
+      "72h": {
+        "n": 16664,
+        "win_rate": 48.7,
+        "mean_ret": 0.187,
+        "profit_factor": 1.064,
+        "avg_mfe": 6.52,
+        "avg_mae": -6.13,
+        "asymmetry": 1.06,
+        "stop_out_rate": 46.81
+      },
+      "7d": {
+        "n": 16664,
+        "win_rate": 46.75,
+        "mean_ret": -0.292,
+        "profit_factor": 0.938,
+        "avg_mfe": 9.91,
+        "avg_mae": -9.78,
+        "asymmetry": 1.01,
+        "stop_out_rate": 64.08
+      },
+      "14d": {
+        "n": 16664,
+        "win_rate": 47.47,
+        "mean_ret": 0.041,
+        "profit_factor": 1.006,
+        "avg_mfe": 14.32,
+        "avg_mae": -13.71,
+        "asymmetry": 1.04,
+        "stop_out_rate": 72.75
+      },
+      "30d": {
+        "n": 16664,
+        "win_rate": 46.83,
+        "mean_ret": 0.377,
+        "profit_factor": 1.038,
+        "avg_mfe": 21.46,
+        "avg_mae": -20.33,
+        "asymmetry": 1.06,
+        "stop_out_rate": 80.57
+      }
+    }
+  },
+  {
+    "name": "Variant 3: Variant 2 + Structural Swing Stops Sizing",
+    "flips": 2921,
+    "rapid_flips": 801,
+    "horizons": {
+      "24h": {
+        "n": 16664,
+        "win_rate": 48.65,
+        "mean_ret": 0.049,
+        "profit_factor": 1.029,
+        "avg_mfe": 3.66,
+        "avg_mae": -3.51,
+        "asymmetry": 1.04,
+        "stop_out_rate": 24.68
+      },
+      "48h": {
+        "n": 16664,
+        "win_rate": 49.05,
+        "mean_ret": 0.195,
+        "profit_factor": 1.084,
+        "avg_mfe": 5.26,
+        "avg_mae": -4.95,
+        "asymmetry": 1.06,
+        "stop_out_rate": 37.72
+      },
+      "72h": {
+        "n": 16664,
+        "win_rate": 48.7,
+        "mean_ret": 0.187,
+        "profit_factor": 1.064,
+        "avg_mfe": 6.52,
+        "avg_mae": -6.13,
+        "asymmetry": 1.06,
+        "stop_out_rate": 45.54
+      },
+      "7d": {
+        "n": 16664,
+        "win_rate": 46.75,
+        "mean_ret": -0.292,
+        "profit_factor": 0.938,
+        "avg_mfe": 9.91,
+        "avg_mae": -9.78,
+        "asymmetry": 1.01,
+        "stop_out_rate": 61.1
+      },
+      "14d": {
+        "n": 16664,
+        "win_rate": 47.47,
+        "mean_ret": 0.041,
+        "profit_factor": 1.006,
+        "avg_mfe": 14.32,
+        "avg_mae": -13.71,
+        "asymmetry": 1.04,
+        "stop_out_rate": 69.68
+      },
+      "30d": {
+        "n": 16664,
+        "win_rate": 46.83,
+        "mean_ret": 0.377,
+        "profit_factor": 1.038,
+        "avg_mfe": 21.46,
+        "avg_mae": -20.33,
+        "asymmetry": 1.06,
+        "stop_out_rate": 76.54
+      }
+    }
+  },
+  {
+    "name": "Variant 4: Variant 3 + 7D/30D Value Pocket Classification",
+    "flips": 2937,
+    "rapid_flips": 810,
+    "horizons": {
+      "24h": {
+        "n": 17297,
+        "win_rate": 48.56,
+        "mean_ret": 0.042,
+        "profit_factor": 1.025,
+        "avg_mfe": 3.64,
+        "avg_mae": -3.5,
+        "asymmetry": 1.04,
+        "stop_out_rate": 24.85
+      },
+      "48h": {
+        "n": 17297,
+        "win_rate": 48.94,
+        "mean_ret": 0.181,
+        "profit_factor": 1.078,
+        "avg_mfe": 5.23,
+        "avg_mae": -4.93,
+        "asymmetry": 1.06,
+        "stop_out_rate": 37.46
+      },
+      "72h": {
+        "n": 17297,
+        "win_rate": 48.75,
+        "mean_ret": 0.18,
+        "profit_factor": 1.062,
+        "avg_mfe": 6.48,
+        "avg_mae": -6.09,
+        "asymmetry": 1.06,
+        "stop_out_rate": 45.09
+      },
+      "7d": {
+        "n": 17297,
+        "win_rate": 47.09,
+        "mean_ret": -0.189,
+        "profit_factor": 0.96,
+        "avg_mfe": 9.92,
+        "avg_mae": -9.69,
+        "asymmetry": 1.02,
+        "stop_out_rate": 61.74
+      },
+      "14d": {
+        "n": 17297,
+        "win_rate": 47.77,
+        "mean_ret": 0.184,
+        "profit_factor": 1.029,
+        "avg_mfe": 14.37,
+        "avg_mae": -13.55,
+        "asymmetry": 1.06,
+        "stop_out_rate": 70.09
+      },
+      "30d": {
+        "n": 17297,
+        "win_rate": 46.67,
+        "mean_ret": 0.428,
+        "profit_factor": 1.043,
+        "avg_mfe": 21.52,
+        "avg_mae": -20.18,
+        "asymmetry": 1.07,
+        "stop_out_rate": 77.62
+      }
+    }
+  },
+  {
+    "name": "Variant 5: Variant 4 + Directional Volatility Squeeze (VCP)",
+    "flips": 2937,
+    "rapid_flips": 810,
+    "horizons": {
+      "24h": {
+        "n": 17297,
+        "win_rate": 48.56,
+        "mean_ret": 0.042,
+        "profit_factor": 1.025,
+        "avg_mfe": 3.64,
+        "avg_mae": -3.5,
+        "asymmetry": 1.04,
+        "stop_out_rate": 24.85
+      },
+      "48h": {
+        "n": 17297,
+        "win_rate": 48.94,
+        "mean_ret": 0.181,
+        "profit_factor": 1.078,
+        "avg_mfe": 5.23,
+        "avg_mae": -4.93,
+        "asymmetry": 1.06,
+        "stop_out_rate": 37.46
+      },
+      "72h": {
+        "n": 17297,
+        "win_rate": 48.75,
+        "mean_ret": 0.18,
+        "profit_factor": 1.062,
+        "avg_mfe": 6.48,
+        "avg_mae": -6.09,
+        "asymmetry": 1.06,
+        "stop_out_rate": 45.09
+      },
+      "7d": {
+        "n": 17297,
+        "win_rate": 47.09,
+        "mean_ret": -0.189,
+        "profit_factor": 0.96,
+        "avg_mfe": 9.92,
+        "avg_mae": -9.69,
+        "asymmetry": 1.02,
+        "stop_out_rate": 61.74
+      },
+      "14d": {
+        "n": 17297,
+        "win_rate": 47.77,
+        "mean_ret": 0.184,
+        "profit_factor": 1.029,
+        "avg_mfe": 14.37,
+        "avg_mae": -13.55,
+        "asymmetry": 1.06,
+        "stop_out_rate": 70.09
+      },
+      "30d": {
+        "n": 17297,
+        "win_rate": 46.67,
+        "mean_ret": 0.428,
+        "profit_factor": 1.043,
+        "avg_mfe": 21.52,
+        "avg_mae": -20.18,
+        "asymmetry": 1.07,
+        "stop_out_rate": 77.62
+      }
+    }
+  },
+  {
+    "name": "Variant 6: Full Comprehensive Hierarchy Model",
+    "flips": 2937,
+    "rapid_flips": 810,
+    "horizons": {
+      "24h": {
+        "n": 17297,
+        "win_rate": 48.56,
+        "mean_ret": 0.042,
+        "profit_factor": 1.025,
+        "avg_mfe": 3.64,
+        "avg_mae": -3.5,
+        "asymmetry": 1.04,
+        "stop_out_rate": 24.5
+      },
+      "48h": {
+        "n": 17297,
+        "win_rate": 48.94,
+        "mean_ret": 0.181,
+        "profit_factor": 1.078,
+        "avg_mfe": 5.23,
+        "avg_mae": -4.93,
+        "asymmetry": 1.06,
+        "stop_out_rate": 37.44
+      },
+      "72h": {
+        "n": 17297,
+        "win_rate": 48.75,
+        "mean_ret": 0.18,
+        "profit_factor": 1.062,
+        "avg_mfe": 6.48,
+        "avg_mae": -6.09,
+        "asymmetry": 1.06,
+        "stop_out_rate": 45.19
+      },
+      "7d": {
+        "n": 17297,
+        "win_rate": 47.09,
+        "mean_ret": -0.189,
+        "profit_factor": 0.96,
+        "avg_mfe": 9.92,
+        "avg_mae": -9.69,
+        "asymmetry": 1.02,
+        "stop_out_rate": 60.63
+      },
+      "14d": {
+        "n": 17297,
+        "win_rate": 47.77,
+        "mean_ret": 0.184,
+        "profit_factor": 1.029,
+        "avg_mfe": 14.37,
+        "avg_mae": -13.55,
+        "asymmetry": 1.06,
+        "stop_out_rate": 69.35
+      },
+      "30d": {
+        "n": 17297,
+        "win_rate": 46.67,
+        "mean_ret": 0.428,
+        "profit_factor": 1.043,
+        "avg_mfe": 21.52,
+        "avg_mae": -20.18,
+        "asymmetry": 1.07,
+        "stop_out_rate": 76.26
+      }
+    }
+  }
+]

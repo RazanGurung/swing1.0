@@ -1,0 +1,267 @@
+{
+  "date": "2026-10-23",
+  "findingsImplemented": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+  ],
+  "liveAcceptanceComplete": true,
+  "checks": {
+    "fullFrontend": {
+      "status": "passed",
+      "tests": 1919,
+      "testFiles": 198,
+      "log": "/private/tmp/pez-chart-repair-20261023/live-permitted/web-tests.log"
+    },
+    "finalProofFollowup": {
+      "status": "passed",
+      "testFiles": 3,
+      "tests": 64,
+      "log": "/private/tmp/pez-chart-repair-20261023/proof-final.log"
+    },
+    "newFocused": {
+      "status": "passed",
+      "testFiles": 5,
+      "tests": 16
+    },
+    "targetedGoRace": {
+      "status": "passed",
+      "topLevelTests": 25,
+      "testAndSubtestPasses": 52
+    },
+    "goVet": {
+      "status": "passed"
+    },
+    "fullGo": {
+      "status": "passed",
+      "race": true,
+      "testsAndSubtests": 1049,
+      "topLevelTests": 755,
+      "packages": 22,
+      "log": "/private/tmp/pez-chart-repair-20261023/live-permitted/go-race.log"
+    },
+    "harness": {
+      "status": "passed",
+      "tests": 13
+    },
+    "release": {
+      "status": "passed",
+      "codeSignature": "verified",
+      "entry": "/dist/main-6OTN5VZX.js",
+      "stylesheet": "/dist/styles-LVH2Y4JQ.css",
+      "compressedAssetParityChecks": 84,
+      "serverSha256": "53a6fde0470c1f0811a97d6dc6630625a0b71117cda0a4f81b01851176f28677"
+    },
+    "live": {
+      "status": "passed",
+      "gates": [
+        {
+          "name": "harness-tests",
+          "status": "passed"
+        },
+        {
+          "name": "web-tests",
+          "status": "passed"
+        },
+        {
+          "name": "go-race",
+          "status": "passed"
+        },
+        {
+          "name": "readiness",
+          "status": "passed"
+        },
+        {
+          "name": "health",
+          "status": "passed"
+        },
+        {
+          "name": "recovery",
+          "status": "passed"
+        },
+        {
+          "name": "chart",
+          "status": "passed"
+        },
+        {
+          "name": "scanner",
+          "status": "passed"
+        },
+        {
+          "name": "book",
+          "status": "passed"
+        },
+        {
+          "name": "artifacts unchanged",
+          "status": "passed"
+        }
+      ],
+      "summary": "/private/tmp/pez-chart-repair-20261023/live-permitted/summary.json",
+      "chartChecks": 563,
+      "nativeChecksAcrossFiveDprs": 35,
+      "recoveryGates": 8,
+      "scannerChecks": 26,
+      "bookChecks": 52
+    },
+    "browserAlternative": {
+      "status": "superseded by successful real-browser live validation"
+    },
+    "permissionPrompt": {
+      "status": "approved",
+      "effective": true,
+      "authorizationScope": "full isolated test and live smoke suite"
+    },
+    "overviewFollowup": {
+      "status": "passed",
+      "tests": 31,
+      "testFiles": 2
+    }
+  },
+  "sourceSha256": {
+    "cmd/server/chart_candles.go": "f8b425d78ef40c69e75259bc5f26990bfa6fce2408db8e3e94ab4198964be043",
+    "cmd/server/chart_repair_test.go": "6b0447463a733b02ef8e8b6b48e73c42ff8d521931b507acf3cab9008ffcd6ed",
+    "docs/CHART.md": "6d37732efd97116b2975d94f9ac4032d5bd0e03a6aa3a8a492a55de5b77532ba",
+    "internal/infrastructure/candlecache/store.go": "2929ad3a86c5d4896ff84214dc672520333ee918c7c5cfad4c10adb293569767",
+    "scripts/lib/chart-stability-fixture.mjs": "aad32cbfe5af7dcceb717407c82754dc38e27149ebd0d141ed2f6d264ab50c52",
+    "web/src/chart/__tests__/canonical-rollover.test.js": "b9e5e0df55c8d6d453995b203fbdf998cc3dfe13c71ebd19e3133c9913e9aa64",
+    "web/src/chart/__tests__/live-candle-projection.test.js": "817344af3d569528aeb1f95646f8915ff7d7cce649f1726c394517b82de5d245",
+    "web/src/chart/chart-render-model.js": "ed648173c7f5d833e33b4c86b349f33b157de8cb64f6950e585d24834f945255",
+    "web/src/chart/chart-render.js": "3834ae1cf14de0aa8c1fd65750892d6f5fe3889a94e5347f1d3e48c1525c337d",
+    "web/src/chart/lightweight-chart-series.js": "c3c185656ea04d32f5e2588b1cc4ed95a37952de7a216ebd92f82fe2fbdb6fd1",
+    "web/src/chart/lightweight-chart.js": "c9d9e3df8a69ea1f8ed11fdb31f5445b22df1735679efcaeb42a667f4344c69b",
+    "web/src/chart/live-candle-projection.js": "742c354852ff204a18b6f2c8fb118230dc2b528fc56cf5cf925864f2b4f4f479",
+    "web/src/services/__tests__/chart-verification.test.js": "140b158afa54c58147f64540b10dba026a8e3f6a2da7e80a5c27b9ebf96b977d",
+    "web/src/services/chart-candle-service.js": "2205e696e79d076c655b76d1d06b6b15462ddb70a0859ca02861c71e639189ae",
+    "web/src/services/chart-data.js": "76b979aa51bc01a2c080c98c3980e5fb1c479731a27984d4d35e1751818b405f",
+    "web/src/state/__tests__/chart-candle-proof.test.js": "541007c5480f3ebe0a9759655d65fc30ab6fcdca1fb593cac3487a2c15a96a38",
+    "web/src/state/app-state.js": "ae19047f51e03de495e6b618c3953fc4c282c16be4a0cdbacf80ac00c8a5a8b3",
+    "web/src/state/chart-candle-proof.js": "c1c84a17274d2a0a82e9faaff9ca9c1324e53e1617696b772c295e2ea1cc9f17",
+    "web/src/state/market-candles.js": "a7e9b983a7e7b8d3b8a94067013bf1de19b8e4a0f6750032e5e41ecf7de67a6c",
+    "web/src/state/store.js": "1e1785b497b9e17877cbfa3b8c35ce4e3983514682b07ea79c068e22f1de9475",
+    "web/src/streams/__tests__/chart-gap-repair.test.js": "81f34a2ce37b768e1dde6ebaba9177855129ea9dd3d8d5667621647ba73856ab",
+    "web/src/streams/market-ws.js": "018c6f011a8740eccadcab546ba85d153f039a64cfd663e6678acaef56d5ece6",
+    "scripts/chart_live_smoke.mjs": "d14a61fdb8601b0a34a0f31dbbd8d887bc564a09ac0d6a118165fda985d8838f",
+    "scripts/lib/chart-smoke.mjs": "3dac1990d1a547b9d532e880e1f18aa7ea56b679de1cdf331a3e5e272f5dfbcb",
+    "scripts/lib/chart-smoke.test.mjs": "6d8a51ef52c12ea2bb84a136d7e181698518c87b418f5638fceab6e6cedebe7e",
+    "web/src/chart/__tests__/lightweight-chart.test.js": "2e4be695df0538ba0b29cd89f7238cfe9e5019442f784078fef43bb2b382e2fe"
+  },
+  "reviewPatch": "/private/tmp/pez-chart-repair-20261023/changes.patch",
+  "earlierAttempts": {
+    "restrictedValidation": {
+      "fullFrontend": {
+        "status": "passed",
+        "testFiles": 198,
+        "tests": 1917,
+        "log": "/private/tmp/pez-chart-repair-20261023/web-final.log"
+      },
+      "finalProofFollowup": {
+        "status": "passed",
+        "testFiles": 3,
+        "tests": 64,
+        "log": "/private/tmp/pez-chart-repair-20261023/proof-final.log"
+      },
+      "newFocused": {
+        "status": "passed",
+        "testFiles": 5,
+        "tests": 16
+      },
+      "targetedGoRace": {
+        "status": "passed",
+        "topLevelTests": 25,
+        "testAndSubtestPasses": 52
+      },
+      "goVet": {
+        "status": "passed"
+      },
+      "fullGo": {
+        "status": "blocked",
+        "reason": "TCP listener bind denied in six packages"
+      },
+      "harness": {
+        "status": "passed",
+        "tests": 12
+      },
+      "release": {
+        "status": "passed",
+        "codeSignature": "verified",
+        "entry": "/dist/main-DTUMHZVU.js",
+        "stylesheet": "/dist/styles-LVH2Y4JQ.css",
+        "compressedAssetParityChecks": 84,
+        "serverSha256": "53a6fde0470c1f0811a97d6dc6630625a0b71117cda0a4f81b01851176f28677"
+      },
+      "live": {
+        "status": "blocked",
+        "reason": "listen tcp 127.0.0.1:5002: bind: operation not permitted",
+        "gates": [
+          {
+            "name": "harness-tests",
+            "status": "passed"
+          },
+          {
+            "name": "readiness",
+            "status": "failed"
+          },
+          {
+            "name": "artifacts unchanged",
+            "status": "passed"
+          },
+          {
+            "name": "health",
+            "status": "not-run"
+          },
+          {
+            "name": "recovery",
+            "status": "not-run"
+          },
+          {
+            "name": "chart",
+            "status": "not-run"
+          },
+          {
+            "name": "scanner",
+            "status": "not-run"
+          },
+          {
+            "name": "book",
+            "status": "not-run"
+          }
+        ],
+        "summary": "/private/tmp/pez-chart-repair-20261023/live/summary.json"
+      },
+      "browserAlternative": {
+        "status": "blocked",
+        "processExitCode": -6,
+        "domOutputBytes": 0
+      },
+      "permissionPrompt": {
+        "status": "rejected-before-prompt",
+        "userAuthorized": true,
+        "effectivePolicy": {
+          "sandbox_approval": false,
+          "request_permissions": true
+        },
+        "requestPermissionsToolExposed": false
+      }
+    }
+  },
+  "initialPermittedRun": {
+    "fullFrontendPassed": 1917,
+    "goRaceTestAndSubtestPasses": 1049,
+    "goRacePackages": 22,
+    "recoveryPassed": true,
+    "scannerPassed": true,
+    "bookPassed": true,
+    "chart": {
+      "passed": 560,
+      "failed": 3,
+      "report": "/private/tmp/pez-chart-repair-20261023/live-initial/chart.log"
+    },
+    "artifactsUnchanged": true
+  },
+  "followupRepairs": [
+    "Retain automatic overview fitting when a verification snapshot supersedes deferred indicator work; preserve manual navigation.",
+    "Retry VWAP zoom invariance checks only on independently observed authoritative input changes, with bounded retries."
+  ]
+}

@@ -1,0 +1,722 @@
+{
+  "date": "2026-10-23",
+  "scope": "Deep chart rendering/loading audit with five verified fixes",
+  "library": {
+    "name": "lightweight-charts",
+    "version": "5.2.1",
+    "localTypes": "web/node_modules/lightweight-charts/dist/typings.d.ts"
+  },
+  "findingsFixed": [
+    "shared cache readiness for coin/timeframe selection and fetch/prefetch",
+    "stage pre-snapshot live ticks while keeping quotes live",
+    "parallel owned builder metadata with fallback quote semantics",
+    "weekly/monthly adjacent timeframe prefetch",
+    "render-generation guard across flush/watchdog recovery"
+  ],
+  "validation": {
+    "frontend": {
+      "status": "passed",
+      "files": 199,
+      "tests": 1936,
+      "log": "/private/tmp/pez-chart-ux-audit-final-tests-2.log"
+    },
+    "focusedRegression": {
+      "status": "passed",
+      "files": 6,
+      "tests": 88,
+      "log": "/private/tmp/pez-chart-ux-audit-regressions-final.log"
+    },
+    "latestAssertionCheck": {
+      "status": "passed",
+      "files": 2,
+      "tests": 63,
+      "log": "/private/tmp/pez-chart-ux-audit-final-assertions.log"
+    },
+    "goRace": {
+      "status": "passed",
+      "scope": "full fresh suite with -race -count=1 ./...",
+      "topLevelTests": 755,
+      "testAndSubtestResults": 1049,
+      "packages": [
+        "hyperliquid-go/internal/chartrequirements",
+        "hyperliquid-go/internal/accountcache",
+        "hyperliquid-go/internal/config",
+        "hyperliquid-go/internal/handlers/http",
+        "hyperliquid-go/internal/infrastructure/cache",
+        "hyperliquid-go/internal/infrastructure/infogovernor",
+        "hyperliquid-go/internal/infrastructure/exchange",
+        "hyperliquid-go/internal/infrastructure/preload",
+        "hyperliquid-go/cmd/server",
+        "hyperliquid-go/internal/infrastructure/signing",
+        "hyperliquid-go/internal/infrastructure/domprofile",
+        "hyperliquid-go/internal/infrastructure/streaming",
+        "hyperliquid-go/internal/keycache",
+        "hyperliquid-go/internal/infrastructure/typesafe",
+        "hyperliquid-go/internal/preferences",
+        "hyperliquid-go/internal/middleware",
+        "hyperliquid-go/internal/services/warmcoordinator",
+        "hyperliquid-go/pkg/utils",
+        "hyperliquid-go/internal/infrastructure/hlratelimit",
+        "hyperliquid-go/internal/handlers/websocket",
+        "hyperliquid-go/internal/infrastructure/candlecache",
+        "hyperliquid-go/internal/services"
+      ],
+      "log": "/private/tmp/pez-chart-ux-audit-go-full.jsonl"
+    },
+    "build": {
+      "status": "passed",
+      "entry": "/dist/main-FO6O66ZI.js",
+      "log": "/private/tmp/pez-chart-ux-audit-build-final.log"
+    },
+    "compression": {
+      "status": "passed",
+      "variantsCompared": 84
+    },
+    "liveBrowser": {
+      "status": "passed",
+      "chartChecksPassed": 563,
+      "harnessTestsPassed": 13,
+      "dprRenderingChecks": 200,
+      "devicePixelRatios": [
+        1,
+        1.25,
+        1.5,
+        2,
+        3
+      ],
+      "visibleTimeframesVerified": [
+        "15m",
+        "1M",
+        "1d",
+        "1h",
+        "1m",
+        "1w",
+        "2h",
+        "30m",
+        "4h",
+        "5m",
+        "8h"
+      ],
+      "summary": "/private/tmp/pez-chart-ux-audit-live-permitted/summary.json",
+      "log": "/private/tmp/pez-chart-ux-audit-live-permitted/chart.log",
+      "finalDiagnostics": {
+        "finalCoin": "BTC",
+        "finalTimeframe": "2h",
+        "setDataCount": 60,
+        "updateCount": 673,
+        "reconciliationSetDataCount": 0,
+        "rejectedUpdateCount": 0,
+        "chartCreateCount": 1,
+        "seriesRecreateCount": 36,
+        "candleCount": 5084,
+        "recoveredUpstreamFailures": 0
+      },
+      "artifactsUnchanged": true,
+      "freshRenderingVerified": true,
+      "standaloneScreenshotRetained": false
+    },
+    "preFixCharacterizations": {
+      "coldTick": "/private/tmp/pez-chart-ux-audit-cold-tick-red.log",
+      "builderMetadata": "/private/tmp/pez-chart-ux-audit-builder-red.log"
+    },
+    "goRaceFocused": {
+      "status": "passed",
+      "scope": "selected tests completed before full-access validation",
+      "topLevelTests": 22,
+      "testAndSubtestResults": 26,
+      "packages": [
+        "hyperliquid-go/internal/chartrequirements",
+        "hyperliquid-go/internal/infrastructure/candlecache",
+        "hyperliquid-go/cmd/server"
+      ],
+      "log": "/private/tmp/pez-chart-ux-audit-go-focused.jsonl"
+    },
+    "priorBlockedLiveAttempts": {
+      "status": "blocked",
+      "harnessTestsPassed": 13,
+      "reason": "127.0.0.1 listener denied with EPERM; escalation policy has sandbox_approval=false",
+      "reports": [
+        "/private/tmp/pez-chart-ux-audit-live",
+        "/private/tmp/pez-chart-ux-audit-live-retry"
+      ],
+      "freshLatencyAndVisualCertification": false,
+      "resolvedAfterHostEnabledFullAccess": true
+    },
+    "liveRecovery": {
+      "status": "passed",
+      "gatesPassed": 8,
+      "gates": [
+        "ready rebuilt backend",
+        "ordered intent, socket replacement, teardown, and capacity",
+        "failed subscription recovers without a click or reload",
+        "rapid selection changes settle on the intended live chart",
+        "upstream status recovery repairs candles without replacing the browser socket",
+        "delayed live history cannot roll back a newer exchange candle",
+        "downstream reconnect restores selection and live order book",
+        "no unexpected runtime, HTTP, or trading-mutation errors"
+      ],
+      "summary": "/private/tmp/pez-chart-ux-audit-recovery-permitted/summary.json",
+      "report": "/private/tmp/pez-chart-ux-audit-recovery-permitted/recovery.json",
+      "artifactsUnchanged": true
+    },
+    "passiveTimingCapture": {
+      "scope": "~21 seconds of later live-smoke activity; diagnostic samples, not paint percentiles",
+      "phaseSamples": 274,
+      "phaseStats": {
+        "candle-overlay": {
+          "samples": 33,
+          "medianMs": 0,
+          "maxMs": 0
+        },
+        "cvd": {
+          "samples": 14,
+          "medianMs": 1.5500000715255737,
+          "maxMs": 12.5
+        },
+        "cvd-oscillator": {
+          "samples": 14,
+          "medianMs": 2.100000023841858,
+          "maxMs": 14.700000047683716
+        },
+        "liquidation-clusters": {
+          "samples": 33,
+          "medianMs": 0,
+          "maxMs": 0
+        },
+        "main-series": {
+          "samples": 33,
+          "medianMs": 0,
+          "maxMs": 18.799999952316284
+        },
+        "manual-avwap": {
+          "samples": 16,
+          "medianMs": 1.649999976158142,
+          "maxMs": 7.400000095367432
+        },
+        "monthly-profile": {
+          "samples": 13,
+          "medianMs": 0,
+          "maxMs": 3.5999999046325684
+        },
+        "ny-session-breakout": {
+          "samples": 14,
+          "medianMs": 0.0,
+          "maxMs": 0
+        },
+        "price-projection": {
+          "samples": 13,
+          "medianMs": 0,
+          "maxMs": 0.09999990463256836
+        },
+        "rvwap": {
+          "samples": 16,
+          "medianMs": 0.0,
+          "maxMs": 3.200000047683716
+        },
+        "session-vwap": {
+          "samples": 16,
+          "medianMs": 0.0,
+          "maxMs": 0.10000014305114746
+        },
+        "total": {
+          "samples": 33,
+          "medianMs": 0.5,
+          "maxMs": 36.299999952316284
+        },
+        "week-path-projection": {
+          "samples": 13,
+          "medianMs": 0,
+          "maxMs": 0
+        },
+        "whale-markers": {
+          "samples": 13,
+          "medianMs": 0,
+          "maxMs": 0
+        }
+      },
+      "selectionToSessionReady": [
+        {
+          "coin": "BTC",
+          "timeframe": "1m",
+          "durationMs": 1908.5999999046326
+        },
+        {
+          "coin": "BTC",
+          "timeframe": "2h",
+          "durationMs": 56.299999952316284
+        },
+        {
+          "coin": "BTC",
+          "timeframe": "15m",
+          "durationMs": 1.6000001430511475
+        },
+        {
+          "coin": "BTC",
+          "timeframe": "4h",
+          "durationMs": 1.7000000476837158
+        },
+        {
+          "coin": "BTC",
+          "timeframe": "2h",
+          "durationMs": 123.40000009536743
+        }
+      ],
+      "observedLongTasks": 0,
+      "rawSamples": "/private/tmp/pez-chart-ux-audit/live-timing.json"
+    }
+  },
+  "limitations": [
+    "Latency sample window is small; session-ready and phase timings are not click-to-pixel percentiles",
+    "Full reachable history remains best effort during failed upstream history requests",
+    "Legacy responses without provenance retain unknown verification status"
+  ],
+  "changedSources": {
+    "web/src/services/chart-candle-service.js": "915efcaa82607088c7b75aacd4713653c5ec538800d6c074eccc36fec0d4ad70",
+    "web/src/services/coin-switch.js": "c6b73b1a451f076634a115dd062ce57258b1769ba62c919147ef4513f259baae",
+    "web/src/ui/tabs.js": "eac4d8fb2716fa884037e9b8c39a8fda066ca4ef726c9b840b5c78553f83a467",
+    "web/src/chart/chart-render-scheduler.js": "45785d1675c5d5b98e183fff501bd39d2660b363dae1c5fa9260948e1c574832",
+    "web/src/streams/market-ws.js": "55b23189ab7c4d3c2918e8291e52c21244cc9185dbef4c1611ccde51af0894ec"
+  },
+  "regressionFiles": [
+    "web/src/services/__tests__/chart-cache-readiness.test.js",
+    "web/src/services/__tests__/chart-prefetch-ownership.test.js",
+    "web/src/services/__tests__/coin-switch.test.js",
+    "web/src/chart/__tests__/chart-render-scheduler.test.js",
+    "web/src/streams/__tests__/market-ws.test.js",
+    "web/src/streams/__tests__/chart-gap-repair.test.js"
+  ],
+  "artifacts": {
+    "hyperliquid-server": "8644adbe41a452958944b35fc92eaa0af60792b8541028924b2077062b293568",
+    "web/dist/chunks/chart-candle-service-G5OWNAVX.js": "b0c39c88dd672bfebbc37aa293478e724fd77f9bfbe46885e353d0f38611afda",
+    "web/dist/chunks/chart-candle-service-JLNIJQH7.js": "707e529829a0deb205cd25cd24d69b5b308f377107a0b287ff9bc9caaf38bc99",
+    "web/dist/chunks/chart-candle-service-JLNIJQH7.js.br": "a993e2a193d6e3aaaea2b9f757c741c8535999a40ad015c8c4b942823c729bb2",
+    "web/dist/chunks/chart-candle-service-JLNIJQH7.js.gz": "3eb13fd44edf09f0a93cc21ff871748ee5a6327007b0a7137df6441e72989348",
+    "web/dist/chunks/chart-candle-service-RPSLJOZW.js": "c7454a99c5417d531f5cd4076b398e5738ef5253fd62f5569cd4c4eaad7dd167",
+    "web/dist/chunks/chart-levels-BV2KZ6YX.js": "02ff0b289acf95615465dac48eaaaca9b3cf592dc59d62d955cffd50679d94d5",
+    "web/dist/chunks/chart-levels-BV2KZ6YX.js.br": "61b6700847dfa4758deab971c8b324d7e4f77bf81715cfaacce84482059b0090",
+    "web/dist/chunks/chart-levels-BV2KZ6YX.js.gz": "47b6df5866eaff7eded60661bc8695ad9a97390d3e2fa849c187917ed659e596",
+    "web/dist/chunks/chart-render-7VLRHVXR.js": "bc05ba3c86d8a62e4a16162a7b12e756b10d9fa6aee246618e86f9c05aed9cdb",
+    "web/dist/chunks/chart-render-7VLRHVXR.js.br": "46bc6f6d89a2d012a4539c97ad0585cb61f15081dbe17cdab57a1cafb9b4c51e",
+    "web/dist/chunks/chart-render-7VLRHVXR.js.gz": "3480b9537272c4ba231eb839cd61a4940295dac91ead8033d8c9f60cff68d383",
+    "web/dist/chunks/chart-render-O54PNJZP.js": "4894cca50ae40f26a7f8427b47cbbb7375badd9cb903a113a09c9f31c7dbd959",
+    "web/dist/chunks/chart-render-RWKEUHWP.js": "e7b416751d40022bed29d15900e7608c8dcc44690965394e765a952b36c4c834",
+    "web/dist/chunks/chunk-2XCGKJVW.js": "38e5af4e2f2ff7496959f9153969fa2cf64d29a238f6187dd3109f2119b40d3c",
+    "web/dist/chunks/chunk-2XCGKJVW.js.br": "b95556220d55178c90030adeda1559dbe146aecccfb2c1bd084d689382cea07f",
+    "web/dist/chunks/chunk-2XCGKJVW.js.gz": "e4076e1bc27b591d2d6b47306fa6c5d87c0d0ca7a68aed7217f25df0180fa54a",
+    "web/dist/chunks/chunk-3OAT6EFS.js": "6ac91ec6c6d06b4326237e0bdf8ad4ca36b5e2a50c2d4abaa53a8cee5f378d8f",
+    "web/dist/chunks/chunk-4LCZUJF2.js": "437c6399153348708556beb611d399e89e2ac2e6a2eeddafc7ef715d30cca66c",
+    "web/dist/chunks/chunk-4LCZUJF2.js.br": "a445c2c1ba6dc7d99bbba691c1b8519d859350bd4edc7c1d9a9266876ead4f5b",
+    "web/dist/chunks/chunk-4LCZUJF2.js.gz": "e224c1f0a4ca77f9e7bbc5b984b69b5278c5d2de97a699b3ee116fc11fbdfa7c",
+    "web/dist/chunks/chunk-5CJO4QVO.js": "5c2168ec490da7ade8b0eceeb985ad56838db59ea6d9b7f095c521246eb1d5c0",
+    "web/dist/chunks/chunk-5W3YKH3N.js": "e0150afeeadda6175a8b9b64df83d861e14fbafea00d92950697e8d15c27937b",
+    "web/dist/chunks/chunk-5W3YKH3N.js.br": "3f0ac9381b904ae1dd021815418b5c297983e283ea18d8ac8ba331b1ebc00921",
+    "web/dist/chunks/chunk-5W3YKH3N.js.gz": "e9f5bced1aef150f6bfae163f71e79b6713d85ede50ca05c8e2a34fb4b3d9e90",
+    "web/dist/chunks/chunk-7HQSOM57.js": "6481695f6afacebfa7dd46ee1a062d1a07247d78f26344895f85a6d71ead8f00",
+    "web/dist/chunks/chunk-7HQSOM57.js.br": "bd406ca15387aacb58db6a934917e27095e45d900da8bd2198765fb1e84cc480",
+    "web/dist/chunks/chunk-7HQSOM57.js.gz": "ae3d043e22f46d2185dfd556a49d7b24148f960c2e2bac798e1f5a8282b3800d",
+    "web/dist/chunks/chunk-B5O2EF4Y.js": "c7a848da88eb7dbcd19f77cd9e0033275a48637069d69403ca9d541b85f5fe9e",
+    "web/dist/chunks/chunk-B5O2EF4Y.js.br": "7e67f124cf08ec98f8a8117294746ca0cca08f333afde462539ce54c257fcbcf",
+    "web/dist/chunks/chunk-B5O2EF4Y.js.gz": "e2059a24c660e9b5a38a77b951e93ef721e8d9f8380af176d660123016b4bfb0",
+    "web/dist/chunks/chunk-BASRUTYQ.js": "d42682ea708400ddce472c5c3c662bac334f148507831b2e9156d5f9da0c58d4",
+    "web/dist/chunks/chunk-BASRUTYQ.js.br": "a0fb0a1b9cfb4cfb1c45b63a84fe75c54adc25a8e327c6f3a9318f8f82c0402c",
+    "web/dist/chunks/chunk-BASRUTYQ.js.gz": "bc5fb001fabf9c5e42d8d97a195a3df30d681c227f45b23275ef4bb8e8410752",
+    "web/dist/chunks/chunk-BHGQTKKT.js": "fd228f24034d52eccf928c6838622576d7598067746edd0b46d8fdfbf6f464e9",
+    "web/dist/chunks/chunk-BHGQTKKT.js.br": "5036d6b3c67ced17ea56e61b0018d74a22e798ba32d6d01f744b4367694672de",
+    "web/dist/chunks/chunk-BHGQTKKT.js.gz": "e765591a2c314b2e66e2de5dd57990d6805b81e538180ac54a6829b2268bc4f5",
+    "web/dist/chunks/chunk-CU6IXVFS.js": "8bb66f95c9a7c3e370b3da7a741324352e6db7d6b331e8161c7eec766aab17db",
+    "web/dist/chunks/chunk-CU6IXVFS.js.br": "2c44042848d51480f1bb1ccab0aaadc2f209fde39932e26e0d9248ddf89cab79",
+    "web/dist/chunks/chunk-CU6IXVFS.js.gz": "14558d643dd5b7c2298f107e8fb67ef79e964e8a7475df020e749a9ff261a4cc",
+    "web/dist/chunks/chunk-EEECXPD6.js": "5375bc783da3709ec94e4867889af71a8afee4e72f313ece30e186126ff4e0eb",
+    "web/dist/chunks/chunk-HAHMJJ32.js": "44f1c51e727d865d6a8896d85a9ade792de0da0f14d4396e6894e95346bbf417",
+    "web/dist/chunks/chunk-HAHMJJ32.js.br": "99392771cc39b9b27e23d514c63fe64ef5118ed0a40085783d4ac949858be528",
+    "web/dist/chunks/chunk-HAHMJJ32.js.gz": "d6611c1167039ec72a828e55851d32f637b7825378d9b14da5dddc8b372a0b5e",
+    "web/dist/chunks/chunk-HP6YB5HD.js": "ce056b0c46fff0258d2f715a1a62082c43ae044d48ee2f4f8fabf7b4b94d055b",
+    "web/dist/chunks/chunk-HP6YB5HD.js.br": "d5f19652a9bbd4c70c7d626e9da9b7870ee7836e772fc78353585e14dab2f72a",
+    "web/dist/chunks/chunk-HP6YB5HD.js.gz": "4110adffa9868560d98857d1fe6c784e088018a3ecbee5795033e8156a537160",
+    "web/dist/chunks/chunk-HQCAJBXT.js": "a36237a70c91b348dde37ad81daeeed5d190a1aca23c34694ca5dd5a17189cbf",
+    "web/dist/chunks/chunk-HT5CXDMX.js": "78694f155c2cca570554f4fb93c3bffde706b12d727f006e1c5c087834d5fc6e",
+    "web/dist/chunks/chunk-HUVLYFUJ.js": "725e08d743bbe4a2cf4ae1caba7759d40c353a05b25b24f513e8b3cc576940ae",
+    "web/dist/chunks/chunk-HUVLYFUJ.js.br": "3dd134091b053a49ac10ade42d6b188d52858b00d271b2e7158982a37d72a677",
+    "web/dist/chunks/chunk-HUVLYFUJ.js.gz": "6385bb83d85690fdb6d9f102ce0c93c679a114b8b6e42d2dc879b92e80bd33cf",
+    "web/dist/chunks/chunk-IA4WGUFO.js": "21283a9e68eadcb055888beecaadf782e71c91f1ec3b688884cee828eb270552",
+    "web/dist/chunks/chunk-JD2TUVAC.js": "ce6bbd95763cbf49fbd4ccc2fa1a519004c5d3c5992e76dba4bd9ea06a7bc548",
+    "web/dist/chunks/chunk-KHFGL75O.js": "226e825885f862db904b89ab1817e015630e951a185028f503750d7d4f243d7c",
+    "web/dist/chunks/chunk-KHFGL75O.js.br": "a757720d9727169af057474e8ee0ea9a32efa6986e7f77c5c6247c2f9ca61a5a",
+    "web/dist/chunks/chunk-KHFGL75O.js.gz": "2a80b8e6d452969f9d749104f3ee35cb73f13e821024fc9ce917ea37538c3a15",
+    "web/dist/chunks/chunk-L5AYRPVM.js": "4d11225be63a771bb33101dc471cc6a29b7e762a55f2e0622f25051ed9edef57",
+    "web/dist/chunks/chunk-L5AYRPVM.js.br": "3dbde4b1ec46f799b8a9e1d930dfcdb5a17bf53b34d8ceab1b5df33e25385b7f",
+    "web/dist/chunks/chunk-L5AYRPVM.js.gz": "3997441283cb09abaa2544328f69709c02dd31fd234bd822288848272a7b3d47",
+    "web/dist/chunks/chunk-LYROQJ3H.js": "a4b7080416b0968d94ae120f52b67ec3dd819e22819ea646df84a2b194cd0fd2",
+    "web/dist/chunks/chunk-LYROQJ3H.js.br": "d6f5d9fb24ac5e62785cdd1a59e9694f0ebbecdc7ad72482243439cf99202953",
+    "web/dist/chunks/chunk-LYROQJ3H.js.gz": "d4e7d30f914e45e4bc921b796f229e295d592a9d2a63b4c30637a580b2217f77",
+    "web/dist/chunks/chunk-O7TKPNKM.js": "fb36ac4093964ea52b50e20db8f4d2e5d2b5950be8d29488740e417af3470ae7",
+    "web/dist/chunks/chunk-P44EYAAF.js": "ee6d584b7ed6835845f9210ee2abb8bdcaf82738178ad8120e5e16a8997df442",
+    "web/dist/chunks/chunk-PRM7ZV2P.js": "4d3bac27708cabc124e79083dac839771552a2b2799a96b051c6a029fe2d8ceb",
+    "web/dist/chunks/chunk-PXTJHFGG.js": "9afc6230d40aad974490d43e79a738a7487bde1ff5c42b178ad794241953bda2",
+    "web/dist/chunks/chunk-SGVO3SBJ.js": "6938ecb30dc404da6e6aeb4696e2bb6180892e82f3be92e324dcaa8def51dc09",
+    "web/dist/chunks/chunk-W3LFZ5U2.js": "6953f12cf702e03dd83bf527206d042f3e6074c9440ad8b2236bbca762f8d577",
+    "web/dist/chunks/chunk-W3LFZ5U2.js.br": "3f26419cd1eea0845f07849d0960ecd98c1dc38841676ad33b678e6af5cc4415",
+    "web/dist/chunks/chunk-W3LFZ5U2.js.gz": "f82f4c238db8a9bf50836ce1bc1b6cefd9fc3be810152bcddf27f9648339e4a1",
+    "web/dist/chunks/chunk-WU7Q52P2.js": "437fd4283d8766c5bac777cd65b42f87dccc7c61c337b5d8e598d3bb554124ae",
+    "web/dist/chunks/chunk-XLIYIJBE.js": "1c7d3de7b801d170536d7edf9ca118ca8fa745b83b8eb52bfcdd8aff65846483",
+    "web/dist/chunks/chunk-XLIYIJBE.js.br": "e9f05743a3f945f6516ed3edff090ccf6d277966c98a70732f9213436c77a21b",
+    "web/dist/chunks/chunk-XLIYIJBE.js.gz": "42919f79422dafe2b6248d5f80e4fa8850bddc22c5bb76f3dc5170f3541b436a",
+    "web/dist/chunks/chunk-XNJTRAFJ.js": "7ec318cc926acf967e9612beb73f80d6964ab1fe51a5b999259f59fe167e42f9",
+    "web/dist/chunks/chunk-XNJTRAFJ.js.br": "fb3cdda223267d9b2238818ba47498a245f0247bf24b014524ec828241352fe5",
+    "web/dist/chunks/chunk-XNJTRAFJ.js.gz": "e6d1945efc3cb7f33a33cbe8bd05ddc4682c28568a4cfe786ccfa679bf27aacf",
+    "web/dist/chunks/chunk-Y7KTKBDI.js": "88c42389d1f14eeeb26c0934e0b3a763d53f0457f96b1670c2ab8eb3af2e03ea",
+    "web/dist/chunks/chunk-Y7KTKBDI.js.br": "76da163845c4e61a0e3101032f7e440f37c2e510c247800c2324febbba5af81e",
+    "web/dist/chunks/chunk-Y7KTKBDI.js.gz": "e5dd8e30236da0d0b52d49c3ce9852393fccadee4db68c4021c195a2a7245f51",
+    "web/dist/chunks/controls-3AEVGOUF.js": "61248877080910c666f2d04629cc3692f791a5bef6d05d4be44c1ae5b6a8192d",
+    "web/dist/chunks/controls-3MD2KBG4.js": "cda1f09dbbb37e49af19e1e65e97ed9f2913dc0559a9dc00c1441c00859e7390",
+    "web/dist/chunks/controls-CECC3XSZ.js": "2cf5654494ff22af0914194c98d2914d05f26fb11492d5ec318dbdfd8a8f9776",
+    "web/dist/chunks/controls-CECC3XSZ.js.br": "7140cb9c6fc41ce34f87a8eae1db79aed4219443d0d557d26e838467eb8dc3c4",
+    "web/dist/chunks/controls-CECC3XSZ.js.gz": "4045aba8772c71240461681b9fde91660905cb9535ab5490991bebde07824f74",
+    "web/dist/chunks/dom-ladder-G6M7NQV3.js": "471b6e3b5fb22fb7ebd1eab7b6dd1d43b8f33b3f0814a7fedca05065054be011",
+    "web/dist/chunks/dom-ladder-RN6MACZV.js": "a1fc5b305ff46d17f2f5b15ac840f91e9dfd6441fbb0e7f4ca61759210a42d3b",
+    "web/dist/chunks/dom-ladder-Y6B2BTK4.js": "dd1d0ae33f04c9bbf191c3a25f103f6144d69ad8e199da5efcb1e396ad359cf9",
+    "web/dist/chunks/dom-ladder-Y6B2BTK4.js.br": "da854b180f5f3ecb4420dfac7480d796fdba5f649c10cbdd573f0475602b0292",
+    "web/dist/chunks/dom-ladder-Y6B2BTK4.js.gz": "c0f905e38a2c926107584ed77563b44c9fb200b57764ce1a881e4969d62cc84e",
+    "web/dist/chunks/dom-profile-service-BKXHFJ6X.js": "0d0bc17c9be8fb6a8356e2cb7bca04534b76835dfe9986a4dd3c84a32835e77d",
+    "web/dist/chunks/dom-profile-service-F643OLQK.js": "7d6000d42383f52179d8109d2267bfab7dc2fb9c9b42195b8fee72ec0693dd2f",
+    "web/dist/chunks/dom-profile-service-F643OLQK.js.br": "1270a4486c5a6acb7ee26566b5b8dfb3d56b50e29378785301784c2349d9a870",
+    "web/dist/chunks/dom-profile-service-F643OLQK.js.gz": "dd0701e7a8a077ff9531720641e16ab140a4cd8e82b5a77e802fdc10d1ee3a8c",
+    "web/dist/chunks/dom-profile-service-RDPJBR24.js": "649bda6b45697804e9af215d6656b29a808f01de14248177ef90cdf38d32c5ff",
+    "web/dist/chunks/lightweight-chart-BGMGGL4D.js": "9922c352694d05fef41af92278bd3c9826fc1ee1d9a9a25a2dce364e1fc11ca5",
+    "web/dist/chunks/lightweight-chart-BGMGGL4D.js.br": "34c04e59598d2e8322bf04684169abd02be8d0cf354bdbf2e346cc4640ef024b",
+    "web/dist/chunks/lightweight-chart-BGMGGL4D.js.gz": "719b49ee4a639e7988c0cb0eed420d1ee90cbf3a02cf56dee48621deb91e4f82",
+    "web/dist/chunks/lightweight-chart-DVBN463K.js": "14ed93c35c8c051f90963db77ff8834299078db81526d9ea6d1dcee3cf380331",
+    "web/dist/chunks/lightweight-chart-NETHUBVH.js": "d5a0ed5920217a239a2a4d35aaf7b5f24ec962ae1aa6f355ef6301e96274811b",
+    "web/dist/chunks/market-service-3DULFHHK.js": "9cde1a9fa32e7f65a2a78cdc1ae0b3f56b08350fca1d45fef14bc59326a00396",
+    "web/dist/chunks/market-service-BKAVWTSV.js": "70d082f86a2a22b456b2fe6a16d587c3c226e170bcb848b757ffdd5ce1167050",
+    "web/dist/chunks/market-service-BKAVWTSV.js.br": "1c10bab7bc8ef0fe9c5b82afe5d41be459f18ca206e7765aa5d3cc28c6682538",
+    "web/dist/chunks/market-service-BKAVWTSV.js.gz": "272c46e40e76b126ef6fa78da0d7ce02c7e840b3287cd7673076d46fd37600c6",
+    "web/dist/chunks/market-service-LCEY2H3B.js": "a1737bdb7b405362f56281d93211a1cb59db9f0531ff1ea4007d00db4c6630f8",
+    "web/dist/chunks/market-session-RNG32FHF.js": "b804c018c3823607f0bc58b93e53389770f98da7cd519f97cb74d93f25305d96",
+    "web/dist/chunks/market-session-S5EGSYCN.js": "b18e95e46900ceeee41b545e6eb88cf418977dcb2b9c9f2a058206cf15291880",
+    "web/dist/chunks/market-session-S5EGSYCN.js.br": "d4bba9bcc3c507c9bb2dda50fb0c13d4435b015afe2760f7e527e20da3099247",
+    "web/dist/chunks/market-session-S5EGSYCN.js.gz": "577dfb250c7cc8407a5b1cdd53e9542adbceb4f76a9a0d54a979ea3d934d739f",
+    "web/dist/chunks/market-session-Y3BXLYNS.js": "f9b52dff1b9253f8094ee1f2c3f2934bc2dfe2aaeeba398bdb30e6e4390d0872",
+    "web/dist/chunks/market-ws-DC34QJVN.js": "4796c090bd587149380f4fd09e6ce48aa8e98652fe89c6c08edb6e534f8e47b6",
+    "web/dist/chunks/market-ws-HJKL6I7O.js": "477cdfec319458f8ff71c5bd5e5a9e9252d724837205342d2c82ec1a0d173c8e",
+    "web/dist/chunks/market-ws-QPKNZJ42.js": "39f71981afa5b9f91872c2b0664e99006987e88a24f66f7401117e617c66f379",
+    "web/dist/chunks/market-ws-QPKNZJ42.js.br": "8f7bae537ebc2076ab8362639f35493d351b0dcee2f6c8e9698ce2cd9af951a5",
+    "web/dist/chunks/market-ws-QPKNZJ42.js.gz": "0bf0fe11e3bb0b3a3ef60b8294935f3f7053fb4e9bf5e0d953bb3dcbcef61be1",
+    "web/dist/chunks/mispricing-YECOXJ3D.js": "e9504543c399595a3bccca2fe6f4ab3cf8ae520cc13bab5c0a660f06565aa38d",
+    "web/dist/chunks/mispricing-YECOXJ3D.js.br": "c8e16a2f7ba8b4f390150f97aed5bf9fa2ad710354a7b4144fa33ff27ad663af",
+    "web/dist/chunks/mispricing-YECOXJ3D.js.gz": "9cee977f7f2c6c2f438f0ffe7dc929b35c245d4f9bd04271c8b78f2a2edbe684",
+    "web/dist/chunks/optional-trading-runtime-JC4NHXLW.js": "7bcfbd3440906091c46620c0bc323712de11f1d3ba63f52b2774e2e2ee12e59a",
+    "web/dist/chunks/optional-trading-runtime-MEJMM2IN.js": "662cfa1d6508e84e9837897f51b5f7eea3a79666ad03ac50ca20157b8c9e557e",
+    "web/dist/chunks/optional-trading-runtime-PHCWBABD.js": "59310270a7d30cb620f28238df881709b9ec5db3e648a00ff05cc0cba71f0980",
+    "web/dist/chunks/optional-trading-runtime-PHCWBABD.js.br": "6a072cd08544d3f6f2d1cc05b1b46063f8b2aeea73331c3b557108d2f1630f9a",
+    "web/dist/chunks/optional-trading-runtime-PHCWBABD.js.gz": "76361f36daa88b23952b3708a6c17b30ed8b9bde5698dac04be1365fb1cce272",
+    "web/dist/chunks/rvwap-source-service-7IYKGTHH.js": "279865b9aba70de610f0372f8e5e7e9dc4777dbe51d615d73f866116e20c09f6",
+    "web/dist/chunks/rvwap-source-service-ECBIVHHK.js": "41b6385a9e9d079be0fac96ff9bea013e3360408f65bbbcaceeb05e8323ce8cb",
+    "web/dist/chunks/rvwap-source-service-ECBIVHHK.js.br": "8802eae36c40e8638f849efde7beb79cabb241ead165f72de766c1a7c5d6e052",
+    "web/dist/chunks/rvwap-source-service-ECBIVHHK.js.gz": "15e842f01e978cb6a26de92c4fdfa8fd9f93edbc437f2d980349d1a5cffcf557",
+    "web/dist/chunks/rvwap-source-service-FPJD5SO3.js": "c6db7239b7436990cffe72154805f5946833ff399fbe851ab12bd7a26e3f80e6",
+    "web/dist/chunks/scanner-B3SX3C3D.js": "80a23212a6b7cd80f920f462c0e436bbbe859d8a546eae75625a0bc5ab31c62b",
+    "web/dist/chunks/scanner-B3SX3C3D.js.br": "e0fcc007b3a5b111477405de3c6283e3c9dae17bbd944081ad440da35fa4858a",
+    "web/dist/chunks/scanner-B3SX3C3D.js.gz": "0db1d0ee54c141a083303c5cabc28804580bbb713fa5228b8976132238fc99a9",
+    "web/dist/chunks/scanner-PUFOXAG6.js": "29f5e8d07623ffb350d7634a25ebb76d503a00fb95b783f8b926402cf806753c",
+    "web/dist/chunks/scanner-YSVP53BT.js": "e21542a4c5cf6c9fcf7251e48e6d0e1bca03db87caed8a728da59554fd7081e6",
+    "web/dist/chunks/scanner-detail-MLFQQLJW.js": "7214ebd160ebbf2d51c8e3ad1c7adcb43d7e844e3deb78d514211d72e961f93c",
+    "web/dist/chunks/scanner-detail-MLFQQLJW.js.br": "56d336131829aad681848344d7411a674366db68c929a80f84d607a56ba85d67",
+    "web/dist/chunks/scanner-detail-MLFQQLJW.js.gz": "0cb88460a294845724a379afb78fdb647b85934feb1487fc0c842d91c4a3ef4c",
+    "web/dist/chunks/scanner-detail-TGD2ANYK.js": "e3030fc25634bf359ccc1af4dbdd4b7657e880cd241d61e328f33ae272085b9c",
+    "web/dist/chunks/tabs-HOZKNHPB.js": "5407c265e006feda09485c5017b4d1575b5b58e1f104271637de439f49747b2d",
+    "web/dist/chunks/tabs-OMJM5FMF.js": "fdfad0656c3d4135fb88e0e8c8d39fff14f71867691b975c34efd4e933494fa1",
+    "web/dist/chunks/tabs-VIYBIE4W.js": "694c3b2dd4abc7914be48e25ad52e001f64a45625e515da9390900511847038b",
+    "web/dist/chunks/tabs-VIYBIE4W.js.br": "dc98dce8a176253fc573f54f7347e827f059bcfe44a67f6bf3afbf04310e269d",
+    "web/dist/chunks/tabs-VIYBIE4W.js.gz": "43cb78c6feace7684acf6ef6c89de33404327013c58331299904c85001bd0120",
+    "web/dist/chunks/topbar-GTMQXSYV.js": "ed63835232a03615816171586d61b4763547e643244c959e72b3a3203c3442c6",
+    "web/dist/chunks/topbar-PYAJSICB.js": "eb42dcb46a5e8009a176546c5c6af70b712786960dabe2486f0a0689c97459d1",
+    "web/dist/chunks/topbar-PYAJSICB.js.br": "fd70fd76bc51f945de868d0e3f265e9c99a1845d5d9cf07c3f36fdd96d771063",
+    "web/dist/chunks/topbar-PYAJSICB.js.gz": "6144fc2954f228c85db2c6d1ee5a5d2130cf1aa3b9117d0f33b0e308dfca58e8",
+    "web/dist/chunks/topbar-QUJNAHZX.js": "fb66a2e44d14483ae0c7ab2d9d7d0154c7bcf6aa6805af1f1fd1aadd74951627",
+    "web/dist/chunks/trades-HBMCBBY5.js": "5c9aaa8219411e2e85e6ce05f9dc6ca082fb32419ec14df5817bb69a96f83444",
+    "web/dist/chunks/trades-HBMCBBY5.js.br": "bf0fb2cd3cc08503b3e47681562ee150e0154669d0013c03e740ed5e0fa76d4f",
+    "web/dist/chunks/trades-HBMCBBY5.js.gz": "72787342d322746474c68791df547dce9134d8f4bf3a485a4529a9e8cc151b8d",
+    "web/dist/chunks/trading-service-AYBUNQR7.js": "ebd84b59dbf0519ce7eb2f78401606e80625ccb8d87a3de2818521ab3c8f3dd6",
+    "web/dist/chunks/trading-service-AYBUNQR7.js.br": "1cebedb127b4f30633a9e26ce5b4d65ab4889a110345191b4e815ee3f5cc25b9",
+    "web/dist/chunks/trading-service-AYBUNQR7.js.gz": "db0742edb0d680c19797db103f5f7a7064b5ec4429077f78f43b34be5eed49a2",
+    "web/dist/chunks/trading-service-BAC57OEV.js": "e2b9e5e8b30fa7987286ab74b4100216da57fe9bde32807302e25d20eedc66c1",
+    "web/dist/chunks/trading-service-DFS57AZR.js": "4737767b1c1a6275bbc891afcb9c99475660937c3da9f0b174954d92283fd2e6",
+    "web/dist/chunks/trading-service-scale-K4Y7YFOQ.js": "fcb5748f05948b4f49fb2dc7327c25b3c903d36cff26dd2ac7b13643f78b5f2a",
+    "web/dist/chunks/trading-service-scale-RAJWRDSE.js": "7e6dff94c5f46edcbb7c568d8a98099b2218ac980ec4497cea1667c09c034101",
+    "web/dist/chunks/trading-service-scale-RAJWRDSE.js.br": "0d35986c59cf5f9bae5358143724703d1b527a1b64a04e35fe59bcf4b6fe413d",
+    "web/dist/chunks/trading-service-scale-RAJWRDSE.js.gz": "26caee02d1ee9f7c4bb9aa393db5cecbcdb9a7e3d8de78a24f0c07f4080b43dc",
+    "web/dist/chunks/trading-service-scale-SLDXDRKR.js": "604cc812eb6d97faaa64f4873499b58a4bd2e889201e954311a70b51ac7e878f",
+    "web/dist/chunks/trading-service-twap-7RYCVRK4.js": "c17d65cb02c51b0970b60024c08d50031044d587a7dc5be45ffde6b86302075e",
+    "web/dist/chunks/trading-service-twap-K3QIUJPC.js": "f7379564a72d946d5f007a7262f298f2d24174a865ea2531c3d51d44f9b6fef7",
+    "web/dist/chunks/trading-service-twap-K3QIUJPC.js.br": "b8ae67dbf839e70a2315fcc5b9cf9b0212a4d7157603c486b9b99ea595e5b479",
+    "web/dist/chunks/trading-service-twap-K3QIUJPC.js.gz": "7d6ff0801a76730241628bcf32a5f9d65d1f160c66cbbf622f6ca35fe2b59325",
+    "web/dist/chunks/trading-service-twap-K6BB5EDM.js": "ddb46dcb8edba822f92f2c99ec9ccfda2c707725b1799e249374f04fdb74598a",
+    "web/dist/index.html": "653f08c6eab01ba0b09cfbeb96ce2fa4a5a107ed53c3a737b858299965d52cb0",
+    "web/dist/index.html.br": "94510f058305076c75d59c938c8ee750553ae7e46678ce1708ddb7b3ab0208f5",
+    "web/dist/index.html.gz": "8512320158b42ad707be27f35c903b54fffc48e8e76e8502efe97111fca1679d",
+    "web/dist/main-FO6O66ZI.js": "a8a2a8eb7de376b8561d9f5b80db3e6d1b68ad51ad57e8a6a5536b4939304d70",
+    "web/dist/main-FO6O66ZI.js.br": "8b5adac44ce6cc35c907bfdae08acf51413ee7797ec406dc600f1a6eb504b4a4",
+    "web/dist/main-FO6O66ZI.js.gz": "cb985fb12217da96202c746900aedfd8107c49ae316859f84680e403f3e5a426",
+    "web/dist/main-QUGTPK7U.js": "89a8c841795faa0433252df25cbfa12ad336a4bb2e7e20c33f0dae09ca044662",
+    "web/dist/main-VKNF6AV5.js": "86252078bef479cf0256011958549785e19618d9a5e8077a28e9648a7e711862",
+    "web/dist/styles-LVH2Y4JQ.css": "8d45618a95cf5d2de34c7900e41a383bd4359edc6bab00bd89a43c20a537ed9e",
+    "web/dist/styles-LVH2Y4JQ.css.br": "d4100d34f945b6a6ccd98557b06d9c5f1c8f34a554f7c1a6fd45be05a19497bf",
+    "web/dist/styles-LVH2Y4JQ.css.gz": "cf59a9f7a659230b05a1602575b5ed74c1c39a446e7fb1df144d08c47ffbc01d"
+  },
+  "serverBinaryUnchanged": true,
+  "sandboxSettingsChanged": false,
+  "gitMetadataAvailable": false,
+  "sourceReviewPatch": "/private/tmp/pez-chart-ux-audit/source-changes.patch",
+  "effectiveSandboxAtFinalValidation": "danger-full-access; host enabled",
+  "rawEvidenceRetention": {
+    "status": "removed during user-requested cleanup",
+    "compactResultsRetained": true,
+    "note": "Temporary paths in earlier validation records are historical; aggregates, counts, and artifact fingerprints remain in this file."
+  },
+  "cleanup": {
+    "status": "passed",
+    "date": "2026-10-23",
+    "deadCodeRemoved": [
+      "Unused fallback price-range and level collection helpers",
+      "Unused candle slicing, fallback layout geometry, coordinate projection and render-model fields",
+      "Unused render range argument and chart-layer plumbing",
+      "Uncalled CVD timeMeanAbs helper",
+      "Unused foreground retry constant"
+    ],
+    "obsoleteAssets": {
+      "filesRemoved": 130,
+      "bytesRemoved": 4958349,
+      "includesIntermediateBuilds": true,
+      "currentReachableAssets": 42,
+      "remainingObsoleteAssets": 0
+    },
+    "cacheMetadataAndRawEvidence": {
+      "filesRemoved": 113,
+      "bytesRemoved": 1939546,
+      "compactEvidenceRetained": true,
+      "rawLogsBackupsAndTaskScriptsRemoved": true
+    },
+    "sourceReview": {
+      "filesParsed": 223,
+      "unusedImportCandidates": [],
+      "uncalledLocalFunctionCandidates": [],
+      "unreachedModuleRetained": "web/src/test-utils/canonical-state.js is used by tests"
+    },
+    "validation": {
+      "frontend": {
+        "files": 199,
+        "tests": 1935,
+        "status": "passed"
+      },
+      "focusedRenderAndBuildTests": {
+        "files": 5,
+        "tests": 33,
+        "status": "passed"
+      },
+      "lastSourceChangeTests": {
+        "files": 2,
+        "tests": 35,
+        "status": "passed"
+      },
+      "liveChart": {
+        "status": "passed",
+        "checksPassed": 563,
+        "devicePixelRatios": [
+          1,
+          1.25,
+          1.5,
+          2,
+          3
+        ],
+        "summary": {
+          "finalCoin": "BTC",
+          "finalTimeframe": "2h",
+          "setDataCount": 58,
+          "updateCount": 518,
+          "reconciliationSetDataCount": 0,
+          "rejectedUpdateCount": 0,
+          "chartCreateCount": 1,
+          "seriesRecreateCount": 35,
+          "candleCount": 5084,
+          "recoveredUpstreamFailures": 0
+        },
+        "gates": [
+          {
+            "name": "harness-tests",
+            "status": "passed"
+          },
+          {
+            "name": "readiness",
+            "status": "passed"
+          },
+          {
+            "name": "health",
+            "status": "passed"
+          },
+          {
+            "name": "chart",
+            "status": "passed"
+          },
+          {
+            "name": "artifacts unchanged",
+            "status": "passed"
+          }
+        ]
+      },
+      "productionBuild": "passed",
+      "compression": {
+        "variants": 84,
+        "status": "passed"
+      },
+      "pruneDryRun": "no obsolete files"
+    },
+    "currentEntry": "/dist/main-MIQZYMCH.js",
+    "currentAssetBytes": 2054105,
+    "currentArtifacts": {
+      "hyperliquid-server": "8644adbe41a452958944b35fc92eaa0af60792b8541028924b2077062b293568",
+      "web/dist/chunks/chart-candle-service-EHTE3O2O.js": "7205917ebeb2e724361f71842325080079a83ffd3e0f6fc74a25996127a1d5d7",
+      "web/dist/chunks/chart-candle-service-EHTE3O2O.js.br": "5741bb4a95508c24c0e34e997dcc096bdf17adec60e66be32c2dd188636dece7",
+      "web/dist/chunks/chart-candle-service-EHTE3O2O.js.gz": "ef0783655a69f2d29df9ac0d74b9ed438a1122699f437124bf5bce7371ffb9a7",
+      "web/dist/chunks/chart-levels-BV2KZ6YX.js": "02ff0b289acf95615465dac48eaaaca9b3cf592dc59d62d955cffd50679d94d5",
+      "web/dist/chunks/chart-levels-BV2KZ6YX.js.br": "61b6700847dfa4758deab971c8b324d7e4f77bf81715cfaacce84482059b0090",
+      "web/dist/chunks/chart-levels-BV2KZ6YX.js.gz": "47b6df5866eaff7eded60661bc8695ad9a97390d3e2fa849c187917ed659e596",
+      "web/dist/chunks/chart-render-NSKFUFYZ.js": "e6a099a7219b8ca0d6875fae088d29220b416b30523cf1f68518ebb53d73896b",
+      "web/dist/chunks/chart-render-NSKFUFYZ.js.br": "da5efb176747518dc4d75e3ac828518fb6f4036f07dbad81f435719e95ba4355",
+      "web/dist/chunks/chart-render-NSKFUFYZ.js.gz": "0a86d1671cbbbc203476742894b953d37c16426eb381a8e40e976df187f9b11d",
+      "web/dist/chunks/chunk-2QFGYBDD.js": "18cc72109678f3de60aa00f2c85d6fda6fbaa4c404c5e3ff17390a94851d6acc",
+      "web/dist/chunks/chunk-2QFGYBDD.js.br": "7582c3bf945f6044357ee492b40d77e3cda88d3d531c61b35db81aeb7fc4688f",
+      "web/dist/chunks/chunk-2QFGYBDD.js.gz": "b652f2a324014b237969e3e133e2fc8058bb4245c0b820c155c0c97c4915ea79",
+      "web/dist/chunks/chunk-2VEFYIMR.js": "a540ba91c8635e68cb5b0d0dc31282effd99404bd5882ce63dd5f0c176605438",
+      "web/dist/chunks/chunk-2VEFYIMR.js.br": "a4238899708cafc3d07a3de0c580c7f4532f74a8932a7a71dac0fa2ca96375c9",
+      "web/dist/chunks/chunk-2VEFYIMR.js.gz": "95833f9df99ead7f06bffc8ac2276aa866479440aef59fa13ad95bb8c202fea9",
+      "web/dist/chunks/chunk-2XCGKJVW.js": "38e5af4e2f2ff7496959f9153969fa2cf64d29a238f6187dd3109f2119b40d3c",
+      "web/dist/chunks/chunk-2XCGKJVW.js.br": "b95556220d55178c90030adeda1559dbe146aecccfb2c1bd084d689382cea07f",
+      "web/dist/chunks/chunk-2XCGKJVW.js.gz": "e4076e1bc27b591d2d6b47306fa6c5d87c0d0ca7a68aed7217f25df0180fa54a",
+      "web/dist/chunks/chunk-4LCZUJF2.js": "437c6399153348708556beb611d399e89e2ac2e6a2eeddafc7ef715d30cca66c",
+      "web/dist/chunks/chunk-4LCZUJF2.js.br": "a445c2c1ba6dc7d99bbba691c1b8519d859350bd4edc7c1d9a9266876ead4f5b",
+      "web/dist/chunks/chunk-4LCZUJF2.js.gz": "e224c1f0a4ca77f9e7bbc5b984b69b5278c5d2de97a699b3ee116fc11fbdfa7c",
+      "web/dist/chunks/chunk-54T2CB7G.js": "f56bcdb8e0ecc51ca88e36f4d34bfd1d032ebd16368c24d220cc0784fcbc51e5",
+      "web/dist/chunks/chunk-54T2CB7G.js.br": "9b832edc85e42fe02660dcdf30d643703752ac620d4d7f68b2709581138c6be5",
+      "web/dist/chunks/chunk-54T2CB7G.js.gz": "fe552946b0e4cb1d6e7bef0fff3ff674accdb42fabdcd5e3121e16abdc1d10e1",
+      "web/dist/chunks/chunk-5W3YKH3N.js": "e0150afeeadda6175a8b9b64df83d861e14fbafea00d92950697e8d15c27937b",
+      "web/dist/chunks/chunk-5W3YKH3N.js.br": "3f0ac9381b904ae1dd021815418b5c297983e283ea18d8ac8ba331b1ebc00921",
+      "web/dist/chunks/chunk-5W3YKH3N.js.gz": "e9f5bced1aef150f6bfae163f71e79b6713d85ede50ca05c8e2a34fb4b3d9e90",
+      "web/dist/chunks/chunk-6TGXI3PE.js": "22206441c6b6584eacba8e07622a8b0192d6251f2a372540797faacac8d55240",
+      "web/dist/chunks/chunk-6TGXI3PE.js.br": "a75b0708d228380ea6c66d5d3891b314a2a7228db7f2b8480e7ea8b1a5b5dc4c",
+      "web/dist/chunks/chunk-6TGXI3PE.js.gz": "b5748cc42ce449c339f44ec3740643a5d6e9151603bd03e2cd13493ee01519f0",
+      "web/dist/chunks/chunk-HP6YB5HD.js": "ce056b0c46fff0258d2f715a1a62082c43ae044d48ee2f4f8fabf7b4b94d055b",
+      "web/dist/chunks/chunk-HP6YB5HD.js.br": "d5f19652a9bbd4c70c7d626e9da9b7870ee7836e772fc78353585e14dab2f72a",
+      "web/dist/chunks/chunk-HP6YB5HD.js.gz": "4110adffa9868560d98857d1fe6c784e088018a3ecbee5795033e8156a537160",
+      "web/dist/chunks/chunk-HUVLYFUJ.js": "725e08d743bbe4a2cf4ae1caba7759d40c353a05b25b24f513e8b3cc576940ae",
+      "web/dist/chunks/chunk-HUVLYFUJ.js.br": "3dd134091b053a49ac10ade42d6b188d52858b00d271b2e7158982a37d72a677",
+      "web/dist/chunks/chunk-HUVLYFUJ.js.gz": "6385bb83d85690fdb6d9f102ce0c93c679a114b8b6e42d2dc879b92e80bd33cf",
+      "web/dist/chunks/chunk-L5AYRPVM.js": "4d11225be63a771bb33101dc471cc6a29b7e762a55f2e0622f25051ed9edef57",
+      "web/dist/chunks/chunk-L5AYRPVM.js.br": "3dbde4b1ec46f799b8a9e1d930dfcdb5a17bf53b34d8ceab1b5df33e25385b7f",
+      "web/dist/chunks/chunk-L5AYRPVM.js.gz": "3997441283cb09abaa2544328f69709c02dd31fd234bd822288848272a7b3d47",
+      "web/dist/chunks/chunk-NR6UVVWD.js": "031e2f458ca1d8caf69acdc2a9eeddb055c3724cbb1975db276123e870f1b435",
+      "web/dist/chunks/chunk-NR6UVVWD.js.br": "c25d0edd6275a94f901c4af3aafe89606ce8f85c36ee7081315add2d1fd020ca",
+      "web/dist/chunks/chunk-NR6UVVWD.js.gz": "d95058246cde6bc54a561c414b7f39f0a07e0d6c05725e3cd1a83c86b1661655",
+      "web/dist/chunks/chunk-NRTOPRB4.js": "d65af24c6e0535e7718e3fcca9360ea49bcdba70ec0994f890eefdc051998dd2",
+      "web/dist/chunks/chunk-NRTOPRB4.js.br": "194bb9eb8684618ae767675dba8dccd9add2d96bcc34059b5b31397fa7140a4e",
+      "web/dist/chunks/chunk-NRTOPRB4.js.gz": "0e5b346f4b45f81ab152d913a7d21cb1948e8ca677f7bd4d8c6ffb3636579422",
+      "web/dist/chunks/chunk-PBZYR6Y3.js": "a6599ca0b9055df9eff48882f7ff8c627f42a901b78c9564c6d119515c6b7643",
+      "web/dist/chunks/chunk-PBZYR6Y3.js.br": "08f063fdd73745d6eeac2547290e62ae09d5295368319c142c5ee606aa02b285",
+      "web/dist/chunks/chunk-PBZYR6Y3.js.gz": "59c0a823115101c3e0e7e9f5a65cc73a1f5d4ccf002b24e86c748c4b10c53118",
+      "web/dist/chunks/chunk-RZ6OZ4UY.js": "9ef42a0e3dc33985d4f4c81bc7d9232213b005b5bfeecb510777210071569ca3",
+      "web/dist/chunks/chunk-RZ6OZ4UY.js.br": "451e0c48d059ac3302f437d863ba0da1fc607e37eb15a97d40a4f1f03303378d",
+      "web/dist/chunks/chunk-RZ6OZ4UY.js.gz": "56d84e5fc532a53586033091db90ba035b34c0ff1293f7a84ccc136d27fbf114",
+      "web/dist/chunks/chunk-VLBZTEDK.js": "a6714159cfaa1f998a752409977e82b4f025e4db4f349520746859b7e881d0b0",
+      "web/dist/chunks/chunk-VLBZTEDK.js.br": "bff8447f1268d418ac7f9e2e10afc06e6339e3c427daec32f7fa11611740e2eb",
+      "web/dist/chunks/chunk-VLBZTEDK.js.gz": "16152a997dc0aaab00861fe004da87972f229af2004f1806db5946b75d479710",
+      "web/dist/chunks/chunk-XKTTGVNJ.js": "482ea9e744b816cea65aa0e88c3927fdde3c0ae98e6db0d55200a08478c96bf9",
+      "web/dist/chunks/chunk-XKTTGVNJ.js.br": "df25e05c69af40afc49afebc88f54b7cbee172c995534c7fc8e4c9f3cea78b85",
+      "web/dist/chunks/chunk-XKTTGVNJ.js.gz": "03b8edd6f0b100f893dc9739c6f99cdec2dd2a085997b19631a52c3bb6ef84f1",
+      "web/dist/chunks/chunk-XLIYIJBE.js": "1c7d3de7b801d170536d7edf9ca118ca8fa745b83b8eb52bfcdd8aff65846483",
+      "web/dist/chunks/chunk-XLIYIJBE.js.br": "e9f05743a3f945f6516ed3edff090ccf6d277966c98a70732f9213436c77a21b",
+      "web/dist/chunks/chunk-XLIYIJBE.js.gz": "42919f79422dafe2b6248d5f80e4fa8850bddc22c5bb76f3dc5170f3541b436a",
+      "web/dist/chunks/chunk-ZO2V4SQS.js": "0ec157682aacb188e9c18c5601c6218f34e754facff461b8f4ab409699342251",
+      "web/dist/chunks/chunk-ZO2V4SQS.js.br": "4b87cc7e6ff2a4a79f02e2622f8b94424b01b61e8a32290e7eae29ac86790363",
+      "web/dist/chunks/chunk-ZO2V4SQS.js.gz": "265bf4f07a736267ff26024ee3fb291177c329d523576520fd7f8e908f1ba9aa",
+      "web/dist/chunks/controls-PGWPIBWC.js": "ad8f98ad092bd88e6b86cb05500e46e232552152646bb66cd49b5ba5af36a7dc",
+      "web/dist/chunks/controls-PGWPIBWC.js.br": "bb3f4ca421468eac88d5822086859c1c18172578820b11e0707fade0fc12f3e4",
+      "web/dist/chunks/controls-PGWPIBWC.js.gz": "ebd0340a15a6fe8fa98cbbe5f751832d383a3be530eabe73eafc34f17097ed1e",
+      "web/dist/chunks/dom-ladder-UN2QLQZT.js": "064b1fcf2a8f0bf2fe1bf80c80ca8260197e1a0ff618a298469b1f765d25eb65",
+      "web/dist/chunks/dom-ladder-UN2QLQZT.js.br": "32c328bdc78f324a79def3a075a036cc363b63f680bd1979e3eb3e0379916fec",
+      "web/dist/chunks/dom-ladder-UN2QLQZT.js.gz": "9e6b5a4addeb6da661bf7fc5a82e42644ef173a31d29105edefc13131e2d1b4f",
+      "web/dist/chunks/dom-profile-service-O5I2REB6.js": "d8c161d1fc4204b91fd191e9ee1635316d92b5b389f2d184fa7164fc02441158",
+      "web/dist/chunks/dom-profile-service-O5I2REB6.js.br": "f14bca6d34c32ef9fd017746482b57f89e8d7e62a5453fc2def3452607ad83d6",
+      "web/dist/chunks/dom-profile-service-O5I2REB6.js.gz": "9419401400ce8909ec3c2c8b93453ac5c9f9d2ab45e20eeacdd53ba12d1d2d22",
+      "web/dist/chunks/lightweight-chart-ZBZSUGB3.js": "4c444ebff15dbf2206bab1a3f24d9a680f21f49c954c04b5ec8cd0da6976c01e",
+      "web/dist/chunks/lightweight-chart-ZBZSUGB3.js.br": "743ac5d6f0b2ca48fb9187777935100a7bb626b7814e79ec306600b87b6c7e6b",
+      "web/dist/chunks/lightweight-chart-ZBZSUGB3.js.gz": "6dc36f4e2508c1d1510e0a0e39fb6a4b3f39a3837132ff7aa47fd338387fb796",
+      "web/dist/chunks/market-service-TRH7SURI.js": "5e679bff7b255dc4ca07ad7c96d6e9fac6b73c5df03d72e02a7027d92ccfd5ca",
+      "web/dist/chunks/market-service-TRH7SURI.js.br": "0d2da272e9da59a78de3571beff8827d3b2dacc44d23de664ab4124fd337a60e",
+      "web/dist/chunks/market-service-TRH7SURI.js.gz": "4b257bfa2225f0bc55ad0d0f9bd55e1b5b1bf5f4e79bc0191c19ea691c0496bc",
+      "web/dist/chunks/market-session-KGLQBDAH.js": "770c03834b13010d8b6e09d30f1c0baa6a8d9dfa80287256b58e14ed7de57ba6",
+      "web/dist/chunks/market-session-KGLQBDAH.js.br": "2c3798f0522938307af6c8fa66b85fa20f6bd1ce684e401d0be031c540fa8ddb",
+      "web/dist/chunks/market-session-KGLQBDAH.js.gz": "da56aeee9858b03b2e612c7d9c44b7027e61eef2fb062e06d82abfa5dd24639d",
+      "web/dist/chunks/market-ws-IFR2ZZUO.js": "ea974ed0ffacb149ba37c87b014ddfa2484b3cab3ab7ac0eae9b4537422f7ab0",
+      "web/dist/chunks/market-ws-IFR2ZZUO.js.br": "71699e6f5a5ff394ff661eb100d412a83a35d5d204a2482f9080acf69a4a37f8",
+      "web/dist/chunks/market-ws-IFR2ZZUO.js.gz": "58873f4c2efbcac1eae27399ddd35972d65e0ebfc0a1ca68eaa6bfdf15a65d80",
+      "web/dist/chunks/mispricing-B5VGBKDD.js": "d2771003d1a043e8c2b0b7cb88bbfe8984e3734a0c815bcc193123c3c77b605f",
+      "web/dist/chunks/mispricing-B5VGBKDD.js.br": "fce9296562f61630a891f20925b4f5552187d1ddeb52e5fd95eca88f81e7ebca",
+      "web/dist/chunks/mispricing-B5VGBKDD.js.gz": "4dd4cbee8790a23256803d695c667872127adfa590f881799b1bf40eab83738e",
+      "web/dist/chunks/optional-trading-runtime-TOILTSA4.js": "0882aba1133fb94870d6b9ff343f4e0bb8fc01c201a322d34e36e092ecfbd2bf",
+      "web/dist/chunks/optional-trading-runtime-TOILTSA4.js.br": "a2575790766907de426b6070d92173d8d39c3d014f19a9d66db147786ff5cf41",
+      "web/dist/chunks/optional-trading-runtime-TOILTSA4.js.gz": "081748f2a47d9e755e7279358eb6f166646069db52cbd69c543f0eac6d783143",
+      "web/dist/chunks/rvwap-source-service-HEFH66V5.js": "2ea095a46f17268face60632c980681405c5e310a2970582961716ddfcaba978",
+      "web/dist/chunks/rvwap-source-service-HEFH66V5.js.br": "62b0c5a8199a4013324eb2437f02e9a81ee90467c7e391021825012c907dfe90",
+      "web/dist/chunks/rvwap-source-service-HEFH66V5.js.gz": "8289e51b24151db5c012efbfcc4044aed92fc5f392f98712d496c731147ff7b6",
+      "web/dist/chunks/scanner-ZSMLTK7C.js": "3da343691a1ababa4e914461880610fcf09909886c1b0b5b3670e46e25aa5d44",
+      "web/dist/chunks/scanner-ZSMLTK7C.js.br": "442d72ef503aeaaf62fe5650ad0af7697949fe915ec40b252fd22a056cf5d426",
+      "web/dist/chunks/scanner-ZSMLTK7C.js.gz": "f6f11a6719fb2d1b00462d33282188a675e4bdd09acf5edee44db43dedc7ea8f",
+      "web/dist/chunks/scanner-detail-AFGV6GFE.js": "8fa993d85010659219fc4f61b8a9b7cf86f87ddb7dfb6d161d7c5ecc952b2bd1",
+      "web/dist/chunks/scanner-detail-AFGV6GFE.js.br": "0f116c232636c94eb80457295d956d83a53cf5038bf3d96747730decb6c1a3a7",
+      "web/dist/chunks/scanner-detail-AFGV6GFE.js.gz": "86e5bdf8bde95c7a8c2ac438cb3ffbbfb7a706a08f8fe9dea5cbe2aa98a99514",
+      "web/dist/chunks/tabs-HOTOJLN7.js": "ca452eb6b32d35bf8479a724d586b49ae5eccd4197a4407fc2e270daec5fa61c",
+      "web/dist/chunks/tabs-HOTOJLN7.js.br": "7a4d774e793271aabb330f97d93063664e7687a3a6f0d7dfe0fe5d666153cb64",
+      "web/dist/chunks/tabs-HOTOJLN7.js.gz": "d081d85a9f7efc222846ae39342707da08889a5e934d123692f3449e5c2dd9d4",
+      "web/dist/chunks/topbar-EQPJS7AY.js": "484abbd2d85ef8a043e2cf4cbc829b5a5a6c083df13e1c7319011e9578c69238",
+      "web/dist/chunks/topbar-EQPJS7AY.js.br": "0b3847f81d124db789f9e747467cd6a86456d25832569211fc665f0c2b2f5a03",
+      "web/dist/chunks/topbar-EQPJS7AY.js.gz": "8303c8474c98ef09ca4ef0e815c712a1ab767fe9f325e8b748f8a7970d53ba76",
+      "web/dist/chunks/trades-WVAIY7NZ.js": "2af21aae07c1bed5671d9714a88b7a30f8792e31848e29d853be6715b8c98800",
+      "web/dist/chunks/trades-WVAIY7NZ.js.br": "5270c160c74e0789741156788e806002c183bd70e0c62a6add16b365e53a8064",
+      "web/dist/chunks/trades-WVAIY7NZ.js.gz": "f04228ba905b7c1ccb7ba26a4646e4bc40413e27407d2a2e3dab3c54f13f56d7",
+      "web/dist/chunks/trading-service-NJPQICEJ.js": "405b5239d3189bda3133688f1747f6ef5d9440052a63e6f9fdae67e405879741",
+      "web/dist/chunks/trading-service-NJPQICEJ.js.br": "52bf5a42216bbb2739570b8f76abd09b3434e21c41c2023323d6ce7efcb02a4f",
+      "web/dist/chunks/trading-service-NJPQICEJ.js.gz": "a6aa8624f645a2b1a15f6f806e41d66907cda2ed149c157342d6e7c1e84952c5",
+      "web/dist/chunks/trading-service-scale-AUG7FN26.js": "8acebb830b74313988b7bf703668044fb928ac00cf1dcdffe68065eaec4d24f0",
+      "web/dist/chunks/trading-service-scale-AUG7FN26.js.br": "ff81bc5d2ff0c8e70018ac74c95ae87ba0a315248bb0c308ea677fdf17608e06",
+      "web/dist/chunks/trading-service-scale-AUG7FN26.js.gz": "abf0fa8a0ad4c9d6b674b792ed4110e6cad69ba0b9f1a703be7958b30794badc",
+      "web/dist/chunks/trading-service-twap-6IICUYI7.js": "ece5843f13853c6e0f54552b6185ca1c2c5783d0ed605f8996abf6b54e06fff1",
+      "web/dist/chunks/trading-service-twap-6IICUYI7.js.br": "ee58fa8f1804046c3100c4b5d1677604d7e2ed8a058a0606a4061ea70caa43ae",
+      "web/dist/chunks/trading-service-twap-6IICUYI7.js.gz": "6171e2e8c92990a7c1919bb30b23bc2ac24c134a01b38f2c308a530a3dcf308b",
+      "web/dist/index.html": "0932822afa5dcc978714b544e999063a77b78bd60d2700b78ef9122f827b3a5f",
+      "web/dist/index.html.br": "09412ac9584de9ff312201b8abef908ab34fda9e18a8145a2420e7a03fb81ff4",
+      "web/dist/index.html.gz": "e16f532788caf583c1470eff59231855694161389e7da41f4a42b50369a8b57e",
+      "web/dist/main-MIQZYMCH.js": "df3fd979fcb39ff4f22aa28b83afce3b9e8f6652ee966e46f80de65d893a927b",
+      "web/dist/main-MIQZYMCH.js.br": "40a6bfaa4f77ad371d34fcdb567b6676f212bdb497c33ade24bc4593b9b56b54",
+      "web/dist/main-MIQZYMCH.js.gz": "aa7700370907a271b6d53f106e5b110a7b06bcf48fbd71827fd6be7a0effcb79",
+      "web/dist/styles-LVH2Y4JQ.css": "8d45618a95cf5d2de34c7900e41a383bd4359edc6bab00bd89a43c20a537ed9e",
+      "web/dist/styles-LVH2Y4JQ.css.br": "d4100d34f945b6a6ccd98557b06d9c5f1c8f34a554f7c1a6fd45be05a19497bf",
+      "web/dist/styles-LVH2Y4JQ.css.gz": "cf59a9f7a659230b05a1602575b5ed74c1c39a446e7fb1df144d08c47ffbc01d"
+    },
+    "currentChangedSourceHashes": {
+      "web/src/chart/chart-render-model.js": "fe208d79a645c57979797e1508f733b07815c8fc321ff0e0f9c323b3a201d0fb",
+      "web/src/chart/chart-render.js": "6928642bd7f0ca8582be4ea8a09d671e503df3a8688b3de7397cd9bd48655cb1",
+      "web/src/chart/cvd-oscillator.js": "8327622a962135fcf9848daec91f6817bd8197f648893602a1efa2d7bbb3e8f0",
+      "web/src/services/api.js": "0a5be8ba7d9a6f4b900a84caba60380a5b973bc191fde95bf3c9d1c6aba977bd"
+    },
+    "preserved": [
+      "Running operator server and PID file",
+      "Production data and saved candle history",
+      "Offline npm and Go dependencies, licenses, lockfiles",
+      "Current release and regression coverage"
+    ],
+    "workspaceFileBytesBefore": 258015316,
+    "workspaceFileBytesAfter": 255780850,
+    "workspaceSizeCaveat": "Includes live application data that can change independently while the operator server is running."
+  },
+  "artifactFingerprintScope": "Top-level artifacts describe the pre-cleanup audited release. cleanup.currentArtifacts describes the retained post-cleanup release."
+}

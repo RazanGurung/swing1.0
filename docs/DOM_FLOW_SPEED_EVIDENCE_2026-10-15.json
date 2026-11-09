@@ -1,0 +1,1271 @@
+{
+  "date": "2026-10-15",
+  "scope": "Live DOM book, Flow and Whale rendering; isolated public feeds; no exchange mutations",
+  "gitMetadata": "Absent in workspace",
+  "changes": [
+    "Skip full retained-window sort for chronological flow batches; preserve late-batch sorting",
+    "Remove directional text, its 600 ms hold, and DOM response row",
+    "Show valid sparse Whale meter at full meter opacity, with thin sample status",
+    "Add independent wire-to-meter parity, changed-meter latency, marker and browser-only whale replay checks"
+  ],
+  "live": {
+    "status": "passed",
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "book",
+        "status": "passed"
+      },
+      {
+        "name": "profile-checkpoint",
+        "status": "passed"
+      },
+      {
+        "name": "profile-restart",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "book": {
+      "ok": true,
+      "passed": 52,
+      "failures": [],
+      "observations": [
+        {
+          "label": "backend health is ok"
+        },
+        {
+          "label": "backend Hyperliquid WebSocket is connected"
+        },
+        {
+          "label": "BTC sell flash screenshot",
+          "detail": [
+            {
+              "side": "sell",
+              "price": "82305",
+              "alpha": 0.12
+            }
+          ]
+        },
+        {
+          "label": "BTC buy flash screenshot",
+          "detail": [
+            {
+              "side": "buy",
+              "price": "82305",
+              "alpha": 0.29
+            }
+          ]
+        },
+        {
+          "label": "BTC live order-book timing",
+          "detail": {
+            "coin": "BTC",
+            "durationMs": 30000,
+            "received": 279,
+            "mutations": 1306,
+            "watchlistCount": 36,
+            "receiveToDom": {
+              "count": 227,
+              "p50Ms": 9.100000023841858,
+              "p95Ms": 15.899999976158142,
+              "maxMs": 27.199999928474426
+            },
+            "upstreamIntervals": {
+              "count": 278,
+              "p50Ms": 78.29999995231628,
+              "p95Ms": 362.1999999284744,
+              "maxMs": 574.1000000238419
+            },
+            "sourceAge": {
+              "count": 279,
+              "p50Ms": 282,
+              "p95Ms": 436,
+              "maxMs": 591
+            },
+            "frameGaps": {
+              "count": 1793,
+              "p50Ms": 16.69999999999891,
+              "p95Ms": 16.700000000004366,
+              "maxMs": 33.5
+            },
+            "longTasks": [],
+            "hidden": false,
+            "rowCount": 47,
+            "feeds": {
+              "deep": {
+                "received": 6,
+                "intervals": {
+                  "count": 5,
+                  "p50Ms": 5417.700000047684,
+                  "p95Ms": 5517.099999904633,
+                  "maxMs": 5517.099999904633
+                },
+                "receiveToDom": {
+                  "count": 0,
+                  "p50Ms": null,
+                  "p95Ms": null,
+                  "maxMs": null
+                }
+              },
+              "fast": {
+                "received": 55,
+                "intervals": {
+                  "count": 54,
+                  "p50Ms": 548.8999999761581,
+                  "p95Ms": 665.1000000238419,
+                  "maxMs": 808.6000000238419
+                },
+                "receiveToDom": {
+                  "count": 52,
+                  "p50Ms": 8,
+                  "p95Ms": 15.700000047683716,
+                  "maxMs": 16.799999952316284
+                }
+              },
+              "bbo": {
+                "received": 218,
+                "intervals": {
+                  "count": 217,
+                  "p50Ms": 100.60000002384186,
+                  "p95Ms": 440.2999999523163,
+                  "maxMs": 574.8999999761581
+                },
+                "receiveToDom": {
+                  "count": 175,
+                  "p50Ms": 9.100000023841858,
+                  "p95Ms": 16,
+                  "maxMs": 27.199999928474426
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "BTC live flow timing and wire-to-meter parity",
+          "detail": {
+            "batches": 36,
+            "prints": 121,
+            "whales": 1,
+            "intervals": {
+              "count": 35,
+              "p50Ms": 431.1999999284744,
+              "p95Ms": 3841.6999999284744,
+              "maxMs": 3872.600000023842
+            },
+            "sourceAge": {
+              "count": 36,
+              "p50Ms": 293,
+              "p95Ms": 549,
+              "maxMs": 605
+            },
+            "all": {
+              "checks": 17,
+              "mismatches": [],
+              "receiveToMeter": {
+                "count": 9,
+                "p50Ms": 4.899999976158142,
+                "p95Ms": 12.100000023841858,
+                "maxMs": 12.100000023841858
+              }
+            },
+            "whale": {
+              "checks": 2,
+              "mismatches": [],
+              "receiveToMeter": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        {
+          "label": "BTC rendered Flow/Whale ratios match independently deduped 30s wire prints"
+        },
+        {
+          "label": "BTC changed flow meters have receive-to-DOM p95 within 50ms"
+        },
+        {
+          "label": "BTC taker flashes use the correct palette color only in the left lane"
+        },
+        {
+          "label": "BTC measurement remained foregrounded"
+        },
+        {
+          "label": "BTC measured at least 20 live book updates"
+        },
+        {
+          "label": "BTC receive-to-DOM p95 is within 50ms"
+        },
+        {
+          "label": "BTC fast depth is live with p95 intervals below 1.5 seconds"
+        },
+        {
+          "label": "BTC best quotes and deeper snapshots are both live"
+        },
+        {
+          "label": "BTC live DOM rows obey five significant figures and perp decimal limits"
+        },
+        {
+          "label": "BTC live DOM price selection retains the exact displayed price"
+        },
+        {
+          "label": "NEAR live order-book timing",
+          "detail": {
+            "coin": "NEAR",
+            "durationMs": 30000,
+            "received": 230,
+            "mutations": 3356,
+            "watchlistCount": 36,
+            "receiveToDom": {
+              "count": 201,
+              "p50Ms": 8.599999904632568,
+              "p95Ms": 16.200000047683716,
+              "maxMs": 27
+            },
+            "upstreamIntervals": {
+              "count": 229,
+              "p50Ms": 99,
+              "p95Ms": 428.10000002384186,
+              "maxMs": 702.8000000715256
+            },
+            "sourceAge": {
+              "count": 230,
+              "p50Ms": 277,
+              "p95Ms": 366,
+              "maxMs": 556
+            },
+            "frameGaps": {
+              "count": 1794,
+              "p50Ms": 16.69999999999709,
+              "p95Ms": 16.79999999998836,
+              "maxMs": 33.400000000001455
+            },
+            "longTasks": [],
+            "hidden": false,
+            "rowCount": 47,
+            "feeds": {
+              "deep": {
+                "received": 6,
+                "intervals": {
+                  "count": 5,
+                  "p50Ms": 5335.199999928474,
+                  "p95Ms": 5506.100000023842,
+                  "maxMs": 5506.100000023842
+                },
+                "receiveToDom": {
+                  "count": 0,
+                  "p50Ms": null,
+                  "p95Ms": null,
+                  "maxMs": null
+                }
+              },
+              "fast": {
+                "received": 54,
+                "intervals": {
+                  "count": 53,
+                  "p50Ms": 554.7000000476837,
+                  "p95Ms": 645.3999999761581,
+                  "maxMs": 738.1999999284744
+                },
+                "receiveToDom": {
+                  "count": 54,
+                  "p50Ms": 8.599999904632568,
+                  "p95Ms": 16.300000071525574,
+                  "maxMs": 27
+                }
+              },
+              "bbo": {
+                "received": 170,
+                "intervals": {
+                  "count": 169,
+                  "p50Ms": 125.70000004768372,
+                  "p95Ms": 466.5,
+                  "maxMs": 849
+                },
+                "receiveToDom": {
+                  "count": 147,
+                  "p50Ms": 8.399999976158142,
+                  "p95Ms": 16.200000047683716,
+                  "maxMs": 17.199999928474426
+                }
+              }
+            }
+          }
+        },
+        {
+          "label": "NEAR live flow timing and wire-to-meter parity",
+          "detail": {
+            "batches": 23,
+            "prints": 58,
+            "whales": 0,
+            "intervals": {
+              "count": 22,
+              "p50Ms": 1026.5,
+              "p95Ms": 3004.399999976158,
+              "maxMs": 3334.1999999284744
+            },
+            "sourceAge": {
+              "count": 23,
+              "p50Ms": 281,
+              "p95Ms": 362,
+              "maxMs": 396
+            },
+            "all": {
+              "checks": 34,
+              "mismatches": [],
+              "receiveToMeter": {
+                "count": 18,
+                "p50Ms": 6.200000047683716,
+                "p95Ms": 14.100000023841858,
+                "maxMs": 14.100000023841858
+              }
+            },
+            "whale": {
+              "checks": 1,
+              "mismatches": [],
+              "receiveToMeter": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            }
+          }
+        },
+        {
+          "label": "NEAR rendered Flow/Whale ratios match independently deduped 30s wire prints"
+        },
+        {
+          "label": "NEAR changed flow meters have receive-to-DOM p95 within 50ms"
+        },
+        {
+          "label": "NEAR taker flashes use the correct palette color only in the left lane"
+        },
+        {
+          "label": "NEAR measurement remained foregrounded"
+        },
+        {
+          "label": "NEAR measured at least 20 live book updates"
+        },
+        {
+          "label": "NEAR receive-to-DOM p95 is within 50ms"
+        },
+        {
+          "label": "NEAR fast depth is live with p95 intervals below 1.5 seconds"
+        },
+        {
+          "label": "NEAR best quotes and deeper snapshots are both live"
+        },
+        {
+          "label": "NEAR live DOM rows obey five significant figures and perp decimal limits"
+        },
+        {
+          "label": "NEAR live DOM price selection retains the exact displayed price"
+        },
+        {
+          "label": "live DOM displays both buy- and sell-taker flashes"
+        },
+        {
+          "label": "visible price buckets with received qualifying whales retain their ladder markers"
+        },
+        {
+          "label": "Live left-lane flashes at readable opacity",
+          "detail": {
+            "buy": 15,
+            "sell": 9
+          }
+        },
+        {
+          "label": "both live taker colors reach at least 10% computed opacity in the price column"
+        },
+        {
+          "label": "DOM keeps Flow and Whale meters without a redundant book meter"
+        },
+        {
+          "label": "Flow and Whale bars render without directional text labels"
+        },
+        {
+          "label": "visual DOM defaults to level depth and persistent session history"
+        },
+        {
+          "label": "visual DOM hides quantities and keeps prices and wide pressure bars readable"
+        },
+        {
+          "label": "persistent history uses the same color intensity as fresh depth"
+        },
+        {
+          "label": "visual DOM retains internal best-quote metadata"
+        },
+        {
+          "label": "visual DOM has covered live pressure windows after warmup"
+        },
+        {
+          "label": "visual DOM switches cumulative depth and session history"
+        },
+        {
+          "label": "best-quote lines are absent and recent history is optional"
+        },
+        {
+          "label": "visual DOM has no expanded hover/tap details and side taps leave the ticket unchanged"
+        },
+        {
+          "label": "visual DOM retains keyboard price navigation"
+        },
+        {
+          "label": "visual DOM price click still loads the limit ticket"
+        },
+        {
+          "label": "NEAR profile is accumulating actual public trades"
+        },
+        {
+          "label": "profile keeps its compact status dot without expanded details"
+        },
+        {
+          "label": "switching away and back preserves accumulated history"
+        },
+        {
+          "label": "browser-only replay renders qualifying buy/sell whales and major tier while excluding subthreshold prints"
+        },
+        {
+          "label": "browser-only replay dedupes repeated whale frames without changing markers or flow ratios"
+        },
+        {
+          "label": "browser refresh restores server profile without clearing volume"
+        },
+        {
+          "label": "order-book smoke has no runtime exceptions"
+        },
+        {
+          "label": "order-book smoke has no failed HTTP responses"
+        }
+      ]
+    },
+    "profileCheckpoint": {
+      "status": "passed",
+      "phase": "capture",
+      "checks": 9,
+      "observations": [
+        {
+          "label": "BTC real executed volume exists",
+          "passed": true,
+          "detail": {
+            "count": 231,
+            "levels": 31,
+            "status": "LIVE"
+          }
+        },
+        {
+          "label": "BTC buy/sell and print totals equal exact-price aggregates",
+          "passed": true,
+          "detail": {
+            "buy": 15.587359999999999,
+            "sell": 3.9233500000000006,
+            "count": 231
+          }
+        },
+        {
+          "label": "NEAR real executed volume exists",
+          "passed": true,
+          "detail": {
+            "count": 90,
+            "levels": 36,
+            "status": "PAUSED"
+          }
+        },
+        {
+          "label": "NEAR buy/sell and print totals equal exact-price aggregates",
+          "passed": true,
+          "detail": {
+            "buy": 7263.4,
+            "sell": 1823.0999999999997,
+            "count": 90
+          }
+        },
+        {
+          "label": "BTC repeated reads preserve monotonically accumulated totals",
+          "passed": true,
+          "detail": {
+            "before": 231,
+            "after": 242
+          }
+        },
+        {
+          "label": "NEAR repeated reads preserve monotonically accumulated totals",
+          "passed": true,
+          "detail": {
+            "before": 90,
+            "after": 90
+          }
+        },
+        {
+          "label": "collector continues after the browser closes",
+          "passed": true,
+          "detail": {
+            "BTC": {
+              "before": 231,
+              "after": 242
+            },
+            "NEAR": {
+              "before": 90,
+              "after": 90
+            }
+          }
+        },
+        {
+          "label": "BTC atomic checkpoint contains observed history",
+          "passed": true,
+          "detail": {
+            "coin": "BTC",
+            "network": "mainnet",
+            "profileId": "37768617cfcb369ccfb80a2bf64c3ba1-1-1792090026832",
+            "generation": 1,
+            "revision": 81,
+            "startedAt": 1792090027528,
+            "coveredThrough": 1792090109040,
+            "checkpointAt": 1792090109040,
+            "status": "LIVE",
+            "gaps": [],
+            "pausedAt": 0,
+            "levelCount": 31,
+            "buyVol": 15.599089999999999,
+            "sellVol": 3.9233500000000006,
+            "count": 232,
+            "latestTime": 1792090106640,
+            "replayFloor": 1792089986640
+          }
+        },
+        {
+          "label": "NEAR atomic checkpoint contains observed history",
+          "passed": true,
+          "detail": {
+            "coin": "NEAR",
+            "network": "mainnet",
+            "profileId": "3151302d5f491d1617f62fb872e2559f-1-1792090063051",
+            "generation": 1,
+            "revision": 34,
+            "startedAt": 1792090063216,
+            "coveredThrough": 1792090104443,
+            "checkpointAt": 1792090109040,
+            "status": "PAUSED",
+            "gaps": [
+              {
+                "from": 1792090098204,
+                "to": 1792090101212,
+                "reason": "Collection interrupted"
+              }
+            ],
+            "pausedAt": 1792090104443,
+            "levelCount": 36,
+            "buyVol": 7263.4,
+            "sellVol": 1823.0999999999997,
+            "count": 90,
+            "latestTime": 1792090104065,
+            "replayFloor": 1792089984065
+          }
+        }
+      ]
+    },
+    "profileRestart": {
+      "status": "passed",
+      "phase": "restart",
+      "checks": 7,
+      "observations": [
+        {
+          "label": "BTC server restart restores totals and profile identity",
+          "passed": true,
+          "detail": {
+            "before": 242,
+            "after": 342,
+            "status": "GAPS"
+          }
+        },
+        {
+          "label": "BTC restart interval is explicitly unverified",
+          "passed": true,
+          "detail": [
+            {
+              "from": 1792090113469,
+              "to": 1792090166062,
+              "reason": "Collection interrupted"
+            }
+          ]
+        },
+        {
+          "label": "NEAR server restart restores totals and profile identity",
+          "passed": true,
+          "detail": {
+            "before": 90,
+            "after": 90,
+            "status": "PAUSED"
+          }
+        },
+        {
+          "label": "NEAR restart interval is explicitly unverified",
+          "passed": true,
+          "detail": [
+            {
+              "from": 1792090098204,
+              "to": 1792090101212,
+              "reason": "Collection interrupted"
+            }
+          ]
+        },
+        {
+          "label": "explicit reset creates an empty new generation",
+          "passed": true,
+          "detail": {
+            "coin": "NEAR",
+            "network": "mainnet",
+            "profileId": "3151302d5f491d1617f62fb872e2559f-2-1792090195200",
+            "generation": 2,
+            "revision": 1,
+            "startedAt": 1792090195200,
+            "coveredThrough": 0,
+            "checkpointAt": 1792090195200,
+            "status": "PAUSED",
+            "gaps": [],
+            "pausedAt": 1792090195200,
+            "levelCount": 0,
+            "buyVol": 0,
+            "sellVol": 0,
+            "count": 0,
+            "latestTime": 0,
+            "replayFloor": 0,
+            "full": true,
+            "baseRevision": 0,
+            "levels": []
+          }
+        },
+        {
+          "label": "reset archives all previous observed volume",
+          "passed": true,
+          "detail": {
+            "coin": "NEAR",
+            "network": "mainnet",
+            "profileId": "3151302d5f491d1617f62fb872e2559f-1-1792090063051",
+            "generation": 1,
+            "revision": 36,
+            "startedAt": 1792090063216,
+            "coveredThrough": 1792090104443,
+            "checkpointAt": 1792090195200,
+            "status": "PAUSED",
+            "gaps": [
+              {
+                "from": 1792090098204,
+                "to": 1792090101212,
+                "reason": "Collection interrupted"
+              }
+            ],
+            "pausedAt": 1792090104443,
+            "levelCount": 36,
+            "buyVol": 7263.4,
+            "sellVol": 1823.0999999999997,
+            "count": 90,
+            "latestTime": 1792090104065,
+            "replayFloor": 1792089984065
+          }
+        },
+        {
+          "label": "late reset cannot overwrite the new profile",
+          "passed": true,
+          "detail": 409
+        }
+      ]
+    },
+    "timing": [
+      {
+        "label": "BTC live order-book timing",
+        "detail": {
+          "coin": "BTC",
+          "durationMs": 30000,
+          "received": 279,
+          "mutations": 1306,
+          "watchlistCount": 36,
+          "receiveToDom": {
+            "count": 227,
+            "p50Ms": 9.100000023841858,
+            "p95Ms": 15.899999976158142,
+            "maxMs": 27.199999928474426
+          },
+          "upstreamIntervals": {
+            "count": 278,
+            "p50Ms": 78.29999995231628,
+            "p95Ms": 362.1999999284744,
+            "maxMs": 574.1000000238419
+          },
+          "sourceAge": {
+            "count": 279,
+            "p50Ms": 282,
+            "p95Ms": 436,
+            "maxMs": 591
+          },
+          "frameGaps": {
+            "count": 1793,
+            "p50Ms": 16.69999999999891,
+            "p95Ms": 16.700000000004366,
+            "maxMs": 33.5
+          },
+          "longTasks": [],
+          "hidden": false,
+          "rowCount": 47,
+          "feeds": {
+            "deep": {
+              "received": 6,
+              "intervals": {
+                "count": 5,
+                "p50Ms": 5417.700000047684,
+                "p95Ms": 5517.099999904633,
+                "maxMs": 5517.099999904633
+              },
+              "receiveToDom": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            },
+            "fast": {
+              "received": 55,
+              "intervals": {
+                "count": 54,
+                "p50Ms": 548.8999999761581,
+                "p95Ms": 665.1000000238419,
+                "maxMs": 808.6000000238419
+              },
+              "receiveToDom": {
+                "count": 52,
+                "p50Ms": 8,
+                "p95Ms": 15.700000047683716,
+                "maxMs": 16.799999952316284
+              }
+            },
+            "bbo": {
+              "received": 218,
+              "intervals": {
+                "count": 217,
+                "p50Ms": 100.60000002384186,
+                "p95Ms": 440.2999999523163,
+                "maxMs": 574.8999999761581
+              },
+              "receiveToDom": {
+                "count": 175,
+                "p50Ms": 9.100000023841858,
+                "p95Ms": 16,
+                "maxMs": 27.199999928474426
+              }
+            }
+          }
+        }
+      },
+      {
+        "label": "BTC live flow timing and wire-to-meter parity",
+        "detail": {
+          "batches": 36,
+          "prints": 121,
+          "whales": 1,
+          "intervals": {
+            "count": 35,
+            "p50Ms": 431.1999999284744,
+            "p95Ms": 3841.6999999284744,
+            "maxMs": 3872.600000023842
+          },
+          "sourceAge": {
+            "count": 36,
+            "p50Ms": 293,
+            "p95Ms": 549,
+            "maxMs": 605
+          },
+          "all": {
+            "checks": 17,
+            "mismatches": [],
+            "receiveToMeter": {
+              "count": 9,
+              "p50Ms": 4.899999976158142,
+              "p95Ms": 12.100000023841858,
+              "maxMs": 12.100000023841858
+            }
+          },
+          "whale": {
+            "checks": 2,
+            "mismatches": [],
+            "receiveToMeter": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        }
+      },
+      {
+        "label": "NEAR live order-book timing",
+        "detail": {
+          "coin": "NEAR",
+          "durationMs": 30000,
+          "received": 230,
+          "mutations": 3356,
+          "watchlistCount": 36,
+          "receiveToDom": {
+            "count": 201,
+            "p50Ms": 8.599999904632568,
+            "p95Ms": 16.200000047683716,
+            "maxMs": 27
+          },
+          "upstreamIntervals": {
+            "count": 229,
+            "p50Ms": 99,
+            "p95Ms": 428.10000002384186,
+            "maxMs": 702.8000000715256
+          },
+          "sourceAge": {
+            "count": 230,
+            "p50Ms": 277,
+            "p95Ms": 366,
+            "maxMs": 556
+          },
+          "frameGaps": {
+            "count": 1794,
+            "p50Ms": 16.69999999999709,
+            "p95Ms": 16.79999999998836,
+            "maxMs": 33.400000000001455
+          },
+          "longTasks": [],
+          "hidden": false,
+          "rowCount": 47,
+          "feeds": {
+            "deep": {
+              "received": 6,
+              "intervals": {
+                "count": 5,
+                "p50Ms": 5335.199999928474,
+                "p95Ms": 5506.100000023842,
+                "maxMs": 5506.100000023842
+              },
+              "receiveToDom": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null
+              }
+            },
+            "fast": {
+              "received": 54,
+              "intervals": {
+                "count": 53,
+                "p50Ms": 554.7000000476837,
+                "p95Ms": 645.3999999761581,
+                "maxMs": 738.1999999284744
+              },
+              "receiveToDom": {
+                "count": 54,
+                "p50Ms": 8.599999904632568,
+                "p95Ms": 16.300000071525574,
+                "maxMs": 27
+              }
+            },
+            "bbo": {
+              "received": 170,
+              "intervals": {
+                "count": 169,
+                "p50Ms": 125.70000004768372,
+                "p95Ms": 466.5,
+                "maxMs": 849
+              },
+              "receiveToDom": {
+                "count": 147,
+                "p50Ms": 8.399999976158142,
+                "p95Ms": 16.200000047683716,
+                "maxMs": 17.199999928474426
+              }
+            }
+          }
+        }
+      },
+      {
+        "label": "NEAR live flow timing and wire-to-meter parity",
+        "detail": {
+          "batches": 23,
+          "prints": 58,
+          "whales": 0,
+          "intervals": {
+            "count": 22,
+            "p50Ms": 1026.5,
+            "p95Ms": 3004.399999976158,
+            "maxMs": 3334.1999999284744
+          },
+          "sourceAge": {
+            "count": 23,
+            "p50Ms": 281,
+            "p95Ms": 362,
+            "maxMs": 396
+          },
+          "all": {
+            "checks": 34,
+            "mismatches": [],
+            "receiveToMeter": {
+              "count": 18,
+              "p50Ms": 6.200000047683716,
+              "p95Ms": 14.100000023841858,
+              "maxMs": 14.100000023841858
+            }
+          },
+          "whale": {
+            "checks": 1,
+            "mismatches": [],
+            "receiveToMeter": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          }
+        }
+      }
+    ],
+    "sample": "30 seconds each BTC/NEAR, 36 saved watchlist symbols; headless Chromium; visibility checked",
+    "limitations": [
+      "DOM mutation is not physical display presentation",
+      "No separate live Whale latency percentile: insufficient changed live Whale meter samples",
+      "Synthetic whale replay is browser-only and excluded from measured market activity",
+      "No absolute global speed or latency bound is established",
+      "No overnight or OS sleep test"
+    ]
+  },
+  "tests": {
+    "frontend": {
+      "files": 194,
+      "tests": 1878,
+      "status": "passed",
+      "rawLogSha256": "49bed49ae6137985e25b1a057e52539f28aecae8b4e1e969329a98c5dc94555a"
+    },
+    "goRace": {
+      "status": "passed",
+      "output": "ok  \thyperliquid-go/internal/handlers/websocket\t6.746s\nok  \thyperliquid-go/internal/infrastructure/domprofile\t(cached)",
+      "packages": [
+        "internal/handlers/websocket",
+        "internal/infrastructure/domprofile"
+      ]
+    },
+    "build": {
+      "status": "passed",
+      "entry": "main-4VQCYVD4.js",
+      "css": "styles-EZH3LTCU.css"
+    }
+  },
+  "syntheticIngestion": {
+    "comparisons": 1512,
+    "case": "1000 ordered batches with 12000 retained prints",
+    "before": {
+      "medianMs": 279.13224999999966,
+      "samplesMs": [
+        256.11908300000005,
+        258.5045409999998,
+        271.34050000000025,
+        277.16325000000006,
+        279.13224999999966,
+        279.29291699999976,
+        324.72991600000023,
+        365.5314589999998,
+        535.2091659999996
+      ]
+    },
+    "after": {
+      "medianMs": 6.259207999999489,
+      "samplesMs": [
+        4.4129170000005615,
+        4.4728329999998095,
+        4.766125000000102,
+        5.5616250000002765,
+        6.259207999999489,
+        6.39166699999987,
+        7.186083000000508,
+        7.324542000000292,
+        12.574916000000485
+      ]
+    },
+    "speedup": 44.595458403047544,
+    "scope": "Synthetic ingestion only; not exchange or browser latency."
+  },
+  "servedIndexMatchesBuild": true,
+  "operatorRestarted": false,
+  "sourceAndReleaseSha256": {
+    "web/src/state/dom-pressure.js": "a7ab89f474f7aca6752f71c1d2ceff805c1f16d3203b7fe7fedbe269ad808b55",
+    "web/src/render/trades.js": "268e3dfdcbda9311eb2336492efbcaa05f580e51d17bfd3dec8d5bd43b5da12c",
+    "web/index.html": "452ecd98b3856a5f0ea5797a27cad5648b4e9193b570e06f0831d8632c40258a",
+    "web/styles.css": "ac81ee38b77c6a70d12e64a0f0478b8aad0b204be38f6a309dca4a0e3d8c8283",
+    "web/src/state/__tests__/dom-pressure.test.js": "4a0fa5c91bc5263265921dec63acf4a84f08c6ce5ae89b313a80ef133d44a2f3",
+    "web/src/render/__tests__/trades-header.test.js": "54d7fceaa615b088833a139f3e0484c725fa6cd8e720b1607ac807653b11a189",
+    "scripts/chart_live_smoke.mjs": "a7f38531d354b49aad0755813466819c6c075be5e24a588f0812e67de8868394",
+    "hyperliquid-server": "1a1332254eb61498362961dcc8828f2f21e58c09a11e915e1d3016641abf0363",
+    "web/dist/index.html": "d227cc82f5f8d0a74cc6c34f8bda2646b482652226631a80291505833168512c"
+  },
+  "liveArtifacts": {
+    "hyperliquid-server": "1a1332254eb61498362961dcc8828f2f21e58c09a11e915e1d3016641abf0363",
+    "web/dist/chunks/chart-candle-service-FJJKLRL6.js": "d36ef32fb8584f48deaa15b34a2ed49dc89e3d907c0b3f8679c53cf22833c74d",
+    "web/dist/chunks/chart-candle-service-HY2S5OUH.js": "bb06f251293b53ce6ae0dc38fdbd0b017e41e693a673af47acafef6e7d17b9de",
+    "web/dist/chunks/chart-candle-service-HY2S5OUH.js.br": "9197fbbe288a1d7de2c16932e504d76d80ba84a5744544a71250652c484246fd",
+    "web/dist/chunks/chart-candle-service-HY2S5OUH.js.gz": "870e324156596085bab82add71a757208826a7f728555a57f002d8a223da3401",
+    "web/dist/chunks/chart-levels-WVI3CYB2.js": "5ec5e44c133cae972ca0145afffd9971ebf8af8098d9f9b3f7a12431dff9dd5c",
+    "web/dist/chunks/chart-levels-WVI3CYB2.js.br": "26b651397f80c55c0e97dd72a6b7b162d24b6d9a30e0a175ba0f512141c68f82",
+    "web/dist/chunks/chart-levels-WVI3CYB2.js.gz": "aa632bf67d4946542cb1db47bd17e91737ed3a8636c866e875346063c49f975e",
+    "web/dist/chunks/chart-render-7FHCEZYI.js": "59fa649ecee463a41e465dbda13e59e1ec434e3fc518155b00226cfd940831c2",
+    "web/dist/chunks/chart-render-7FHCEZYI.js.br": "5728cac407c1c159f95bc791207016569e28d64427718f1413abd0eb933799ba",
+    "web/dist/chunks/chart-render-7FHCEZYI.js.gz": "7eed28fe0ec308507b2a55ae057cd7248f1bcb892eec960eddaa31ab20417963",
+    "web/dist/chunks/chart-render-LSXQQSAG.js": "906f2bb623d9437728047ad9530396ec98b3d0491e0e8811422193e61ba4c34a",
+    "web/dist/chunks/chunk-4URQMKZO.js": "7318736c3e03bd072a692aa70c722334d9c3633844ec0735e06179515f046e59",
+    "web/dist/chunks/chunk-4URQMKZO.js.br": "bbc96492ea761a377cd3b3eb97b877c384f5debf599fc7c14d7d64e812638c91",
+    "web/dist/chunks/chunk-4URQMKZO.js.gz": "d742df6a7c5ef83ddcb6743fa77ef5c0d0d37e2b52530ccd2344307215d83585",
+    "web/dist/chunks/chunk-5W3YKH3N.js": "e0150afeeadda6175a8b9b64df83d861e14fbafea00d92950697e8d15c27937b",
+    "web/dist/chunks/chunk-5W3YKH3N.js.br": "3f0ac9381b904ae1dd021815418b5c297983e283ea18d8ac8ba331b1ebc00921",
+    "web/dist/chunks/chunk-5W3YKH3N.js.gz": "e9f5bced1aef150f6bfae163f71e79b6713d85ede50ca05c8e2a34fb4b3d9e90",
+    "web/dist/chunks/chunk-63FCK6KH.js": "7796b81c30a1410ec1bb7e6c255711975c5edd6fb6740b52fe9724620ed12f4e",
+    "web/dist/chunks/chunk-A3OTZ2KS.js": "e57d79dbb135a43ceeb4a22fe06253042d01b8e37e460d9027c3d79c8f41a09a",
+    "web/dist/chunks/chunk-A3OTZ2KS.js.br": "3a7ef111ce127aafc03c2e6bbd5138494efedb52783c094f398fb969ffc1c4f0",
+    "web/dist/chunks/chunk-A3OTZ2KS.js.gz": "d34d5b0e96028306d9b7f4bffb8b5b2562e59d10d7c58bb0de9adc82f77a6e22",
+    "web/dist/chunks/chunk-BZPCTU32.js": "9d71f4d78029c58bb6c76147e5ee735679f7dabf364ad13696602d1af709e2e8",
+    "web/dist/chunks/chunk-BZPCTU32.js.br": "8251abe42dccf23b20fc9dc130f4b81dda7a5a30dd85a9bd1d3dff640631957c",
+    "web/dist/chunks/chunk-BZPCTU32.js.gz": "96b280327de279dff4aa21eb5168f06bfd6c61d71020a016ce3d0de55441e22e",
+    "web/dist/chunks/chunk-COSPVL4J.js": "f45af78f0a72aa3e36bff806ba2180a3b66394a9f174e7966cab76b2630f1791",
+    "web/dist/chunks/chunk-COSPVL4J.js.br": "b7e04daa37db278ce06cb771133d99985edc5e6499e4b1ee5a72dfb2666265b0",
+    "web/dist/chunks/chunk-COSPVL4J.js.gz": "0cff4b4731b5a781f36c84c3238ab0f6184ae2b78ab78c1a86f63984d380a64f",
+    "web/dist/chunks/chunk-CUL6IFYJ.js": "43c64cd2198849f14323744a90935ad19cb23888349f6158349be2e13bd8a156",
+    "web/dist/chunks/chunk-CZ35VNQM.js": "3e5e24ecbebd758a4691a8d0c2bdb60ac46338b89d8dc1b797b50874fb354f9f",
+    "web/dist/chunks/chunk-CZ35VNQM.js.br": "41fb9602d933ae381f3a76f05642607587a4d1f014816260ba8a3fed9516af73",
+    "web/dist/chunks/chunk-CZ35VNQM.js.gz": "c865370f69d7e98b082f9c4bac63d56e1f979938b07c21f9400bf08e06385dff",
+    "web/dist/chunks/chunk-FCM2SKY3.js": "afa5572957e6138148a9af497ef8f755341d891b1d5cad54bdbfd12d66a90be0",
+    "web/dist/chunks/chunk-HP6YB5HD.js": "ce056b0c46fff0258d2f715a1a62082c43ae044d48ee2f4f8fabf7b4b94d055b",
+    "web/dist/chunks/chunk-HP6YB5HD.js.br": "d5f19652a9bbd4c70c7d626e9da9b7870ee7836e772fc78353585e14dab2f72a",
+    "web/dist/chunks/chunk-HP6YB5HD.js.gz": "4110adffa9868560d98857d1fe6c784e088018a3ecbee5795033e8156a537160",
+    "web/dist/chunks/chunk-HUVLYFUJ.js": "725e08d743bbe4a2cf4ae1caba7759d40c353a05b25b24f513e8b3cc576940ae",
+    "web/dist/chunks/chunk-HUVLYFUJ.js.br": "3dd134091b053a49ac10ade42d6b188d52858b00d271b2e7158982a37d72a677",
+    "web/dist/chunks/chunk-HUVLYFUJ.js.gz": "6385bb83d85690fdb6d9f102ce0c93c679a114b8b6e42d2dc879b92e80bd33cf",
+    "web/dist/chunks/chunk-K2PATMAN.js": "c79f1d2133cf6a4ede9708151d2e9140e4a46dc88b10f9ab92e257b05619bc54",
+    "web/dist/chunks/chunk-K2PATMAN.js.br": "44178dbee22111e9249138bcff116a352850221794c54d97d925950615edc775",
+    "web/dist/chunks/chunk-K2PATMAN.js.gz": "2c131c8c2aa089ced6d8c10ff85510ac14796381e5a463c545d6acace02c348c",
+    "web/dist/chunks/chunk-L5AYRPVM.js": "4d11225be63a771bb33101dc471cc6a29b7e762a55f2e0622f25051ed9edef57",
+    "web/dist/chunks/chunk-L5AYRPVM.js.br": "3dbde4b1ec46f799b8a9e1d930dfcdb5a17bf53b34d8ceab1b5df33e25385b7f",
+    "web/dist/chunks/chunk-L5AYRPVM.js.gz": "3997441283cb09abaa2544328f69709c02dd31fd234bd822288848272a7b3d47",
+    "web/dist/chunks/chunk-LK6ADF5H.js": "5c8b0dc29404a3263c6b71a1988e7d5641d8935d1a4b0bab77f7b5685e86ef48",
+    "web/dist/chunks/chunk-LK6ADF5H.js.br": "adf62c75292ff8f52b8d192bf3593b147e957ae933f8f5625320cb0f2a70ae11",
+    "web/dist/chunks/chunk-LK6ADF5H.js.gz": "bf26cb995cfc8d3a364652e41e27b2df3ead16766873281f0dc16419b1079d11",
+    "web/dist/chunks/chunk-MK2M53YF.js": "fd6072cd61ad10b2cf00c48e3fdb4c18473bcdd2c4333bb16c9b234337db93e8",
+    "web/dist/chunks/chunk-MK2M53YF.js.br": "61ef1e05179aee74f1e08c55b8658e9d87b9622ba7d217c3d23b82455ca0fb26",
+    "web/dist/chunks/chunk-MK2M53YF.js.gz": "8805d1a5f2cd9b21f096d2401613cad1737078c6b2731548e3b5a6dbf0d44059",
+    "web/dist/chunks/chunk-N74VLQRV.js": "07219f17574fdad8ffca8b6363c188b928f27159b752a7daea51276038426572",
+    "web/dist/chunks/chunk-PCZIOJRA.js": "b4e4ec4dadef1e7a91d401c0be09333e7daa26d6dbef30b1c6ab61da8254e22d",
+    "web/dist/chunks/chunk-PRRRTIIO.js": "52825510cbcf16773e1987760cae5f2a9eda5a366400eb20c368e6fd6159ab1b",
+    "web/dist/chunks/chunk-PRRRTIIO.js.br": "8031dfdefb5e7b73a33fb1f1d27a63b1ce4f2f9e1eb1f833604f7b9f131cc104",
+    "web/dist/chunks/chunk-PRRRTIIO.js.gz": "989b0273f3bd255f85a62238b2c967aba2e570af690583c6253fe2506876deb3",
+    "web/dist/chunks/chunk-RJDHRF2B.js": "b9079ddd501db1296b43055a333de0b80fa8de04c0b0cd415c10af814295433d",
+    "web/dist/chunks/chunk-RJDHRF2B.js.br": "fcbe5b146084f3a892217f1d0287417d23dffbae5d8e383db9dc4408825ea719",
+    "web/dist/chunks/chunk-RJDHRF2B.js.gz": "2f04de4dfd3285a2baff9b4372e3b87c129244f017795bf174cbea65d98675e8",
+    "web/dist/chunks/chunk-T3ZQX5MS.js": "c15761d0c4611bc81ef8453ed4cb5f2d85c56504aafd6485dec6666de5e0f714",
+    "web/dist/chunks/chunk-T3ZQX5MS.js.br": "578f84436e85a7e6d05c346e7102375d499f44fa575fb75a5342ae7028eb1fec",
+    "web/dist/chunks/chunk-T3ZQX5MS.js.gz": "688aa7276742324b088ca2f07eb509e12e4ddd25c28e8fd3c7e885199c6dfc3c",
+    "web/dist/chunks/chunk-TOHRUJ7K.js": "c32004f5c8ebaa776b7e57758d1e534acb235a776616c4fd0c5e6055974e301e",
+    "web/dist/chunks/chunk-TOHRUJ7K.js.br": "090dfc11886360057cd86593c54a0db6d7815f1fab707f4a14ba49a745d51e20",
+    "web/dist/chunks/chunk-TOHRUJ7K.js.gz": "9ae05f75f3cc26878830f7113a699ff980fd6dc9c4d8539bad1b878204658e3b",
+    "web/dist/chunks/chunk-UKSI5RRI.js": "6d7d8244a4ddfe7e26f8ae48559fb9e14da1d38e43a923ee2f94134a4b080cec",
+    "web/dist/chunks/chunk-YZOQ6GLG.js": "c4f369e363d3bf7bc8417be8132b427fa404fc6b25e4e524a56daecb68c37870",
+    "web/dist/chunks/chunk-YZOQ6GLG.js.br": "cd31e812d001c39c3f99a98f9e92096b5abb00ede794056b99ea94cece923cbd",
+    "web/dist/chunks/chunk-YZOQ6GLG.js.gz": "0acac0f02fd161e085cf4e515ec6b6c47ca604b51109ff441646a32819418a0f",
+    "web/dist/chunks/chunk-ZKDYBZP5.js": "a7070d1164cb9fd15431164795a24c9f8c9215cda8120a44e89f1b3ef424f03e",
+    "web/dist/chunks/chunk-ZTLPKZ32.js": "b19ffb416b8269db28d7e758c9c635cbc56b2eb2bd421a9281e161d5da400075",
+    "web/dist/chunks/chunk-ZTLPKZ32.js.br": "665dbb334afc31c7bd3948cc4d40a49ca8cb3d0f791ab6ef83464b2fc080cd7e",
+    "web/dist/chunks/chunk-ZTLPKZ32.js.gz": "aeb719acf5efaa61e49f1cd95c3edd3275733c266090502af0c81916167f0b3b",
+    "web/dist/chunks/controls-4VRK5USH.js": "8d69057ef8e97d7a04e22e896075cf78b8d1a9b974c1d801be60e1fc421488ea",
+    "web/dist/chunks/controls-BGFTA7IV.js": "c438c7f21dd247bab16d9562ae51ce8fb4afa4f88afbf3973b34f899cda48af7",
+    "web/dist/chunks/controls-BGFTA7IV.js.br": "f35fc8a06fe26ea5c81c0e5c361f49f7b0fefabdfe2c8097be43656bf1309960",
+    "web/dist/chunks/controls-BGFTA7IV.js.gz": "41347e12c8c403fd2c2db09a8d34d5b344e2fb755bfe60b4165120bf232001ad",
+    "web/dist/chunks/dom-ladder-DTY4G4XW.js": "d6448d4a27e551968c3ce8f7e65f724a687812f79e209bafe1f33f72a1641630",
+    "web/dist/chunks/dom-ladder-M3QKYT6J.js": "8954eff6d70d583bf142514c06df4df5ce2d8bc3789f5834a85886cfc583f3ee",
+    "web/dist/chunks/dom-ladder-M3QKYT6J.js.br": "3fb2c142e7781b27eb525a201dc50f9a0643616944377aecf4bb0ce8d0f71dcd",
+    "web/dist/chunks/dom-ladder-M3QKYT6J.js.gz": "fe942b9f86707f9d83b56cf568000e142f773044bb5965760e0fde0942bccd9c",
+    "web/dist/chunks/dom-profile-service-GW5CV65K.js": "c66d6be924b4a41b181ac5a97c0d98cb2305aec74787764bf4b35bb618aaca2e",
+    "web/dist/chunks/dom-profile-service-GW5CV65K.js.br": "b98d5af8129711a00a757377b1d451a56b74e612c38d0191b53dd8416d79428d",
+    "web/dist/chunks/dom-profile-service-GW5CV65K.js.gz": "0c5d01a0cab08c4e39b7c0b2a40467a0ac32eec9904c7f88e8018ead0809c3b5",
+    "web/dist/chunks/dom-profile-service-XGYU2D5U.js": "58ba9f24041df205d44844d6c7d0c6601e1c6f52602d86b7168a69cf9280ba91",
+    "web/dist/chunks/lightweight-chart-QMD67H4J.js": "4df131bd0fc7273b9c2dc77ebaffc4de9e3ba5c8d5f6f8e4c10347af562092e9",
+    "web/dist/chunks/lightweight-chart-QMD67H4J.js.br": "f72169778c25f0fe70be91b21e217e20761ae735aedc234a2e327ca96b0cade2",
+    "web/dist/chunks/lightweight-chart-QMD67H4J.js.gz": "64a18ea84ec585b491f89eed2239d198dab2e6ff5169320fa4a055e2ffd4ab56",
+    "web/dist/chunks/lightweight-chart-UAFRPTUB.js": "4bf36935a3e500bd12de69dc4a67fc349ddcb7bb7fcd9b226bd451650813a0ef",
+    "web/dist/chunks/market-service-R76OS4JM.js": "9db824ac8e85c51b0062a5cea0ce62f320c6dac3dc14cb67df4811d47e1046f5",
+    "web/dist/chunks/market-service-R76OS4JM.js.br": "37c847d667341e45c3485aa7d5c8bd165de79e9577ddb02843d6fe932f62ca82",
+    "web/dist/chunks/market-service-R76OS4JM.js.gz": "333847799e260aae4b16e1dd357d780768a4a0fc9bb949f948d382ba7f9ccaa4",
+    "web/dist/chunks/market-service-YEJT4455.js": "478da9a95da7050057aeaf4a40f8c35416a5e5c2f6895e8a23124132208f1960",
+    "web/dist/chunks/market-session-ICNNUE5C.js": "510505816d61164d0852bd1da82efee760533e716ccf12ec6f80b65ae5874a10",
+    "web/dist/chunks/market-session-ICNNUE5C.js.br": "62132b05c7687765f998b490d2616df8738116421dd4183e5c42a48a03533b25",
+    "web/dist/chunks/market-session-ICNNUE5C.js.gz": "1e6eede1abc58ea2f53583741b86d3863a0cfa524957536802b7fc03e90a4def",
+    "web/dist/chunks/market-session-K2XZDI2S.js": "3442647299c74c1cb66665a83f1b66de8f7c6782f806a4058b486c830cce0ac0",
+    "web/dist/chunks/market-ws-G56NUBD2.js": "f759781a21df3ca3f132ecd55937d177366d66172f29944c3192cb62a2b794ba",
+    "web/dist/chunks/market-ws-LFFABYMQ.js": "7c75f201a97f2e7e7571c359d022b85c4fcd80fa17d5e896b3fd41f281d7360d",
+    "web/dist/chunks/market-ws-LFFABYMQ.js.br": "296ad2d66782ff7531823dccdb980b550f35d5e6b493b1bf31c7edaa2e58fca9",
+    "web/dist/chunks/market-ws-LFFABYMQ.js.gz": "2807e90a78e30330a71ed9089fca838daaa6958ac811e268c4ab4ff5f1cca917",
+    "web/dist/chunks/mispricing-BVUX64AV.js": "2d587920282094302d88de3bb332db9f6f255d3141484ca4dfdce0c23cb250cb",
+    "web/dist/chunks/mispricing-BVUX64AV.js.br": "ec4257c79013d355307df0651e3fb5042719cb0f72ee6d9230e0b5be07729908",
+    "web/dist/chunks/mispricing-BVUX64AV.js.gz": "1db2473bbf2538f0531357ed2c00d3ddeb32acab7ce2b3cbed41cd906bb185f4",
+    "web/dist/chunks/optional-trading-runtime-5F54LD43.js": "6acdaf50a5e0a51aed8019344c03132ca661a4b829036e6fd1956f589603947b",
+    "web/dist/chunks/optional-trading-runtime-5F54LD43.js.br": "bf58d08e9ab6aaed2616d610c6992dcd9a8a70fd569f8f76421fa4cd386ea9ea",
+    "web/dist/chunks/optional-trading-runtime-5F54LD43.js.gz": "f41e2ca1ecc6c0c77ae9d811b4d732096aabb0de42d080d9a34a2a8138bddecb",
+    "web/dist/chunks/optional-trading-runtime-RC3GUEX3.js": "9995044017c32f9f45de869b0966fc5e5a8e30f197f1f3b3c1c029e961f7e0e8",
+    "web/dist/chunks/rvwap-source-service-5TFVA2G2.js": "06174fd73c3f75a9c1feed181710f43b93d333869f5c6d9c66f7828819ab9ac1",
+    "web/dist/chunks/rvwap-source-service-G27UI2CE.js": "ef8f8ac0274d012bceb7b15e818ee3a551046121a959e88e33c8a66707541620",
+    "web/dist/chunks/rvwap-source-service-G27UI2CE.js.br": "3d989764148c467c8be72f9c0d64cb5d4a1ae9ecdf998f93d366bb9707ed5514",
+    "web/dist/chunks/rvwap-source-service-G27UI2CE.js.gz": "b0efe54e76e198986f4e5ef5143f3cd385e0de57d5e7ff0cdab13df495a0a33c",
+    "web/dist/chunks/scanner-JB4LVPOM.js": "4b219868d607211757c5d706bd6ed7a7214c165452c160dc47d750b677d6aa6a",
+    "web/dist/chunks/scanner-XJ6DD4TC.js": "e38b29978b88d7484b40721c7d5024b150acb32587573aa8e0003af4b47d6fc2",
+    "web/dist/chunks/scanner-XJ6DD4TC.js.br": "84c0f94376f63b99b1806f96e33f7bb24790890165242846eadfe925be1342de",
+    "web/dist/chunks/scanner-XJ6DD4TC.js.gz": "66017c6245e93a7d7f3cad47dcdcc524700d5528266191fbee463f69f07d1e4b",
+    "web/dist/chunks/scanner-detail-N62ECVPE.js": "98b796289438b203e038ea1f93670c4d80516329777559cdfaa736349d436ae9",
+    "web/dist/chunks/scanner-detail-N62ECVPE.js.br": "49f8a0a4a750f49b5f10f9ab0fb5f8441c46cc3bf1d7010cc6faeb8e4445071a",
+    "web/dist/chunks/scanner-detail-N62ECVPE.js.gz": "8ae3a96308976831e46457f4fdde0d5a9498ef24a20b47c5e780ed58f66c1094",
+    "web/dist/chunks/tabs-GKC426ZQ.js": "d5e2409493ddf426e4de5f4f02658af3160e5113350ac6328cefde61772c5f8e",
+    "web/dist/chunks/tabs-GKC426ZQ.js.br": "e4ab620313a2de9b22b8b179df233c2b056149d949f6084cc9ea3345c2894129",
+    "web/dist/chunks/tabs-GKC426ZQ.js.gz": "9887815c766a6fc95274076374848cbd9165128c85aab8f04a96fe9806bf10f1",
+    "web/dist/chunks/tabs-ITVB5GA2.js": "c0608815369677135f335a4104f60233b6d76ef8e01575c17b13238056957a1d",
+    "web/dist/chunks/topbar-QFPTDZJ3.js": "6581f9fa6ce556db8ef36c7b57f6da526c7e0d0ae5469d5dec5bc2212891e871",
+    "web/dist/chunks/topbar-QFPTDZJ3.js.br": "565758f6223e96a750e1d8f6d19d9fd6897c7131c0be2d62dd00df2667c3fe32",
+    "web/dist/chunks/topbar-QFPTDZJ3.js.gz": "1ea136463797e58a412ae996a9b1a238ef97f4f774f25b97fdaef3b6d6d78b48",
+    "web/dist/chunks/topbar-VRM4X6IK.js": "2f9c97ba2214cd2ae34f499d326c748f7aaf7bfcc9e08f7d52e80fddae11a728",
+    "web/dist/chunks/trades-6VU2KKTJ.js": "52ecf95cdd4b31922df8807ae647935c665a5cbacbdf399ce570495757486b3e",
+    "web/dist/chunks/trades-DXRO3WDB.js": "953755e740e98320ea63b01dc7647f77ab31604cbe5db62389fb72cb97ad7c55",
+    "web/dist/chunks/trades-DXRO3WDB.js.br": "380e9eaf951f397b1bae0e9477252e22da99ea62ac36e2d5996cbf569f004694",
+    "web/dist/chunks/trades-DXRO3WDB.js.gz": "7032ae3bd317fa20c861c42045105ff2d99f91a0de5b7fcb50fdc920780f999d",
+    "web/dist/chunks/trading-service-JFCMAHYC.js": "6eebe2b02519d991b6a0396ced61fc386bf720fbe1a1d7c56a81be22eb36d99c",
+    "web/dist/chunks/trading-service-JFCMAHYC.js.br": "f1b40b031d4174a9d3a5c9dbbdd966e0aa13bf43dd2d95ecd5b538abf02d8805",
+    "web/dist/chunks/trading-service-JFCMAHYC.js.gz": "43376d0c82cff8f58c178636876bd4b1103d2a1b755d65f25efd7c0bcf50e0cb",
+    "web/dist/chunks/trading-service-LHGWLSS5.js": "4de8a621eafc1d23a28c6f6d17126d5d7c56587976e71e70b828ab8ad471352d",
+    "web/dist/chunks/trading-service-scale-M753XZDF.js": "a57dea55b4410a0c3cde6a1c410e9745a1313ed577a74523093a02b64c6c711b",
+    "web/dist/chunks/trading-service-scale-T3Q53H5G.js": "622ed862aee2e010d2790215f4c6c465f74a607e5504efa288d07b4ee46bc5a9",
+    "web/dist/chunks/trading-service-scale-T3Q53H5G.js.br": "de819c7d17d0b5e8adf327228be23657c08ec3d3618901b412b13fe1e6c2d480",
+    "web/dist/chunks/trading-service-scale-T3Q53H5G.js.gz": "38d0aad71261ba749ad1e264dfb26e609359bdead18ff2a27cbe317692ae8b52",
+    "web/dist/chunks/trading-service-twap-BP2VKYLS.js": "99fe7056e91b99e16313dd7cf70343362b6a7874bd90fdc66e76fc7a45b858e5",
+    "web/dist/chunks/trading-service-twap-BP2VKYLS.js.br": "1d8ebcba6f114ccf1820d49d8b0904200eef141c824bbe1eefa490c648b15a4b",
+    "web/dist/chunks/trading-service-twap-BP2VKYLS.js.gz": "5bae7c8812a29e0ae8942633f34465f0275d16d19f314b3e1d4ea0a28502f2a7",
+    "web/dist/chunks/trading-service-twap-R3ZBWERK.js": "1458478279fb193b9bd05eefe205d46377e69c79417d4690ada005aeec4a7422",
+    "web/dist/index.html": "d227cc82f5f8d0a74cc6c34f8bda2646b482652226631a80291505833168512c",
+    "web/dist/index.html.br": "8f948075890be893d77aca32bdadaa60cf03ddc8956fc313f5e2310d855acf8b",
+    "web/dist/index.html.gz": "1347152e682b5d6a89813eec0bad5b91de31f0ec5af7d6d667352aa7f8b6aaa3",
+    "web/dist/main-4VQCYVD4.js": "be6e1a6297ea8a2897110c6900d6cbfb767eb2d6829f2e09ba16782025da93a6",
+    "web/dist/main-4VQCYVD4.js.br": "afb23889b9181979f94680bc36069c1d1656fa8fd96ab68aaf8acf81177ab3f4",
+    "web/dist/main-4VQCYVD4.js.gz": "bd6731d3ccbb297b39d6896e59ded1af410deb5803348d7a3aa353a454869c82",
+    "web/dist/main-X2UEDCKX.js": "8a79f35dd2d3f9626b60fca902f0043f70c3ed92679054216716bf34a4d4f9c4",
+    "web/dist/styles-EZH3LTCU.css": "6d99bb54a6c9575def6ef6eed174c0dfb7df04f540a3aece17d42c5acde63d2e",
+    "web/dist/styles-EZH3LTCU.css.br": "ebd9fa42f225863ef3978bdc0b2cbe6ad98132433ce0abe9f4591c7565fd00ef",
+    "web/dist/styles-EZH3LTCU.css.gz": "05df8f4bfd3f6e5163be7cac654dc3e8c5ab96c65dee5a8c67c835088faf3637",
+    "web/dist/styles-ISI2UNTR.css": "b0a574de5c75a76b5f64ac55cbd5bc66d1a4261d38e1e808f3918029e4b48fd2",
+    "scripts/live_smoke.sh": "2da0ff49aec3f8cdcc7c62e9a7d8f0b7b756266c0a4de1f50a2b1de9c8cf6baf",
+    "scripts/dom_profile_live_smoke.mjs": "c22c94603567f576f29e397f21d70c3d37a531b9871bab3e143bf3ca3b4ef55e",
+    "scripts/recovery_live_smoke.mjs": "f8613165d77790689e71538c8c03a678e8f25d82033aa22e3438f047c8fc1f85",
+    "scripts/chart_live_smoke.mjs": "a7f38531d354b49aad0755813466819c6c075be5e24a588f0812e67de8868394",
+    "scripts/scanner_live_smoke.mjs": "c97fbca4b2910668b5289eba3b04574cb0ceb21fbce159a5e72a3769d363c9f7",
+    "scripts/setup-chrome.mjs": "9e5e4cc479c0fc13eb8846329b3cd928b3cde984630f144454cae30d52762005",
+    "scripts/devtools_diagnostic.mjs": "351a915a9601f78fadf36292f391e5d83ee96f7a78f5473ad77b7cc7e8a04528",
+    "scripts/lighthouse_diagnostic.mjs": "a22e73d4e8ff03ed6963b72e3799d0d2eae8a580b8a1378a5274e262f15b4d58",
+    "scripts/validate_saved_candles.py": "8cfb1d9566394c32a0ac9a927ec68b4af3bb9dfa005161c6135cd10791344b55",
+    "scripts/lib/cdp-browser.mjs": "bcaa9cf63481f2f511a092f0664879358b87a85a97b39396d27912f505f0ea31",
+    "scripts/lib/cdp-session.mjs": "378dec04af6d813c639730bfd03394414a819e0041867a090abba90dff9ddc60",
+    "scripts/lib/cdp-session.test.mjs": "3f6ec6fd8833305d2ce557113cbb7df64facaf3ba923a85b8ac4f53b830ef7fe",
+    "scripts/lib/chart-smoke.mjs": "27153d29b296c25378fb63b26b46a720c35e61ca919ed9001f2f89bcc27df303",
+    "scripts/lib/chart-smoke.test.mjs": "a058b8adfb9a3330206197a9e6095bc3e9fb9999d080b9ab4e1c3bef536bf4e9",
+    "scripts/lib/chart-stability-fixture.mjs": "64d213f8a55248d85e912f1d82917c8fbad08c8e884b86271ec1c261f1aa3c5e",
+    "scripts/lib/recovery-smoke.mjs": "90f1d3a7f0b883dad5c7bd63b8302a818418b0c90c9328f211451b35e964047c",
+    "scripts/lib/recovery-smoke.test.mjs": "ba90c0856e190810be73d63f323f9e3f0f12c91feeb2ad87ea1c57413c775505"
+  },
+  "rawLogSha256": {
+    "summary.json": "f4a0c4aeecd077fda590bdca672e85937a48e0bce8d291bd461e7d0a13a66a99",
+    "book.log": "24efdbc9ca8f9c3ba0bbdc93875a336da34fc34cec1fc7603488dd9d8dad02ec",
+    "profile-checkpoint.log": "aa06fdd8d17055e3723989a428c8c98194ad387ba379e04749f6ee4c7ccbf08d",
+    "profile-restart.log": "67319c3222a12a4ece552a82b2f388e095ddfd90edf3f127e0e8f74cabc52446",
+    "server.log": "1eedcc324a0d433dd1a56b8902d584aef59c187ecc3e057b496e1b5d2da9b3f4",
+    "dom-panel.png": "bf731b72e4fadf0e783edbe6d025052197a13e4222fcc96e9bf3cd70b49cce9f"
+  },
+  "earlierRuns": [
+    {
+      "path": "/private/tmp/pez-dom-speed-baseline",
+      "result": "Sandbox readiness failure; no successful live measurement"
+    },
+    {
+      "path": "/private/tmp/pez-dom-speed-baseline2",
+      "result": "42 browser checks and persistence checks pass; final unchanged-artifact gate fails because the harness was subsequently edited before runner cleanup"
+    },
+    {
+      "path": "/private/tmp/pez-dom-speed-final",
+      "result": "Wire ratios agree; preliminary new latency/replay probe has attribution and pooled-row lookup defects, corrected before the final verified run"
+    },
+    {
+      "check": "Initial full frontend run",
+      "result": "Two in-progress regression additions failed before final code/test edits; fresh final full suite passes"
+    },
+    {
+      "check": "Initial Go test attempt",
+      "result": "Toolchain environment corrected; socket tests required sandbox escalation; final race run passes"
+    }
+  ],
+  "cleanup": {
+    "date": "2026-10-15",
+    "projectAllocatedKiBBefore": 283084,
+    "projectAllocatedKiBAfter": 281972,
+    "obsoleteBundlesRemoved": 27,
+    "obsoleteBundleLogicalBytesRemoved": 1051676,
+    "removedDistFiles": [
+      "main-X2UEDCKX.js",
+      "styles-ISI2UNTR.css",
+      "chunks/chart-candle-service-FJJKLRL6.js",
+      "chunks/chart-render-LSXQQSAG.js",
+      "chunks/chunk-63FCK6KH.js",
+      "chunks/chunk-CUL6IFYJ.js",
+      "chunks/chunk-FCM2SKY3.js",
+      "chunks/chunk-N74VLQRV.js",
+      "chunks/chunk-PCZIOJRA.js",
+      "chunks/chunk-UKSI5RRI.js",
+      "chunks/chunk-ZKDYBZP5.js",
+      "chunks/controls-4VRK5USH.js",
+      "chunks/dom-ladder-DTY4G4XW.js",
+      "chunks/dom-profile-service-XGYU2D5U.js",
+      "chunks/lightweight-chart-UAFRPTUB.js",
+      "chunks/market-service-YEJT4455.js",
+      "chunks/market-session-K2XZDI2S.js",
+      "chunks/market-ws-G56NUBD2.js",
+      "chunks/optional-trading-runtime-RC3GUEX3.js",
+      "chunks/rvwap-source-service-5TFVA2G2.js",
+      "chunks/scanner-JB4LVPOM.js",
+      "chunks/tabs-ITVB5GA2.js",
+      "chunks/topbar-VRM4X6IK.js",
+      "chunks/trades-6VU2KKTJ.js",
+      "chunks/trading-service-LHGWLSS5.js",
+      "chunks/trading-service-scale-M753XZDF.js",
+      "chunks/trading-service-twap-R3ZBWERK.js"
+    ],
+    "currentReachableAssets": 42,
+    "compressedVariantsVerified": 84,
+    "retainedSourceAndReleaseHashesChanged": 0,
+    "temporaryGoCacheAllocatedKiBRemoved": 355252,
+    "rawReportsRemoved": true,
+    "preserved": [
+      "Current frontend build",
+      "Backend executable",
+      "All source",
+      "Dependencies",
+      "Operator saved data",
+      "Compact review and evidence"
+    ]
+  }
+}

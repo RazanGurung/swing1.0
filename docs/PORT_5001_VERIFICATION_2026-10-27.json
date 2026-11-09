@@ -1,0 +1,1848 @@
+{
+  "checkedAtUTC": "2026-10-27T15:05:18.913774+00:00",
+  "origin": "http://127.0.0.1:5001",
+  "pid": 21821,
+  "processStartedLocal": "2026-10-26 20:52:33 America/Vancouver",
+  "assets": {
+    "checkedAt": "2026-10-27T14:55:41.721Z",
+    "priorAssetsChecked": 126,
+    "assetDifferences": [],
+    "sourceFilesChecked": 24,
+    "sourceDifferences": [],
+    "compressedVariantsVerified": 84,
+    "servedIndexMatches": true,
+    "servedEntryMatches": true,
+    "serverSha256": "c9e552ec550380bf9ed877b6bebb9151cf54b554a9ea131e546af163a42c759a",
+    "serverInode": 29190793
+  },
+  "healthFinal": {
+    "api_healthy": true,
+    "bybit_liquidations": {
+      "ready": true,
+      "requestedTopics": 282,
+      "subscribedTopics": 282,
+      "rejectedTopics": 0
+    },
+    "cached_prices": 2216,
+    "market_websocket": true,
+    "ready": true,
+    "status": "ok",
+    "stream_clients": 1,
+    "uptime_seconds": 11465.025208584
+  },
+  "history": {
+    "ok": true,
+    "checks": 14,
+    "comparedClosedCandles": 360,
+    "cvd": [
+      {
+        "coin": "BTC",
+        "observedAt": "2026-10-27T14:53:34.088Z",
+        "closed": 9,
+        "fallback": 0,
+        "ms": 177,
+        "proof": "{\"verifiedThroughMs\":1793112813910,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793112814078,\"coverageStartMs\":1720494859122,\"gapFromMs\":0,\"revision\":1141512,\"serverTimeMs\":1793112814078}"
+      },
+      {
+        "coin": "ETH",
+        "observedAt": "2026-10-27T14:53:34.234Z",
+        "closed": 9,
+        "fallback": 0,
+        "ms": 145,
+        "proof": "{\"verifiedThroughMs\":1793112814089,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793112814232,\"coverageStartMs\":1720494859122,\"gapFromMs\":0,\"revision\":725045,\"serverTimeMs\":1793112814232}"
+      },
+      {
+        "coin": "HYPE",
+        "observedAt": "2026-10-27T14:53:34.360Z",
+        "closed": 9,
+        "fallback": 0,
+        "ms": 127,
+        "proof": "{\"verifiedThroughMs\":1793112814234,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793112814358,\"coverageStartMs\":1733523148800,\"gapFromMs\":0,\"revision\":973735,\"serverTimeMs\":1793112814358}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-27T14:53:34.571Z",
+        "closed": 9,
+        "fallback": 0,
+        "ms": 211,
+        "proof": "{\"verifiedThroughMs\":1793112814361,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793112814570,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":255234,\"serverTimeMs\":1793112814570}"
+      },
+      {
+        "coin": "xyz:SP500",
+        "observedAt": "2026-10-27T14:53:34.765Z",
+        "closed": 9,
+        "fallback": 0,
+        "ms": 194,
+        "proof": "{\"verifiedThroughMs\":1793112814571,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793112814763,\"coverageStartMs\":1734472307079,\"gapFromMs\":0,\"revision\":349707,\"serverTimeMs\":1793112814763}"
+      }
+    ],
+    "parity": [
+      {
+        "coin": "BTC",
+        "interval": "15m",
+        "compared": 94,
+        "differences": [],
+        "ms": 157,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793112814767,\"verifiedFromMs\":1793097000000,\"fetchedAtMs\":1793112814922,\"coverageStartMs\":1787994859122,\"gapFromMs\":0,\"revision\":55817,\"serverTimeMs\":1793112814922}"
+      },
+      {
+        "coin": "BTC",
+        "interval": "1h",
+        "compared": 22,
+        "differences": [],
+        "ms": 236,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793112815165,\"verifiedFromMs\":1793106000000,\"fetchedAtMs\":1793112815399,\"coverageStartMs\":1774494859122,\"gapFromMs\":0,\"revision\":244711,\"serverTimeMs\":1793112815399}"
+      },
+      {
+        "coin": "BTC",
+        "interval": "4h",
+        "compared": 4,
+        "differences": [],
+        "ms": 3,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1793112813910,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793112814078,\"coverageStartMs\":1720494859122,\"gapFromMs\":0,\"revision\":1141513,\"serverTimeMs\":1793112815585}"
+      },
+      {
+        "coin": "ETH",
+        "interval": "15m",
+        "compared": 94,
+        "differences": [],
+        "ms": 971,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793112815717,\"verifiedFromMs\":1793065500000,\"fetchedAtMs\":1793112816687,\"coverageStartMs\":1787994859122,\"gapFromMs\":0,\"revision\":54,\"serverTimeMs\":1793112816687}"
+      },
+      {
+        "coin": "ETH",
+        "interval": "1h",
+        "compared": 22,
+        "differences": [],
+        "ms": 974,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793112816850,\"verifiedFromMs\":1793106000000,\"fetchedAtMs\":1793112817822,\"coverageStartMs\":1774494859122,\"gapFromMs\":0,\"revision\":3223,\"serverTimeMs\":1793112817822}"
+      },
+      {
+        "coin": "ETH",
+        "interval": "4h",
+        "compared": 4,
+        "differences": [],
+        "ms": 3,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1793112814089,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793112814232,\"coverageStartMs\":1720494859122,\"gapFromMs\":0,\"revision\":725046,\"serverTimeMs\":1793112817966}"
+      },
+      {
+        "coin": "HYPE",
+        "interval": "15m",
+        "compared": 94,
+        "differences": [],
+        "ms": 924,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793112818111,\"verifiedFromMs\":1793069100000,\"fetchedAtMs\":1793112819034,\"coverageStartMs\":1787994859122,\"gapFromMs\":0,\"revision\":1629,\"serverTimeMs\":1793112819034}"
+      },
+      {
+        "coin": "HYPE",
+        "interval": "1h",
+        "compared": 22,
+        "differences": [],
+        "ms": 1040,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793112819185,\"verifiedFromMs\":1793106000000,\"fetchedAtMs\":1793112820224,\"coverageStartMs\":1774494859122,\"gapFromMs\":0,\"revision\":6126,\"serverTimeMs\":1793112820224}"
+      },
+      {
+        "coin": "HYPE",
+        "interval": "4h",
+        "compared": 4,
+        "differences": [],
+        "ms": 3,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1793112814234,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793112814358,\"coverageStartMs\":1733523148800,\"gapFromMs\":0,\"revision\":973740,\"serverTimeMs\":1793112820351}"
+      }
+    ]
+  },
+  "chart": {
+    "ok": true,
+    "passed": 653,
+    "failures": [],
+    "summary": {
+      "finalCoin": "BTC",
+      "finalTimeframe": "2h",
+      "setDataCount": 56,
+      "updateCount": 871,
+      "reconciliationSetDataCount": 0,
+      "rejectedUpdateCount": 0,
+      "chartCreateCount": 1,
+      "seriesRecreateCount": 35,
+      "candleCount": 5084,
+      "recoveredUpstreamFailures": 0
+    }
+  },
+  "frontend": {
+    "passedTests": 1964,
+    "passedFiles": 200,
+    "exitCode": 0,
+    "durationSeconds": 233.11,
+    "note": "jsdom Window.confirm not-implemented diagnostic; suite passed"
+  },
+  "backend": {
+    "scope": [
+      "internal/infrastructure/candlecache",
+      "internal/infrastructure/hlratelimit",
+      "internal/infrastructure/domprofile"
+    ],
+    "race": true,
+    "exitCode": 0,
+    "output": "ok  \thyperliquid-go/internal/infrastructure/candlecache\t7.422s\nok  \thyperliquid-go/internal/infrastructure/hlratelimit\t6.647s\nok  \thyperliquid-go/internal/infrastructure/domprofile\t4.020s\n",
+    "initialAttempts": [
+      "toolchain verification rejected GOSUMDB=off; selected installed toolchain directly",
+      "sandbox denied httptest loopback listener; permitted repeat passed"
+    ]
+  },
+  "scanner": {
+    "passed": 26,
+    "failed": 0,
+    "durationMs": 150000,
+    "backgroundMs": 45000,
+    "samples": 14,
+    "lastHydration": {
+      "ready": 30,
+      "total": 32,
+      "pending": 2
+    },
+    "pendingSources": [
+      {
+        "coin": "ZRO",
+        "reason": "verification expired",
+        "verifiedAt": 1793112516915
+      },
+      {
+        "coin": "xyz:CRCL",
+        "reason": "verification expired",
+        "verifiedAt": 1793112529111
+      }
+    ],
+    "checks": [
+      {
+        "name": "scanner rendered",
+        "passed": true,
+        "detail": 32
+      },
+      {
+        "name": "visible scanner target",
+        "passed": true
+      },
+      {
+        "name": "new build revision",
+        "passed": true
+      },
+      {
+        "name": "verified source recovery",
+        "passed": true,
+        "detail": [
+          {
+            "ready": 28,
+            "total": 32,
+            "pending": 4
+          },
+          {
+            "ready": 28,
+            "total": 32,
+            "pending": 4
+          },
+          {
+            "ready": 28,
+            "total": 32,
+            "pending": 4
+          },
+          {
+            "ready": 28,
+            "total": 32,
+            "pending": 4
+          },
+          {
+            "ready": 28,
+            "total": 32,
+            "pending": 4
+          },
+          {
+            "ready": 28,
+            "total": 32,
+            "pending": 4
+          },
+          {
+            "ready": 28,
+            "total": 32,
+            "pending": 4
+          },
+          {
+            "ready": 28,
+            "total": 32,
+            "pending": 4
+          },
+          {
+            "ready": 27,
+            "total": 32,
+            "pending": 5
+          },
+          {
+            "ready": 26,
+            "total": 32,
+            "pending": 6
+          },
+          {
+            "ready": 30,
+            "total": 32,
+            "pending": 2
+          },
+          {
+            "ready": 30,
+            "total": 32,
+            "pending": 2
+          },
+          {
+            "ready": 30,
+            "total": 32,
+            "pending": 2
+          },
+          {
+            "ready": 30,
+            "total": 32,
+            "pending": 2
+          }
+        ]
+      },
+      {
+        "name": "resume reevaluates scanner",
+        "passed": true
+      },
+      {
+        "name": "finite numeric scores",
+        "passed": true
+      },
+      {
+        "name": "no unverified eligible source",
+        "passed": true
+      },
+      {
+        "name": "ranking metadata present on every rendered card",
+        "passed": true
+      },
+      {
+        "name": "rendered evidence priorities and intensity ties are ordered",
+        "passed": true,
+        "detail": [
+          {
+            "coin": "xyz:GOOGL",
+            "priority": 4,
+            "score": 81
+          },
+          {
+            "coin": "xyz:MU",
+            "priority": 4,
+            "score": 74
+          },
+          {
+            "coin": "NEAR",
+            "priority": 4,
+            "score": 70
+          },
+          {
+            "coin": "xyz:DRAM",
+            "priority": 4,
+            "score": 67
+          },
+          {
+            "coin": "xyz:NVDA",
+            "priority": 4,
+            "score": 66
+          },
+          {
+            "coin": "XRP",
+            "priority": 4,
+            "score": 66
+          },
+          {
+            "coin": "xyz:SP500",
+            "priority": 4,
+            "score": 65
+          },
+          {
+            "coin": "xyz:SILVER",
+            "priority": 4,
+            "score": 65
+          },
+          {
+            "coin": "xyz:META",
+            "priority": 4,
+            "score": 65
+          },
+          {
+            "coin": "xyz:XYZ100",
+            "priority": 4,
+            "score": 64
+          },
+          {
+            "coin": "ETH",
+            "priority": 4,
+            "score": 63
+          },
+          {
+            "coin": "XMR",
+            "priority": 4,
+            "score": 63
+          },
+          {
+            "coin": "xyz:GOLD",
+            "priority": 4,
+            "score": 63
+          },
+          {
+            "coin": "HYPE",
+            "priority": 4,
+            "score": 55
+          },
+          {
+            "coin": "xyz:AAPL",
+            "priority": 4,
+            "score": 54
+          },
+          {
+            "coin": "ENA",
+            "priority": 4,
+            "score": 50
+          },
+          {
+            "coin": "xyz:SPCX",
+            "priority": 4,
+            "score": 49
+          },
+          {
+            "coin": "xyz:SKHX",
+            "priority": 3,
+            "score": 88
+          },
+          {
+            "coin": "WLD",
+            "priority": 3,
+            "score": 80
+          },
+          {
+            "coin": "xyz:BRENTOIL",
+            "priority": 3,
+            "score": 78
+          },
+          {
+            "coin": "PUMP",
+            "priority": 3,
+            "score": 76
+          },
+          {
+            "coin": "LIT",
+            "priority": 3,
+            "score": 74
+          },
+          {
+            "coin": "BTC",
+            "priority": 3,
+            "score": 66
+          },
+          {
+            "coin": "xyz:CL",
+            "priority": 3,
+            "score": 66
+          },
+          {
+            "coin": "SOL",
+            "priority": 3,
+            "score": 58
+          },
+          {
+            "coin": "xyz:SNDK",
+            "priority": 3,
+            "score": 49
+          },
+          {
+            "coin": "VVV",
+            "priority": 3,
+            "score": 48
+          },
+          {
+            "coin": "xyz:INTC",
+            "priority": 3,
+            "score": 38
+          },
+          {
+            "coin": "xyz:SKHY",
+            "priority": 3,
+            "score": 35
+          },
+          {
+            "coin": "ZEC",
+            "priority": 3,
+            "score": 34
+          },
+          {
+            "coin": "ZRO",
+            "priority": 1,
+            "score": 64
+          },
+          {
+            "coin": "xyz:CRCL",
+            "priority": 1,
+            "score": 35
+          }
+        ]
+      },
+      {
+        "name": "top-priority candidates have complete live core coverage",
+        "passed": true
+      },
+      {
+        "name": "funding-only, oscillator-distance and resting-pool hypotheses stay watch",
+        "passed": true,
+        "detail": {
+          "observed": 2
+        }
+      },
+      {
+        "name": "live CVD derived results have valid identities and computation ordering",
+        "passed": true,
+        "detail": {
+          "asOf": 1793113485037,
+          "errors": 0,
+          "readings": [
+            {
+              "coin": "xyz:GOOGL",
+              "barTime": 1793109600,
+              "value": -0.9249570990236051,
+              "finalized": true,
+              "verifiedThroughMs": 1793113380892,
+              "sourceRevision": 2131,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 1,
+              "weeklyCvd": {
+                "weekStartMs": 1792972800000,
+                "currentCvd": 15395.494999999997,
+                "previousCvd": -166881.063,
+                "previousClose": 321.11,
+                "currentPrice": 320.35,
+                "priceChangeWowPct": -0.23667901965058416,
+                "isBullDiv": true,
+                "isBearDiv": false,
+                "trend": "neutral"
+              },
+              "resultId": "b5b9b6d5742b56e60dc3d53cf58980301fad91898aa225c453d7b4d6ef1559c2",
+              "computedAtMs": 1793113485037
+            },
+            {
+              "coin": "xyz:MU",
+              "barTime": 1793109600,
+              "value": -0.23723905637712145,
+              "finalized": true,
+              "verifiedThroughMs": 1793113259387,
+              "sourceRevision": 2472,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 1,
+              "weeklyCvd": {
+                "weekStartMs": 1792972800000,
+                "currentCvd": -13269.150000000003,
+                "previousCvd": 814.2919999999899,
+                "previousClose": 889.73,
+                "currentPrice": 926.64,
+                "priceChangeWowPct": 4.148449529632582,
+                "isBullDiv": false,
+                "isBearDiv": true,
+                "trend": "neutral"
+              },
+              "resultId": "b93c9eb622d52cec0ceef1100978ff7cb2d9fed869882cca6d7dc37885bf6522",
+              "computedAtMs": 1793113485041
+            },
+            {
+              "coin": "NEAR",
+              "barTime": 1793109600,
+              "value": -0.6208031093606456,
+              "finalized": true,
+              "verifiedThroughMs": 1793113323885,
+              "sourceRevision": 12365,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 0.9949610627576729,
+              "weeklyCvd": {
+                "weekStartMs": 1792972800000,
+                "currentCvd": 59363.300000000745,
+                "previousCvd": -2275447.099999997,
+                "previousClose": 4.5928,
+                "currentPrice": 4.5312,
+                "priceChangeWowPct": -1.3412297509144817,
+                "isBullDiv": true,
+                "isBearDiv": false,
+                "trend": "neutral"
+              },
+              "resultId": "ca5de00da9bd45740df8cddbc5f817aabee30c1820b59250b914204afc7a6e64",
+              "computedAtMs": 1793113485046
+            },
+            {
+              "coin": "xyz:DRAM",
+              "barTime": 1793109600,
+              "value": 0.002243017539740529,
+              "finalized": true,
+              "verifiedThroughMs": 1793113241388,
+              "sourceRevision": 2394,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 1,
+              "weeklyCvd": {
+                "weekStartMs": 1792972800000,
+                "currentCvd": 2145.900000000067,
+                "previousCvd": 617958.2,
+                "previousClose": 47.511,
+                "currentPrice": 50.261,
+                "priceChangeWowPct": 5.788133274399613,
+                "isBullDiv": false,
+                "isBearDiv": false,
+                "trend": "neutral"
+              },
+              "resultId": "e39aa1f25f393043cfb3d8f6c24c96adf381651c7ba8fb85b20f5a5ccde2e643",
+              "computedAtMs": 1793113485050
+            },
+            {
+              "coin": "xyz:NVDA",
+              "barTime": 1793109600,
+              "value": -0.3769402206807101,
+              "finalized": true,
+              "verifiedThroughMs": 1793113304385,
+              "sourceRevision": 2081,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 1,
+              "weeklyCvd": {
+                "weekStartMs": 1792972800000,
+                "currentCvd": 12816.689000000002,
+                "previousCvd": -74309.48800000001,
+                "previousClose": 212.38,
+                "currentPrice": 217.64,
+                "priceChangeWowPct": 2.4766927205951554,
+                "isBullDiv": false,
+                "isBearDiv": false,
+                "trend": "bullish"
+              },
+              "resultId": "9e0f0cb92db25d657186432984e93028bca79556fd4bbe8e4263ab5fbee7c80b",
+              "computedAtMs": 1793113485054
+            }
+          ],
+          "requested": 5
+        }
+      },
+      {
+        "name": "wallet-position metadata reaches scanner",
+        "passed": true,
+        "detail": [
+          {
+            "coin": "BTC",
+            "status": "ready",
+            "verified": 12,
+            "sampled": 12,
+            "direction": "long"
+          }
+        ]
+      },
+      {
+        "name": "eligible wallet positions retain fresh bounded coverage",
+        "passed": true
+      },
+      {
+        "name": "wallet detail displays live net growth and sample coverage",
+        "passed": true,
+        "detail": {
+          "coin": "BTC",
+          "status": "ready",
+          "verified": 12,
+          "sampled": 12,
+          "direction": "long",
+          "changes": 3,
+          "passed": true,
+          "text": "\u00d7POTENTIAL PLAYBTC \u00b7 VWAP SUPPORT$80414 \u00b7 +0.04% 24hINTENSITY66/100LONGWATCHWatch for a hold and bounce at VWAP support.SIGNALAVWAP Wk supportMIXED \u00b7 mixed whale or sweep evidenceLIVE SIGNALSSampled wallet positionsLONG +$6.81M (4) \u00b7 SHORT +$840.05K (1) \u00b7 12/12 sampled wallets \u00b7 67s oldNet sampled size changeLong +$5.60M \u00b7 Short +$271.14K \u00b7 aligns with LONG0x767a\u20260ace \u00b7 signed size62.95441 \u2192 100 BTC0xbc76\u2026417c \u00b7 signed size86.63886 \u2192 113.60253 BTC0xcf3f\u2026f95f \u00b7 signed size18.88669 \u2192 35.66806 BTCPosition reductionsLong \u2212$1.22M \u00b7 Short \u2212$542.08KAll taker flow \u00b7 contextBuy $1.66M \u00b7 Sell $3.35M \u00b7 sellers \u00b7 500 trades / 2.6m \u00b7 opposes LONGSAMPLED WALLET EXPOSURECurrent holdingsLong $22.06M \u00b7 Short $5.33MExposure coverage12/12 wallets \u00b7 READYAdding / reducingLong 4/1 \u00b7 Short 1/3Opened / closed / flipped0 / 1 / 1Largest addition shareLong 44% \u00b7 Short 100%Net without largest addLong +$2.62M \u00b7 Short \u2212$568.91KComparison spans2.0m\u20139.7mInspect all 12 sampled wallets-33.31261 \u2192 -31.32044 BTC14:54:55 \u2192 15:04:19 UTC \u00b7 9.4m15.11455 \u2192 0 BTC14:54:45 \u2192 15:04:14 UTC \u00b7 9.5m-5.77629 \u2192 -5.44263 BTC14:54:04 \u2192 15:03:37 UTC \u00b7 9.5m0 \u2192 0 BTC15:00:22 \u2192 15:04:34 UTC \u00b7 4.2m21.15292 \u2192 21.15292 BTC15:00:57 \u2192 15:04:02 UTC \u00b7 3.1m62.95441 \u2192 100 BTC14:57:19 \u2192 15:03:44 UTC \u00b7 6.4m-3.42243 \u2192 3.95207 BTC14:54:57 \u2192 15:04:22 UTC \u00b7 9.4m-7.27214 \u2192 -7.27214 BTC15:00:34 \u2192 15:03:42 UTC \u00b7 3.1m-1.97752 \u2192 -0.65096 BTC15:02:24 \u2192 15:04:27 UTC \u00b7 2.0m86.63886 \u2192 113.60253 BTC14:55:02 \u2192 15:04:24 UTC \u00b7 9.4m18.88669 \u2192 35.66806 BTC14:54:32 \u2192 15:04:12 UTC \u00b7 9.7m-11.11616 \u2192 -21.56276 BTC14:54:24 \u2192 15:04:04 UTC \u00b7 9.7mSCORING FACTORS/100News80Relevant stories6 \u00b7 neutralLatest catalystBitcoin Profit-Taking Cools but Analysts Remain Cautious Ahead of FOMCCVD7390D CVD oscillator-0.604Weekly CVD+1.73K \u00b7 prev -6.11KWoW price move+0.38%Weekly trendBullish alignedVWAP68Quarterly AVWAP$82665 \u00b7 price -2.7%Monthly AVWAP$82665 \u00b7 price -2.7%Yearly AVWAP$73310 \u00b7 price +9.7%Weekly AVWAP$80035 \u00b7 price +0.5%Anchor High VWAP$79385 \u00b7 price +1.3%Anchor Low VWAP$74300 \u00b7 price +8.2%30D rolling VWAP$82790 \u00b7 price -2.9%7D rolling VWAP$81393 \u00b7 price -1.2%90D rolling VWAP$77463Large trades63Large-trade flow$80.70M \u00b7 buyersLarge buys / sells$51.24M / $29.46MLatest large printsellers at $80424Volume4424h volume$2.12BOpen interest$3.48BTurnover / OI0.61\u00d7Volume profile14Monthly profile \u00b7 scoredVAH $83900 \u00b7 POC $81772 \u00b7 VAL $80104Quarterly profile \u00b7 contextVAH $84948 \u00b7 POC $77197 \u00b7 VAL $75575"
+        }
+      },
+      {
+        "name": "independent wallet frames reach the browser",
+        "passed": true,
+        "detail": [
+          {
+            "coin": "BTC",
+            "revision": 113901,
+            "sampled": 13,
+            "time": 1793113395234
+          },
+          {
+            "coin": "BTC",
+            "revision": 114049,
+            "sampled": 13,
+            "time": 1793113407717
+          },
+          {
+            "coin": "BTC",
+            "revision": 114208,
+            "sampled": 13,
+            "time": 1793113417805
+          },
+          {
+            "coin": "BTC",
+            "revision": 114422,
+            "sampled": 12,
+            "time": 1793113430225
+          },
+          {
+            "coin": "BTC",
+            "revision": 114580,
+            "sampled": 12,
+            "time": 1793113440243
+          },
+          {
+            "coin": "BTC",
+            "revision": 114810,
+            "sampled": 12,
+            "time": 1793113452765
+          },
+          {
+            "coin": "BTC",
+            "revision": 114962,
+            "sampled": 12,
+            "time": 1793113465251
+          },
+          {
+            "coin": "BTC",
+            "revision": 115130,
+            "sampled": 12,
+            "time": 1793113477802
+          }
+        ]
+      },
+      {
+        "name": "sampled exposure and concentration remain bounded",
+        "passed": true
+      },
+      {
+        "name": "full sampled-wallet detail exposes copyable addresses",
+        "passed": true,
+        "detail": {
+          "passed": true,
+          "coin": "BTC",
+          "rows": 12,
+          "sampled": 12,
+          "exposure": 12
+        }
+      },
+      {
+        "name": "wallet view updates while browser trade messages are withheld",
+        "passed": true,
+        "detail": {
+          "passed": true,
+          "droppedTrades": 28,
+          "independentFrames": 2,
+          "updatedCoins": [
+            "BTC"
+          ],
+          "feedRows": 20
+        }
+      },
+      {
+        "name": "wallet transition feed matches eligible live source events",
+        "passed": true,
+        "detail": {
+          "sourceSnapshots": 1,
+          "expectedIds": [
+            "BTC:0x8f63c88fccae90c1f9eb8b447f830bce7b71dd74:1793113404922:1793113467462",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113399961:1793113462434",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113389969:1793113452327",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113339894:1793113399961",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1793113337436:1793113397451",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113329911:1793113389969",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1793113324914:1793113384946",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113277353:1793113339894",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1793113274980:1793113337436",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113265031:1793113329911",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1793113259956:1793113324914",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113209914:1793113277353",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1793113207427:1793113274980",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113192488:1793113265031",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1793113184945:1793113259956",
+            "BTC:0x24fb6523036ebcb3cc51deff138066dccf6bed0f:1793113134987:1793113197492",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113129946:1793113192488",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1793113122471:1793113184945",
+            "BTC:0x2517cefab54a0c41cc5919f06a98d2ab9ec5c110:1793113094962:1793113157438",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113084983:1793113147459"
+          ],
+          "renderedIds": [
+            "BTC:0x8f63c88fccae90c1f9eb8b447f830bce7b71dd74:1793113404922:1793113467462",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113399961:1793113462434",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113389969:1793113452327",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113339894:1793113399961",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1793113337436:1793113397451",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113329911:1793113389969",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1793113324914:1793113384946",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113277353:1793113339894",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1793113274980:1793113337436",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113265031:1793113329911",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1793113259956:1793113324914",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113209914:1793113277353",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1793113207427:1793113274980",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113192488:1793113265031",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1793113184945:1793113259956",
+            "BTC:0x24fb6523036ebcb3cc51deff138066dccf6bed0f:1793113134987:1793113197492",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1793113129946:1793113192488",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1793113122471:1793113184945",
+            "BTC:0x2517cefab54a0c41cc5919f06a98d2ab9ec5c110:1793113094962:1793113157438",
+            "BTC:0x7b7f72a28fe109fa703eeed7984f2a8a68fedee2:1793113084983:1793113147459"
+          ],
+          "transitionObservation": "observed",
+          "emptyText": "",
+          "passed": true
+        }
+      },
+      {
+        "name": "no page exceptions",
+        "passed": true,
+        "detail": []
+      },
+      {
+        "name": "scanner observation capture retired",
+        "passed": true,
+        "detail": []
+      },
+      {
+        "name": "background scanner keeps evaluating",
+        "passed": true,
+        "detail": [
+          {
+            "time": 1793113371891,
+            "evaluatedAt": 1793113370116,
+            "hydration": {
+              "ready": 28,
+              "total": 32,
+              "pending": 4
+            }
+          },
+          {
+            "time": 1793113382201,
+            "evaluatedAt": 1793113380088,
+            "hydration": {
+              "ready": 28,
+              "total": 32,
+              "pending": 4
+            }
+          },
+          {
+            "time": 1793113392510,
+            "evaluatedAt": 1793113391383,
+            "hydration": {
+              "ready": 28,
+              "total": 32,
+              "pending": 4
+            }
+          },
+          {
+            "time": 1793113402818,
+            "evaluatedAt": 1793113400471,
+            "hydration": {
+              "ready": 28,
+              "total": 32,
+              "pending": 4
+            }
+          }
+        ]
+      },
+      {
+        "name": "real background tab restored",
+        "passed": true
+      },
+      {
+        "name": "visible candle proof",
+        "passed": true,
+        "detail": {
+          "status": 200,
+          "rows": 540,
+          "proof": {
+            "verifiedThroughMs": 1793113510091,
+            "verifiedFromMs": 1793088000000,
+            "fetchedAtMs": 1793113510247,
+            "coverageStartMs": 1720508062599,
+            "gapFromMs": 0,
+            "revision": 1142237,
+            "serverTimeMs": 1793113510247
+          },
+          "maxAge": "900000",
+          "liveMaxAge": "120000"
+        }
+      },
+      {
+        "name": "separate history and live policy",
+        "passed": true
+      }
+    ]
+  },
+  "initialScanner": {
+    "passed": 25,
+    "failed": 1,
+    "failedChecks": [
+      {
+        "name": "background scanner keeps evaluating",
+        "passed": false,
+        "detail": [
+          {
+            "time": 1793113088312,
+            "evaluatedAt": 1793113088045,
+            "hydration": {
+              "ready": 32,
+              "total": 32,
+              "pending": 0
+            }
+          }
+        ]
+      }
+    ],
+    "assessment": "20-second background window yielded only one hidden sample; repeated with 45 seconds"
+  },
+  "profiles": {
+    "BTC": {
+      "startedAt": 1793059200000,
+      "revision": 23099,
+      "count": 61625,
+      "resetPolicy": {
+        "mode": "daily",
+        "timezone": "UTC",
+        "revision": 4,
+        "effectiveAt": 1793054242961
+      },
+      "reportedCollectionGaps": 51
+    },
+    "NEAR": {
+      "startedAt": 1793059200000,
+      "revision": 369,
+      "count": 1243,
+      "resetPolicy": {
+        "mode": "daily",
+        "timezone": "UTC",
+        "revision": 4,
+        "effectiveAt": 1793054242961
+      },
+      "reportedCollectionGaps": 0
+    }
+  },
+  "supplementalBrowser": {
+    "observation": {
+      "before": {
+        "at": 1793113385445,
+        "selection": {
+          "coin": "BTC",
+          "timeframe": "4h",
+          "chartSession": {
+            "status": "ready",
+            "coin": "BTC",
+            "timeframe": "4h"
+          }
+        },
+        "chart": {
+          "count": 1140,
+          "updates": 0,
+          "rejected": 1,
+          "instances": 1
+        },
+        "domRows": 25,
+        "domText": "\n      \n      80505\n      \n    \n      \n      80500\n      \n    \n      \n      80495\n      \n    \n      ",
+        "resetMode": "daily",
+        "resetStatus": "\u00b7",
+        "scannerHydration": {
+          "ready": 28,
+          "total": 32,
+          "pending": 4
+        },
+        "transport": {
+          "api": {
+            "requests": 88,
+            "successes": 88,
+            "errors": 0,
+            "rateLimits": 0,
+            "dedupHits": 2,
+            "byUrl": {
+              "/api/coin-meta": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330399
+              },
+              "/api/color-palette-templates": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330413
+              },
+              "/api/market-subscribe": {
+                "requests": 2,
+                "successes": 2,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361584
+              },
+              "/api/news?coins=BTC&includeGlobal=true": {
+                "requests": 4,
+                "successes": 4,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361553
+              },
+              "/api/news-config": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330486
+              },
+              "/api/dom-profile/reset-policy": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330492
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23491": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330497
+              },
+              "/api/chart-candles": {
+                "requests": 52,
+                "successes": 52,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 202,
+                "lastError": "",
+                "lastRequestAt": 1793113382051
+              },
+              "/api/has-saved-key": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330570
+              },
+              "/api/jev/status": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330577
+              },
+              "/api/market-movers": {
+                "requests": 3,
+                "successes": 3,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361769
+              },
+              "/api/24h-changes": {
+                "requests": 2,
+                "successes": 2,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361789
+              },
+              "/api/hl": {
+                "requests": 2,
+                "successes": 2,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361845
+              },
+              "/api/cvd-scan": {
+                "requests": 2,
+                "successes": 2,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113331213
+              },
+              "/api/jev/signal?coin=BTC&timeframe=intraday": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113331157
+              },
+              "/api/preload-hint": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113331704
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23499": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113335437
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23507": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113340442
+              },
+              "/api/stock-mispricing": {
+                "requests": 5,
+                "successes": 5,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113376061
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23512": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113345445
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23520": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113350452
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23524": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113355458
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23528": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113360466
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23530": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361604
+              }
+            },
+            "lastError": null,
+            "lastRequestAt": 1793113382051
+          },
+          "stream": {
+            "connectAttempts": 1,
+            "connects": 0,
+            "reconnectSchedules": 0,
+            "refreshes": 0,
+            "refreshSuppressed": 1,
+            "fastReconnects": 0,
+            "heartbeatTimeouts": 0,
+            "wakeDetections": 0,
+            "marketWakeDetections": 0,
+            "marketConnectAttempts": 2,
+            "marketConnects": 2,
+            "marketReconnectSchedules": 0,
+            "marketRefreshes": 1,
+            "marketHeartbeatTimeouts": 0,
+            "marketLastRefreshReason": "pageshow-bfcache",
+            "candleResumeBackfills": 2,
+            "pollingEnabled": 0,
+            "pollingDisabled": 0,
+            "pollingTicks": 0,
+            "lastEventAt": 1793113361547,
+            "candleReconnectBackfills": 1
+          },
+          "resume": {
+            "events": 4,
+            "closedRecoveries": 0,
+            "staleRecoveries": 0,
+            "healthyRecoveries": 0,
+            "silentRecoveries": 3,
+            "overlayArmed": 0,
+            "lastEventAt": 1793113361546
+          }
+        },
+        "visible": "hidden"
+      },
+      "after": {
+        "at": 1793113400457,
+        "selection": {
+          "coin": "BTC",
+          "timeframe": "4h",
+          "chartSession": {
+            "status": "ready",
+            "coin": "BTC",
+            "timeframe": "4h"
+          }
+        },
+        "chart": {
+          "count": 1140,
+          "updates": 179,
+          "rejected": 2,
+          "instances": 1
+        },
+        "domRows": 25,
+        "domText": "\n      \n      80505\n      \n    \n      \n      80500\n      \n    \n      \n      80495\n      \n    \n      ",
+        "resetMode": "daily",
+        "resetStatus": "\u00b7",
+        "scannerHydration": {
+          "ready": 28,
+          "total": 32,
+          "pending": 4
+        },
+        "transport": {
+          "api": {
+            "requests": 94,
+            "successes": 94,
+            "errors": 0,
+            "rateLimits": 0,
+            "dedupHits": 2,
+            "byUrl": {
+              "/api/coin-meta": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330399
+              },
+              "/api/color-palette-templates": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330413
+              },
+              "/api/market-subscribe": {
+                "requests": 2,
+                "successes": 2,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361584
+              },
+              "/api/news?coins=BTC&includeGlobal=true": {
+                "requests": 4,
+                "successes": 4,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361553
+              },
+              "/api/news-config": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330486
+              },
+              "/api/dom-profile/reset-policy": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330492
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23491": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330497
+              },
+              "/api/chart-candles": {
+                "requests": 53,
+                "successes": 53,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 202,
+                "lastError": "",
+                "lastRequestAt": 1793113392141
+              },
+              "/api/has-saved-key": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330570
+              },
+              "/api/jev/status": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113330577
+              },
+              "/api/market-movers": {
+                "requests": 4,
+                "successes": 4,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113391348
+              },
+              "/api/24h-changes": {
+                "requests": 3,
+                "successes": 3,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113391380
+              },
+              "/api/hl": {
+                "requests": 2,
+                "successes": 2,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361845
+              },
+              "/api/cvd-scan": {
+                "requests": 4,
+                "successes": 4,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113391435
+              },
+              "/api/jev/signal?coin=BTC&timeframe=intraday": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113331157
+              },
+              "/api/preload-hint": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113331704
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23499": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113335437
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23507": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113340442
+              },
+              "/api/stock-mispricing": {
+                "requests": 6,
+                "successes": 6,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113391053
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23512": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113345445
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23520": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113350452
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23524": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113355458
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23528": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113360466
+              },
+              "/api/dom-profile?coin=BTC&profileId=37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235&revision=23530": {
+                "requests": 1,
+                "successes": 1,
+                "errors": 0,
+                "rateLimits": 0,
+                "lastStatus": 200,
+                "lastError": "",
+                "lastRequestAt": 1793113361604
+              }
+            },
+            "lastError": null,
+            "lastRequestAt": 1793113392141
+          },
+          "stream": {
+            "connectAttempts": 1,
+            "connects": 0,
+            "reconnectSchedules": 0,
+            "refreshes": 0,
+            "refreshSuppressed": 1,
+            "fastReconnects": 0,
+            "heartbeatTimeouts": 0,
+            "wakeDetections": 0,
+            "marketWakeDetections": 0,
+            "marketConnectAttempts": 2,
+            "marketConnects": 2,
+            "marketReconnectSchedules": 0,
+            "marketRefreshes": 1,
+            "marketHeartbeatTimeouts": 0,
+            "marketLastRefreshReason": "pageshow-bfcache",
+            "candleResumeBackfills": 2,
+            "pollingEnabled": 0,
+            "pollingDisabled": 0,
+            "pollingTicks": 0,
+            "lastEventAt": 1793113361547,
+            "candleReconnectBackfills": 1
+          },
+          "resume": {
+            "events": 4,
+            "closedRecoveries": 0,
+            "staleRecoveries": 0,
+            "healthyRecoveries": 0,
+            "silentRecoveries": 3,
+            "overlayArmed": 0,
+            "lastEventAt": 1793113361546
+          }
+        },
+        "visible": "hidden"
+      },
+      "frames": {
+        "bbo": 120,
+        "l2Book": 32,
+        "trades": 25,
+        "candle": 21,
+        "other": 1,
+        "allMids": 6,
+        "whalePositions": 1
+      },
+      "errors": [],
+      "ok": false
+    },
+    "diagnostic": {
+      "hasChart": true,
+      "chartCreateCount": 1,
+      "rejectedUpdateCount": 2,
+      "rejectedUpdateReasons": {
+        "ownerTransition": 2
+      },
+      "lastInitError": "",
+      "updateCount": 531,
+      "indicators": {
+        "manualAnchoredVwap": {
+          "attached": true,
+          "visible": true,
+          "coin": "BTC",
+          "candleCount": 1139,
+          "lastCandleTime": 1793088000,
+          "anchorCount": 0,
+          "renderedAnchorCount": 0,
+          "placementActive": false,
+          "selectedId": null,
+          "dragging": false,
+          "dataSetCount": 0,
+          "lastRenderSignature": "{\"coin\":\"BTC\",\"source\":\"1139:1776700800:1793088000:79784.0:80145.0:79489.0:79894.0:2416.22253:4\",\"visible\":true,\"anchors\":[]}",
+          "latestValuesByAnchor": {},
+          "anchors": []
+        },
+        "sessionVwap": {
+          "attached": false,
+          "options": {
+            "daily": false,
+            "weekly": false,
+            "monthly": false,
+            "maxBars": 4800
+          },
+          "timeframe": "1h",
+          "coin": "",
+          "dailyCount": 0,
+          "weeklyCount": 0,
+          "monthlyCount": 0,
+          "lastDailyVwap": null,
+          "lastWeeklyVwap": null,
+          "lastMonthlyVwap": null
+        },
+        "nySessionBreakout": {
+          "attached": false,
+          "visible": false,
+          "boxCount": 0,
+          "colors": {}
+        },
+        "vwapBands": {
+          "attached": true,
+          "rowCount": 3599,
+          "enabledLookbacks": [
+            "7D",
+            "30D"
+          ],
+          "bandsEnabledLookbacks": [],
+          "instances": {
+            "7D": {
+              "lookback": "7D",
+              "chartLabel": "7D",
+              "lineWidth": 1,
+              "attached": true,
+              "rowCount": 3599,
+              "renderedRowCount": 1139,
+              "centerCount": 1139,
+              "bandCount": 1139,
+              "insufficientHistory": false,
+              "bandsVisible": false,
+              "lastBarTime": 1793088000,
+              "lastCenterTime": 1793088000,
+              "lastCenterValue": 81651.51586961297,
+              "lastValues": {
+                "vwap": 81651.51586961297,
+                "upperInner": 84115.9290357836,
+                "lowerInner": 79057.89344842586,
+                "upperOuter": 86060.12281222339,
+                "lowerOuter": 77630.25130783337
+              },
+              "dataSetCount": 5,
+              "pointUpdateCount": 0,
+              "continuation": {
+                "enabled": false,
+                "visible": false,
+                "sourceTime": 1793088000,
+                "values": {
+                  "vwap": 81651.51586961297
+                },
+                "drawCount": 0,
+                "labelValue": null
+              }
+            },
+            "30D": {
+              "lookback": "30D",
+              "chartLabel": "30D",
+              "lineWidth": 2,
+              "attached": true,
+              "rowCount": 3599,
+              "renderedRowCount": 1139,
+              "centerCount": 1139,
+              "bandCount": 1139,
+              "insufficientHistory": false,
+              "bandsVisible": false,
+              "lastBarTime": 1793088000,
+              "lastCenterTime": 1793088000,
+              "lastCenterValue": 82892.96394778638,
+              "lastValues": {
+                "vwap": 82892.96394778638,
+                "upperInner": 88155.23383398153,
+                "lowerInner": 77630.68856476218,
+                "upperOuter": 92234.35539487969,
+                "lowerOuter": 73682.98839439268
+              },
+              "dataSetCount": 5,
+              "pointUpdateCount": 0,
+              "continuation": {
+                "enabled": false,
+                "visible": false,
+                "sourceTime": 1793088000,
+                "values": {
+                  "vwap": 82892.96394778638
+                },
+                "drawCount": 0,
+                "labelValue": null
+              }
+            },
+            "90D": {
+              "lookback": "90D",
+              "chartLabel": "90D",
+              "lineWidth": 3,
+              "attached": false,
+              "rowCount": 0,
+              "bandsVisible": false
+            },
+            "365D": {
+              "lookback": "365D",
+              "chartLabel": "365D",
+              "lineWidth": 4,
+              "attached": false,
+              "rowCount": 0,
+              "bandsVisible": false
+            }
+          },
+          "hasPendingWork": false
+        },
+        "priceProjection": {
+          "enabled": false,
+          "attached": false,
+          "seriesCount": 0,
+          "computeCount": 0,
+          "occupancySliceCount": 0,
+          "occupancyAttached": false,
+          "status": "disabled",
+          "reason": "",
+          "monthCount": 0,
+          "drawnMonthCount": 0,
+          "horizon": 0,
+          "horizonDays": 0,
+          "horizonBars": 0,
+          "originMode": "",
+          "monthDays": 0
+        },
+        "weekPathProjection": {
+          "enabled": false,
+          "envelopeVisible": true,
+          "attached": false,
+          "seriesCount": 0,
+          "dataSetCount": 0,
+          "computeCount": 0,
+          "status": "disabled",
+          "reason": "",
+          "remainingBars": 0,
+          "remainingDays": 0,
+          "horizonBars": 0
+        },
+        "monthlyVolumeProfile": {
+          "attached": false,
+          "profileCount": 0,
+          "lastBarTime": 0,
+          "period": "visible",
+          "bins": 100,
+          "activeProfile": null,
+          "profiles": [],
+          "lvnCount": 0,
+          "lvnVisible": true,
+          "pocCount": 0
+        },
+        "volumeProfile": {
+          "attached": false,
+          "profileCount": 0,
+          "lastBarTime": 0,
+          "period": "visible",
+          "bins": 100,
+          "activeProfile": null,
+          "profiles": [],
+          "lvnCount": 0,
+          "lvnVisible": true,
+          "pocCount": 0
+        },
+        "liquidationClusters": {
+          "attached": false,
+          "visible": false,
+          "showHeatmap": true,
+          "clusterCount": 0,
+          "clusters": [],
+          "coin": "",
+          "timeframe": "",
+          "hasCandles": false,
+          "lastBarTime": 0
+        },
+        "whaleMarkers": {
+          "visible": false,
+          "minNotional": 0,
+          "minRvol": 3,
+          "coin": "",
+          "timeframe": "4h",
+          "displayTimeframe": "4h",
+          "markerCount": 0,
+          "lastMarker": null,
+          "attached": false
+        },
+        "candleOverlay": {
+          "mode": "off",
+          "baseCandles": "dimmed",
+          "contrast": 0.5,
+          "heikinAshi": {
+            "showWicks": true,
+            "dimmed": false,
+            "opacity": 0.5
+          },
+          "renko": {
+            "brickMode": "atr",
+            "atrPeriod": 14,
+            "percent": 0.25,
+            "fixedSize": 0,
+            "showWicks": false,
+            "dimmed": true,
+            "opacity": 0.5,
+            "quantize": true
+          },
+          "coin": "",
+          "timeframe": "",
+          "candleCount": 0,
+          "haCount": 0,
+          "renkoBrickCount": 0,
+          "renkoBrickSize": 0,
+          "attached": false
+        },
+        "cvd": {
+          "attached": true,
+          "rowCount": 1139,
+          "lastTime": 1793088000,
+          "lastValue": 31.18274000000074,
+          "lastIsAnchor": false,
+          "resetCount": 28,
+          "lastResetTime": 1792972800,
+          "baselineVisible": true,
+          "anchorTimeframe": "1W-MON00",
+          "anchorStartTime": 0
+        },
+        "cvdOscillator": {
+          "attached": true,
+          "lookbackDays": 30,
+          "ratio": "1:1",
+          "cvdScale": 0.25,
+          "rowCount": 1139,
+          "lastTime": 1793088000,
+          "lastValue": -0.7402757391633977
+        }
+      },
+      "paneCount": 3
+    },
+    "assessment": "Custom strict zero-rejection probe failed: two ownerTransition guards after resizing from 380x266. No initialization/runtime error. Main chart gate separately passed with zero rejections.",
+    "initialProbe": "First attachment raced browser shutdown; next observation began at 380x266 and had no native chart. Desktop screenshot then inspected."
+  },
+  "metricDeltas": {
+    "pez_candle_serve_total{source=\"hydrate_hit\"}": 120.0,
+    "pez_candle_serve_total{source=\"hydrate_pending\"}": 84.0,
+    "pez_candle_serve_total{source=\"passthrough\"}": 5.0,
+    "pez_candle_serve_total{source=\"store\"}": 40.0,
+    "pez_candle_serve_total{source=\"tail_revalidated\"}": 36.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/\",status=\"200\"}": 4.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/24h-changes\",status=\"200\"}": 27.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/bot/status\",status=\"200\"}": 13.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/coin-meta\",status=\"200\"}": 3.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/color-palette-templates\",status=\"200\"}": 3.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/dom-profile\",status=\"200\"}": 250.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/dom-profile/reset-policy\",status=\"200\"}": 4.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/has-saved-key\",status=\"200\"}": 3.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/jev/signal\",status=\"200\"}": 26.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/jev/status\",status=\"200\"}": 3.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/journal/executions\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/journal/summary\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/market-movers\",status=\"200\"}": 29.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/market-stream\",status=\"200\"}": 5.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/news\",status=\"200\"}": 25.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/news-config\",status=\"200\"}": 4.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/stock-mispricing\",status=\"200\"}": 81.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/assets/*filepath\",status=\"200\"}": 12.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/config.js\",status=\"200\"}": 3.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/dist/*filepath\",status=\"200\"}": 102.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/favicon.ico\",status=\"200\"}": 3.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/health\",status=\"200\"}": 4.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/healthz\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/metrics\",status=\"200\"}": 4.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/readyz\",status=\"200\"}": 3.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/readyz\",status=\"503\"}": 0.0,
+    "pez_http_requests_total{method=\"GET\",route=\"unmatched\",status=\"404\"}": 6.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"200\"}": 188.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"202\"}": 84.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"499\"}": 16.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/cvd-scan\",status=\"200\"}": 38.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/hl\",status=\"200\"}": 21.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/l2-snapshot\",status=\"200\"}": 2.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/market-subscribe\",status=\"200\"}": 40.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/preload-hint\",status=\"200\"}": 10.0,
+    "pez_http_requests_total{method=\"POST\",route=\"unmatched\",status=\"404\"}": 1.0,
+    "pez_liquidation_upstream_reconnect_total{source=\"bybit\"}": 0.0,
+    "pez_market_upstream_reconnect_total{phase=\"read\"}": 0.0
+  },
+  "rawEvidenceDirectory": "/private/tmp/pez-running-review-20261027",
+  "limits": [
+    "Read-only market/render review; no funded order lifecycle or forced upstream disconnect.",
+    "No overnight soak or proof of continuous prior uptime.",
+    "Existing BTC profile reports collection gaps; prior collected volume is not certified complete.",
+    "No source changes, build, server restart or reset-policy write; documentation updated."
+  ]
+}

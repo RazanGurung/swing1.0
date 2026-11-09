@@ -1,0 +1,948 @@
+{
+  "checkedAtUTC": "2026-10-27T15:34:58.802150+00:00",
+  "origin": "http://127.0.0.1:5001",
+  "pid": 21821,
+  "scope": "Ten-minute follow-up: passive baseline, isolated normal scanner demand, post-browser collection",
+  "startedAt": "2026-10-27T15:24:13.765Z",
+  "finishedAt": "2026-10-27T15:34:16.694Z",
+  "sampleCount": 60,
+  "observedSeconds": 592.923,
+  "phases": {
+    "passive-baseline": 6,
+    "targeted-scanner": 48,
+    "after-browser": 6
+  },
+  "profiles": {
+    "BTC": {
+      "profileId": "37768617cfcb369ccfb80a2bf64c3ba1-14-1793059200235",
+      "sameProfile": true,
+      "firstCount": 69913,
+      "lastCount": 72320,
+      "addedTrades": 2407,
+      "gapCountBefore": 51,
+      "gapCountAfter": 51,
+      "gapsIdentical": true,
+      "firstCoveredThrough": 1793114653129,
+      "lastCoveredThrough": 1793115245771,
+      "statuses": [
+        "GAPS"
+      ],
+      "resetPolicy": {
+        "mode": "daily",
+        "timezone": "UTC",
+        "revision": 4,
+        "effectiveAt": 1793054242961
+      },
+      "errors": []
+    },
+    "NEAR": {
+      "profileId": "3151302d5f491d1617f62fb872e2559f-3-1793059202397",
+      "sameProfile": true,
+      "firstCount": 1243,
+      "lastCount": 1243,
+      "addedTrades": 0,
+      "gapCountBefore": 0,
+      "gapCountAfter": 0,
+      "gapsIdentical": true,
+      "firstCoveredThrough": 1793060075473,
+      "lastCoveredThrough": 1793060075473,
+      "statuses": [
+        "PAUSED"
+      ],
+      "resetPolicy": {
+        "mode": "daily",
+        "timezone": "UTC",
+        "revision": 4,
+        "effectiveAt": 1793054242961
+      },
+      "errors": []
+    }
+  },
+  "scanner": {
+    "samples": 47,
+    "firstHydration": {
+      "ready": 26,
+      "total": 31,
+      "pending": 5
+    },
+    "lastHydration": {
+      "ready": 31,
+      "total": 31,
+      "pending": 0
+    },
+    "hydrationSamples": [
+      {
+        "at": 1793114726177,
+        "ready": 26,
+        "total": 31,
+        "pending": 5
+      },
+      {
+        "at": 1793114736178,
+        "ready": 27,
+        "total": 31,
+        "pending": 4
+      },
+      {
+        "at": 1793114746178,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114756179,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114766180,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114776182,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114786182,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114796183,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114806184,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114816184,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114826185,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114836185,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114846185,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114856186,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114866186,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114876187,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114886187,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114896188,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114906189,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114916190,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114926190,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114936189,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114946187,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114956187,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114966188,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114976189,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114986189,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793114996190,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115006191,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115016192,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115026193,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115036194,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115046195,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115056196,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115066197,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115076198,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115086198,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115096198,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115106199,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115116199,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115126199,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115136200,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115146201,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115156202,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115166203,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115176203,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      },
+      {
+        "at": 1793115186203,
+        "ready": 31,
+        "total": 31,
+        "pending": 0
+      }
+    ],
+    "crclEligibilitySamples": [
+      {
+        "at": 1793114726177,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 394633,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114736178,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 404146,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114746178,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 414862,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114756179,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 423633,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114766180,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 433590,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114776182,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 443868,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114786182,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 454862,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114796183,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 464881,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114806184,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 474886,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114816184,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 485080,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114826185,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 495080,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114836185,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 504965,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114846185,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 515044,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114856186,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 525122,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114866186,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 534161,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114876187,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 545154,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114886187,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 554356,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114896188,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 564378,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114906189,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 574124,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114916190,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 584685,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114926190,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 594552,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114936189,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 604749,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114946187,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 615067,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114956187,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 624920,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114966188,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 634973,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114976189,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 645115,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114986189,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 655014,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793114996190,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 665492,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115006191,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 671122,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115016192,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 681093,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115026193,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 691111,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115036194,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 701112,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115046195,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 711646,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115056196,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 725221,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115066197,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 731632,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115076198,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 741926,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115086198,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 751110,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115096198,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 761942,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115106199,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 775103,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115116199,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 782106,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115126199,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 792265,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115136200,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 802488,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115146201,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 812742,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115156202,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 822464,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115166203,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 835094,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115176203,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 845099,
+        "maxAgeMs": 900000
+      },
+      {
+        "at": 1793115186203,
+        "eligible": true,
+        "reason": "verified",
+        "verifiedAt": 1793114331080,
+        "ageMs": 853082,
+        "maxAgeMs": 900000
+      }
+    ],
+    "crclDistinctVerifiedAt": [
+      1793114331080
+    ],
+    "targetCandleRequests": [
+      {
+        "at": 1793114723986,
+        "coin": "xyz:CRCL",
+        "interval": "4h",
+        "startTime": 1741274723956,
+        "endTime": 1793114723956,
+        "dex": "xyz",
+        "urgency": "hydrate",
+        "id": "26585.109"
+      },
+      {
+        "at": 1793115178806,
+        "coin": "xyz:CRCL",
+        "interval": "4h",
+        "startTime": 1741275178789,
+        "endTime": 1793115178789,
+        "dex": "xyz",
+        "urgency": "hydrate",
+        "id": "26585.293"
+      }
+    ],
+    "targetCandleResponses": [
+      {
+        "at": 1793114724007,
+        "coin": "xyz:CRCL",
+        "urgency": "hydrate",
+        "status": 200,
+        "proof": "{\"verifiedThroughMs\":1793114331080,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793114331238,\"coverageStartMs\":1734624666971,\"gapFromMs\":0,\"revision\":1493,\"serverTimeMs\":1793114723958}",
+        "store": "1"
+      },
+      {
+        "at": 1793115178811,
+        "coin": "xyz:CRCL",
+        "urgency": "hydrate",
+        "status": 202,
+        "proof": "{\"verifiedThroughMs\":1793114331080,\"verifiedFromMs\":1793088000000,\"fetchedAtMs\":1793114331238,\"coverageStartMs\":1734624666971,\"gapFromMs\":0,\"revision\":1493,\"serverTimeMs\":1793115178809}",
+        "store": null
+      }
+    ],
+    "zroContext": {
+      "asOfMs": 1793114771422,
+      "change": "-2.69",
+      "dayNtlVlm": 9210661.570090003,
+      "oi": 66374653.94679999,
+      "funding": 0.00125,
+      "markPx": 1.6868,
+      "ath": 11.584,
+      "atl": 0.70688
+    },
+    "scannerLiquidityFloor": {
+      "minOpenInterestUsd": 50000000,
+      "min24hVolumeUsd": 10000000
+    },
+    "zroHydrationProbe": {
+      "startedAt": "2026-10-27T15:26:40.294Z",
+      "purpose": "Normal bounded hydration for ZRO, which is outside the current scanner liquidity floor",
+      "samples": [
+        {
+          "at": 1793114800295,
+          "status": 202,
+          "proof": {
+            "verifiedThroughMs": 1793113481056,
+            "verifiedFromMs": 1793088000000,
+            "fetchedAtMs": 1793113481178,
+            "coverageStartMs": 1720508062599,
+            "gapFromMs": 0,
+            "revision": 5575,
+            "serverTimeMs": 1793114800331
+          },
+          "rows": 0,
+          "pending": {
+            "reason": "tail verification pending",
+            "status": "warming"
+          }
+        },
+        {
+          "at": 1793114810341,
+          "status": 200,
+          "proof": {
+            "verifiedThroughMs": 1793114801511,
+            "verifiedFromMs": 1793088000000,
+            "fetchedAtMs": 1793114801652,
+            "coverageStartMs": 1720508062599,
+            "gapFromMs": 0,
+            "revision": 5576,
+            "serverTimeMs": 1793114810344
+          },
+          "rows": 3600,
+          "pending": null
+        }
+      ],
+      "ok": true,
+      "finishedAt": "2026-10-27T15:26:50.371Z"
+    },
+    "crclRenewalCompletion": {
+      "requestAt": 1793115250293,
+      "statusLine": "HTTP/1.1 200 OK",
+      "rows": 1897,
+      "proof": {
+        "verifiedThroughMs": 1793115179728,
+        "verifiedFromMs": 1793088000000,
+        "fetchedAtMs": 1793115179861,
+        "coverageStartMs": 1734624666971,
+        "gapFromMs": 0,
+        "revision": 1494,
+        "serverTimeMs": 1793115261632
+      },
+      "pending": null
+    }
+  },
+  "tests": {
+    "frontend": {
+      "passed": 92,
+      "files": 2,
+      "exitCode": 0
+    },
+    "backendRepeatedRace": {
+      "count": 20,
+      "passedTestResults": 380,
+      "skipped": 0,
+      "failures": [],
+      "packages": [
+        "hyperliquid-go/internal/infrastructure/candlecache",
+        "hyperliquid-go/internal/infrastructure/domprofile",
+        "hyperliquid-go/internal/services/warmcoordinator",
+        "hyperliquid-go/internal/handlers/websocket"
+      ]
+    }
+  },
+  "metricDeltas": {
+    "pez_candle_serve_total{source=\"hydrate_hit\"}": 81.0,
+    "pez_candle_serve_total{source=\"hydrate_pending\"}": 32.0,
+    "pez_candle_serve_total{source=\"passthrough\"}": 0.0,
+    "pez_candle_serve_total{source=\"store\"}": 2.0,
+    "pez_candle_serve_total{source=\"tail_revalidated\"}": 3.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/24h-changes\",status=\"200\"}": 24.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/bot/status\",status=\"200\"}": 6.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/coin-meta\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/color-palette-templates\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/dom-profile\",status=\"200\"}": 282.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/dom-profile/reset-policy\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/has-saved-key\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/jev/signal\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/jev/status\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/journal/executions\",status=\"200\"}": 0.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/journal/summary\",status=\"200\"}": 0.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/market-movers\",status=\"200\"}": 23.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/market-stream\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/news\",status=\"200\"}": 15.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/news-config\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/stock-mispricing\",status=\"200\"}": 75.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/assets/*filepath\",status=\"200\"}": 4.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/config.js\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/dist/*filepath\",status=\"200\"}": 31.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/favicon.ico\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/health\",status=\"200\"}": 60.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/healthz\",status=\"200\"}": 0.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/metrics\",status=\"200\"}": 59.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/readyz\",status=\"200\"}": 0.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/readyz\",status=\"503\"}": 0.0,
+    "pez_http_requests_total{method=\"GET\",route=\"unmatched\",status=\"404\"}": 0.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"200\"}": 85.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"202\"}": 32.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"499\"}": 1.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/cvd-scan\",status=\"200\"}": 35.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/hl\",status=\"200\"}": 6.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/l2-snapshot\",status=\"200\"}": 0.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/market-subscribe\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/preload-hint\",status=\"200\"}": 9.0,
+    "pez_http_requests_total{method=\"POST\",route=\"unmatched\",status=\"404\"}": 0.0,
+    "pez_liquidation_upstream_reconnect_total{source=\"bybit\"}": 0.0,
+    "pez_market_permanent_candle_feed_dropped_total": 0.0,
+    "pez_market_subscription_shed_total": 0.0,
+    "pez_market_upstream_reconnect_total{phase=\"read\"}": 0.0
+  },
+  "monitorErrors": [],
+  "collectionMembershipPreserved": true,
+  "healthAfter": {
+    "api_healthy": true,
+    "bybit_liquidations": {
+      "ready": true,
+      "requestedTopics": 282,
+      "subscribedTopics": 282,
+      "rejectedTopics": 0
+    },
+    "cached_prices": 2274,
+    "market_websocket": true,
+    "ready": true,
+    "status": "ok",
+    "stream_clients": 1,
+    "uptime_seconds": 13217.504589292
+  },
+  "readinessAfter": {
+    "bybitLiquidations": {
+      "ready": true,
+      "requestedTopics": 282,
+      "subscribedTopics": 282,
+      "rejectedTopics": 0
+    },
+    "ready": true
+  },
+  "limits": [
+    "ZRO was below the scanner volume threshold during this observation; its API hydration was tested separately.",
+    "The browser uses an isolated local watchlist. Its fetch shim keeps profileCoins and preload hints equal to operator baselines.",
+    "Historical gaps are retained. Constant-membership monitoring does not establish completeness of earlier volume.",
+    "No server restart, forced disconnection, source/release change, reset-policy write or funded execution."
+  ],
+  "rawEvidenceDirectory": "/private/tmp/pez-followup-20261027"
+}
