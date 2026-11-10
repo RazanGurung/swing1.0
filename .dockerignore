@@ -1,0 +1,7 @@
+.git
+data
+docs
+**/node_modules
+web/node_modules
+*.exe
+*.test

@@ -50,3 +50,6 @@ pending_protection.json
 !web/node_modules/**/*.tmp
 !web/node_modules/**/*.temp
 !web/node_modules/**/*.log
+
+hyperliquid-server.exe
+web/node_modules/
