@@ -20,7 +20,8 @@ __pycache__/
 # Local build and test caches
 .tools/
 .cache/
-data/
+data/*
+!data/candle-snapshot.json.gz
 *.test
 *.coverprofile
 coverage.out

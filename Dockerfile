@@ -24,6 +24,7 @@ WORKDIR /app
 COPY --from=go /out/server ./server
 COPY --from=web /src/web ./web
 RUN mkdir -p data
+COPY data/candle-snapshot.json.gz ./data/candle-snapshot.json.gz
 ENV PEZ_BIND_ADDR=0.0.0.0
 EXPOSE 5000
 CMD ["./server"]
