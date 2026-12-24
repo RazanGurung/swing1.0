@@ -35,6 +35,11 @@ func writeQueryError(c *gin.Context, err error) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": bq.Msg})
 		return
 	}
+	var nf *research.NotFoundError
+	if errors.As(err, &nf) {
+		c.JSON(http.StatusNotFound, gin.H{"error": nf.Msg})
+		return
+	}
 	c.JSON(http.StatusInternalServerError, gin.H{"error": "research query failed"})
 }
 
@@ -88,4 +93,78 @@ func (h *ResearchHandler) DataSources(c *gin.Context) {
 func (h *ResearchHandler) Resources(c *gin.Context) {
 	noStore(c)
 	c.JSON(http.StatusOK, h.service().Resources())
+}
+
+// ---- Analytical model registry (read-only) ----
+
+func (h *ResearchHandler) AnalyticalModels(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().AnalyticalModels(c.Request.URL.Query())
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}
+
+func (h *ResearchHandler) RegistrySummary(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().RegistrySummary())
+}
+
+func (h *ResearchHandler) AnalyticalModel(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().AnalyticalModel(c.Param("id"))
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}
+
+func (h *ResearchHandler) ModelSection(section string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().ModelSection(c.Param("id"), section, c.Request.URL.Query())
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) ModelMistakes(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().ModelMistakes(c.Param("id"))
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}
+
+func (h *ResearchHandler) ModelPredictions(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().ModelPredictions(c.Param("id"), c.Request.URL.Query())
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}
+
+func (h *ResearchHandler) MLEngine(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().MLEngine())
+}
+
+func (h *ResearchHandler) ModelValidation(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().ModelValidation())
+}
+
+func (h *ResearchHandler) ModelImprovement(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().ModelImprovement())
 }

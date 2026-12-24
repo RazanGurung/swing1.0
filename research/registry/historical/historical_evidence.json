@@ -1,0 +1,723 @@
+{
+ "artifact_root_label": "jev-track-b outputs (Windows workstation)",
+ "dataset": {
+  "candles_sha256": "82cffc455e356c0f91b66433fe59be860b3fc638d66d7e1987dc6df5b9fa1c84",
+  "manifest_sha256": "cbdc6f292e3087e9064abbb5de7133031f73cfd33d309118560a50205562e0a6"
+ },
+ "evaluations": [
+  {
+   "aggregation": "pooled over BTC and ETH forecasts",
+   "baseline": "fast",
+   "baseline_value": 0.16337002984165622,
+   "candidate": "augmented",
+   "candidate_value": 0.16367869851757305,
+   "comparisons": {
+    "augmented_vs_fast": {
+     "adjusted_upper": 0.0013946657397754737,
+     "blocks": 26,
+     "delta": 0.00030866867591683336,
+     "offsets": [
+      0.00014611467882243918,
+      0.00047183377826346204
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": -0.00031009488139727067,
+      "ETH": 0.0009274322332309373
+     }
+    },
+    "augmented_vs_joint": {
+     "adjusted_upper": 0.0009158219246009494,
+     "blocks": 26,
+     "delta": 0.00012827848101275128,
+     "offsets": [
+      -3.733858438270065e-05,
+      0.00029451816695480265
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": -1.1122631784572455e-05,
+      "ETH": 0.000267679593810075
+     }
+    },
+    "augmented_vs_slow": {
+     "adjusted_upper": 0.0008429891436740632,
+     "blocks": 26,
+     "delta": -0.0029161273441720287,
+     "offsets": [
+      -0.0032204038893350324,
+      -0.002610706902222698
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": -0.004242319241346885,
+      "ETH": -0.0015899354469971724
+     }
+    },
+    "state_vs_fast": {
+     "adjusted_upper": 0.005001780724505662,
+     "blocks": 26,
+     "delta": 0.0024412878939468413,
+     "offsets": [
+      0.0025199365726873858,
+      0.002362343543481708
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": 0.0037831817438659086,
+      "ETH": 0.001099394044027774
+     }
+    },
+    "state_vs_joint": {
+     "adjusted_upper": 0.005414514478675655,
+     "blocks": 26,
+     "delta": 0.002260897699042759,
+     "offsets": [
+      0.002336483309482246,
+      0.0021850279321730484
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": 0.0040821539934786065,
+      "ETH": 0.0004396414046069115
+     }
+    },
+    "state_vs_slow": {
+     "adjusted_upper": 0.00241645166049275,
+     "blocks": 26,
+     "delta": -0.0007835081261420209,
+     "offsets": [
+      -0.0008465819954700856,
+      -0.000720197137004452
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": -0.00014904261608370573,
+      "ETH": -0.001417973636200336
+     }
+    }
+   },
+   "contrasts": {
+    "vs_seven_day": {
+     "delta": 0.00030866867591683445,
+     "interval95": null,
+     "verdict": "worse_point_estimate"
+    }
+   },
+   "decision": {
+    "outcome": "retain_reference",
+    "text": "Keep seven-day volatility as the reference (Large-move-report.md)."
+   },
+   "events": 938,
+   "evidence_tier": "retrospective_exploratory",
+   "is_future_performance": false,
+   "kind": "walk_forward",
+   "metric_id": "brier",
+   "model_id": "regime-large-move-state",
+   "promotion": false,
+   "reference_scores": {
+    "both_windows": 0.1635504200365603,
+    "both_windows_plus_state": 0.16367869851757305,
+    "historical_event_rate": 0.1724937653364971,
+    "seven_day_volatility": 0.16337002984165622,
+    "state_alone": 0.16581131773560306,
+    "thirty_day_volatility": 0.1665948258617451
+   },
+   "sample_size": 4264,
+   "source": {
+    "evaluated_at": "2026-12-24T21:02:28Z",
+    "reports": [
+     {
+      "file": "Large-move-report.md",
+      "sha256": "d7f70739b3664ebb11e032045ff7afba849b086da789d56f297eb1edcfaec351"
+     }
+    ],
+    "reproductions": 2,
+    "reproductions_identical": true,
+    "run_ids": [
+     "move_runs/20261224T210228107537Z",
+     "move_runs/20261224T210257374854Z"
+    ],
+    "scores_sha256": "081705db4e5d16d7d95f1dfd3f3313b1591f905154d48408f81ff054788dfdcc"
+   },
+   "version": "v1"
+  },
+  {
+   "aggregation": "paired differences only (absolute losses are not stored in scores.json)",
+   "baseline": "slow",
+   "baseline_value": null,
+   "candidate": "regime_v1",
+   "candidate_value": null,
+   "checks": {
+    "constant": true,
+    "persistence": false,
+    "slow": false
+   },
+   "contrasts": {
+    "large_move_brier_vs_historical_rate": {
+     "blocks": 26,
+     "delta": -0.006682447600894026,
+     "interval95": [
+      -0.01061405994308888,
+      -0.002984036024297065
+     ],
+     "n": 2132,
+     "nonoverlap": [
+      -0.006100549623057041,
+      -0.007266533165113856
+     ],
+     "per_asset": {
+      "BTC": -0.008294516666300806,
+      "ETH": -0.005070378535487244
+     },
+     "verdict": "better"
+    },
+    "positive_return_brier_vs_historical_rate": {
+     "blocks": 26,
+     "delta": 0.0011392211520942711,
+     "interval95": [
+      -0.00012697147309896574,
+      0.0024880189252626263
+     ],
+     "n": 2132,
+     "nonoverlap": [
+      0.0013778607099227923,
+      0.0008996844530709062
+     ],
+     "per_asset": {
+      "BTC": 0.0007883895599644946,
+      "ETH": 0.0014900527442240478
+     },
+     "verdict": "no_clear_difference"
+    },
+    "vs_30day": {
+     "blocks": 26,
+     "delta": -0.04079270970878121,
+     "interval95": [
+      -0.16996401600910083,
+      0.07049509139942034
+     ],
+     "n": 2132,
+     "nonoverlap": [
+      -0.03596479520189739,
+      -0.04563877427020219
+     ],
+     "per_asset": {
+      "BTC": -0.035724626607080395,
+      "ETH": -0.045860792810482026
+     },
+     "verdict": "no_clear_difference"
+    },
+    "vs_7day": {
+     "blocks": 26,
+     "delta": -0.13085548898743268,
+     "interval95": [
+      -0.43084545092416304,
+      0.046946439685137155
+     ],
+     "n": 2132,
+     "nonoverlap": [
+      -0.10539323744080516,
+      -0.1564134632842355
+     ],
+     "per_asset": {
+      "BTC": -0.07778079264203853,
+      "ETH": -0.18393018533282685
+     },
+     "verdict": "no_clear_difference"
+    },
+    "vs_constant": {
+     "blocks": 26,
+     "delta": -0.07926181267539009,
+     "interval95": [
+      -0.14212175286936016,
+      -0.019901976736369936
+     ],
+     "n": 2132,
+     "nonoverlap": [
+      -0.06861392320893865,
+      -0.08994973180148984
+     ],
+     "per_asset": {
+      "BTC": -0.0987682581182171,
+      "ETH": -0.05975536723256308
+     },
+     "verdict": "better"
+    }
+   },
+   "decision": {
+    "outcome": "retain_benchmarks",
+    "text": "Keep the rolling benchmarks (Regime-report.md)."
+   },
+   "evidence_tier": "retrospective_exploratory",
+   "excluded": 0,
+   "fallbacks": {
+    "trend_fallback": 0,
+    "volatility_fallback": 0
+   },
+   "interval_method": "14-day block bootstrap, exploratory",
+   "is_future_performance": false,
+   "kind": "walk_forward",
+   "metric_id": "qlike",
+   "model_id": "regime-market-v1",
+   "promotion": false,
+   "sample_size": 4264,
+   "source": {
+    "evaluated_at": "2026-12-24T20:56:57Z",
+    "reports": [
+     {
+      "file": "Regime-report.md",
+      "sha256": "881cb91424c26b45ed9936e4186116a8f69a84161be4212d293fb163a30fd809"
+     }
+    ],
+    "reproductions": 3,
+    "reproductions_identical": true,
+    "run_ids": [
+     "regime_runs/20261224T205657853966Z",
+     "regime_runs/20261224T205758278293Z",
+     "regime_runs/20261224T205837185276Z"
+    ],
+    "scores_sha256": "259fbb947cc27c06021fc021417a2101ae7e512bbcbc2f79c05defccb6dcb57d"
+   },
+   "version": "v1"
+  },
+  {
+   "aggregation": "equal asset weight",
+   "asset_results": {
+    "BTC": {
+     "brier_pos": {
+      "direction": 0.2506461023724924,
+      "direction_volume": 0.25142294706366425,
+      "unconditional": 0.2506127935194735
+     },
+     "coverage80": {
+      "direction": 0.8123827392120075,
+      "direction_volume": 0.8109756097560976,
+      "unconditional": 0.8133208255159474
+     },
+     "crps_bp": {
+      "direction": 70.64984102959926,
+      "direction_volume": 70.81843976703573,
+      "unconditional": 70.65789851379324
+     },
+     "n": 2132
+    },
+    "ETH": {
+     "brier_pos": {
+      "direction": 0.25119752240673077,
+      "direction_volume": 0.2518925270570492,
+      "unconditional": 0.2509278405965744
+     },
+     "coverage80": {
+      "direction": 0.8475609756097561,
+      "direction_volume": 0.8438086303939962,
+      "unconditional": 0.850844277673546
+     },
+     "crps_bp": {
+      "direction": 92.67578619456069,
+      "direction_volume": 92.91255563787809,
+      "unconditional": 92.55095807678023
+     },
+     "n": 2132
+    }
+   },
+   "baseline": "direction",
+   "baseline_value": 81.66281361207997,
+   "candidate": "direction_volume",
+   "candidate_value": 81.8654977024569,
+   "contrasts": {
+    "vs_direction": {
+     "blocks": 26,
+     "delta": 0.20268409037694166,
+     "interval95": [
+      0.03624546757988498,
+      0.35878383150038223
+     ],
+     "n": 2132,
+     "verdict": "worse"
+    },
+    "vs_unconditional": {
+     "blocks": 26,
+     "delta": 0.2610694071701731,
+     "interval95": [
+      0.08653714732252606,
+      0.4231544884165015
+     ],
+     "n": 2132,
+     "verdict": "worse"
+    }
+   },
+   "decision": {
+    "outcome": "retain_benchmarks",
+    "text": "Retain the simpler benchmarks (README.md)."
+   },
+   "evidence_tier": "retrospective_exploratory",
+   "interval_method": "14-day block bootstrap (26 blocks, 2000 draws, seed 42), exploratory",
+   "is_future_performance": false,
+   "kind": "walk_forward",
+   "metric_id": "crps_bp",
+   "model_id": "stat-response",
+   "promotion": false,
+   "sample_size": 2132,
+   "source": {
+    "evaluated_at": "2026-12-24T17:54:40Z",
+    "reports": [
+     {
+      "file": "README.md",
+      "sha256": "5f1a1b2b3415b0ca538525859634f1b52ea550e94bac47ff9d9232a38cefc58c"
+     }
+    ],
+    "reproductions": 2,
+    "reproductions_identical": true,
+    "run_ids": [
+     "runs/20261224T175440434856Z",
+     "runs/20261224T175527244734Z"
+    ],
+    "scores_sha256": "3b47b7c72864d8985c49fc45bfa6c5196bac7abf38c89c4a0fb6d6f2455cb4d1"
+   },
+   "training_n": null,
+   "version": "v1"
+  },
+  {
+   "aggregation": "equal asset weight",
+   "asset_results": {
+    "BTC": {
+     "crps_bp": {
+      "direction": 70.64984102959926,
+      "direction_volume": 70.81843976703573,
+      "mixture": 70.74380811066479,
+      "unconditional": 70.65789851379324
+     },
+     "n": 2132
+    },
+    "ETH": {
+     "crps_bp": {
+      "direction": 92.67578619456069,
+      "direction_volume": 92.91255563787809,
+      "mixture": 92.77652006828393,
+      "unconditional": 92.55095807678023
+     },
+     "n": 2132
+    }
+   },
+   "baseline": "direction",
+   "baseline_value": 81.66281361207997,
+   "candidate": "mixture",
+   "candidate_value": 81.76016408947436,
+   "checks": {
+    "brier": true,
+    "coverage": true,
+    "direction": false,
+    "unconditional": false
+   },
+   "contrasts": {
+    "vs_direction": {
+     "blocks": 26,
+     "delta": 0.09735047739439377,
+     "interval95": [
+      -0.014156315615415097,
+      0.2034417264194932
+     ],
+     "n": 2132,
+     "per_asset": {
+      "BTC": 0.09396708106553722,
+      "ETH": 0.10073387372325032
+     },
+     "verdict": "no_clear_difference"
+    }
+   },
+   "decision": {
+    "outcome": "retain_benchmarks",
+    "text": "Neither challenger passed the pre-locked criteria (Challenger-report.md)."
+   },
+   "evidence_tier": "retrospective_exploratory",
+   "interval_method": "14-day block bootstrap, exploratory",
+   "is_future_performance": false,
+   "kind": "walk_forward",
+   "metric_id": "crps_bp",
+   "model_id": "stat-response",
+   "promotion": false,
+   "sample_size": 2132,
+   "shortlisted": false,
+   "source": {
+    "evaluated_at": "2026-12-24T17:58:48Z",
+    "reports": [
+     {
+      "file": "Challenger-report.md",
+      "sha256": "b47a3ab29c1f2f5d2c40b28179deb85693d2773c3197508209b7cfdcc9339031"
+     }
+    ],
+    "reproductions": 2,
+    "reproductions_identical": true,
+    "run_ids": [
+     "v11_runs/20261224T175848081334Z",
+     "v11_runs/20261224T175916948720Z"
+    ],
+    "scores_sha256": "e998b964b8ae8676ad037175330b4084d8647a975230da4dc421d5edfd602db7"
+   },
+   "version": "v1.1",
+   "vs_previous_version": {
+    "delta": -0.10533361298254817,
+    "interval95": null,
+    "metric_id": "crps_bp",
+    "note": "Equal-weight mean of per-asset differences computed from stored aggregate CRPS; same 2,132 issue times per asset.",
+    "per_asset": {
+     "BTC": -0.07463165637093994,
+     "ETH": -0.1360355695941564
+    },
+    "same_observations": true,
+    "version": "v1"
+   }
+  },
+  {
+   "aggregation": "equal asset weight",
+   "asset_results": {
+    "BTC": {
+     "loss": {
+      "fast": 10.864709542095406,
+      "slow": 10.82265337606045,
+      "training": 10.885886483712351
+     },
+     "n": 2132
+    },
+    "ETH": {
+     "loss": {
+      "fast": 11.526805140476242,
+      "slow": 11.388735747953897,
+      "training": 11.409987396995641
+     },
+     "n": 2132
+    }
+   },
+   "baseline": "slow_30d",
+   "baseline_value": 11.105694562007173,
+   "candidate": "fast_7d",
+   "candidate_value": 11.195757341285823,
+   "checks": {
+    "slow": false,
+    "training": false
+   },
+   "contrasts": {
+    "vs_30day": {
+     "blocks": 26,
+     "delta": 0.09006277927865147,
+     "interval95": [
+      -0.06848128153645912,
+      0.3033586429450047
+     ],
+     "n": 2132,
+     "per_asset": {
+      "BTC": 0.04205616603495813,
+      "ETH": 0.13806939252234482
+     },
+     "verdict": "no_clear_difference"
+    },
+    "vs_training_mean": {
+     "blocks": 26,
+     "delta": 0.047820400931828766,
+     "interval95": [
+      -0.17920215458586078,
+      0.3813209404334634
+     ],
+     "n": 2132,
+     "per_asset": {
+      "BTC": -0.0211769416169435,
+      "ETH": 0.11681774348060102
+     },
+     "verdict": "no_clear_difference"
+    }
+   },
+   "decision": {
+    "outcome": "retain_references",
+    "text": "Keep both references for further comparisons (Challenger-report.md)."
+   },
+   "evidence_tier": "retrospective_exploratory",
+   "interval_method": "14-day block bootstrap, exploratory",
+   "is_future_performance": false,
+   "kind": "walk_forward",
+   "metric_id": "second_moment_loss",
+   "model_id": "stat-volatility-horizon",
+   "promotion": false,
+   "sample_size": 2132,
+   "shortlisted": false,
+   "source": {
+    "evaluated_at": "2026-12-24T17:58:48Z",
+    "reports": [
+     {
+      "file": "Challenger-report.md",
+      "sha256": "b47a3ab29c1f2f5d2c40b28179deb85693d2773c3197508209b7cfdcc9339031"
+     }
+    ],
+    "reproductions": 2,
+    "reproductions_identical": true,
+    "run_ids": [
+     "v11_runs/20261224T175848081334Z",
+     "v11_runs/20261224T175916948720Z"
+    ],
+    "scores_sha256": "e998b964b8ae8676ad037175330b4084d8647a975230da4dc421d5edfd602db7"
+   },
+   "version": "v1.1"
+  },
+  {
+   "aggregation": "pooled over BTC and ETH forecasts",
+   "baseline": "direction",
+   "baseline_value": 0.2509218123896116,
+   "candidate": "strength",
+   "candidate_value": 0.25132346453567916,
+   "comparisons": {
+    "momentum_vs_direction": {
+     "adjusted_upper": 0.0010933279117742699,
+     "blocks": 26,
+     "delta": 0.00040672079507391844,
+     "offsets": [
+      0.0007006400816523931,
+      0.0001116965487714645
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": 0.000912320405200182,
+      "ETH": -9.887881505234517e-05
+     }
+    },
+    "momentum_vs_unconditional": {
+     "adjusted_upper": 0.0014189172664938756,
+     "blocks": 26,
+     "delta": 0.0005582161266615349,
+     "offsets": [
+      0.0007317491643653502,
+      0.0003840307091167279
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": 0.0009456292582190688,
+      "ETH": 0.0001708029951040011
+     }
+    },
+    "reversal_vs_direction": {
+     "adjusted_upper": 0.000975415336415219,
+     "blocks": 26,
+     "delta": 0.00045586687605577515,
+     "offsets": [
+      0.0004940036147458119,
+      0.0004175867661676555
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": 0.0007534903324386761,
+      "ETH": 0.0001582434196728742
+     }
+    },
+    "reversal_vs_unconditional": {
+     "adjusted_upper": 0.0013501406720363735,
+     "blocks": 26,
+     "delta": 0.0006073622076433916,
+     "offsets": [
+      0.000525112697458769,
+      0.0006899209265129189
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": 0.0007867991854575629,
+      "ETH": 0.00042792522982922044
+     }
+    },
+    "strength_vs_direction": {
+     "adjusted_upper": 0.001134784647858762,
+     "blocks": 26,
+     "delta": 0.0004016521460675754,
+     "offsets": [
+      0.00041405705935030626,
+      0.00038920059777250345
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": 5.0046285683695655e-05,
+      "ETH": 0.0007532580064514552
+     }
+    },
+    "strength_vs_unconditional": {
+     "adjusted_upper": 0.0015694612504566917,
+     "blocks": 26,
+     "delta": 0.0005531474776551919,
+     "offsets": [
+      0.00044516614206326343,
+      0.0006615347581177669
+     ],
+     "pairs": 2132,
+     "passed": false,
+     "per_asset": {
+      "BTC": 8.33551387025825e-05,
+      "ETH": 0.0010229398166078014
+     }
+    }
+   },
+   "contrasts": {
+    "vs_direction": {
+     "delta": 0.00040165214606757704,
+     "interval95": null,
+     "verdict": "worse_point_estimate"
+    }
+   },
+   "decision": {
+    "outcome": "no_candidate_qualified",
+    "text": "No candidate qualified (Technical-report.md)."
+   },
+   "evidence_tier": "retrospective_exploratory",
+   "fallbacks": {
+    "momentum": 8,
+    "reversal": 8,
+    "strength": 8
+   },
+   "is_future_performance": false,
+   "kind": "walk_forward",
+   "metric_id": "brier",
+   "model_id": "tech-direction-features",
+   "promotion": false,
+   "reference_scores": {
+    "direction": 0.2509218123896116,
+    "momentum": 0.2513285331846855,
+    "reversal": 0.2513776792656674,
+    "strength": 0.25132346453567916,
+    "unconditional": 0.250770317058024
+   },
+   "sample_size": 4264,
+   "source": {
+    "evaluated_at": "2026-12-24T21:00:09Z",
+    "reports": [
+     {
+      "file": "Technical-report.md",
+      "sha256": "a50273477478050c1a3e23215057e6a88839bee5ff947c5672e69ccd5948dcc0"
+     }
+    ],
+    "reproductions": 3,
+    "reproductions_identical": true,
+    "run_ids": [
+     "technical_runs/20261224T210009971031Z",
+     "technical_runs/20261224T210037239570Z",
+     "technical_runs/20261224T210038751759Z"
+    ],
+    "scores_sha256": "f957a4bd4c5b855a1a682379f92ade0f4a653f60c505110de2034b3fd1de7a53"
+   },
+   "version": "v1"
+  }
+ ],
+ "imported_at": "2026-12-24T21:34:23Z",
+ "not_imported": [
+  "origins.jsonl.gz per-origin forecast ledgers",
+  "fits.json model parameters",
+  "environment.json"
+ ],
+ "rejected_runs": [],
+ "schema_version": 1
+}

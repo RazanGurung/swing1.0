@@ -7,19 +7,24 @@ import {
   NA, isNum, fmtInt, fmtNum, fmtPct, fmtBytes, fmtMs, fmtAge, fmtDateTime, fmtTimeOnly, humanize, ageSeconds,
 } from './format.js';
 
+// 'models' keeps its id (and the /model-evaluations endpoint) but is the LLM benchmark view.
 export const TABS = [
   ['overview', 'Overview'],
   ['activity', 'Activity'],
   ['hypotheses', 'Hypotheses'],
   ['experiments', 'Experiments'],
-  ['models', 'Models'],
   ['findings', 'Findings'],
+  ['analytical', 'Analytical Models'],
+  ['mlengine', 'ML Engine'],
+  ['validation', 'Validation'],
+  ['improvement', 'Improvement'],
+  ['models', 'LLM Evaluations'],
   ['performance', 'Performance'],
   ['paper', 'Paper trading'],
   ['system', 'System'],
 ];
 
-const chip = (value, cls = '') =>
+export const chip = (value, cls = '') =>
   `<span class="rl-chip rl-s-${esc(String(value ?? 'unknown').replace(/[^a-z0-9_-]/gi, ''))} ${cls}">${esc(humanize(value) || NA)}</span>`;
 
 export function emptyState(title, detail = '') {
@@ -49,7 +54,7 @@ export function freshnessNote(resp, nowMs) {
   return `<div class="rl-note ${f.stale ? 'rl-warn' : ''}">Published ${esc(fmtDateTime(f.generated_at))} · ${esc(fmtAge(age))} ago${f.stale ? ' · stale' : ''}</div>`;
 }
 
-function kvRows(obj, skip = []) {
+export function kvRows(obj, skip = []) {
   const rows = Object.entries(obj || {}).filter(([k, v]) => !skip.includes(k) && v !== null && v !== undefined && v !== '');
   if (!rows.length) return '';
   return `<dl class="rl-kv">${rows.map(([k, v]) => `<dt>${esc(humanize(k))}</dt><dd>${valueHtml(v)}</dd>`).join('')}</dl>`;
@@ -69,19 +74,19 @@ export function valueHtml(v, depth = 0) {
   return kvRows(v) || NA;
 }
 
-function section(title, body) {
+export function section(title, body) {
   if (!body) return '';
   return `<div class="rl-sec"><div class="rl-sec-title">${esc(title)}</div><div class="rl-sec-body">${body}</div></div>`;
 }
 
-function warnings(item) {
+export function warnings(item) {
   const w = Array.isArray(item.integrity_warnings) ? item.integrity_warnings : [];
   return w.length ? `<div class="rl-warnbox">${w.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : '';
 }
 
 // ---- Overview ----
 
-function metric(label, value, { title = '', cls = '' } = {}) {
+export function metric(label, value, { title = '', cls = '' } = {}) {
   const na = value === null || value === undefined || value === NA;
   return `<div class="rl-metric ${na ? 'rl-na' : ''} ${cls}" ${na ? 'title="Unavailable: not published by the research service"' : title ? `title="${esc(title)}"` : ''}>
     <div class="rl-metric-label">${esc(label)}</div><div class="rl-metric-value">${na ? NA : esc(value)}</div></div>`;

@@ -13,6 +13,9 @@ import {
   TABS, renderOverview, renderActivity, renderHypotheses, renderExperiments, renderFindings,
   renderModels, renderPerformance, renderPaper, renderSystem, emptyState,
 } from './render.js';
+import {
+  renderModelOverview, renderModelList, renderModelDetail, renderMLEngine, renderValidation, renderImprovement, modelToolbar,
+} from './render-models.js';
 import { fmtAge, fmtTimeOnly } from './format.js';
 import { escapeHtml as esc } from '../utils/html.js';
 
@@ -36,6 +39,13 @@ const STATUS_OPTIONS = {
 const KIND_OPTIONS = ['supported_finding', 'rejected_finding', 'contradictory_evidence', 'limitation',
   'unresolved_question', 'failed_method', 'historical_conclusion', 'recommendation'];
 const ACTIVITY_STATUS = ['started', 'succeeded', 'failed', 'warning', 'info'];
+const REGISTRY_TABS = {
+  mlengine: { path: '/api/research/ml-engine', key: 'mlengine', render: renderMLEngine },
+  validation: { path: '/api/research/model-validation', key: 'validation', render: renderValidation },
+  improvement: { path: '/api/research/model-improvement', key: 'improvement', render: renderImprovement },
+};
+const MODEL_PAGE = 25;
+const PRED_PAGE = 25;
 
 function qs(params) {
   const u = new URLSearchParams();
@@ -72,6 +82,13 @@ export function createResearchLab({
       findings: { resp: null, offset: 0, filters: { q: '', status: '', kind: '' } },
       models: { resp: null, offset: 0, filters: { q: '' } },
     },
+    analytical: {
+      summary: null, resp: null, offset: 0, selected: null, detail: null, section: 'identity', preds: { resp: null, offset: 0 },
+      filters: { q: '', family: '', lifecycle: '', asset: '', timeframe: '', evaluation_type: '', trend: '', validation_stage: '', data_available: '', sort: '' },
+    },
+    mlengine: null,
+    validation: null,
+    improvement: null,
     performance: null,
     paper: null,
     system: { resources: null, sources: null },
@@ -85,6 +102,7 @@ export function createResearchLab({
   let inFlight = false;
   let debounce = null;
   let lastPanelSig = '';
+  let lastToolbarKey = '';
   let bound = false;
 
   // ---------- fetching ----------
@@ -114,6 +132,37 @@ export function createResearchLab({
       const resp = await apiGet(`${LIST_TABS[tab].path}${qs(params)}`, { signal });
       resp.__fetchedAt = now();
       l.resp = resp;
+      return;
+    }
+    if (tab === 'analytical') {
+      const a = state.analytical;
+      if (a.selected) {
+        const id = encodeURIComponent(a.selected);
+        const detail = await apiGet(`/api/research/analytical-models/${id}`, { signal });
+        detail.__fetchedAt = now();
+        a.detail = detail;
+        if (a.preds.resp) {
+          const p = await apiGet(`/api/research/analytical-models/${id}/predictions${qs({ limit: PRED_PAGE, offset: a.preds.offset })}`, { signal });
+          p.__fetchedAt = now();
+          a.preds.resp = p;
+        }
+      } else {
+        const filters = { ...a.filters };
+        const [summary, list] = await Promise.all([
+          apiGet('/api/research/analytical-models/summary', { signal }),
+          apiGet(`/api/research/analytical-models${qs({ limit: MODEL_PAGE, offset: a.offset, ...filters })}`, { signal }),
+        ]);
+        summary.__fetchedAt = now();
+        list.__fetchedAt = now();
+        a.summary = summary;
+        a.resp = list;
+      }
+      return;
+    }
+    if (REGISTRY_TABS[tab]) {
+      const r = await apiGet(REGISTRY_TABS[tab].path, { signal });
+      r.__fetchedAt = now();
+      state[REGISTRY_TABS[tab].key] = r;
       return;
     }
     if (tab === 'performance') {
@@ -179,6 +228,7 @@ export function createResearchLab({
       return textInput('q', 'Search', f.q, 'id or title') + select('status', 'Status', STATUS_OPTIONS[t], f.status);
     }
     if (t === 'models') return textInput('q', 'Search', state.lists.models.filters.q, 'model or benchmark');
+    if (t === 'analytical' && !state.analytical.selected) return modelToolbar(state.analytical.filters, state.analytical.summary?.data?.families || []);
     return '';
   }
 
@@ -191,6 +241,14 @@ export function createResearchLab({
       case 'experiments': return renderExperiments(state.lists.experiments.resp ?? null, state.openIds);
       case 'findings': return renderFindings(state.lists.findings.resp ?? null, state.openIds);
       case 'models': return renderModels(state.lists.models.resp);
+      case 'analytical': {
+        const a = state.analytical;
+        if (a.selected) return renderModelDetail(a.detail, a.section, a.preds);
+        return renderModelOverview(a.summary) + renderModelList(a.resp, a.selected);
+      }
+      case 'mlengine': return renderMLEngine(state.mlengine);
+      case 'validation': return renderValidation(state.validation);
+      case 'improvement': return renderImprovement(state.improvement);
       case 'performance': return renderPerformance(state.performance);
       case 'paper': return renderPaper(state.paper);
       case 'system': return renderSystem(state.system.resources, state.system.sources, state.status);
@@ -201,7 +259,8 @@ export function createResearchLab({
   function signature() {
     // Exclude per-fetch timestamps so unchanged data never re-renders.
     return JSON.stringify([state.tab, state.error, state.status, state.activity.resp, state.activity.items.length,
-      state.lists[state.tab]?.resp, state.performance, state.paper, state.system, [...state.openIds]],
+      state.lists[state.tab]?.resp, state.performance, state.paper, state.system, [...state.openIds],
+      state.analytical, state.mlengine, state.validation, state.improvement],
     (k, v) => (k === '__fetchedAt' || k === 'age_seconds' ? undefined : v));
   }
 
@@ -213,7 +272,10 @@ export function createResearchLab({
     const panel = $('rlPanel');
     if (!panel) return;
     renderHeader();
-    if (forceToolbar) {
+    // Rebuild the toolbar only when its shape changes, so typing in a filter box is never interrupted.
+    const toolbarKey = `${state.tab}|${state.analytical.selected || ''}|${state.analytical.summary?.data?.families?.length || 0}`;
+    if (forceToolbar || toolbarKey !== lastToolbarKey) {
+      lastToolbarKey = toolbarKey;
       const tb = $('rlToolbar');
       if (tb) tb.innerHTML = toolbarHtml();
     }
@@ -260,10 +322,55 @@ export function createResearchLab({
     refresh({ force: true });
   }
 
+  function openModel(id) {
+    const a = state.analytical;
+    a.selected = id;
+    a.section = 'identity';
+    a.detail = null;
+    a.preds = { resp: null, offset: 0 };
+    lastPanelSig = '';
+    if (state.tab !== 'analytical') { setTab('analytical'); return; }
+    render({ forceToolbar: true });
+    refresh({ force: true });
+  }
+
+  function closeModel() {
+    const a = state.analytical;
+    a.selected = null;
+    a.detail = null;
+    a.preds = { resp: null, offset: 0 };
+    lastPanelSig = '';
+    render({ forceToolbar: true });
+    refresh({ force: true });
+  }
+
   function onClick(e) {
-    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more]');
+    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds]');
     if (!t) return;
+    if (t.tagName === 'A') e.preventDefault();
     if (t.dataset.rlTab) return setTab(t.dataset.rlTab);
+    if (t.dataset.rlModel) return openModel(t.dataset.rlModel);
+    if (t.dataset.rlBack) return closeModel();
+    if (t.dataset.rlDsec) {
+      state.analytical.section = t.dataset.rlDsec;
+      lastPanelSig = '';
+      render();
+      return;
+    }
+    if (t.dataset.rlLoadPreds) {
+      state.analytical.preds = { resp: { state: 'loading', items: [] }, offset: 0 };
+      refresh({ force: true });
+      return;
+    }
+    if (t.dataset.rlPage && state.tab === 'analytical') {
+      const a = state.analytical;
+      const target = a.selected ? a.preds : a;
+      const page = (a.selected ? a.preds.resp : a.resp)?.page;
+      if (!page) return;
+      target.offset = t.dataset.rlPage === 'next' ? (page.next_offset ?? target.offset) : Math.max(0, target.offset - page.limit);
+      refresh({ force: true });
+      return;
+    }
     if (t.dataset.rlPage) {
       const l = state.lists[state.tab];
       if (!l?.resp) return;
@@ -298,6 +405,9 @@ export function createResearchLab({
       if (state.tab === 'activity') {
         state.activity.filters[name] = el.value.trim();
         Object.assign(state.activity, { latestSeq: 0, items: [], resp: null, nextBeforeSeq: null });
+      } else if (state.tab === 'analytical') {
+        state.analytical.filters[name] = el.value.trim();
+        state.analytical.offset = 0;
       } else if (state.lists[state.tab]) {
         state.lists[state.tab].filters[name] = el.value.trim();
         state.lists[state.tab].offset = 0;
@@ -320,6 +430,8 @@ export function createResearchLab({
   function onKey(e) {
     if (!state.open) return;
     if (e.key === 'Escape') { close(); return; }
+    const row = e.target.closest?.('tr[data-rl-model]');
+    if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModel(row.dataset.rlModel); return; }
     const tab = e.target.closest?.('[data-rl-tab]');
     if (tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       const ids = TABS.map(([id]) => id);

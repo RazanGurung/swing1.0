@@ -52,8 +52,8 @@ func TestResearchRoutesAreReadOnly(t *testing.T) {
 			}
 		}
 	}
-	if n != 10 {
-		t.Fatalf("expected 10 research routes, got %d", n)
+	if n != 20 {
+		t.Fatalf("expected 20 research routes, got %d", n)
 	}
 	for _, method := range []string{http.MethodPost, http.MethodPut, http.MethodDelete, http.MethodPatch} {
 		req := httptest.NewRequest(method, "/api/research/status", nil)
@@ -68,7 +68,10 @@ func TestResearchRoutesAreReadOnly(t *testing.T) {
 func TestResearchRoutesRequireTokenWhenConfigured(t *testing.T) {
 	r := researchTestRouter(t, &config.Config{APIToken: "s3cret"}, research.NewService(research.Config{}))
 	for _, p := range []string{"status", "activity", "hypotheses", "experiments", "findings",
-		"model-evaluations", "performance", "paper-trading", "data-sources", "resources"} {
+		"model-evaluations", "performance", "paper-trading", "data-sources", "resources",
+		"analytical-models", "analytical-models/summary", "analytical-models/ml-direction-btc", "analytical-models/ml-direction-btc/versions",
+		"analytical-models/ml-direction-btc/evaluations", "analytical-models/ml-direction-btc/mistakes", "analytical-models/ml-direction-btc/predictions",
+		"ml-engine", "model-validation", "model-improvement"} {
 		path := "/api/research/" + p
 		if rec := get(r, path, ""); rec.Code != http.StatusUnauthorized {
 			t.Fatalf("%s without token = %d", path, rec.Code)

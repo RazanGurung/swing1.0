@@ -37,6 +37,10 @@ type Config struct {
 	// ResearchOllamaURL is an optional loopback Ollama base URL used only for a
 	// server-side reachability probe. The browser never talks to Ollama.
 	ResearchOllamaURL string
+	// ResearchRegistryDir is where the analytical model registry exporter publishes (default: <parent of
+	// ResearchDir>/registry). ResearchRegistryStaleSeconds bounds how old its manifest may be.
+	ResearchRegistryDir          string
+	ResearchRegistryStaleSeconds int
 }
 
 // ValidateExposure prevents an accidental LAN/public trading endpoint. A
@@ -78,6 +82,9 @@ func Load() *Config {
 		ResearchDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_DIR", "research/runtime/publish")),
 		ResearchStaleSeconds: getEnvInt("PEZ_RESEARCH_STALE_SECONDS", 300),
 		ResearchOllamaURL:    strings.TrimSpace(getEnv("PEZ_RESEARCH_OLLAMA_URL", "")),
+
+		ResearchRegistryDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_REGISTRY_DIR", "")),
+		ResearchRegistryStaleSeconds: getEnvInt("PEZ_RESEARCH_REGISTRY_STALE_SECONDS", 1200),
 	}
 }
 

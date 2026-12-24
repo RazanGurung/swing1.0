@@ -45,15 +45,17 @@ type ListResponse struct {
 	Page       Page             `json:"page"`
 	Skipped    int              `json:"skipped_invalid"`
 	Caveats    []string         `json:"caveats,omitempty"`
+	Exporter   *ExporterStatus  `json:"exporter,omitempty"`
 }
 
 // ObjectResponse is the envelope for object endpoints.
 type ObjectResponse struct {
-	APIVersion int            `json:"api_version"`
-	State      State          `json:"state"`
-	Message    string         `json:"message,omitempty"`
-	Freshness  Freshness      `json:"freshness"`
-	Data       map[string]any `json:"data"`
+	APIVersion int             `json:"api_version"`
+	State      State           `json:"state"`
+	Message    string          `json:"message,omitempty"`
+	Freshness  Freshness       `json:"freshness"`
+	Data       map[string]any  `json:"data"`
+	Exporter   *ExporterStatus `json:"exporter,omitempty"`
 }
 
 // ListQuery is a validated collection query.
@@ -364,7 +366,7 @@ func (s *Service) List(name string, params url.Values) (ListResponse, error) {
 	out.Page.Total = len(filtered)
 	if q.Offset < len(filtered) {
 		end := q.Offset + q.Limit
-		if end > len(filtered) {
+		if end >= len(filtered) {
 			end = len(filtered)
 		} else {
 			next := end

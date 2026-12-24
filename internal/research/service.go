@@ -45,6 +45,8 @@ const (
 	maxSnapshotBytes = 8 << 20 // hard cap for any snapshot file
 	maxEventWindow   = 2 << 20 // bytes read from the tail of events.jsonl
 	defaultStaleSecs = 300
+
+	maxCachedSnapshots = 96
 )
 
 // State describes whether a view could be produced from published data.
@@ -64,6 +66,11 @@ type Config struct {
 	Dir        string
 	StaleAfter time.Duration
 	OllamaURL  string
+	// RegistryDir holds the analytical model registry snapshots (see docs/ANALYTICAL_MODELS.md).
+	// Empty means "<parent of Dir>/registry".
+	RegistryDir string
+	// RegistryStaleAfter is how old the registry manifest may be before it is reported stale.
+	RegistryStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -90,6 +97,12 @@ type Service struct {
 func NewService(cfg Config) *Service {
 	if cfg.StaleAfter <= 0 {
 		cfg.StaleAfter = defaultStaleSecs * time.Second
+	}
+	if cfg.RegistryDir == "" && cfg.Dir != "" {
+		cfg.RegistryDir = filepath.Join(filepath.Dir(cfg.Dir), "registry")
+	}
+	if cfg.RegistryStaleAfter <= 0 {
+		cfg.RegistryStaleAfter = 20 * time.Minute
 	}
 	return &Service{
 		cfg:    cfg,
@@ -138,7 +151,11 @@ func (s *Service) disabledResult() loadResult {
 // openRegular opens name inside the published directory, refusing symlinks and
 // anything that is not a regular file.
 func (s *Service) openRegular(name string) (*os.File, os.FileInfo, error) {
-	path := filepath.Join(s.cfg.Dir, name)
+	return s.openRegularIn(s.cfg.Dir, name)
+}
+
+func (s *Service) openRegularIn(dir, name string) (*os.File, os.FileInfo, error) {
+	path := filepath.Join(dir, name)
 	li, err := os.Lstat(path)
 	if err != nil {
 		return nil, nil, err
@@ -162,13 +179,18 @@ func (s *Service) openRegular(name string) (*os.File, os.FileInfo, error) {
 // file's size and modification time are unchanged, so frequent dashboard
 // polling costs one stat call.
 func (s *Service) load(name string, collection bool, norm func(*snapshot)) loadResult {
+	return s.loadIn(s.cfg.Dir, name, collection, norm)
+}
+
+func (s *Service) loadIn(dir, name string, collection bool, norm func(*snapshot)) loadResult {
 	if !s.Enabled() {
 		return s.disabledResult()
 	}
-	if s.cfg.Dir == "" {
-		return loadResult{state: StateUnavailable, message: "PEZ_RESEARCH_DIR is not configured."}
+	if dir == "" {
+		return loadResult{state: StateUnavailable, message: "The research directory is not configured."}
 	}
-	li, err := os.Lstat(filepath.Join(s.cfg.Dir, name))
+	cacheKey := dir + "|" + name
+	li, err := os.Lstat(filepath.Join(dir, name))
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return loadResult{state: StateUnavailable, message: "The research service has not published this data yet."}
@@ -178,14 +200,14 @@ func (s *Service) load(name string, collection bool, norm func(*snapshot)) loadR
 	}
 
 	s.mu.Lock()
-	if c, ok := s.cache[name]; ok && c.size == li.Size() && c.modTime.Equal(li.ModTime()) {
+	if c, ok := s.cache[cacheKey]; ok && c.size == li.Size() && c.modTime.Equal(li.ModTime()) {
 		snap := c.snap
 		s.mu.Unlock()
 		return loadResult{state: StateOK, snap: snap}
 	}
 	s.mu.Unlock()
 
-	f, fi, err := s.openRegular(name)
+	f, fi, err := s.openRegularIn(dir, name)
 	if err != nil {
 		slog.Warn("research: open failed", "file", name, "err", err.Error())
 		return loadResult{state: StateUnavailable, message: "Published research data cannot be read."}
@@ -210,7 +232,10 @@ func (s *Service) load(name string, collection bool, norm func(*snapshot)) loadR
 	}
 
 	s.mu.Lock()
-	s.cache[name] = &cachedSnapshot{modTime: fi.ModTime(), size: fi.Size(), snap: snap}
+	if len(s.cache) >= maxCachedSnapshots {
+		s.cache = make(map[string]*cachedSnapshot) // bounded: entries are cheap to rebuild
+	}
+	s.cache[cacheKey] = &cachedSnapshot{modTime: fi.ModTime(), size: fi.Size(), snap: snap}
 	s.mu.Unlock()
 	return loadResult{state: StateOK, snap: snap}
 }

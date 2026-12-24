@@ -233,5 +233,55 @@
     "method": "GET",
     "route": "/api/research/resources",
     "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id/versions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id/evaluations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id/mistakes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id/predictions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/ml-engine",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/model-validation",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/model-improvement",
+    "auditIntercept": false
   }
 ]

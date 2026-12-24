@@ -589,3 +589,20 @@ func TestPackageHasNoTradingImports(t *testing.T) {
 		}
 	}
 }
+
+func TestPaginationExactBoundaryHasNoNextPage(t *testing.T) {
+	s, dir := newTestService(t)
+	var items []map[string]any
+	for i := 0; i < 4; i++ {
+		items = append(items, map[string]any{"id": fmt.Sprintf("H-%d", i), "status": "proposed"})
+	}
+	writeJSON(t, dir, fileHypotheses, collection(fixedNow, items...))
+	r, _ := s.List("hypotheses", url.Values{"limit": {"2"}, "offset": {"2"}})
+	if len(r.Items) != 2 || r.Page.NextOffset != nil {
+		t.Fatalf("a page ending exactly at the last record has no next page: %+v", r.Page)
+	}
+	r, _ = s.List("hypotheses", url.Values{"limit": {"4"}})
+	if r.Page.NextOffset != nil {
+		t.Fatalf("full single page must not advertise a next page: %+v", r.Page)
+	}
+}

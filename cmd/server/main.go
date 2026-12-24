@@ -383,10 +383,12 @@ func runServer() (runErr error) {
 	// Research Lab: read-only view of data published by the Python research
 	// component. Disabled unless PEZ_RESEARCH_ENABLED is set; never blocks startup.
 	researchHandler := h.NewResearchHandler(research.NewService(research.Config{
-		Enabled:    cfg.ResearchEnabled,
-		Dir:        cfg.ResearchDir,
-		StaleAfter: time.Duration(cfg.ResearchStaleSeconds) * time.Second,
-		OllamaURL:  cfg.ResearchOllamaURL,
+		Enabled:            cfg.ResearchEnabled,
+		Dir:                cfg.ResearchDir,
+		StaleAfter:         time.Duration(cfg.ResearchStaleSeconds) * time.Second,
+		OllamaURL:          cfg.ResearchOllamaURL,
+		RegistryDir:        cfg.ResearchRegistryDir,
+		RegistryStaleAfter: time.Duration(cfg.ResearchRegistryStaleSeconds) * time.Second,
 	}))
 	if cfg.ResearchEnabled {
 		slog.Info("research lab enabled (read-only)", "stale_after_seconds", cfg.ResearchStaleSeconds)
@@ -862,6 +864,17 @@ func setupRouter(
 		r.GET("/api/research/paper-trading", researchHandler.PaperTrading)
 		r.GET("/api/research/data-sources", researchHandler.DataSources)
 		r.GET("/api/research/resources", researchHandler.Resources)
+		// Analytical model registry. Static segments are registered before the :id routes.
+		r.GET("/api/research/analytical-models", researchHandler.AnalyticalModels)
+		r.GET("/api/research/analytical-models/summary", researchHandler.RegistrySummary)
+		r.GET("/api/research/analytical-models/:id", researchHandler.AnalyticalModel)
+		r.GET("/api/research/analytical-models/:id/versions", researchHandler.ModelSection("versions"))
+		r.GET("/api/research/analytical-models/:id/evaluations", researchHandler.ModelSection("evaluations"))
+		r.GET("/api/research/analytical-models/:id/mistakes", researchHandler.ModelMistakes)
+		r.GET("/api/research/analytical-models/:id/predictions", researchHandler.ModelPredictions)
+		r.GET("/api/research/ml-engine", researchHandler.MLEngine)
+		r.GET("/api/research/model-validation", researchHandler.ModelValidation)
+		r.GET("/api/research/model-improvement", researchHandler.ModelImprovement)
 	}
 
 	r.GET("/metrics", metricsHandler)

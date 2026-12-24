@@ -73,3 +73,27 @@ export function ageSeconds(iso, nowMs = Date.now()) {
 export function humanize(key) {
   return String(key ?? '').replaceAll('_', ' ').replace(/\s+/g, ' ').trim();
 }
+
+/** Signed number with explicit sign; unavailable -> placeholder. */
+export function fmtSigned(v, digits = 4) {
+  if (!isNum(v)) return NA;
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(digits)}`;
+}
+
+export function fmtDuration(seconds) {
+  if (!isNum(seconds)) return NA;
+  const s = Math.max(0, Math.round(seconds));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d) return `${d}d ${h}h`;
+  if (h) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
+/** Explicit UTC timestamp (scientifically relevant times are never shown in local time). */
+export function fmtUtc(v) {
+  const t = parseTime(v);
+  if (t === null) return NA;
+  return `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+}

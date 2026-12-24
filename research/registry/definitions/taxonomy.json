@@ -1,0 +1,64 @@
+{
+ "schema_version": 1,
+ "note": "Architectural categories. A subfamily is shown as implemented only when at least one registered model references it; everything else is planned and has no results.",
+ "families": [
+  {"id": "statistical", "name": "Statistical Analysis", "subfamilies": [
+    {"id": "conditional_distribution", "name": "Conditional return distributions"},
+    {"id": "historical_probability", "name": "Historical probability models"},
+    {"id": "volume_continuation", "name": "Volume continuation"},
+    {"id": "statistical_response", "name": "Statistical response models"},
+    {"id": "empirical_analogues", "name": "Empirical market analogues"},
+    {"id": "volatility_estimation", "name": "Volatility estimation"}]},
+  {"id": "machine_learning", "name": "Machine Learning", "subfamilies": [
+    {"id": "logistic_regression", "name": "Logistic regression"},
+    {"id": "directional_prediction", "name": "Directional prediction"},
+    {"id": "price_models", "name": "Price-based models"},
+    {"id": "activity_models", "name": "Market activity models"},
+    {"id": "combined_feature_models", "name": "Combined-feature models"},
+    {"id": "probability_corrected", "name": "Probability-corrected models"},
+    {"id": "supervised_future", "name": "Future supervised learning models"}]},
+  {"id": "market_regime", "name": "Market Regime", "subfamilies": [
+    {"id": "volatility_classification", "name": "Volatility classification"},
+    {"id": "trending_markets", "name": "Trending markets"},
+    {"id": "ranging_markets", "name": "Ranging markets"},
+    {"id": "volatility_expansion", "name": "Volatility expansion"},
+    {"id": "volatility_contraction", "name": "Volatility contraction"},
+    {"id": "regime_transition", "name": "Regime transition models"}]},
+  {"id": "technical", "name": "Technical Analysis", "subfamilies": [
+    {"id": "momentum", "name": "Momentum"},
+    {"id": "trend_strength", "name": "Trend strength"},
+    {"id": "reversal", "name": "Reversal"},
+    {"id": "market_structure", "name": "Market structure"},
+    {"id": "support_resistance", "name": "Support and resistance"},
+    {"id": "vwap", "name": "VWAP"},
+    {"id": "volume_profile", "name": "Volume profile"}]},
+  {"id": "derivatives_order_flow", "name": "Derivatives and Order Flow", "subfamilies": [
+    {"id": "open_interest", "name": "Open interest"},
+    {"id": "funding_rates", "name": "Funding rates"},
+    {"id": "liquidations", "name": "Liquidations"},
+    {"id": "order_book_imbalance", "name": "Order book imbalance"},
+    {"id": "cvd", "name": "CVD"},
+    {"id": "liquidity", "name": "Liquidity analysis"}]},
+  {"id": "fundamental_macro", "name": "Fundamental and Macroeconomic Intelligence", "subfamilies": [
+    {"id": "news_intelligence", "name": "News intelligence"},
+    {"id": "economic_events", "name": "Economic events"},
+    {"id": "market_sentiment", "name": "Market sentiment"},
+    {"id": "macro_conditions", "name": "Macroeconomic conditions"}]}
+ ],
+ "lifecycle": [
+  {"id": "planned", "label": "Planned"},
+  {"id": "awaiting_data", "label": "Awaiting data"},
+  {"id": "under_development", "label": "Under development"},
+  {"id": "training", "label": "Training"},
+  {"id": "evaluating", "label": "Evaluating"},
+  {"id": "experimental", "label": "Experimental"},
+  {"id": "inconclusive", "label": "Inconclusive"},
+  {"id": "rejected", "label": "Rejected"},
+  {"id": "awaiting_independent_validation", "label": "Awaiting independent validation"},
+  {"id": "under_independent_validation", "label": "Under independent validation"},
+  {"id": "independently_validated", "label": "Independently validated"},
+  {"id": "degraded", "label": "Degraded"},
+  {"id": "suspended", "label": "Suspended"},
+  {"id": "retired", "label": "Retired"}
+ ]
+}
