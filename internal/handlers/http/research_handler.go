@@ -1,0 +1,91 @@
+package http
+
+import (
+	"errors"
+	"net/http"
+
+	"hyperliquid-go/internal/research"
+
+	"github.com/gin-gonic/gin"
+)
+
+// ResearchHandler serves the read-only Research Lab API. It holds only the
+// research service: it has no access to order, account, signing or exchange
+// services by construction.
+type ResearchHandler struct {
+	svc *research.Service
+}
+
+func NewResearchHandler(svc *research.Service) *ResearchHandler {
+	return &ResearchHandler{svc: svc}
+}
+
+func (h *ResearchHandler) service() *research.Service {
+	if h == nil || h.svc == nil {
+		return research.NewService(research.Config{})
+	}
+	return h.svc
+}
+
+func noStore(c *gin.Context) { c.Header("Cache-Control", "no-store") }
+
+func writeQueryError(c *gin.Context, err error) {
+	var bq *research.BadQueryError
+	if errors.As(err, &bq) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": bq.Msg})
+		return
+	}
+	c.JSON(http.StatusInternalServerError, gin.H{"error": "research query failed"})
+}
+
+func (h *ResearchHandler) Status(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().Status())
+}
+
+func (h *ResearchHandler) Activity(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().Activity(c.Request.URL.Query())
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}
+
+func (h *ResearchHandler) list(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().List(name, c.Request.URL.Query())
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) Hypotheses() gin.HandlerFunc       { return h.list("hypotheses") }
+func (h *ResearchHandler) Experiments() gin.HandlerFunc      { return h.list("experiments") }
+func (h *ResearchHandler) Findings() gin.HandlerFunc         { return h.list("findings") }
+func (h *ResearchHandler) ModelEvaluations() gin.HandlerFunc { return h.list("model_evaluations") }
+
+func (h *ResearchHandler) Performance(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().Performance())
+}
+
+func (h *ResearchHandler) PaperTrading(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().PaperTrading())
+}
+
+func (h *ResearchHandler) DataSources(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().DataSources())
+}
+
+func (h *ResearchHandler) Resources(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().Resources())
+}

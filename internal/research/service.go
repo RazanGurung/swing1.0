@@ -1,0 +1,289 @@
+// Package research is the read-only bridge between the JEV web application and
+// the independently managed Python research workspace.
+//
+// The Python side publishes versioned JSON snapshots and an append-only JSONL
+// event log into a directory (see docs/RESEARCH_LAB.md). This package reads
+// those files with strict size bounds and serves normalized views. It never
+// writes, never executes anything it reads, never touches the SQLite research
+// database, and deliberately imports nothing from the trading, exchange or
+// signing packages (enforced by TestPackageHasNoTradingImports).
+package research
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
+// APIVersion is the version of the HTTP response contract.
+const APIVersion = 1
+
+// SchemaVersion is the highest published file schema this build understands.
+const SchemaVersion = 1
+
+// File names are fixed; request parameters never influence which file is read.
+const (
+	fileStatus     = "status.json"
+	fileHypotheses = "hypotheses.json"
+	fileExperiment = "experiments.json"
+	fileFindings   = "findings.json"
+	fileModelEvals = "model_evaluations.json"
+	filePerf       = "performance.json"
+	filePaper      = "paper_trading.json"
+	fileSources    = "data_sources.json"
+	fileResources  = "resources.json"
+	fileEvents     = "events.jsonl"
+)
+
+const (
+	maxSnapshotBytes = 8 << 20 // hard cap for any snapshot file
+	maxEventWindow   = 2 << 20 // bytes read from the tail of events.jsonl
+	defaultStaleSecs = 300
+)
+
+// State describes whether a view could be produced from published data.
+type State string
+
+const (
+	StateOK          State = "ok"
+	StateEmpty       State = "empty"       // valid data, zero records
+	StateDisabled    State = "disabled"    // feature not enabled
+	StateUnavailable State = "unavailable" // nothing published (yet)
+	StateInvalid     State = "invalid"     // malformed, oversized or unsupported schema
+)
+
+// Config configures a Service.
+type Config struct {
+	Enabled    bool
+	Dir        string
+	StaleAfter time.Duration
+	OllamaURL  string
+}
+
+// Freshness tells the client how old published data is.
+type Freshness struct {
+	GeneratedAt       *time.Time `json:"generated_at"`
+	AgeSeconds        *float64   `json:"age_seconds"`
+	Stale             bool       `json:"stale"`
+	StaleAfterSeconds int        `json:"stale_after_seconds"`
+}
+
+// Service reads published research data. It is safe for concurrent use.
+type Service struct {
+	cfg Config
+	now func() time.Time
+
+	mu     sync.Mutex
+	cache  map[string]*cachedSnapshot
+	events *cachedEvents
+	ollama *ollamaProbe
+}
+
+// NewService returns a Service. A disabled or unconfigured service is valid and
+// answers every request with StateDisabled.
+func NewService(cfg Config) *Service {
+	if cfg.StaleAfter <= 0 {
+		cfg.StaleAfter = defaultStaleSecs * time.Second
+	}
+	return &Service{
+		cfg:    cfg,
+		now:    time.Now,
+		cache:  make(map[string]*cachedSnapshot),
+		ollama: newOllamaProbe(cfg.OllamaURL),
+	}
+}
+
+// Enabled reports whether the Research Lab is switched on.
+func (s *Service) Enabled() bool { return s != nil && s.cfg.Enabled }
+
+// snapshot is the parsed form of one published snapshot file.
+type snapshot struct {
+	SchemaVersion int
+	GeneratedAt   time.Time
+	Items         []map[string]any // collection files
+	Data          map[string]any   // object files
+	Skipped       int              // items dropped for failing validation
+}
+
+type cachedSnapshot struct {
+	modTime time.Time
+	size    int64
+	snap    *snapshot
+}
+
+type snapshotFile struct {
+	SchemaVersion int             `json:"schema_version"`
+	GeneratedAt   string          `json:"generated_at"`
+	Items         json.RawMessage `json:"items"`
+	Data          json.RawMessage `json:"data"`
+}
+
+// loadResult is the outcome of trying to read one published file.
+type loadResult struct {
+	state   State
+	message string
+	snap    *snapshot
+}
+
+func (s *Service) disabledResult() loadResult {
+	return loadResult{state: StateDisabled, message: "Research Lab is not enabled on this server (PEZ_RESEARCH_ENABLED)."}
+}
+
+// openRegular opens name inside the published directory, refusing symlinks and
+// anything that is not a regular file.
+func (s *Service) openRegular(name string) (*os.File, os.FileInfo, error) {
+	path := filepath.Join(s.cfg.Dir, name)
+	li, err := os.Lstat(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !li.Mode().IsRegular() {
+		return nil, nil, fmt.Errorf("%s is not a regular file", name)
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	fi, err := f.Stat()
+	if err != nil {
+		f.Close()
+		return nil, nil, err
+	}
+	return f, fi, nil
+}
+
+// load reads, validates, normalizes and caches a snapshot file. Parsing is skipped when the
+// file's size and modification time are unchanged, so frequent dashboard
+// polling costs one stat call.
+func (s *Service) load(name string, collection bool, norm func(*snapshot)) loadResult {
+	if !s.Enabled() {
+		return s.disabledResult()
+	}
+	if s.cfg.Dir == "" {
+		return loadResult{state: StateUnavailable, message: "PEZ_RESEARCH_DIR is not configured."}
+	}
+	li, err := os.Lstat(filepath.Join(s.cfg.Dir, name))
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return loadResult{state: StateUnavailable, message: "The research service has not published this data yet."}
+		}
+		slog.Warn("research: stat failed", "file", name, "err", err.Error())
+		return loadResult{state: StateUnavailable, message: "Published research data cannot be read."}
+	}
+
+	s.mu.Lock()
+	if c, ok := s.cache[name]; ok && c.size == li.Size() && c.modTime.Equal(li.ModTime()) {
+		snap := c.snap
+		s.mu.Unlock()
+		return loadResult{state: StateOK, snap: snap}
+	}
+	s.mu.Unlock()
+
+	f, fi, err := s.openRegular(name)
+	if err != nil {
+		slog.Warn("research: open failed", "file", name, "err", err.Error())
+		return loadResult{state: StateUnavailable, message: "Published research data cannot be read."}
+	}
+	defer f.Close()
+	if fi.Size() > maxSnapshotBytes {
+		return loadResult{state: StateInvalid, message: "Published data exceeds the size limit and was ignored."}
+	}
+	raw, err := io.ReadAll(io.LimitReader(f, maxSnapshotBytes+1))
+	if err != nil || int64(len(raw)) > maxSnapshotBytes {
+		return loadResult{state: StateInvalid, message: "Published data could not be read within limits."}
+	}
+	snap, perr := parseSnapshot(raw, collection)
+	if perr != nil {
+		slog.Warn("research: invalid snapshot", "file", name, "err", perr.Error())
+		return loadResult{state: StateInvalid, message: perr.Error()}
+	}
+	// Normalization runs once, before the snapshot is shared through the cache.
+	// Cached snapshots are immutable afterwards.
+	if norm != nil {
+		norm(snap)
+	}
+
+	s.mu.Lock()
+	s.cache[name] = &cachedSnapshot{modTime: fi.ModTime(), size: fi.Size(), snap: snap}
+	s.mu.Unlock()
+	return loadResult{state: StateOK, snap: snap}
+}
+
+func parseSnapshot(raw []byte, collection bool) (*snapshot, error) {
+	var f snapshotFile
+	if err := json.Unmarshal(raw, &f); err != nil {
+		return nil, errors.New("Published data is not valid JSON.")
+	}
+	if f.SchemaVersion < 1 || f.SchemaVersion > SchemaVersion {
+		return nil, fmt.Errorf("Unsupported schema_version %d (this server understands up to %d).", f.SchemaVersion, SchemaVersion)
+	}
+	ts, err := time.Parse(time.RFC3339, f.GeneratedAt)
+	if err != nil {
+		return nil, errors.New("Published data has a missing or invalid generated_at timestamp (RFC 3339 UTC required).")
+	}
+	snap := &snapshot{SchemaVersion: f.SchemaVersion, GeneratedAt: ts.UTC()}
+	if collection {
+		if len(f.Items) == 0 || string(f.Items) == "null" {
+			return nil, errors.New("Published collection is missing its items array.")
+		}
+		var items []json.RawMessage
+		if err := json.Unmarshal(f.Items, &items); err != nil {
+			return nil, errors.New("Published items is not an array.")
+		}
+		for _, it := range items {
+			var obj map[string]any
+			if json.Unmarshal(it, &obj) != nil || obj == nil {
+				snap.Skipped++
+				continue
+			}
+			if id, _ := obj["id"].(string); id == "" {
+				snap.Skipped++
+				continue
+			}
+			snap.Items = append(snap.Items, obj)
+		}
+		return snap, nil
+	}
+	if len(f.Data) == 0 || string(f.Data) == "null" {
+		return nil, errors.New("Published snapshot is missing its data object.")
+	}
+	var data map[string]any
+	if err := json.Unmarshal(f.Data, &data); err != nil || data == nil {
+		return nil, errors.New("Published data is not an object.")
+	}
+	snap.Data = data
+	return snap, nil
+}
+
+// freshness computes staleness relative to the service clock. Timestamps in the
+// future (clock skew) are treated as age zero rather than hiding staleness.
+func (s *Service) freshness(t *time.Time) Freshness {
+	fr := Freshness{StaleAfterSeconds: int(s.cfg.StaleAfter / time.Second)}
+	if t == nil {
+		fr.Stale = true
+		return fr
+	}
+	age := s.now().Sub(*t).Seconds()
+	if age < 0 {
+		age = 0
+	}
+	g := t.UTC()
+	fr.GeneratedAt = &g
+	fr.AgeSeconds = &age
+	fr.Stale = time.Duration(age*float64(time.Second)) > s.cfg.StaleAfter
+	return fr
+}
+
+func (s *Service) freshnessOf(r loadResult) Freshness {
+	if r.snap == nil {
+		return s.freshness(nil)
+	}
+	t := r.snap.GeneratedAt
+	return s.freshness(&t)
+}

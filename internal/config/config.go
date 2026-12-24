@@ -28,6 +28,15 @@ type Config struct {
 	// LIQS panel shows own-account liquidations only.
 	QuickNodeWsURL       string
 	QuickNodeMinNotional float64
+
+	// Research Lab (read-only). Disabled unless PEZ_RESEARCH_ENABLED is true.
+	// See docs/RESEARCH_LAB.md for the publisher contract.
+	ResearchEnabled      bool
+	ResearchDir          string
+	ResearchStaleSeconds int
+	// ResearchOllamaURL is an optional loopback Ollama base URL used only for a
+	// server-side reachability probe. The browser never talks to Ollama.
+	ResearchOllamaURL string
 }
 
 // ValidateExposure prevents an accidental LAN/public trading endpoint. A
@@ -64,7 +73,23 @@ func Load() *Config {
 		APIToken:             strings.TrimSpace(getEnv("PEZ_API_TOKEN", "")),
 		QuickNodeWsURL:       strings.TrimSpace(getEnv("HL_QUICKNODE_WS", "")),
 		QuickNodeMinNotional: getEnvFloat("HL_QUICKNODE_MIN_NOTIONAL", 10000),
+
+		ResearchEnabled:      getEnvBool("PEZ_RESEARCH_ENABLED", false),
+		ResearchDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_DIR", "research/runtime/publish")),
+		ResearchStaleSeconds: getEnvInt("PEZ_RESEARCH_STALE_SECONDS", 300),
+		ResearchOllamaURL:    strings.TrimSpace(getEnv("PEZ_RESEARCH_OLLAMA_URL", "")),
 	}
+}
+
+func getEnvInt(key string, defaultValue int) int {
+	raw := strings.TrimSpace(os.Getenv(key))
+	if raw == "" {
+		return defaultValue
+	}
+	if value, err := strconv.Atoi(raw); err == nil && value > 0 {
+		return value
+	}
+	return defaultValue
 }
 
 func getEnvFloat(key string, defaultValue float64) float64 {

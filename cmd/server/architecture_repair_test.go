@@ -104,6 +104,7 @@ func TestSetupRouterProtectedRoutesMatchPolicy(t *testing.T) {
 		&httpHandlers.MarketHandler{},
 		&httpHandlers.BotHandler{},
 		&httpHandlers.JevHandler{},
+		&httpHandlers.ResearchHandler{},
 		func(c *gin.Context) {},
 	)
 	protected := middleware.ProtectedAPIRoutes()

@@ -7,6 +7,7 @@ retired execution records live in [archive/](archive/README.md).
 
 | File | Use |
 |------|-----|
+| [RESEARCH_LAB.md](RESEARCH_LAB.md) | Research Lab workspace: read-only research dashboard, `/api/research/*` API, Python publisher contract, env vars and deployment |
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Current release status, November 1 swing horizon hardening, Schmitt-trigger hysteresis, atomic telemetry sync, adaptive EMA score smoothing, and 244 unit / 62 Python test pass |
 | [SCANNER_IMPLEMENTATION_STATUS.md](SCANNER_IMPLEMENTATION_STATUS.md) | Scanner implementation status, multi-horizon VWAP anchors, urgent regime shift bypass, DCA vs Confirm gradient, and parity status |
 | [SCANNER_CORRECTNESS_AUDIT_2026-11-01.md](SCANNER_CORRECTNESS_AUDIT_2026-11-01.md) | Scanner deep correctness audit, stop-loss and DCA invariant bounding, 100x squeeze funding fix, reversal candle confirmation, whale flow telemetry calibration, 16-screenshot live verification on port 5001, and 238 unit test pass |

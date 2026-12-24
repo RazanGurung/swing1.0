@@ -85,6 +85,10 @@ func auditLogMiddleware(audited middleware.RoutePolicy) gin.HandlerFunc {
 }
 
 func isAuditNoiseRoute(route string) bool {
+	// The read-only Research Lab dashboard polls these; they stay authenticated.
+	if strings.HasPrefix(route, "/api/research/") {
+		return true
+	}
 	switch route {
 	case "/api/hl", "/api/chart-candles", "/api/cvd-scan", "/api/market-subscribe", "/api/preload-hint",
 		"/api/bot/status", "/api/has-saved-key", "/metrics", "/api/jev/signal", "/api/jev/status":

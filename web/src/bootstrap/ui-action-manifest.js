@@ -54,6 +54,7 @@ const ACTION_VARIANTS = Object.freeze({
     toggleHide: [''],
     toggleIndicators: [''],
     toggleMoversCollapsed: [''],
+    toggleResearchLab: [''],
     toggleScannerPanel: [''],
     toggleSettings: [''],
     toggleTradingPanel: [''],

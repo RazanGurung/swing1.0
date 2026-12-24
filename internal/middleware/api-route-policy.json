@@ -183,5 +183,55 @@
     "method": "POST",
     "route": "/api/dom-profile/reset-policy",
     "auditIntercept": true
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/activity",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/hypotheses",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/experiments",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/findings",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/model-evaluations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/paper-trading",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/data-sources",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/resources",
+    "auditIntercept": false
   }
 ]

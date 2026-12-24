@@ -88,6 +88,7 @@ import { renderPositions } from './render/positions.js';
 import { renderOpenOrders as renderOrders, toggleSelectAll, updateSelectedCount } from './render/orders.js';
 import { renderLiquidations, renderOrderFlow } from './render/trades.js';
 import { renderDomLadder, domLadderPick, pruneSpacingCache } from './render/dom-ladder.js';
+import { toggleResearchLab } from './ui/research-lab-launcher.js';
 import { showConnectModal, hideConnectModal, modalConnect, clearNewsConfigFromModal } from './ui/wallet-modal.js';
 import { updateTopBar } from './ui/topbar.js';
 import { showToast } from './ui/toast.js';
@@ -371,6 +372,7 @@ const setupDelegation = () => setupAppDelegation({
   setScannerView,
   setMobileView,
   toggleMoversCollapsed,
+  toggleResearchLab,
   toggleIndicators,
   toggleCandleOverlay,
   selectCandleOverlayMode,

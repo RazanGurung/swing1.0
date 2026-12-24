@@ -54,3 +54,18 @@ pending_protection.json
 
 hyperliquid-server.exe
 web/node_modules/
+
+# Research Lab runtime (the Python research workspace's data stays outside git)
+research/runtime/
+research/storage/
+research/drafts/
+research/results/
+research/.venv/
+.venv/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.gguf
+*.safetensors

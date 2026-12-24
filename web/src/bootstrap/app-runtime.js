@@ -149,6 +149,7 @@ export function setupAppDelegation(deps) {
     setScannerView: deps.setScannerView,
     setMobileView: deps.setMobileView,
     toggleMoversCollapsed: deps.toggleMoversCollapsed,
+    toggleResearchLab: deps.toggleResearchLab,
     toggleIndicators: deps.toggleIndicators,
     toggleCandleOverlay: deps.toggleCandleOverlay,
     selectCandleOverlayMode: deps.selectCandleOverlayMode,

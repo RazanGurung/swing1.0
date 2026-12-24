@@ -25,6 +25,7 @@ import (
 	"hyperliquid-go/internal/keycache"
 	"hyperliquid-go/internal/middleware"
 	streamport "hyperliquid-go/internal/ports/streaming"
+	"hyperliquid-go/internal/research"
 	"hyperliquid-go/internal/services"
 	"hyperliquid-go/internal/services/warmcoordinator"
 	"hyperliquid-go/pkg/utils"
@@ -379,6 +380,17 @@ func runServer() (runErr error) {
 	marketHandler := h.NewMarketHandler(marketService)
 	botHandler := h.NewBotHandler(botService)
 	jevHandler := h.NewJevHandler(jevService)
+	// Research Lab: read-only view of data published by the Python research
+	// component. Disabled unless PEZ_RESEARCH_ENABLED is set; never blocks startup.
+	researchHandler := h.NewResearchHandler(research.NewService(research.Config{
+		Enabled:    cfg.ResearchEnabled,
+		Dir:        cfg.ResearchDir,
+		StaleAfter: time.Duration(cfg.ResearchStaleSeconds) * time.Second,
+		OllamaURL:  cfg.ResearchOllamaURL,
+	}))
+	if cfg.ResearchEnabled {
+		slog.Info("research lab enabled (read-only)", "stale_after_seconds", cfg.ResearchStaleSeconds)
+	}
 	// Watchlist preload hints: primary tabs POST their watchlist here so the warm
 	// coordinator keeps those (otherwise backend-invisible) coins warm. Validated
 	// against the loaded perp universe so the unauthenticated endpoint can't warm
@@ -386,7 +398,7 @@ func runServer() (runErr error) {
 	knownCoin := func(coin string) bool {
 		return metadataCache.Has(coin)
 	}
-	router := setupRouter(cfg, orderHandler, accountHandler, marketHandler, botHandler, jevHandler,
+	router := setupRouter(cfg, orderHandler, accountHandler, marketHandler, botHandler, jevHandler, researchHandler,
 		preloadHintHandler(hintSet, knownCoin))
 
 	srv := &http.Server{
@@ -615,6 +627,7 @@ func setupRouter(
 	marketHandler *h.MarketHandler,
 	botHandler *h.BotHandler,
 	jevHandler *h.JevHandler,
+	researchHandler *h.ResearchHandler,
 	preloadHint gin.HandlerFunc,
 ) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
@@ -834,6 +847,21 @@ func setupRouter(
 		r.POST("/api/jev/classify-news", jevHandler.ClassifyNews)
 		r.POST("/api/jev/pre-trade-audit", jevHandler.PreTradeAudit)
 		r.POST("/api/jev/evaluate-mispricing", jevHandler.EvaluateMispricing)
+	}
+
+	// Research Lab: GET-only. Registered even when disabled so the browser gets
+	// an explicit "disabled" state instead of a 404.
+	if researchHandler != nil {
+		r.GET("/api/research/status", researchHandler.Status)
+		r.GET("/api/research/activity", researchHandler.Activity)
+		r.GET("/api/research/hypotheses", researchHandler.Hypotheses())
+		r.GET("/api/research/experiments", researchHandler.Experiments())
+		r.GET("/api/research/findings", researchHandler.Findings())
+		r.GET("/api/research/model-evaluations", researchHandler.ModelEvaluations())
+		r.GET("/api/research/performance", researchHandler.Performance)
+		r.GET("/api/research/paper-trading", researchHandler.PaperTrading)
+		r.GET("/api/research/data-sources", researchHandler.DataSources)
+		r.GET("/api/research/resources", researchHandler.Resources)
 	}
 
 	r.GET("/metrics", metricsHandler)

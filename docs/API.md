@@ -226,6 +226,7 @@ Calendar maintenance sources: [Nasdaq US trading calendar](https://www.nasdaqtra
 | `GET`/`POST` | `/api/jev/signal` | Real-time multi-timeframe trade signal generation with visibility ladder, Schmitt trigger, Gates 1–7, and subgoal deduplication |
 | `POST` | `/api/jev/classify-news` | Copilot semantic news and catalyst classification |
 | `POST` | `/api/jev/pre-trade-audit` | Copilot programmable permissions pre-trade audit (`allow`, `ask`, `deny`) |
+| `GET` | `/api/research/*` | Read-only Research Lab views (status, activity, hypotheses, experiments, findings, model-evaluations, performance, paper-trading, data-sources, resources); see [RESEARCH_LAB.md](RESEARCH_LAB.md) |
 | `POST` | `/api/jev/evaluate-mispricing` | Copilot synthetic equity / HIP-3 basis dislocation audit |
 
 Removed compatibility operations return `404`: the former multiplexed
