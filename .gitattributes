@@ -1,0 +1,7 @@
+
+# Rehabilitation engine: shell scripts, units and sources must keep LF endings
+deploy/*rehabilitation*.sh text eol=lf
+deploy/systemd/rehabilitation-engine.* text eol=lf
+research/ubuntu/rehabilitation-lab/** text eol=lf
+# The frozen protocol is hashed byte-for-byte; never let line-ending conversion alter it.
+research/ubuntu/rehabilitation-lab/protocols/protocol_v1.json -text
