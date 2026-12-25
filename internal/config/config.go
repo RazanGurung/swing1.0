@@ -41,6 +41,8 @@ type Config struct {
 	// ResearchDir>/registry). ResearchRegistryStaleSeconds bounds how old its manifest may be.
 	ResearchRegistryDir          string
 	ResearchRegistryStaleSeconds int
+	// ResearchRehabilitationDir is where the model rehabilitation engine publishes (default: <parent of ResearchDir>/rehabilitation).
+	ResearchRehabilitationDir string
 }
 
 // ValidateExposure prevents an accidental LAN/public trading endpoint. A
@@ -84,6 +86,7 @@ func Load() *Config {
 		ResearchOllamaURL:    strings.TrimSpace(getEnv("PEZ_RESEARCH_OLLAMA_URL", "")),
 
 		ResearchRegistryDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_REGISTRY_DIR", "")),
+		ResearchRehabilitationDir:    strings.TrimSpace(getEnv("PEZ_RESEARCH_REHABILITATION_DIR", "")),
 		ResearchRegistryStaleSeconds: getEnvInt("PEZ_RESEARCH_REGISTRY_STALE_SECONDS", 1200),
 	}
 }

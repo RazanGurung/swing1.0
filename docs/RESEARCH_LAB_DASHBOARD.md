@@ -84,3 +84,17 @@ python -I -m unittest discover -s research/registry/tests       # 36 tests: isol
 * Hourly coverage proves arrival, not completeness (expected counts per hour are not published).
 * The Command Center's architecture view shows data flow top to bottom; feedback from learning to models is described in text.
 * Hypothesis stage `Knowledge eligibility → Central eligibility` is shown as unknown/not reached because per-hypothesis knowledge status is not published.
+
+## Model Rehabilitation (AMRE)
+
+A separate "Model Rehabilitation" sidebar group (7 pages) displays the isolated rehabilitation engine's published snapshots
+(`research/ubuntu/rehabilitation-lab/`, see its README). The browser never reaches the engine or its database.
+
+| Endpoint (GET only, token-protected like all research routes) | Snapshot file |
+|---|---|
+| `/api/research/rehabilitation/summary`, `/status`, `/learning`, `/incidents`, `/performance` | `<parent of PEZ_RESEARCH_DIR>/rehabilitation/<name>.json` |
+| `/api/research/rehabilitation/models` and `/candidates` (paged; filters asset, family, classification, stage, verdict, parent, status, q) | `models.json`, `candidates.json` |
+| `/api/research/rehabilitation/models/:id` | `models/<id with unsafe characters replaced by _>.json`, opened only when the id exists in `models.json` |
+
+`PEZ_RESEARCH_REHABILITATION_DIR` overrides the directory. Missing, stale, invalid or unpublished data is reported as such; historical and
+walk-forward results are labelled as not prospective, and the before/after page stays empty until a prospective review exists.

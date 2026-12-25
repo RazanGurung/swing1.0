@@ -20,6 +20,10 @@ export const NAV = [
     { id: 'intelligence', label: 'Intelligence Performance' }, { id: 'mllearning', label: 'ML Improvement' }, { id: 'analearn', label: 'Analytical Improvement' },
     { id: 'hyp_improve', label: 'Hypothesis Improvement' }, { id: 'compare', label: 'Model Comparison' }, { id: 'history', label: 'Learning History' },
     { id: 'mistakes', label: 'Mistake Analysis' }, { id: 'performance', label: 'Quantitative Metrics' }] },
+  { group: 'Model Rehabilitation', items: [
+    { id: 'rehab_overview', label: 'Rehabilitation Overview' }, { id: 'rehab_models', label: 'Rehabilitation Models' }, { id: 'rehab_candidates', label: 'Candidate Models' },
+    { id: 'rehab_compare', label: 'Before and After' }, { id: 'rehab_learning', label: 'What JEV Learned' }, { id: 'rehab_verify', label: 'Improvement Verification' },
+    { id: 'rehab_engine', label: 'Engine Health' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -47,5 +51,8 @@ export const API = {
   summary: '/api/research/analytical-models/summary', portfolios: '/api/research/portfolios', central: '/api/research/central', hyp: '/api/research/hypothesis-engine',
   learning: '/api/research/learning', ops: '/api/research/ops', validation: '/api/research/model-validation', improvement: '/api/research/model-improvement',
   mlengine: '/api/research/ml-engine', resources: '/api/research/resources', sources: '/api/research/data-sources',
+  rehabSummary: '/api/research/rehabilitation/summary', rehabStatus: '/api/research/rehabilitation/status', rehabModels: '/api/research/rehabilitation/models?limit=200',
+  rehabCandidates: '/api/research/rehabilitation/candidates?limit=200', rehabLearning: '/api/research/rehabilitation/learning', rehabPerf: '/api/research/rehabilitation/performance',
+  rehabIncidents: '/api/research/rehabilitation/incidents',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

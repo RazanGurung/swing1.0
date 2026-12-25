@@ -389,6 +389,7 @@ func runServer() (runErr error) {
 		OllamaURL:          cfg.ResearchOllamaURL,
 		RegistryDir:        cfg.ResearchRegistryDir,
 		RegistryStaleAfter: time.Duration(cfg.ResearchRegistryStaleSeconds) * time.Second,
+		RehabilitationDir:  cfg.ResearchRehabilitationDir,
 	}))
 	if cfg.ResearchEnabled {
 		slog.Info("research lab enabled (read-only)", "stale_after_seconds", cfg.ResearchStaleSeconds)
@@ -881,6 +882,15 @@ func setupRouter(
 		r.GET("/api/research/hypothesis-engine", researchHandler.Section("hypothesis-engine"))
 		r.GET("/api/research/learning", researchHandler.Section("learning"))
 		r.GET("/api/research/ops", researchHandler.Ops)
+		// Model Rehabilitation (read-only snapshots from the isolated rehabilitation engine).
+		r.GET("/api/research/rehabilitation/summary", researchHandler.RehabilitationSection("summary"))
+		r.GET("/api/research/rehabilitation/status", researchHandler.RehabilitationSection("status"))
+		r.GET("/api/research/rehabilitation/learning", researchHandler.RehabilitationSection("learning"))
+		r.GET("/api/research/rehabilitation/incidents", researchHandler.RehabilitationSection("incidents"))
+		r.GET("/api/research/rehabilitation/performance", researchHandler.RehabilitationSection("performance"))
+		r.GET("/api/research/rehabilitation/models", researchHandler.RehabilitationList("models"))
+		r.GET("/api/research/rehabilitation/models/:id", researchHandler.RehabilitationModel)
+		r.GET("/api/research/rehabilitation/candidates", researchHandler.RehabilitationList("candidates"))
 	}
 
 	r.GET("/metrics", metricsHandler)

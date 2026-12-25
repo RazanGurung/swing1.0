@@ -308,5 +308,45 @@
     "method": "GET",
     "route": "/api/research/ops",
     "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/incidents",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/models",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/models/:id",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/candidates",
+    "auditIntercept": false
   }
 ]

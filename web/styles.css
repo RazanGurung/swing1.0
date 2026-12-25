@@ -6132,3 +6132,10 @@ tr.rl-sel td { background: color-mix(in srgb, var(--blue) 10%, transparent); }
 .rl-hm-ok2 { background: color-mix(in srgb, var(--blue) 65%, var(--bg3)); }
 .rl-hm-ok3 { background: var(--blue); }
 .rl-node-n { font: 600 10px var(--mono); color: var(--text3); margin-right: 4px; }
+
+/* Model Rehabilitation pages */
+.rl-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 16px; font-size: 12px; margin: 6px 0; }
+.rl-facts > div { overflow-wrap: anywhere; }
+.rl-detail { border: 1px solid var(--border, #2a2f3a); border-radius: 4px; margin: 6px 0; padding: 6px 10px; }
+.rl-detail > summary { cursor: pointer; font-size: 12px; font-weight: 600; }
+.rl-detail[open] > summary { margin-bottom: 6px; }

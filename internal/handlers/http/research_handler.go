@@ -185,3 +185,37 @@ func (h *ResearchHandler) Ops(c *gin.Context) {
 	noStore(c)
 	c.JSON(http.StatusOK, h.service().Ops())
 }
+
+func (h *ResearchHandler) RehabilitationSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().RehabilitationSection(name)
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) RehabilitationList(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().RehabilitationList(name, c.Request.URL.Query())
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) RehabilitationModel(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().RehabilitationModel(c.Param("id"))
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}

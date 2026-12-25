@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the rehabilitation engine every 5 minutes (offset from the existing evaluators)
+
+[Timer]
+OnCalendar=*:3/5
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=3min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -71,6 +71,9 @@ type Config struct {
 	RegistryDir string
 	// RegistryStaleAfter is how old the registry manifest may be before it is reported stale.
 	RegistryStaleAfter time.Duration
+	// RehabilitationDir holds the model rehabilitation engine snapshots. Empty means "<parent of Dir>/rehabilitation".
+	RehabilitationDir        string
+	RehabilitationStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -103,6 +106,9 @@ func NewService(cfg Config) *Service {
 	}
 	if cfg.RegistryStaleAfter <= 0 {
 		cfg.RegistryStaleAfter = 20 * time.Minute
+	}
+	if cfg.RehabilitationStaleAfter <= 0 {
+		cfg.RehabilitationStaleAfter = 20 * time.Minute
 	}
 	return &Service{
 		cfg:    cfg,

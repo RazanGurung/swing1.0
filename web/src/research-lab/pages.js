@@ -5,6 +5,7 @@ import { centralOverview, centralDecisions, centralContributions, knowledgeRegis
 import { portfolioOverview, positions, trades, risk, postmortems } from './pages-paper.js';
 import { hypothesisImprovement, modelComparison, learningHistory, mistakeAnalysis } from './pages-learning.js';
 import { coverage, workers, resources, verify } from './pages-infra.js';
+import { rehabOverview, rehabModels, rehabCandidates, rehabComparison, rehabLearning, rehabVerify, rehabEngine } from './pages-rehab.js';
 import { renderImprovement } from './render-models.js';
 
 export const PAGES = {
@@ -27,5 +28,12 @@ export const PAGES = {
   coverage: { needs: ['ops'], render: coverage },
   workers: { needs: ['ops'], render: workers },
   resources: { needs: ['ops', 'resources', 'sources'], render: resources },
+  rehab_overview: { needs: ['rehabSummary'], render: rehabOverview },
+  rehab_models: { needs: ['rehabModels', 'rehabCandidates'], render: rehabModels },
+  rehab_candidates: { needs: ['rehabCandidates'], render: rehabCandidates },
+  rehab_compare: { needs: ['rehabCandidates'], render: rehabComparison },
+  rehab_learning: { needs: ['rehabLearning'], render: rehabLearning },
+  rehab_verify: { needs: ['rehabPerf'], render: rehabVerify },
+  rehab_engine: { needs: ['rehabStatus', 'rehabIncidents'], render: rehabEngine },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };

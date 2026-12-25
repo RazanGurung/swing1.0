@@ -81,3 +81,14 @@ research/.venv/
 /research/ubuntu/**/validation_lock.json
 /research/ubuntu/**/*.sqlite-*
 /research/ubuntu/**/*.lock
+
+# Autonomous Model Rehabilitation Engine: runtime data never belongs in Git
+research/ubuntu/rehabilitation-lab/state/
+research/ubuntu/rehabilitation-lab/artifacts/
+research/ubuntu/rehabilitation-lab/reports/
+research/ubuntu/rehabilitation-lab/locks/
+research/ubuntu/rehabilitation-lab/logs/
+research/ubuntu/rehabilitation-lab/configuration/
+research/ubuntu/rehabilitation-lab/**/*.db
+research/ubuntu/rehabilitation-lab/**/*.db-wal
+research/ubuntu/rehabilitation-lab/**/*.db-shm
