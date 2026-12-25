@@ -98,3 +98,56 @@ export function progressBar(fraction, { min = null, label = '' } = {}) {
   const tick = isNum(min) ? `<i class="rl-tick" style="left:${(Math.min(1, Math.max(0, min)) * 100).toFixed(1)}%"></i>` : '';
   return `<div class="rl-meter rl-prog" role="meter" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${(f * 100).toFixed(0)}"><div style="width:${(f * 100).toFixed(1)}%"></div>${tick}</div>`;
 }
+
+/** Line chart for signed values (P&L, equity, weights). series: [{name, cls, points:[{t, v}]}]. Draws a zero line when in range. */
+export function valueChart({ title, series, unit = '', digits = 2, height = 150 }) {
+  const pts = series.flatMap((s) => s.points).filter((p) => isNum(p.v) && Number.isFinite(Date.parse(p.t)));
+  if (!pts.length) return '';
+  const ts = pts.map((p) => Date.parse(p.t));
+  let t0 = Math.min(...ts);
+  let t1 = Math.max(...ts);
+  if (t0 === t1) { t0 -= 3600e3; t1 += 3600e3; }
+  let lo = Math.min(...pts.map((p) => p.v));
+  let hi = Math.max(...pts.map((p) => p.v));
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.1;
+  lo -= pad; hi += pad;
+  const l = 46;
+  const r = W - 10;
+  const H = height;
+  const X = (t) => l + ((Date.parse(t) - t0) / (t1 - t0)) * (r - l);
+  const Y = (v) => 10 + ((hi - v) / (hi - lo)) * (H - 34);
+  const palette = ['rl-c-b1', 'rl-c-b2', 'rl-c-b3', 'rl-c-b4', 'rl-c-b5'];
+  const lines = series.map((s, i) => {
+    const p = s.points.filter((q) => isNum(q.v)).sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+    if (!p.length) return '';
+    const cls = s.cls || palette[i % palette.length];
+    const d = p.map((q, k) => `${k ? 'L' : 'M'}${X(q.t).toFixed(1)},${Y(q.v).toFixed(1)}`).join(' ');
+    return `<path d="${d}" class="rl-ch-line ${esc(cls)}" fill="none"/>` +
+      p.map((q) => `<circle cx="${X(q.t).toFixed(1)}" cy="${Y(q.v).toFixed(1)}" r="3" class="rl-ch-dot ${esc(cls)}"><title>${esc(s.name)} ${esc(q.t)}: ${esc(q.v.toFixed(digits))}${esc(unit)}</title></circle>`).join('');
+  }).join('');
+  const zero = lo < 0 && hi > 0 ? `<line x1="${l}" x2="${r}" y1="${Y(0)}" y2="${Y(0)}" class="rl-ch-ref rl-c-coin"/>` : '';
+  const legend = series.map((s, i) => `<span class="rl-leg"><i class="rl-sw ${esc(s.cls || palette[i % palette.length])}"></i>${esc(s.name)}</span>`).join('');
+  return `<figure class="rl-fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title>` +
+    `<line x1="${l}" x2="${r}" y1="${H - 22}" y2="${H - 22}" class="rl-ch-axis"/>${zero}` +
+    `<text x="${l - 4}" y="${Y(hi - pad) + 3}" text-anchor="end" class="rl-ch-lbl">${esc((hi - pad).toFixed(digits))}</text>` +
+    `<text x="${l - 4}" y="${Y(lo + pad) + 3}" text-anchor="end" class="rl-ch-lbl">${esc((lo + pad).toFixed(digits))}</text>` +
+    `<text x="${l}" y="${H - 6}" class="rl-ch-lbl">${esc(new Date(t0).toISOString().slice(5, 16).replace('T', ' '))}</text>` +
+    `<text x="${r}" y="${H - 6}" text-anchor="end" class="rl-ch-lbl">${esc(new Date(t1).toISOString().slice(5, 16).replace('T', ' '))}</text>${lines}</svg>` +
+    `<figcaption>${esc(title)} (UTC${unit ? `, ${esc(unit)}` : ''})</figcaption><div class="rl-legend">${legend}</div></figure>`;
+}
+
+/** Stacked 100% bar for weights: parts [{label, value}] */
+export function stackBar({ title, parts }) {
+  const total = parts.reduce((a, p) => a + (isNum(p.value) ? p.value : 0), 0);
+  if (!total) return '';
+  let acc = 0;
+  const rects = parts.filter((p) => isNum(p.value) && p.value > 0).map((p, i) => {
+    const w = (p.value / total) * (W - 20);
+    const x = 10 + acc;
+    acc += w;
+    return `<rect x="${x.toFixed(1)}" y="6" width="${Math.max(0, w - 2).toFixed(1)}" height="22" rx="3" class="rl-seg rl-seg-${i % 8}"><title>${esc(p.label)}: ${esc(((p.value / total) * 100).toFixed(1))}%</title></rect>`;
+  }).join('');
+  const legend = parts.map((p, i) => `<span class="rl-leg"><i class="rl-sw rl-seg-${i % 8}"></i>${esc(p.label)} ${isNum(p.value) ? esc(((p.value / total) * 100).toFixed(1)) + '%' : ''}</span>`).join('');
+  return `<figure class="rl-fig"><svg viewBox="0 0 ${W} 34" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title>${rects}</svg><figcaption>${esc(title)}</figcaption><div class="rl-legend rl-wrap">${legend}</div></figure>`;
+}

@@ -1,0 +1,31 @@
+// Page registry: which data each page needs and which renderer draws it. Pages not listed here are the original views
+// handled by the controller (activity, hypotheses, experiments, findings, analytical, mlengine, models, intelligence, ...).
+import { commandCenter } from './command.js';
+import { centralOverview, centralDecisions, centralContributions, knowledgeRegistry, knowledgeIntegration } from './pages-central.js';
+import { portfolioOverview, positions, trades, risk, postmortems } from './pages-paper.js';
+import { hypothesisImprovement, modelComparison, learningHistory, mistakeAnalysis } from './pages-learning.js';
+import { coverage, workers, resources, verify } from './pages-infra.js';
+import { renderImprovement } from './render-models.js';
+
+export const PAGES = {
+  command: { needs: ['summary', 'portfolios', 'central', 'hyp', 'learning', 'ops', 'validation'], render: commandCenter },
+  health: { needs: ['ops', 'resources', 'sources'], render: (c) => workers(c) + resources(c) },
+  knowledge: { needs: ['central'], render: knowledgeRegistry },
+  central: { needs: ['central', 'learning'], render: centralOverview },
+  central_decisions: { needs: ['central'], render: centralDecisions },
+  central_contrib: { needs: ['central', 'learning'], render: centralContributions },
+  knowledge_integration: { needs: ['central', 'learning'], render: knowledgeIntegration },
+  pt_overview: { needs: ['portfolios', 'central'], render: portfolioOverview },
+  pt_positions: { needs: ['portfolios'], render: positions },
+  pt_trades: { needs: ['portfolios'], render: trades },
+  pt_risk: { needs: ['portfolios', 'central'], render: risk },
+  pt_post: { needs: ['portfolios'], render: postmortems },
+  hyp_improve: { needs: ['hyp'], render: hypothesisImprovement },
+  compare: { needs: ['learning', 'improvement'], render: (c) => modelComparison(c) + (c.api.improvement ? `<div class="rl-sec-title rl-spaced">Registry comparison and improvement analytics</div>${renderImprovement(c.api.improvement)}` : '') },
+  history: { needs: ['learning', 'portfolios', 'central', 'hyp', 'hypotheses', 'models'], render: learningHistory },
+  mistakes: { needs: ['learning', 'improvement'], render: mistakeAnalysis },
+  coverage: { needs: ['ops'], render: coverage },
+  workers: { needs: ['ops'], render: workers },
+  resources: { needs: ['ops', 'resources', 'sources'], render: resources },
+  verify: { needs: ['ops', 'validation', 'learning'], render: verify },
+};

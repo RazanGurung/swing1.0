@@ -190,12 +190,14 @@ function card(item, openIds, head, body) {
 }
 
 import { overview as studyOverview, badge as studyBadge, details as studyDetails } from './progress.js';
+import { pipeline as hypPipeline } from './hypengine.js';
 export function renderHypothesis(h, openIds) {
   const exps = Array.isArray(h.experiment_ids) ? h.experiment_ids : [];
   const head = `<span class="rl-id">${esc(h.id)}</span>${chip(h.status)}<span class="rl-tag" title="An explanation under test; not a validated finding">hypothesis</span>
     ${studyBadge(h.independent)}<span class="rl-card-title">${esc(h.title || 'Untitled hypothesis')}</span>
     <span class="rl-card-meta">${esc(fmtDateTime(h.created_at))}${exps.length ? ` · ${exps.length} experiment${exps.length === 1 ? '' : 's'}` : ''}</span>`;
   const body = [
+    section('Research pipeline', hypPipeline(h, h.independent)),
     studyDetails(h.independent),
     section('Testable claim', h.claim ? esc(h.claim) : ''),
     section('Supporting evidence', valueHtml(h.evidence_refs ?? null) === NA ? '' : valueHtml(h.evidence_refs)),

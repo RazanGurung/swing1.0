@@ -977,14 +977,19 @@
 <!-- RESEARCH LAB (read-only workspace; populated lazily by src/research-lab) -->
 <section id="researchLab" class="research-lab" role="dialog" aria-modal="true" aria-labelledby="rlTitle" aria-hidden="true" hidden>
   <header class="rl-head">
+    <button type="button" class="rl-menu-btn" data-rl-menu aria-label="Open navigation"><span aria-hidden="true">&#9776;</span> <span id="rlMenuLabel">Menu</span></button>
     <div class="rl-title" id="rlTitle">Research Lab</div>
-    <span class="rl-badge" title="This workspace only reads published research data. It cannot place orders.">Read-only · no order execution</span>
-    <span class="rl-fresh" id="rlFreshness" aria-live="polite">Waiting for data…</span>
+    <span class="rl-badge" title="This workspace only reads published research data. It cannot place orders.">Read-only &middot; no order execution</span>
+    <span class="rl-fresh" id="rlFreshness" aria-live="polite">Waiting for data&hellip;</span>
     <button type="button" class="rl-close" id="rlClose" data-action="toggleResearchLab" aria-label="Close Research Lab">&times;</button>
   </header>
-  <nav class="rl-tabs" id="rlTabs" role="tablist" aria-label="Research Lab sections"></nav>
-  <div class="rl-toolbar" id="rlToolbar"></div>
-  <main class="rl-panel" id="rlPanel" role="tabpanel" aria-live="off"></main>
+  <div class="rl-body">
+    <nav class="rl-side" id="rlTabs" role="tablist" aria-orientation="vertical" aria-label="Research Lab sections"></nav>
+    <div class="rl-main">
+      <div class="rl-toolbar" id="rlToolbar"></div>
+      <main class="rl-panel" id="rlPanel" role="tabpanel" aria-live="off"></main>
+    </div>
+  </div>
 </section>
 
 <div class="toast" id="toast"></div>

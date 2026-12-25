@@ -163,6 +163,12 @@ def run(args, now=None):
         entries = attach_history(args, details, summary)
         docs = {"summary.json": ("data", summary), "models.json": ("items", rows), "ml_engine.json": ("data", ml_doc),
                 "validation.json": ("data", val_doc), "improvement.json": ("data", improvement)}
+        # Operations document: on by default when a source root is given (home = its parent), so the existing timer
+        # command line needs no change. --no-ops disables it; the exporter stays read-only either way.
+        ops_home = getattr(args, "ops_home", None) or (None if getattr(args, "no_ops", False) or not args.ml_root else str(Path(args.ml_root).resolve().parent))
+        if ops_home:
+            import ops
+            docs["ops.json"] = ("data", ops.collect(now, ops_home))
         for r in rows:
             docs[f"models/{r['id']}.json"] = ("data", details[r["id"]])
             if r["id"] in predictions:
@@ -196,6 +202,8 @@ def main(argv=None):
     ap.add_argument("--structure-root", help="Market structure engine root (trackb-structure).")
     ap.add_argument("--out", required=True)
     ap.add_argument("--definitions", help="Alternate directory holding definitions/ and historical/ (extensibility, tests).")
+    ap.add_argument("--ops-home", help="Home directory to inspect for worker health, data coverage and Track A status (read-only).")
+    ap.add_argument("--no-ops", action="store_true", help="Do not publish ops.json (workers, coverage, Track A status).")
     ap.add_argument("--no-journal", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="Compose and print sizes; write nothing.")
     ap.add_argument("--now", help="ISO time override (tests).")

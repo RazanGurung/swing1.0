@@ -73,7 +73,7 @@ class Base(unittest.TestCase):
 
     def run_export(self, ml=True, val=True, out="out", **kw):
         args = ex.argparse.Namespace(ml_root=str(self.tmp / "ml") if ml else None, validation_root=str(self.tmp / "val") if val else None, out=str(self.tmp / out),
-                                     no_journal=True, dry_run=False, definitions=None, now=None)
+                                     no_journal=True, dry_run=False, definitions=None, now=None, no_ops=True, ops_home=None)
         for k, v in kw.items():
             setattr(args, k, v)
         return ex.run(args, NOW), self.tmp / out
@@ -246,6 +246,18 @@ class StructureEngineTests(Base):
         self.assertEqual(m["state"], "available"); self.assertEqual(m["observed"]["n"], 1)
         pred = self.load(out, "predictions/struct-levels-btc.json")[0]
         self.assertEqual((pred["status"], pred["outcome"]), ("matured", 1)); self.assertAlmostEqual(pred["error"], 0.53 - 1)
+
+
+class OpsDefaultTests(Base):
+    def test_ops_document_is_published_by_default_next_to_the_engines(self):
+        make_ml(self.tmp / "ml"); make_val(self.tmp / "val")
+        rc, out = self.run_export(no_ops=False); self.assertEqual(rc, 0)
+        doc = self.load(out, "ops.json")
+        for key in ("workers", "market_archive", "candles", "history", "track_a", "resources"):
+            self.assertIn(key, doc)
+        self.assertEqual(doc["market_archive"]["state"], "unavailable")  # no archive here: unavailable, not zero
+        rc2, out2 = self.run_export(no_ops=True, out="out2"); self.assertEqual(rc2, 0)
+        self.assertFalse((out2 / "ops.json").exists())
 
 
 class SealedValidationTests(Base):

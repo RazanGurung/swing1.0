@@ -29,7 +29,7 @@ function setup() {
     if (path === '/api/research/model-improvement') return { state: 'ok', freshness: FRESH, data: fx('improvement.json').data };
     throw new Error(`unexpected ${url}`);
   });
-  const lab = createResearchLab({ doc: document, apiGet, now: () => Date.parse('2026-12-24T22:00:30Z'), setIntervalFn: () => 1, clearIntervalFn: () => {} });
+  const lab = createResearchLab({ initialTab: 'overview', doc: document, apiGet, now: () => Date.parse('2026-12-24T22:00:30Z'), setIntervalFn: () => 1, clearIntervalFn: () => {} });
   return { lab, calls, apiGet };
 }
 

@@ -1,0 +1,526 @@
+{
+ "api_version": 1,
+ "state": "ok",
+ "freshness": {
+  "generated_at": "2026-12-25T18:24:02Z",
+  "age_seconds": 15.6585293,
+  "stale": false,
+  "stale_after_seconds": 315360000
+ },
+ "data": {
+  "mode": "research_only",
+  "progress": {
+   "corrected": 2,
+   "generated": "2026-12-25T18:22:02Z",
+   "items": {
+    "H-000002": {
+     "pilot": {
+      "BTC down": {
+       "controls": 0,
+       "delta": null,
+       "events": 0
+      },
+      "BTC up": {
+       "controls": 0,
+       "delta": null,
+       "events": 1
+      },
+      "ETH down": {
+       "controls": 0,
+       "delta": null,
+       "events": 0
+      },
+      "ETH up": {
+       "controls": 1,
+       "delta": null,
+       "events": 0
+      }
+     },
+     "state": "Track A pilot"
+    },
+    "H-000003": {
+     "correction": "Derived test uses all non-triggered controls for the source asset and direction instead of low-volume controls.",
+     "eligible": 0,
+     "expected": "higher",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 3942,
+      "controls": 1902,
+      "delta": -0.29845,
+      "early": {
+       "controls": 943,
+       "delta": -0.22459,
+       "events": 46
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 76,
+      "first": "2024-09-12T00:00:00Z",
+      "late": {
+       "controls": 959,
+       "delta": -0.5045,
+       "events": 30
+      },
+      "sha256": "ae85f4903462f702a31852006ce31efd3c0e3370a3ceef3b01795569ccce0f10"
+     },
+     "shared": [],
+     "spec": {
+      "coin": "BTC",
+      "direction": "up",
+      "hours": 24,
+      "metric": "mean_directional_return",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0001",
+     "track": "needs_review",
+     "track_counts": null,
+     "validation": null
+    },
+    "H-000004": {
+     "correction": "Derived test uses all non-triggered controls for the source asset and direction instead of low-volume controls. Conflicting predictions replaced by a two-sided question.",
+     "eligible": 0,
+     "expected": "different",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 3942,
+      "controls": 1900,
+      "delta": -4.52632,
+      "early": {
+       "controls": 942,
+       "delta": -5.29862,
+       "events": 46
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 76,
+      "first": "2024-09-12T00:00:00Z",
+      "late": {
+       "controls": 958,
+       "delta": -1.87891,
+       "events": 30
+      },
+      "sha256": "bc46186f697064303505d8200ecd89c7ede9535b019ea453345c93368be35a3a"
+     },
+     "shared": [],
+     "spec": {
+      "coin": "BTC",
+      "direction": "up",
+      "hours": 48,
+      "metric": "reversal_rate",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0002",
+     "track": "needs_review",
+     "track_counts": null,
+     "validation": null
+    },
+    "H-000005": {
+     "correction": "",
+     "eligible": 0,
+     "expected": "higher",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 3942,
+      "controls": 1902,
+      "delta": -0.52715,
+      "early": {
+       "controls": 943,
+       "delta": 0.84836,
+       "events": 46
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 76,
+      "first": "2024-09-12T00:00:00Z",
+      "late": {
+       "controls": 959,
+       "delta": -3.7991,
+       "events": 30
+      },
+      "sha256": "fbedebd8f9eec02ccac81bec22dfb8501c25de8dc065afb6ea4166077facf4f6"
+     },
+     "shared": [
+      "H-000006"
+     ],
+     "spec": {
+      "coin": "BTC",
+      "direction": "up",
+      "hours": 8,
+      "metric": "continuation_rate",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0003",
+     "track": "waiting_data",
+     "track_counts": {
+      "controls": 3,
+      "delta": null,
+      "events": 0
+     },
+     "validation": null
+    },
+    "H-000006": {
+     "correction": "",
+     "eligible": 0,
+     "expected": "lower",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 3942,
+      "controls": 1902,
+      "delta": -0.52715,
+      "early": {
+       "controls": 943,
+       "delta": 0.84836,
+       "events": 46
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 76,
+      "first": "2024-09-12T00:00:00Z",
+      "late": {
+       "controls": 959,
+       "delta": -3.7991,
+       "events": 30
+      },
+      "sha256": "fbedebd8f9eec02ccac81bec22dfb8501c25de8dc065afb6ea4166077facf4f6"
+     },
+     "shared": [
+      "H-000005"
+     ],
+     "spec": {
+      "coin": "BTC",
+      "direction": "up",
+      "hours": 8,
+      "metric": "continuation_rate",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0003",
+     "track": "related_plan",
+     "track_counts": {
+      "controls": 3,
+      "delta": null,
+      "events": 0
+     },
+     "validation": null
+    },
+    "H-000007": {
+     "correction": "",
+     "eligible": 0,
+     "expected": "higher",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 2543,
+      "controls": 1128,
+      "delta": 3.56547,
+      "early": {
+       "controls": 563,
+       "delta": 8.35406,
+       "events": 60
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 119,
+      "first": "2025-05-03T04:00:00Z",
+      "late": {
+       "controls": 565,
+       "delta": -1.31693,
+       "events": 59
+      },
+      "sha256": "64e810c5f962a23dea40d744436804266bf9db0ff27defa8a44c109b0e4ff500"
+     },
+     "shared": [
+      "H-000008"
+     ],
+     "spec": {
+      "coin": "ETH",
+      "direction": "down",
+      "hours": 4,
+      "metric": "continuation_rate",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0004",
+     "track": "waiting_data",
+     "track_counts": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "validation": null
+    },
+    "H-000008": {
+     "correction": "",
+     "eligible": 0,
+     "expected": "lower",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 2543,
+      "controls": 1128,
+      "delta": 3.56547,
+      "early": {
+       "controls": 563,
+       "delta": 8.35406,
+       "events": 60
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 119,
+      "first": "2025-05-03T04:00:00Z",
+      "late": {
+       "controls": 565,
+       "delta": -1.31693,
+       "events": 59
+      },
+      "sha256": "64e810c5f962a23dea40d744436804266bf9db0ff27defa8a44c109b0e4ff500"
+     },
+     "shared": [
+      "H-000007"
+     ],
+     "spec": {
+      "coin": "ETH",
+      "direction": "down",
+      "hours": 4,
+      "metric": "continuation_rate",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0004",
+     "track": "related_plan",
+     "track_counts": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "validation": null
+    },
+    "H-000009": {
+     "correction": "",
+     "eligible": 0,
+     "expected": "higher",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 2543,
+      "controls": 1168,
+      "delta": 7.51136,
+      "early": {
+       "controls": 578,
+       "delta": 9.38581,
+       "events": 56
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 101,
+      "first": "2025-05-03T04:00:00Z",
+      "late": {
+       "controls": 590,
+       "delta": 4.33145,
+       "events": 45
+      },
+      "sha256": "298f6cd745c8970728457087b54b6005d783d325b8c805351341c18459b53d3e"
+     },
+     "shared": [
+      "H-000010"
+     ],
+     "spec": {
+      "coin": "ETH",
+      "direction": "up",
+      "hours": 8,
+      "metric": "continuation_rate",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0005",
+     "track": "waiting_data",
+     "track_counts": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "validation": null
+    },
+    "H-000010": {
+     "correction": "",
+     "eligible": 0,
+     "expected": "lower",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 2543,
+      "controls": 1168,
+      "delta": 7.51136,
+      "early": {
+       "controls": 578,
+       "delta": 9.38581,
+       "events": 56
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 101,
+      "first": "2025-05-03T04:00:00Z",
+      "late": {
+       "controls": 590,
+       "delta": 4.33145,
+       "events": 45
+      },
+      "sha256": "298f6cd745c8970728457087b54b6005d783d325b8c805351341c18459b53d3e"
+     },
+     "shared": [
+      "H-000009"
+     ],
+     "spec": {
+      "coin": "ETH",
+      "direction": "up",
+      "hours": 8,
+      "metric": "continuation_rate",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0005",
+     "track": "related_plan",
+     "track_counts": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "validation": null
+    },
+    "H-000011": {
+     "correction": "",
+     "eligible": 0,
+     "expected": "higher",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 2543,
+      "controls": 1125,
+      "delta": -13.03754,
+      "early": {
+       "controls": 562,
+       "delta": -17.06999,
+       "events": 60
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 119,
+      "first": "2025-05-03T04:00:00Z",
+      "late": {
+       "controls": 563,
+       "delta": -8.95927,
+       "events": 59
+      },
+      "sha256": "e0950906f7f4cb4677a8608be540cefa51717d9de7206a463b8aa30e33973562"
+     },
+     "shared": [
+      "H-000012"
+     ],
+     "spec": {
+      "coin": "ETH",
+      "direction": "down",
+      "hours": 24,
+      "metric": "reversal_rate",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0006",
+     "track": "waiting_data",
+     "track_counts": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "validation": null
+    },
+    "H-000012": {
+     "correction": "",
+     "eligible": 0,
+     "expected": "lower",
+     "forward": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "history": {
+      "candles": 2543,
+      "controls": 1125,
+      "delta": -13.03754,
+      "early": {
+       "controls": 562,
+       "delta": -17.06999,
+       "events": 60
+      },
+      "end": "2026-07-01T00:00:00Z",
+      "events": 119,
+      "first": "2025-05-03T04:00:00Z",
+      "late": {
+       "controls": 563,
+       "delta": -8.95927,
+       "events": 59
+      },
+      "sha256": "e0950906f7f4cb4677a8608be540cefa51717d9de7206a463b8aa30e33973562"
+     },
+     "shared": [
+      "H-000011"
+     ],
+     "spec": {
+      "coin": "ETH",
+      "direction": "down",
+      "hours": 24,
+      "metric": "reversal_rate",
+      "protocol": 1
+     },
+     "started": "2026-12-25T17:13:13Z",
+     "state": "collecting",
+     "test": "B-0006",
+     "track": "related_plan",
+     "track_counts": {
+      "controls": 0,
+      "delta": null,
+      "events": 0
+     },
+     "validation": null
+    }
+   },
+   "links": 10,
+   "observations": 0,
+   "tests": 6
+  },
+  "real_execution_enabled": false
+ }
+}

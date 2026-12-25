@@ -168,3 +168,20 @@ func (h *ResearchHandler) ModelImprovement(c *gin.Context) {
 	noStore(c)
 	c.JSON(http.StatusOK, h.service().ModelImprovement())
 }
+
+func (h *ResearchHandler) Section(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().PaperSection(name)
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) Ops(c *gin.Context) {
+	noStore(c)
+	c.JSON(http.StatusOK, h.service().Ops())
+}

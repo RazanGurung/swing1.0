@@ -18,6 +18,10 @@ import {
 } from './render-models.js';
 import { fmtAge, fmtTimeOnly } from './format.js';
 import { escapeHtml as esc } from '../utils/html.js';
+import { NAV, FLAT, keyOf, PRESETS, PRESET_NOTE, API, DEFAULT_PAGE } from './nav.js';
+import { PAGES } from './pages.js';
+import { sortTable } from './ui-kit.js';
+import { project, FALLBACK_KEYS } from './fallback.js';
 
 export const POLL_INTERVAL_MS = 15000;
 import { evaluation } from './evaluation.js';
@@ -66,17 +70,24 @@ function textInput(name, label, value, placeholder) {
   return `<label class="rl-field rl-grow"><span>${esc(label)}</span><input type="search" data-rl-filter="${esc(name)}" value="${esc(value)}" placeholder="${esc(placeholder)}" maxlength="200" autocomplete="off" spellcheck="false"></label>`;
 }
 
+// Original views that are still routable (and tested) but are superseded by grouped pages in the navigation.
+const LEGACY_PAGES = new Set(['overview', 'validation', 'improvement', 'paper', 'system']);
+export const _nav = { NAV, FLAT };
 export function createResearchLab({
   doc = document,
   apiGet = defaultApiGet,
   now = () => Date.now(),
   setIntervalFn = (fn, ms) => setInterval(fn, ms),
   clearIntervalFn = (id) => clearInterval(id),
+  initialTab = DEFAULT_PAGE,
 } = {}) {
   const $ = (id) => doc.getElementById(id);
   const state = {
     open: false,
-    tab: 'overview',
+    tab: initialTab,
+    preset: '',
+    api: {},
+    ui: { range: { preset: 'all', from: '', to: '' }, historyFilter: '', collapsed: {} },
     status: null,
     activity: { resp: null, items: [], latestSeq: 0, nextBeforeSeq: null, filters: { status: '', run_id: '' } },
     lists: {
@@ -110,8 +121,39 @@ export function createResearchLab({
 
   // ---------- fetching ----------
 
+  /** Fetch every endpoint a page needs. One failing endpoint (e.g. an older backend build) never blocks the others. */
+  async function fetchApi(keys, signal) {
+    const want = keys.filter((k) => API[k]);
+    const results = await Promise.allSettled(want.map((k) => apiGet(API[k], { signal })));
+    // A backend build without the topic endpoints still serves /paper-trading: fetch it once and project locally.
+    let legacyPaper = null;
+    for (let i = 0; i < want.length; i += 1) {
+      const r = results[i];
+      if (r.status === 'rejected' && r.reason?.status === 404 && FALLBACK_KEYS[want[i]]) {
+        try {
+          legacyPaper ??= await apiGet('/api/research/paper-trading', { signal });
+          results[i] = { status: 'fulfilled', value: project(legacyPaper, FALLBACK_KEYS[want[i]]) };
+        } catch (e) {
+          if (signal?.aborted) throw e;
+        }
+      }
+    }
+    results.forEach((r, i) => {
+      const k = want[i];
+      if (r.status === 'fulfilled') { r.value.__fetchedAt = now(); state.api[k] = r.value; return; }
+      if (signal?.aborted || r.reason?.name === 'AbortError') throw r.reason;
+      const code = r.reason?.status;
+      state.api[k] = { __error: code === 404 ? 'This endpoint is not available on the running server build yet.' : code === 401 ? 'Not authorized.' : 'The request failed.', state: 'unavailable', data: {}, items: [] };
+    });
+  }
+
   async function fetchTab(signal) {
     const tab = state.tab;
+    if (PAGES[tab]) {
+      state.api.status = state.status;
+      await fetchApi(PAGES[tab].needs, signal);
+      return;
+    }
     if (tab === 'activity') {
       const a = state.activity;
       const base = { limit: ACTIVITY_PAGE, status: a.filters.status, run_id: a.filters.run_id };
@@ -136,8 +178,14 @@ export function createResearchLab({
       resp.__fetchedAt = now();
       if (tab === 'hypotheses') {
         try {
-          const extra = await apiGet('/api/research/paper-trading', { signal });
-          resp.independent = extra?.data?.hypothesis_progress ?? null;
+          let extra;
+          try {
+            extra = (await apiGet('/api/research/hypothesis-engine', { signal }))?.data?.progress ?? null;
+          } catch (e) {
+            if (signal?.aborted) throw e;
+            extra = (await apiGet('/api/research/paper-trading', { signal }))?.data?.hypothesis_progress ?? null; // older backend
+          }
+          resp.independent = extra;
         } catch (err) {
           if (signal?.aborted) throw err;
           resp.independent = null;
@@ -244,8 +292,13 @@ export function createResearchLab({
     return '';
   }
 
+  function ctx() {
+    return { api: { ...state.api, status: state.status }, now: now(), ui: state.ui };
+  }
+
   function panelHtml() {
     const t = state.tab;
+    if (PAGES[t]) return (state.preset && PRESET_NOTE[state.preset] ? '' : '') + PAGES[t].render(ctx());
     switch (t) {
       case 'overview': return renderOverview(state.status, now());
       case 'activity': return renderActivity(state.activity);
@@ -256,7 +309,7 @@ export function createResearchLab({
       case 'analytical': {
         const a = state.analytical;
         if (a.selected) return renderModelDetail(a.detail, a.section, a.preds);
-        return renderModelOverview(a.summary) + renderModelList(a.resp, a.selected);
+        return (state.preset && PRESET_NOTE[state.preset] ? `<div class="rl-note">${esc(PRESET_NOTE[state.preset])}</div>` : '') + renderModelOverview(a.summary) + renderModelList(a.resp, a.selected);
       }
       case 'mlengine': return renderMLEngine(state.mlengine);
       case 'validation': return renderValidation(state.validation);
@@ -275,7 +328,7 @@ export function createResearchLab({
     // Exclude per-fetch timestamps so unchanged data never re-renders.
     return JSON.stringify([state.tab, state.error, state.status, state.activity.resp, state.activity.items.length,
       state.lists[state.tab]?.resp, state.performance, state.paper, state.system, [...state.openIds],
-      state.analytical, state.mlengine, state.validation, state.improvement],
+      state.analytical, state.mlengine, state.validation, state.improvement, state.api, state.ui, state.preset],
     (k, v) => (k === '__fetchedAt' || k === 'age_seconds' ? undefined : v));
   }
 
@@ -322,19 +375,51 @@ export function createResearchLab({
   function renderTabs() {
     const nav = $('rlTabs');
     if (!nav) return;
-    nav.innerHTML = TABS.map(([id, label]) =>
-      `<button type="button" role="tab" class="rl-tab ${id === state.tab ? 'active' : ''}" data-rl-tab="${id}" aria-selected="${id === state.tab}" tabindex="${id === state.tab ? 0 : -1}">${esc(label)}</button>`).join('');
+    const activeKey = keyOf({ id: state.tab, preset: state.tab === 'analytical' ? state.preset : '' });
+    nav.innerHTML = NAV.map((g) => {
+      const collapsed = state.ui.collapsed[g.group] && !g.items.some((it) => keyOf(it) === activeKey);
+      return `<div class="rl-group ${collapsed ? 'collapsed' : ''}"><button type="button" class="rl-group-h" data-rl-group="${esc(g.group)}" aria-expanded="${!collapsed}">${esc(g.group)}<span class="rl-chev" aria-hidden="true">▼</span></button>
+        <div class="rl-group-items">${g.items.map((it) => {
+    const key = keyOf(it);
+    return `<button type="button" role="tab" class="rl-tab ${key === activeKey ? 'active' : ''}" data-rl-tab="${esc(it.id)}" ${it.preset ? `data-rl-preset="${esc(it.preset)}"` : ''} aria-selected="${key === activeKey}" tabindex="${key === activeKey ? 0 : -1}">${esc(it.label)}</button>`;
+  }).join('')}</div></div>`;
+    }).join('');
+    const cur = FLAT.find((it) => it.key === activeKey);
+    const mb = $('rlMenuLabel');
+    if (mb) mb.textContent = cur?.label || 'Menu';
   }
 
   // ---------- interaction ----------
 
-  function setTab(tab) {
-    if (!TABS.some(([id]) => id === tab) || tab === state.tab) return;
+  function setTab(tab, preset = '', { keepSelection = false } = {}) {
+    if (!FLAT.some((it) => it.id === tab) && !LEGACY_PAGES.has(tab)) return;
+    doc.body.classList.remove('rl-menu-open');
+    if (tab === state.tab && (tab !== 'analytical' || preset === state.preset)) return;
     state.tab = tab;
+    state.preset = tab === 'analytical' ? preset : '';
+    if (tab === 'analytical' && !keepSelection) {
+      const a = state.analytical;
+      a.selected = null;
+      a.detail = null;
+      a.offset = 0;
+      a.filters = { q: '', family: '', lifecycle: '', asset: '', timeframe: '', evaluation_type: '', trend: '', validation_stage: '', data_available: '', sort: '', ...(PRESETS[preset] || {}) };
+    }
     lastPanelSig = '';
     renderTabs();
     render({ forceToolbar: true });
     refresh({ force: true });
+  }
+
+  /** Navigate to a page, optionally to a record on it (model, hypothesis). */
+  function goTo(page, id) {
+    if (page === 'analytical' && id) { openModel(id); return; }
+    if (page === 'hypotheses' && id) {
+      state.lists.hypotheses.filters.q = id;
+      state.lists.hypotheses.offset = 0;
+      state.openIds.add(id);
+    }
+    if (state.tab === page) { lastPanelSig = ''; render({ forceToolbar: true }); refresh({ force: true }); return; }
+    setTab(page);
   }
 
   function openModel(id) {
@@ -344,7 +429,7 @@ export function createResearchLab({
     a.detail = null;
     a.preds = { resp: null, offset: 0 };
     lastPanelSig = '';
-    if (state.tab !== 'analytical') { setTab('analytical'); return; }
+    if (state.tab !== 'analytical') { setTab('analytical', '', { keepSelection: true }); return; }
     render({ forceToolbar: true });
     refresh({ force: true });
   }
@@ -360,10 +445,26 @@ export function createResearchLab({
   }
 
   function onClick(e) {
-    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds]');
+    const th = e.target.closest?.('th[data-rl-sort]');
+    if (th) {
+      const tbl = th.closest('table');
+      const idx = Number(th.dataset.rlSort);
+      sortTable(tbl, idx, th.getAttribute('aria-sort') === 'ascending' ? 'desc' : 'asc');
+      return;
+    }
+    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group]');
     if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
-    if (t.dataset.rlTab) return setTab(t.dataset.rlTab);
+    if (t.dataset.rlMenu !== undefined) { doc.body.classList.toggle('rl-menu-open'); return; }
+    if (t.dataset.rlGroup) {
+      state.ui.collapsed = { ...state.ui.collapsed, [t.dataset.rlGroup]: !state.ui.collapsed[t.dataset.rlGroup] };
+      renderTabs();
+      return;
+    }
+    if (t.dataset.rlRange) { state.ui.range = { ...state.ui.range, preset: t.dataset.rlRange }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlHfilter !== undefined) { state.ui.historyFilter = t.dataset.rlHfilter; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlGo) return goTo(t.dataset.rlGo, t.dataset.rlId);
+    if (t.dataset.rlTab) return setTab(t.dataset.rlTab, t.dataset.rlPreset || '');
     if (t.dataset.rlModel) return openModel(t.dataset.rlModel);
     if (t.dataset.rlBack) return closeModel();
     if (t.dataset.rlDsec) {
@@ -413,6 +514,13 @@ export function createResearchLab({
   }
 
   function onFilter(e) {
+    const date = e.target.closest?.('[data-rl-from],[data-rl-to]');
+    if (date) {
+      state.ui.range = { ...state.ui.range, [date.hasAttribute('data-rl-from') ? 'from' : 'to']: date.value };
+      lastPanelSig = '';
+      render();
+      return;
+    }
     const el = e.target.closest?.('[data-rl-filter]');
     if (!el) return;
     const apply = () => {
@@ -444,16 +552,17 @@ export function createResearchLab({
 
   function onKey(e) {
     if (!state.open) return;
-    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Escape') { if (doc.body.classList.contains('rl-menu-open')) { doc.body.classList.remove('rl-menu-open'); return; } close(); return; }
     const row = e.target.closest?.('tr[data-rl-model]');
     if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModel(row.dataset.rlModel); return; }
     const tab = e.target.closest?.('[data-rl-tab]');
-    if (tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-      const ids = TABS.map(([id]) => id);
-      const i = ids.indexOf(state.tab);
-      const next = ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
-      setTab(next);
-      $('rlTabs')?.querySelector(`[data-rl-tab="${next}"]`)?.focus();
+    if (tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      const keys = FLAT.map((it) => it.key);
+      const i = Math.max(0, keys.indexOf(keyOf({ id: state.tab, preset: state.tab === 'analytical' ? state.preset : '' })));
+      const nextItem = FLAT[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : FLAT.length - 1)) % FLAT.length];
+      setTab(nextItem.id, nextItem.preset || '');
+      $('rlTabs')?.querySelector(`[data-rl-tab="${nextItem.id}"]${nextItem.preset ? `[data-rl-preset="${nextItem.preset}"]` : ':not([data-rl-preset])'}`)?.focus();
     }
   }
 
@@ -515,7 +624,7 @@ export function createResearchLab({
     inFlight = false;
     clearTimeout(debounce);
     if (root) { root.hidden = true; root.setAttribute('aria-hidden', 'true'); }
-    doc.body.classList.remove('rl-open');
+    doc.body.classList.remove('rl-open', 'rl-menu-open');
     const btn = $('researchLabBtn');
     btn?.setAttribute('aria-expanded', 'false');
     btn?.focus?.();

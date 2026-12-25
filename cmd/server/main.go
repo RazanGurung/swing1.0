@@ -875,6 +875,12 @@ func setupRouter(
 		r.GET("/api/research/ml-engine", researchHandler.MLEngine)
 		r.GET("/api/research/model-validation", researchHandler.ModelValidation)
 		r.GET("/api/research/model-improvement", researchHandler.ModelImprovement)
+		// Topic projections of the published paper-trading research data, and the operations document.
+		r.GET("/api/research/portfolios", researchHandler.Section("portfolios"))
+		r.GET("/api/research/central", researchHandler.Section("central"))
+		r.GET("/api/research/hypothesis-engine", researchHandler.Section("hypothesis-engine"))
+		r.GET("/api/research/learning", researchHandler.Section("learning"))
+		r.GET("/api/research/ops", researchHandler.Ops)
 	}
 
 	r.GET("/metrics", metricsHandler)

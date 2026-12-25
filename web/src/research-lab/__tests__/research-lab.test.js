@@ -24,7 +24,7 @@ function setup(handler) {
   });
   const timers = [];
   const lab = createResearchLab({
-    doc: document, apiGet, now: () => Date.parse('2026-12-24T12:00:00Z'),
+    initialTab: 'overview', doc: document, apiGet, now: () => Date.parse('2026-12-24T12:00:00Z'),
     setIntervalFn: (fn, ms) => { timers.push({ fn, ms, cleared: false }); return timers.length - 1; },
     clearIntervalFn: (id) => { if (timers[id]) timers[id].cleared = true; },
   });
@@ -88,7 +88,7 @@ describe('Research Lab controller', () => {
     calls.length = 0;
     lab._setTab('hypotheses');
     await flush();
-    expect(calls).toEqual(['/api/research/status', '/api/research/hypotheses?limit=25&offset=0', '/api/research/paper-trading']);
+    expect(calls).toEqual(['/api/research/status', '/api/research/hypotheses?limit=25&offset=0', '/api/research/hypothesis-engine']);
     expect(document.getElementById('rlPanel').textContent).toContain('Independent test progress unavailable');
     expect(document.getElementById('rlPanel').textContent).toContain('No hypotheses registered yet');
   });

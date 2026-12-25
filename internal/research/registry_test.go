@@ -247,3 +247,42 @@ func TestRegistryDefaultDirIsSiblingOfPublishDir(t *testing.T) {
 		t.Fatalf("default registry dir = %s", s.cfg.RegistryDir)
 	}
 }
+
+func TestPaperSectionsAreAllowlistedProjections(t *testing.T) {
+	s, dir := newTestService(t)
+	writeJSON(t, dir, filePaper, object(fixedNow, map[string]any{
+		"assumptions": map[string]any{
+			"P&L in USD": map[string]any{"Central": map[string]any{"total": 0}}, "Central decisions": []any{map[string]any{"coin": "BTC"}},
+			"Knowledge integration": map[string]any{"required_pairs": 24}, "secret_internal_path": "/home/rajan/central-lab/state/ledger.db",
+		},
+		"open_positions": []any{}, "hypothesis_progress": map[string]any{"tests": 6}, "ml_learning": map[string]any{"items": []any{}},
+		"real_execution_enabled": true, "private": "x",
+	}))
+	for name, want := range map[string]string{"portfolios": "pnl", "central": "decisions", "hypothesis-engine": "progress", "learning": "ml"} {
+		r, err := s.PaperSection(name)
+		if err != nil || r.State != StateOK {
+			t.Fatalf("%s: %v %s", name, err, r.State)
+		}
+		if _, ok := r.Data[want]; !ok {
+			t.Fatalf("%s missing %q: %v", name, want, r.Data)
+		}
+		if r.Data["real_execution_enabled"] != false || r.Data["mode"] != "research_only" {
+			t.Fatalf("%s must pin execution flags: %v", name, r.Data)
+		}
+		for _, leaked := range []string{"secret_internal_path", "private", "assumptions"} {
+			if _, ok := r.Data[leaked]; ok {
+				t.Fatalf("%s leaked %s", name, leaked)
+			}
+		}
+	}
+	// absent paths stay absent: unavailable is not zero
+	if r, _ := s.PaperSection("portfolios"); r.Data["funding_total_usd"] != nil {
+		t.Fatalf("absent data must not be defaulted: %v", r.Data["funding_total_usd"])
+	}
+	if _, err := s.PaperSection("secrets"); err == nil {
+		t.Fatal("unknown section must be rejected")
+	}
+	if d := NewService(Config{}).Ops(); d.State != StateDisabled {
+		t.Fatalf("ops disabled state = %s", d.State)
+	}
+}

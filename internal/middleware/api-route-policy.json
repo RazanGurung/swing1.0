@@ -283,5 +283,30 @@
     "method": "GET",
     "route": "/api/research/model-improvement",
     "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/portfolios",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/central",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/hypothesis-engine",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/ops",
+    "auditIntercept": false
   }
 ]

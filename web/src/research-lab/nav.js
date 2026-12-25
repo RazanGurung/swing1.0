@@ -1,0 +1,51 @@
+// Navigation model. Page ids that already existed keep their ids so saved links and tests keep working.
+// An item may carry a preset (a pre-filtered view of the same page) and a dot that reflects live/stale state.
+export const NAV = [
+  { group: 'Overview', items: [
+    { id: 'command', label: 'Research Command Center' }, { id: 'activity', label: 'Live Activity' }, { id: 'health', label: 'System Health' }] },
+  { group: 'Research', items: [
+    { id: 'hypotheses', label: 'Hypothesis Engine' }, { id: 'experiments', label: 'Experiments' }, { id: 'findings', label: 'Findings' }, { id: 'knowledge', label: 'Knowledge Registry' }] },
+  { group: 'Analytical Models', items: [
+    { id: 'analytical', label: 'Model Registry' },
+    { id: 'analytical', label: 'Statistical Models', preset: 'statistical' }, { id: 'analytical', label: 'Machine Learning Models', preset: 'machine_learning' },
+    { id: 'analytical', label: 'Market Structure', preset: 'structure' }, { id: 'analytical', label: 'Market Regime', preset: 'market_regime' },
+    { id: 'analytical', label: 'Technical Analysis', preset: 'technical' }, { id: 'mlengine', label: 'ML Engine' }] },
+  { group: 'Central Intelligence', items: [
+    { id: 'central', label: 'Intelligence Overview' }, { id: 'central_decisions', label: 'Decision History' },
+    { id: 'central_contrib', label: 'Model Contributions' }, { id: 'knowledge_integration', label: 'Knowledge Integration' }] },
+  { group: 'Paper Trading', items: [
+    { id: 'pt_overview', label: 'Portfolio Overview' }, { id: 'pt_positions', label: 'Open Positions' }, { id: 'pt_trades', label: 'Trade History' },
+    { id: 'pt_risk', label: 'Risk and Leverage' }, { id: 'pt_post', label: 'Trade Postmortems' }] },
+  { group: 'Performance & Learning', items: [
+    { id: 'intelligence', label: 'Intelligence Performance' }, { id: 'mllearning', label: 'ML Improvement' }, { id: 'analearn', label: 'Analytical Improvement' },
+    { id: 'hyp_improve', label: 'Hypothesis Improvement' }, { id: 'compare', label: 'Model Comparison' }, { id: 'history', label: 'Learning History' },
+    { id: 'mistakes', label: 'Mistake Analysis' }, { id: 'performance', label: 'Quantitative Metrics' }] },
+  { group: 'Validation & Infrastructure', items: [
+    { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
+    { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
+];
+
+export const keyOf = (it) => (it.preset ? `${it.id}:${it.preset}` : it.id);
+export const FLAT = NAV.flatMap((g) => g.items.map((it) => ({ ...it, group: g.group, key: keyOf(it) })));
+export const DEFAULT_PAGE = 'command';
+
+/** Filters a nav preset applies to the model registry (server-side filter parameters). */
+export const PRESETS = {
+  statistical: { family: 'statistical' },
+  machine_learning: { family: 'machine_learning' },
+  structure: { q: 'struct-' },
+  market_regime: { family: 'market_regime' },
+  technical: { family: 'technical' },
+};
+export const PRESET_NOTE = {
+  structure: 'Market-structure engine models (structure, support/resistance, volume reference and trend-state transition). Transition models also appear under Market Regime.',
+  technical: 'Technical-analysis family: directional feature tests plus the market-structure, support/resistance and volume-reference models.',
+};
+
+// Endpoint for each data key a page can ask for.
+export const API = {
+  summary: '/api/research/analytical-models/summary', portfolios: '/api/research/portfolios', central: '/api/research/central', hyp: '/api/research/hypothesis-engine',
+  learning: '/api/research/learning', ops: '/api/research/ops', validation: '/api/research/model-validation', improvement: '/api/research/model-improvement',
+  mlengine: '/api/research/ml-engine', resources: '/api/research/resources', sources: '/api/research/data-sources',
+  hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
+};

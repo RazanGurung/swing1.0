@@ -1,0 +1,86 @@
+# Research Lab dashboard (grouped navigation)
+
+The Research Lab is a read-only monitoring dashboard for every research system on the Ubuntu host. It adds no research
+logic: it displays what the independent labs publish, and says plainly when something is not published. Builds on
+[RESEARCH_LAB.md](RESEARCH_LAB.md) (API and publisher contract) and [ANALYTICAL_MODELS.md](ANALYTICAL_MODELS.md) (registry).
+
+## Navigation
+
+| Group | Pages |
+|---|---|
+| Overview | Research Command Center · Live Activity · System Health |
+| Research | Hypothesis Engine · Experiments · Findings · Knowledge Registry |
+| Analytical Models | Model Registry · Statistical · Machine Learning · Market Structure · Market Regime · Technical Analysis · ML Engine |
+| Central Intelligence | Intelligence Overview · Decision History · Model Contributions · Knowledge Integration |
+| Paper Trading | Portfolio Overview · Open Positions · Trade History · Risk and Leverage · Trade Postmortems |
+| Performance & Learning | Intelligence Performance · ML Improvement · Analytical Improvement · Hypothesis Improvement · Model Comparison · Learning History · Mistake Analysis · Quantitative Metrics |
+| Validation & Infrastructure | Independent Verification · Data Coverage · Collectors & Workers · Research Resources · LLM Evaluations |
+
+Pre-existing pages keep their ids and behaviour (the previous Models tab is *LLM Evaluations*; Overview, Validation, Improvement and
+Paper trading remain routable). Preset entries under Analytical Models are the same registry pre-filtered (Market Structure = engine
+models `struct-*`; they overlap with Market Regime/Technical by design). On narrow screens the sidebar becomes a drawer.
+
+## Data-source to dashboard mapping
+
+| Page(s) | Endpoint | Produced by | Underlying source |
+|---|---|---|---|
+| Command Center | status, analytical-models/summary, portfolios, central, hypothesis-engine, learning, ops, model-validation | all below | all below |
+| Hypothesis Engine, Hypothesis Improvement | `/hypotheses`, `/hypothesis-engine` | publisher; paper-trading projection | `hypotheses.json`; `paper_trading.json: hypothesis_progress` (hypothesis-lab) |
+| Central Intelligence (4 pages), Knowledge Registry | `/central`, `/learning` | projection of `paper_trading.json` | central-lab, knowledge-lab, evaluation-lab |
+| Paper Trading (5 pages) | `/portfolios`, `/central` | projection of `paper_trading.json` | paper-lab, central-lab, paper-feed |
+| Intelligence Performance, ML/Analytical Improvement, Model Comparison, Learning History, Mistake Analysis | `/learning`, `/model-improvement` | projection; registry exporter | evaluation-lab, ml-evaluation, analytical-evaluation; model registry |
+| Model Registry, ML Engine | `/analytical-models*`, `/ml-engine` | registry exporter | trackb-ml, trackb-structure, historical artifacts |
+| Independent Verification | `/ops` (Track A), `/model-validation` | registry exporter | `verification/report.json` (read-only allowlist); sealed holdout coverage |
+| Data Coverage, Collectors & Workers, Research Resources | `/ops`, `/resources`, `/data-sources` | registry exporter (`ops.py`) | market-archive `events.db` aggregates, `jev_market.db`, `history/state/status.json`, `crontab`, systemd user journal, `/proc` |
+
+`/portfolios`, `/central`, `/hypothesis-engine`, `/learning` are strict allowlist projections of the already-published paper-trading
+payload (`internal/research/sections.go`); the browser never receives other keys or any file path. A web bundle served by a backend
+build that predates these endpoints builds the same sections client-side from `/paper-trading`; a test proves the two are identical.
+
+## What is real, derived, or not published
+
+* **Real**: Central decisions and probabilities, weights, P&L by portfolio, open positions and margin monitor, closed trades,
+  abstentions, funding events, hypothesis studies (history, corrections, forward counts), knowledge gate settings, ML/analytical
+  version histories, worker journal activity, archive coverage, Track A report counters.
+* **Derived (labelled on the page)**: cumulative realized P&L, closed-trade drawdown/win rate/profit factor, liquidation distance,
+  notional (= $500 margin × leverage), next worker execution (from cron), weight contribution (weight × (P−0.5)).
+* **Not published yet (shown as "Not published" / "Awaiting …", never as zero)**: equity time series; direction and exit time of closed
+  trades; per-trade entry/exit price, fees, funding and slippage; position quantity, risk stop and entry reasoning; per-decision
+  selected leverage and risk budget; completed leverage counterfactuals (none settled); per-knowledge applicable conditions;
+  trade postmortems; per-stream gap counts; worker runtime/CPU/memory.
+* **Not implemented**: the Autonomous Model Improvement Engine. Rejected-model timelines show the recorded first two stages and
+  "Awaiting model improvement engine" for the rest, so a future engine can fill them without another redesign.
+
+## Integrity rules enforced in code
+
+No simulated activity or progress; progress bars use real numerators and denominators; unavailable is never zero; estimated
+completion dates are never produced; incompatible targets are never compared (trend-state transition vs direction, volatility vs
+probability); balances are never summed across portfolios; sealed validation results stay sealed (server redaction and exporter
+allowlist); green is used only for positive recorded numbers, never for model success; untrusted text is escaped; the front end can
+only issue `GET` requests under `/api/research` (asserted by test).
+
+## Operations exporter (`research/registry/ops.py`)
+
+Read-only and bounded. It parses the user crontab (inside the exporter's `NoNewPrivileges` sandbox `crontab -l` cannot run, so it falls back to the newest installed-crontab snapshot kept by the labs, labelled in `schedule_source`) and each launcher's `--unit=`, reads the user journal for start/finish/failure
+events, and judges each worker from observed activity only: *healthy/running* (recent start or an active persistent service),
+*delayed/stale* (older than the cadence), *failed* (latest journal run failed) or *unknown* (no observable heartbeat). Coverage uses
+the archive's own per-minute `coverage` and `polls` tables (aggregates, never a scan of the 500k-row tables). The Track A report is
+read through an allowlist (counters and window dates only). It never writes to a source directory and never starts, stops or
+reloads a unit. Published as `ops.json` next to the registry files every 5 minutes by the existing exporter timer.
+
+## Tests
+
+```
+cd web && npx vitest run src/research-lab src/bootstrap         # 136+ tests incl. real-payload fixtures and Go parity
+go test ./internal/research ./cmd/server ./internal/middleware
+python -I -m unittest discover -s research/registry/tests       # 36 tests: isolation, sealing, ops, reconciliation
+```
+
+## Known limitations
+
+* Several pages are thin today because the producers have not scored anything yet (first targets 2026-12-25T20:00Z): scores,
+  calibration, repeat-error rates and review verdicts fill in as outcomes mature.
+* Closed-trade P&L curves are built from closed trades only, not account equity.
+* Hourly coverage proves arrival, not completeness (expected counts per hour are not published).
+* The Command Center's architecture view shows data flow top to bottom; feedback from learning to models is described in text.
+* Hypothesis stage `Knowledge eligibility → Central eligibility` is shown as unknown/not reached because per-hypothesis knowledge status is not published.
