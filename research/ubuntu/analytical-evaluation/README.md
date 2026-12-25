@@ -1,0 +1,11 @@
+# Analytical Improvement
+
+The Ubuntu user cron runs /home/rajan/analytical-evaluation/launch.sh every five minutes at minutes 01, 06, …, 56. A lock and transient user service bound each run. The worker has no network and can only write its own state. See journalctl --user -u analytical-evaluation-cycle, state/audit.db and state/report.json. The installation uses a pinned copy of the first 103 lines of trackb-structure/structure.py with a local sign function in context.py. The independent prediction formula and outcome checks are in monitor.py. No model, Track A or holdout ledger is modified.
+
+Eight fitted BTC and ETH models register the detailed candidate against the original version and preceding fit. Reconstructed 48-bar context and predictions are checked before registration. Later labels are recomputed and must agree with the producer. Each target bar must arrive within 30 minutes. Transition predicts a change of trend state and never gets a directional P&L. Other arms use the matched paper evaluator for USD 500 standardized exposures. Selection of a different benchmark remains visible.
+
+The primary score is paired Brier improvement versus the original version. Each non-overlapping 84-day review needs 12 weeks with 40 or more of 42 labels and at least 84 changed predictions. Weekly paired sign flips use a 0.001 margin, with 0.05/8 per model per window. This assumes symmetric approximately independent weekly differences. Repeated windows are separate reviews. No model is promoted.
+
+Five historical study exports are digest-checked and results cached by registry digest. The auditor recomputes Brier and second-moment losses. The registry contains only summary distribution scores for CRPS, so those are aggregated as published. Version gains use matching targets, windows, assets, labels and metrics. A historical gain does not establish live improvement. Static models are not restarted.
+
+The dashboard uses a bounded optional field in the existing authenticated paper snapshot. The prior display helper and UI are backed up in state. Source and deployed assets are on Ubuntu. No GitHub push. Run python3 -IBS test.py for synthetic tests and node verify.mjs from web for the initial published controller check.

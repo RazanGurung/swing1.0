@@ -88,7 +88,8 @@ describe('Research Lab controller', () => {
     calls.length = 0;
     lab._setTab('hypotheses');
     await flush();
-    expect(calls).toEqual(['/api/research/status', '/api/research/hypotheses?limit=25&offset=0']);
+    expect(calls).toEqual(['/api/research/status', '/api/research/hypotheses?limit=25&offset=0', '/api/research/paper-trading']);
+    expect(document.getElementById('rlPanel').textContent).toContain('Independent test progress unavailable');
     expect(document.getElementById('rlPanel').textContent).toContain('No hypotheses registered yet');
   });
 

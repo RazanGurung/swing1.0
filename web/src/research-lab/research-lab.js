@@ -20,6 +20,9 @@ import { fmtAge, fmtTimeOnly } from './format.js';
 import { escapeHtml as esc } from '../utils/html.js';
 
 export const POLL_INTERVAL_MS = 15000;
+import { evaluation } from './evaluation.js';
+import { mlLearning } from './ml-learning.js';
+import { analyticalLearning } from './analytical-learning.js';
 const PAGE_SIZE = 25;
 const ACTIVITY_PAGE = 50;
 const ACTIVITY_CAP = 500; // bound client memory for long sessions
@@ -131,6 +134,15 @@ export function createResearchLab({
       const params = { limit: PAGE_SIZE, offset: l.offset, ...l.filters };
       const resp = await apiGet(`${LIST_TABS[tab].path}${qs(params)}`, { signal });
       resp.__fetchedAt = now();
+      if (tab === 'hypotheses') {
+        try {
+          const extra = await apiGet('/api/research/paper-trading', { signal });
+          resp.independent = extra?.data?.hypothesis_progress ?? null;
+        } catch (err) {
+          if (signal?.aborted) throw err;
+          resp.independent = null;
+        }
+      }
       l.resp = resp;
       return;
     }
@@ -168,7 +180,7 @@ export function createResearchLab({
     if (tab === 'performance') {
       state.performance = await apiGet('/api/research/performance', { signal });
       state.performance.__fetchedAt = now();
-    } else if (tab === 'paper') {
+    } else if (tab === 'paper' || tab === 'intelligence' || tab === 'analearn' || tab === 'mllearning') {
       state.paper = await apiGet('/api/research/paper-trading', { signal });
       state.paper.__fetchedAt = now();
     } else if (tab === 'system') {
@@ -250,6 +262,9 @@ export function createResearchLab({
       case 'validation': return renderValidation(state.validation);
       case 'improvement': return renderImprovement(state.improvement);
       case 'performance': return renderPerformance(state.performance);
+      case 'intelligence': return evaluation(state.paper, now());
+      case 'mllearning': return mlLearning(state.paper, now());
+      case 'analearn': return analyticalLearning(state.paper, now());
       case 'paper': return renderPaper(state.paper);
       case 'system': return renderSystem(state.system.resources, state.system.sources, state.status);
       default: return emptyState('Unknown view');

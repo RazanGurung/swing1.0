@@ -1,0 +1,11 @@
+{
+ "id":"market_structure_v1",
+ "assets":["BTC","ETH"],
+ "slot_hours":4,
+ "target":"P(positive 8h return from first 4h boundary strictly after issue)",
+ "features":"48 consecutive candles. Use strict 2-left 2-right confirmed pivots, previous two highs and lows, first closing break of latest confirmed pivot, wick rejection and up to three subsequent bars for failure or retest. All observed by close +30m.",
+ "model":"smoothed event frequency and smoothed event plus structural trend frequency, 40 pseudo-observations from latest candle direction baseline; groups below 30 use parent",
+ "selection":"three consecutive 168-row tests with preceding 1680 matured rows each. Rank candidates on first two. Require >=0.001 mean Brier gain on first two and last against direction, unconditional and 0.5. Require both final alternating offsets better than direction, absolute bias <=0.05 and >=30 final events. Else retain direction.",
+ "refit":"42 new eligible outcomes. Retain every fit and every issued candidate. Research only.",
+ "production":false
+}

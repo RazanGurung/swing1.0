@@ -1,38 +1,62 @@
 #!/bin/sh
-# Activates the staged JEV binary and web bundle that serve the analytical model registry.
-# Needs sudo once (restart of jev.service). Run it as the jev user: sh deploy/activate-analytical-registry.sh
-#
-# Why the timing guard: the JEV candle snapshot is the only observation source for the seven-day Track A research,
-# the autonomous ML engine and the independent holdout. Restarting JEV near a 4h candle close can delay those
-# first observations, so this script refuses to run from 10 minutes before until 35 minutes after a close.
 set -eu
-JEV=${JEV:-/home/rajan/jev-lab/jev}
-BAR=14400
-now=$(date -u +%s); since=$((now % BAR))
-if [ "$since" -lt 2100 ] || [ "$since" -gt $((BAR - 600)) ]; then
-  echo "Refusing: too close to a 4h candle close (${since}s since the last close). Try again between +35 min and -10 min of a close." >&2
-  exit 2
-fi
-[ -x "$JEV/hyperliquid-server.next" ] && [ -d "$JEV/web/dist.next" ] || { echo "Nothing staged (hyperliquid-server.next / web/dist.next)." >&2; exit 1; }
-ls "$HOME/jev-lab/research/runtime/registry/manifest.json" >/dev/null || { echo "Registry exporter has not published yet." >&2; exit 1; }
-cd "$JEV"
-cp -p hyperliquid-server hyperliquid-server.prev
-rm -rf web/dist.prev; mv web/dist web/dist.prev; mv web/dist.next web/dist
-mv hyperliquid-server.next hyperliquid-server
-rollback() {
-  echo "Rolling back to the previous binary and bundle." >&2
-  rm -rf web/dist; mv web/dist.prev web/dist; mv hyperliquid-server.prev hyperliquid-server
-  sudo systemctl restart jev
+cd /home/rajan/jev-lab/jev
+exec 9>../registry-ops/activation.lock
+flock -n 9 || exit 1
+base=http://192.168.1.97:5001
+window(){
+    since=$(( $(date -u +%s) % 14400 ))
+    if [ "$since" -lt 2100 ] || [ "$since" -ge 13800 ]; then
+        echo "Outside the safe activation window" >&2; exit 2
+    fi
 }
-sudo systemctl restart jev
-i=0
-until curl -fsS -m 3 http://127.0.0.1:5001/healthz >/dev/null 2>&1; do
-  i=$((i + 1)); [ "$i" -gt 40 ] && { rollback; exit 1; }; sleep 3
+window
+test -x hyperliquid-server.next
+test -s web/dist.next/index.html
+test -s ../research/runtime/registry/manifest.json
+curl --noproxy '*' -fsS -m 4 "$base/healthz" >/dev/null
+python3 -IBS ../registry-ops/check.py
+if ! sudo -v; then echo "Sudo authentication required. No deployment changes made." >&2; exit 1; fi
+sudo -n -l /usr/bin/systemctl restart jev >/dev/null
+window
+save=$(mktemp -d ../backups/registry-activation.XXXXXXXX)
+echo "Previous build: $save"
+cp -p hyperliquid-server "$save/previous-server"
+rollback(){
+    trap - EXIT HUP INT TERM
+    set +e
+    if [ -d "$save/previous-web" ]; then
+        if [ -d web/dist ]; then mv web/dist web/dist.next || exit 1; fi
+        mv "$save/previous-web" web/dist || exit 1
+    fi
+    if [ ! -e hyperliquid-server.next ]; then
+        cp -p hyperliquid-server hyperliquid-server.next || exit 1
+        mv "$save/previous-server" hyperliquid-server || exit 1
+        sudo /usr/bin/systemctl restart jev || exit 1
+    fi
+    echo "Restored previous files. Check jev.service." >&2
+    exit 1
+}
+trap rollback EXIT HUP INT TERM
+mv web/dist "$save/previous-web"
+mv web/dist.next web/dist
+mv hyperliquid-server.next hyperliquid-server
+sudo -n /usr/bin/systemctl restart jev
+attempt=0
+until curl --noproxy '*' -fsS -m 3 "$base/healthz" >/dev/null 2>&1; do
+    attempt=$((attempt+1)); [ "$attempt" -lt 40 ] || exit 1
+    sleep 3
 done
-echo "jev.service is up. Waiting (up to 20 min) for readiness; the candle warm-up takes a while."
-j=0
-until curl -fsS -m 3 http://127.0.0.1:5001/readyz >/dev/null 2>&1; do
-  j=$((j + 1)); [ "$j" -gt 240 ] && { echo "Not ready after 20 minutes; leaving the new build running. Check: journalctl -u jev -n 50" >&2; exit 3; }; sleep 5
+trap - EXIT HUP INT TERM
+echo "Healthy. Waiting for the candle cache."
+attempt=0
+until curl --noproxy '*' -fsS -m 3 "$base/readyz" >/dev/null 2>&1; do
+    attempt=$((attempt+1)); [ "$attempt" -lt 240 ] || { echo "Still warming. Inspect jev.service." >&2; exit 3; }
+    sleep 5
 done
-curl -fsS -m 5 http://127.0.0.1:5001/api/research/analytical-models/summary | head -c 200; echo
-echo "Activated. Previous build kept as hyperliquid-server.prev and web/dist.prev."
+code=$(curl --noproxy '*' -sS -m 6 -o /dev/null -w '%{http_code}' "$base/api/research/analytical-models/summary")
+case "$code" in
+200) echo "JEV ready. Registry summary available.";;
+401|403) echo "JEV ready. Check the registry from an authenticated dashboard session.";;
+*) echo "JEV ready but registry returned HTTP $code" >&2; exit 4;;
+esac

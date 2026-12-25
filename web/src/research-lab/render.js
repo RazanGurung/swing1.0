@@ -20,6 +20,9 @@ export const TABS = [
   ['improvement', 'Improvement'],
   ['models', 'LLM Evaluations'],
   ['performance', 'Performance'],
+  ['intelligence', 'Intelligence Performance'],
+  ['analearn', 'Analytical Improvement'],
+  ['mllearning', 'ML Improvement'],
   ['paper', 'Paper trading'],
   ['system', 'System'],
 ];
@@ -186,12 +189,14 @@ function card(item, openIds, head, body) {
     <summary>${head}</summary><div class="rl-card-body">${warnings(item)}${body}</div></details>`;
 }
 
+import { overview as studyOverview, badge as studyBadge, details as studyDetails } from './progress.js';
 export function renderHypothesis(h, openIds) {
   const exps = Array.isArray(h.experiment_ids) ? h.experiment_ids : [];
   const head = `<span class="rl-id">${esc(h.id)}</span>${chip(h.status)}<span class="rl-tag" title="An explanation under test; not a validated finding">hypothesis</span>
-    <span class="rl-card-title">${esc(h.title || 'Untitled hypothesis')}</span>
+    ${studyBadge(h.independent)}<span class="rl-card-title">${esc(h.title || 'Untitled hypothesis')}</span>
     <span class="rl-card-meta">${esc(fmtDateTime(h.created_at))}${exps.length ? ` · ${exps.length} experiment${exps.length === 1 ? '' : 's'}` : ''}</span>`;
   const body = [
+    studyDetails(h.independent),
     section('Testable claim', h.claim ? esc(h.claim) : ''),
     section('Supporting evidence', valueHtml(h.evidence_refs ?? null) === NA ? '' : valueHtml(h.evidence_refs)),
     section('Proposed methodology', h.methodology ? esc(h.methodology) : ''),
@@ -234,7 +239,11 @@ export function renderFinding(f, openIds) {
   return card(f, openIds, head, body);
 }
 
-export const renderHypotheses = (resp, openIds) => listWrap(resp, 'hypotheses', renderHypothesis, openIds);
+export const renderHypotheses = (resp, openIds) => {
+  const report=resp?.independent;
+  return (resp ? studyOverview(report) : '') + listWrap(resp, 'hypotheses',
+    (h, ids) => renderHypothesis({...h, independent:report?.items?.[h.id]}, ids), openIds);
+};
 export const renderExperiments = (resp, openIds) => listWrap(resp, 'experiments', renderExperiment, openIds);
 export const renderFindings = (resp, openIds) => listWrap(resp, 'findings', renderFinding, openIds);
 

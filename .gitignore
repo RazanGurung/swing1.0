@@ -69,3 +69,15 @@ research/.venv/
 *.sqlite3
 *.gguf
 *.safetensors
+
+# Runtime and historical forecast exports are recovered separately.
+/research/registry/historical/origins/
+/research/ubuntu/**/state/
+/research/ubuntu/**/data/
+/research/ubuntu/**/validation_local/
+/research/ubuntu/**/__pycache__/
+/research/ubuntu/**/manifest.json
+/research/ubuntu/**/locked_move.json
+/research/ubuntu/**/validation_lock.json
+/research/ubuntu/**/*.sqlite-*
+/research/ubuntu/**/*.lock

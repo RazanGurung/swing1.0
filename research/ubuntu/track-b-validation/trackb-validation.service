@@ -1,0 +1,19 @@
+[Unit]
+Description=Track B independent validation of JEV candles
+ConditionPathExists=!%h/track-b-validation/validation_local/final/report.json
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/track-b-validation
+ExecStart=/usr/bin/setpriv --no-new-privs --landlock-access fs --landlock-rule path-beneath:read-file,read-dir,execute:/usr --landlock-rule path-beneath:read-file:/etc/ld.so.cache --landlock-rule path-beneath:read-file:/dev/null --landlock-rule path-beneath:read-file,read-dir:%h/track-b-validation --landlock-rule path-beneath:read-file:%h/jev-lab/research/storage/jev_market.db --landlock-rule path-beneath:write-file,make-reg,remove-file,truncate,refer:%h/track-b-validation/validation_local /usr/bin/python3 -IBS ubuntu_worker.py
+UMask=0077
+Nice=19
+CPUQuota=15%
+MemoryMax=128M
+TasksMax=4
+TimeoutStartSec=120
+TimeoutStopSec=5
+NoNewPrivileges=yes
+RestrictAddressFamilies=none
+SystemCallFilter=~@network-io @mount @reboot @swap @debug
+SystemCallErrorNumber=EPERM

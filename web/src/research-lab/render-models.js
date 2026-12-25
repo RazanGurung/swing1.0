@@ -294,7 +294,8 @@ function mistakes(d, preds) {
   parts.push(section('Corrections', cor.length ? `<div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>Stage reached</th><th>Correction</th><th>Before → after</th><th>Independent improvement?</th></tr></thead><tbody>${cor.map((c) => `<tr><td>${esc(c.stage)} · ${esc(c.stage_label)}</td><td>${esc(c.description)}${c.derived ? ' <span class="rl-dim">(derived from stored scores)</span>' : ''}</td>
     <td>${esc(Object.entries(c.before || {}).map(([k, v]) => `${humanize(k)} ${isNum(v) ? v.toFixed(4) : v}`).join(', '))} → ${esc(Object.entries(c.after || {}).map(([k, v]) => `${humanize(k)} ${isNum(v) ? v.toFixed(4) : v}`).join(', '))}</td>
     <td>No — ${esc(c.independent_note)}</td></tr>`).join('')}</tbody></table></div>` : '<span class="rl-dim">No corrections recorded.</span>'));
-  if (m.state === 'available' || m.state === 'no_matured_predictions') parts.push(predictionsBlock(preds));
+  if (m.state === 'historical') parts.push(section('Historical errors', esc(m.note)));
+  if (m.state === 'historical' || m.state === 'available' || m.state === 'no_matured_predictions') parts.push(predictionsBlock(preds));
   return parts.join('');
 }
 
@@ -303,6 +304,10 @@ export function predictionsBlock(p) {
   const r = p.resp;
   if (r.state === 'unavailable' || r.state === 'disabled') return section('Predictions', emptyState('No stored predictions', r.message || ''));
   if (!r.items?.length) return section('Predictions', emptyState('No predictions match', ''));
+  if (r.items[0].historical) {
+    const history = r.items.map(x => `<tr><td>${esc(fmtUtc(x.issued_at))}</td><td>${esc(x.asset)}</td><td>v${esc(x.version)}</td><td>${esc(x.choice)}</td><td>${esc(x.target)}</td><td>${esc(num4(x.forecast))}</td><td>${esc(num4(x.outcome))}</td><td>${esc(fmtSigned(x.error))}</td><td>${esc(fmtSigned(x.return_bp))}</td><td>${esc(x.metric)}</td><td>${esc(num4(x.loss))}</td></tr>`).join('');
+    return section('Historical replay · newest first', `<div class="rl-note">For events, forecast is a probability and outcome is 1 for yes or 0 for no. Error is forecast minus outcome. The loss column uses the original evaluation metric.</div><div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>Simulated issue (UTC)</th><th>Asset</th><th>Version</th><th>Candidate</th><th>Target</th><th>Forecast</th><th>Outcome</th><th>Error</th><th>Return (bp)</th><th>Metric</th><th>Loss</th></tr></thead><tbody>${history}</tbody></table></div>${pager(r)}`);
+  }
   const rows = r.items.map((x) => `<tr><td>${esc(fmtUtc(x.slot_open))}</td><td>${esc(x.asset)}</td><td>v${esc(x.version)}</td><td>${esc(x.choice)}</td><td class="n">${esc(num4(x.selected_probability))}</td><td>${esc(x.call)}</td>
     <td>${x.status === 'matured' ? esc(x.outcome === 1 ? 'up' : 'down') : '<span class="rl-dim">pending until ' + esc(fmtUtc(x.matures_at)) + '</span>'}</td><td class="n">${x.status === 'matured' ? esc(fmtSigned(x.error)) : NA}</td><td>${x.error_type ? chip(x.error_type) : x.status === 'matured' ? chip('correct') : ''}</td></tr>`).join('');
   return section('Predictions (newest first)', `<div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>Slot (UTC)</th><th>Asset</th><th>Version</th><th>Choice</th><th>P(up)</th><th>Call</th><th>Outcome</th><th>Error</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>${pager(r)}`);

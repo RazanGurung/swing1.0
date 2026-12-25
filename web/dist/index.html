@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="pez-api-base" content="">
-<link rel="stylesheet" href="/dist/styles-HZCP5HXM.css">
+<link rel="stylesheet" href="/dist/styles-L2FLOVK3.css">
 </head>
 <body class="classic-theme pez-v2 pez-ultimate">
 <div id="startup-splash" class="startup-splash">
@@ -53,6 +53,7 @@
       <button type="button" class="coin-tab topbar-tool" data-action="clearMessagesAndDrawings" title="Clear messages and chart drawings">Clear</button>
       <button type="button" class="coin-tab topbar-tool" id="hideValuesBtn" data-action="toggleHide" aria-pressed="false" title="Hide account dollar values">Hide $</button>
     </div>
+    <button type="button" class="coin-tab topbar-tool" id="researchLabBtn" data-action="toggleResearchLab" aria-expanded="false" aria-controls="researchLab" title="Research Lab (read-only)">Research</button>
     <button type="button" class="coin-tab topbar-tool" id="settingsToggleBtn" data-action="toggleSettings" data-pass-el="true" aria-expanded="false" aria-controls="settingsPanel" title="Settings">Settings <span class="popover-chevron" aria-hidden="true">▾</span></button>
     <div class="indicators-surface settings-surface" id="settingsPanel" role="dialog" aria-label="Settings" aria-labelledby="settingsToggleBtn" style="display:none;">
       <div class="settings-menu" role="menu" aria-label="Settings menu">
@@ -973,6 +974,19 @@
   </button>
 </nav>
 
+<!-- RESEARCH LAB (read-only workspace; populated lazily by src/research-lab) -->
+<section id="researchLab" class="research-lab" role="dialog" aria-modal="true" aria-labelledby="rlTitle" aria-hidden="true" hidden>
+  <header class="rl-head">
+    <div class="rl-title" id="rlTitle">Research Lab</div>
+    <span class="rl-badge" title="This workspace only reads published research data. It cannot place orders.">Read-only · no order execution</span>
+    <span class="rl-fresh" id="rlFreshness" aria-live="polite">Waiting for data…</span>
+    <button type="button" class="rl-close" id="rlClose" data-action="toggleResearchLab" aria-label="Close Research Lab">&times;</button>
+  </header>
+  <nav class="rl-tabs" id="rlTabs" role="tablist" aria-label="Research Lab sections"></nav>
+  <div class="rl-toolbar" id="rlToolbar"></div>
+  <main class="rl-panel" id="rlPanel" role="tabpanel" aria-live="off"></main>
+</section>
+
 <div class="toast" id="toast"></div>
 
 <!-- CUSTOM CONFIRM MODAL -->
@@ -1021,7 +1035,7 @@
 </div>
 
 <script src="/config.js"></script>
-<script type="module" src="/dist/main-7XQE6O2G.js"></script>
+<script type="module" src="/dist/main-XCWADUSX.js"></script>
 <!-- Strategy modules are now ES modules imported from src/main.js (window.* bridge Stage 2). -->
 </body>
 </html>

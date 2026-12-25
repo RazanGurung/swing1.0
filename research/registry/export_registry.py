@@ -8,6 +8,7 @@ curated definitions and the imported historical evidence, and publishes versione
 renames. It never writes into any source directory, never starts research or training, and on any failure
 leaves the previously published snapshot untouched (only exporter_status.json is updated).
 """
+import gzip
 import argparse
 import hashlib
 import json
@@ -99,9 +100,53 @@ def build(args, now):
     return rows, details, predictions, ml_doc, val_doc, summary, improvement, srcs
 
 
-def publish(out_dir, now, docs):
+def attach_history(args, details, summary):
+    base = Path(args.definitions or Path(__file__).resolve().parent) / "historical"
+    index = base / "origins/index.json"
+    if not index.is_file():
+        return {}
+    meta = json.loads(index.read_bytes())
+    if hashlib.sha256((base / "historical_evidence.json").read_bytes()).hexdigest() != meta["evidence"]:
+        raise ValueError("Historical scorecard changed")
+    entries = {}
+    for mid, info in meta["files"].items():
+        m = details[mid]["mistakes"]
+        if m["state"] != "not_imported" or not set(mid) <= ID_OK:
+            raise ValueError("Historical adapter mismatch")
+        file = index.parent / (mid + ".json.gz")
+        if hashlib.sha256(file.read_bytes()).hexdigest() != info["sha256"]:
+            raise ValueError("Invalid historical ledger")
+        entries[mid] = (file, info)
+        m.update(state="historical", historical_count=info["n"],
+                 note=f"{info['n']:,} retrospective forecasts. Simulated issue times. Excluded from live learning statistics.")
+    imp = summary["historical_import"]
+    imp["not_imported"] = [x for x in imp["not_imported"] if "origins.jsonl" not in x]
+    imp["historical_forecasts"] = sum(info["n"] for _, info in entries.values())
+    return entries
+
+
+def publish(out_dir, now, docs, entries=None):
     """docs: {relative_path: (kind, payload)}. Writes everything, then the manifest last."""
     files = {}
+    for mid, (file, info) in (entries or {}).items():
+        rel = f"predictions/{mid}.json"
+        dest = out_dir / rel
+        with gzip.open(file) as f:
+            raw = f.read(8 << 20)
+        if len(raw) >= (8 << 20) - 256:
+            raise ValueError("Oversized history")
+        # Stable timestamps keep static history out of routine snapshot rewrites.
+        stamp_at = datetime.fromtimestamp(file.stat().st_mtime, timezone.utc)
+        body = json.dumps(envelope(stamp_at, "items", None), separators=(",", ":"))[:-5].encode() + raw + b"}"
+        digest = hashlib.sha256(body).hexdigest()
+        if not dest.exists() or hashlib.sha256(dest.read_bytes()).hexdigest() != digest:
+            values = json.loads(raw)
+            if len(values) != info["n"] or not all(r.get("historical") for r in values):
+                raise ValueError("Invalid history rows")
+            actual, _ = atomic_write(dest, envelope(stamp_at, "items", values))
+            if actual != digest:
+                raise ValueError("Encoding mismatch")
+        files[rel] = dict(sha256=digest, bytes=len(body))
     for rel, (key, payload) in docs.items():
         digest, size = atomic_write(out_dir / rel, envelope(now, key, payload))
         files[rel] = dict(sha256=digest, bytes=size)
@@ -115,6 +160,7 @@ def run(args, now=None):
     status_path = out_dir / "exporter_status.json"
     try:
         rows, details, predictions, ml_doc, val_doc, summary, improvement, srcs = build(args, now)
+        entries = attach_history(args, details, summary)
         docs = {"summary.json": ("data", summary), "models.json": ("items", rows), "ml_engine.json": ("data", ml_doc),
                 "validation.json": ("data", val_doc), "improvement.json": ("data", improvement)}
         for r in rows:
@@ -124,7 +170,7 @@ def run(args, now=None):
         if args.dry_run:
             print(json.dumps({k: len(json.dumps(v[1])) for k, v in docs.items()}, indent=1))
             return 0
-        publish(out_dir, now, docs)
+        publish(out_dir, now, docs, entries)
         atomic_write(status_path, envelope(now, "data", dict(state="ok", last_attempt_at=stamp(now), last_success_at=stamp(now), error=None, exporter_version=EXPORTER_VERSION,
                                                               models=len(rows), files=len(docs) + 1)))
         return 0

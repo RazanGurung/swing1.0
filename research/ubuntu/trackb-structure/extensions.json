@@ -1,0 +1,6 @@
+{
+ "common":"Each family uses the structure protocol's chronological split, shrinkage, selection, independent baselines and refit cadence. No cross-model selection. Exploratory only.",
+ "levels":"Same direction target. Use prior 47 bars. Cluster confirmed highs and lows within 0.25 mean 14-bar high-low range of closest prior resistance and support, count independent touches separated by 3 bars. Compare proximity alone and proximity with repeated touches.",
+ "volume_reference":"Same direction target. 24-bar typical price weighted by candle volume, normalized by previous 14-bar mean range. Compare displacement above or below 0.5 ranges and displacement with slope. This is a proxy. True VWAP and volume-at-price require finer data.",
+ "transition":"Predict whether 42-return trend state (normalized net log change above 1, below -1 or neutral) differs at end of the delayed 8h window from current state. Compare distance to boundary and distance with state against direction, unconditional, 0.5 and always unchanged. Event support means observed changes."
+}

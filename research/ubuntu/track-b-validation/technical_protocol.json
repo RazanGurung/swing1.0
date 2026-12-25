@@ -1,0 +1,15 @@
+{
+ "id":"technical_v1",
+ "parent":"protocol.json eligibility, asset-specific quarterly fits and support",
+ "target":"probability of positive delayed 8h return",
+ "control":"direction, also compare unconditional",
+ "features":{
+ "momentum":"positive trailing six-bar close return",
+ "strength":"42-bar absolute net close change divided by sum absolute changes >= 0.2, flat is weak",
+ "reversal":"latest candle direction opposes preceding six-bar close change"
+ },
+ "design":"split direction by one binary feature at a time, fall back to direction if unsupported",
+ "decision":"Brier difference <= -0.001 against both controls, both assets and both offsets negative, complete paired coverage, upper one-sided Bonferroni 95% bound below zero for all six comparisons",
+ "bootstrap":"12000 paired 14-day block resamples seed 42 per comparison, quantile 1-0.05/6",
+ "promotion":false
+}
