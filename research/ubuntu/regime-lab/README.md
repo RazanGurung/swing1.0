@@ -33,5 +33,5 @@ downtime, which is never backdated), `INDEPENDENTLY_VALIDATED` (only a frozen re
 
 ## Tests
 
-`python -B test.py` (66 tests, including real integration with the weighting, risk and execution adapters). Sibling-lab integration tests skip when the sibling labs are absent.
+`python -B test.py` (66 tests, including real integration with the weighting, risk and execution adapters) and `python -B test.py --e2e` (19 end-to-end tests that run the real weighting, risk, entry/exit and rehabilitation engines against real published labels, including missing and stale fallback). Sibling-lab tests skip when the sibling labs are absent.
 See `ARCHITECTURE.md`, `SNAPSHOT_CONTRACT.md` and `HANDOFF.md`.

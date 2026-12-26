@@ -6,7 +6,7 @@ Shadow research only. No trading influence. The engine issues no leverage; the 2
 
 ## 1. Required commits and dependencies
 Base is the Entry and Exit tip `90c722c` (contains rehabilitation, weighting and risk) merged with the consolidated dashboard release `81c207f`.
-Branch commits: `b5a7302` merge, `31dfefc` engine core, `ddd70b6` rehabilitation optional reader, `00c9b92` deploy files, `477a39d` Go API, `a6a18d6` dashboard (plus the handoff/doc commit on top).
+Branch commits: `b5a7302` merge, `31dfefc` engine core, `ddd70b6` rehabilitation optional reader, `00c9b92` deploy files, `477a39d` Go API, `a6a18d6` dashboard, `ced6ed4` docs, `24c4dcb` end-to-end consumer tests and five-engine overview.
 Python: standard library only, `python3` already on the server. No new package, no new data provider.
 
 ## 2. Files to transfer
@@ -46,11 +46,12 @@ Both services run `~/jev-capacity/guard heavy|light` with `Slice=jevlabs.slice`.
 The first heavy tick reconstructs labels from the existing candle history (marked `HISTORICAL_RECONSTRUCTION`, never counted as prospective). Only candles classified within 30 min of their close and observation are `PROSPECTIVE`. Re-running is idempotent (no duplicate rows).
 
 ## 11. Four-engine integration activation
-Nothing to activate for weighting/risk/execution beyond MRI publishing a fresh `labels.json`; each consumer picks it up on its next run. Confirm on `/api/research/regime/integrations`: a stage is shown as reached only when the **consumer's own** snapshot says so. Policy evaluation and "improvement validated" stay false until each consumer's own frozen review reports them; **those consumer-side regime policy evaluations were not run end to end locally** (only adapter acceptance and causal joins were tested).
+Nothing to activate for weighting/risk/execution beyond MRI publishing a fresh `labels.json`; each consumer picks it up on its next run. Confirm on `/api/research/regime/integrations`: a stage is shown as reached only when the **consumer's own** snapshot says so. Policy evaluation and "improvement validated" stay false until each consumer's own frozen review reports them.
+End-to-end behaviour is covered by `tests/test_e2e_consumers.py` (`python -B test.py --e2e`, about 6 minutes, excluded from the installer self-test): the real weighting, risk, entry/exit and rehabilitation engines run against labels the real MRI engine published, for labels available, missing and stale. They verify that each engine records exactly the label that was causally available at decision time (re-derived from the published file), registers regime policies only once labels exist, falls back (`REGIME_UNAVAILABLE` / dormant exit policy / regime-free diagnostics) when labels are stale or missing, never alters a recorded decision, and never exceeds 20x.
 
 ## 12. Automated verification
 `deploy/verify-regime-engine.sh` checks the contract (schema, <= 8 MiB, <= 50,000 labels, no retroactive label, shadow only), manifest consistency, protected-file baselines and unit/timer state.
-Go: `go test ./cmd/server ./internal/research ./internal/middleware` (token policy, read-only routes, 94 research routes). Frontend: `npm test` (220 files, 2278 tests).
+Go: `go test ./cmd/server ./internal/research ./internal/middleware` (token policy, read-only routes, 94 research routes). Frontend: `npm test` (220 files, 2280 tests). Engine: `python -B test.py` (66 tests) and `python -B test.py --e2e` (19 end-to-end tests).
 
 ## 13. Track A integrity
 MRI does not read, import or write any Track A file. Before activation record the Track A hashes, after activation confirm they are unchanged. No `daemon-reload` before the window ends; restart `jev.service` only from +35 min to -10 min of a 4h candle close.
@@ -69,4 +70,4 @@ The date alone is deliberately not enough: the operator must first confirm in th
 Light tick: milliseconds of CPU, <50 MB RSS. Heavy analysis: tens of seconds CPU on ~2,000 bars per asset; SQLite under 50 MB in the first months. Four-hourly cadence keeps this well inside the guard limits.
 
 ## Known limitations
-Confidence is uncalibrated by design. Liquidity is not classified (no source). Sibling-engine regime policy evaluation is not exercised here. The Go race detector and real systemd/Landlock could not be run on the Windows host (installer rehearsed under WSL Ubuntu 22.04).
+Confidence is uncalibrated by design. Liquidity is not classified (no source). The Go race detector and real systemd/Landlock could not be run on the Windows host (installer rehearsed under WSL Ubuntu 22.04).

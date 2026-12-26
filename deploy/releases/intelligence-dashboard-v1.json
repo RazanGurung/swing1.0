@@ -1,26 +1,30 @@
 {
   "release": "jev-intelligence-dashboard-v1",
   "manifest_schema": 1,
-  "built_utc": "2026-12-26T18:41:58Z",
+  "built_utc": "2026-12-26T20:01:17Z",
   "integration": {
-    "base_revision": "1de05ec",
-    "ancestry": "linear: master e25fdc9 -> recovery/ubuntu-research-lab 386275e -> rehabilitation ba8d076 -> weighting 5e0f052 -> risk 1de05ec; the risk branch already contains the other two, so no merge was needed and none was faked",
+    "base_revision": "90c722c",
+    "ancestry": "linear: master e25fdc9 -> recovery/ubuntu-research-lab 386275e -> rehabilitation ba8d076 -> weighting 5e0f052 -> risk 1de05ec -> entry and exit 90c722c -> (merge of the three-engine dashboard release 81c207f) b5a7302 -> market regime; each branch already contains its predecessors, so no content merge was needed except 81c207f, whose two conflicts (cmd/server/main.go, web/dist/index.html*) were resolved by keeping both sides and rebuilding",
     "included_features": [
       "analytical-registry and Research Lab recovery",
       "model-rehabilitation",
       "dynamic-model-weighting",
       "risk-capital-intelligence",
-      "intelligence-overview"
+      "entry-exit-intelligence (with the canonical position simulator and foundational attribution)",
+      "market-regime-intelligence",
+      "intelligence-overview (five engines)"
     ],
     "source_revisions": {
       "master": "e25fdc9",
       "recovery/ubuntu-research-lab": "386275e",
       "feature/autonomous-model-rehabilitation": "ba8d076",
       "feature/dynamic-model-weighting": "5e0f052",
-      "feature/autonomous-risk-intelligence": "1de05ec"
+      "feature/autonomous-risk-intelligence": "1de05ec",
+      "feature/autonomous-execution-intelligence": "90c722c",
+      "feature/market-regime-intelligence (tip before the release commit)": "24c4dcb"
     },
     "intentionally_excluded": [
-      "feature/autonomous-execution-intelligence (entry and exit intelligence, position simulation, foundational attribution): not part of this release"
+      "a full Trade Decision Attribution engine does not exist yet and is not shown anywhere"
     ],
     "release_head_parent_note": "this manifest is part of the release commit and therefore cannot name it; see HANDOFF for the commit id"
   },
@@ -31,16 +35,18 @@
     "package_lock_sha256": "97242eabff3731ddefb0c8b890a4497a6af791eb22c5a968cc27e8a9652d7d22"
   },
   "api": {
-    "total_research_routes": 62,
+    "total_research_routes": 94,
     "counts": {
       "analytical-registry": 7,
+      "execution": 16,
+      "regime": 16,
       "rehabilitation": 8,
       "research-lab": 18,
       "risk": 12,
       "weighting": 17
     },
     "inventory_file": "deploy/releases/route-inventory.json",
-    "inventory_sha256": "a056ba001fc71537c4fce64433218d65380351acdb5a4a80baab6469da2eb774",
+    "inventory_sha256": "be87ef5ab9e0f3b12a9610ec4e69036599f8b7c6cc6da3d93fa9ef412fddf30b",
     "write_routes": 0
   },
   "snapshot_schema": {
@@ -64,6 +70,16 @@
       "env": "PEZ_RESEARCH_RISK_DIR",
       "default": "<parent of PEZ_RESEARCH_DIR>/risk-intelligence",
       "ubuntu": "/home/rajan/jev-lab/research/runtime/risk-intelligence"
+    },
+    "execution-intelligence": {
+      "env": "PEZ_RESEARCH_EXECUTION_DIR",
+      "default": "<parent of PEZ_RESEARCH_DIR>/execution-intelligence",
+      "ubuntu": "/home/rajan/jev-lab/research/runtime/execution-intelligence"
+    },
+    "regime": {
+      "env": "PEZ_RESEARCH_REGIME_DIR",
+      "default": "<parent of PEZ_RESEARCH_DIR>/regime",
+      "ubuntu": "/home/rajan/jev-lab/research/runtime/regime"
     }
   },
   "frontend": {
@@ -233,9 +249,9 @@
       "chunks/optional-trading-runtime-DPVS5Y4W.js": "0f20ee6c6bddb8fbf2693e2cbfc908205bd9dfe28d3edb8d8c3dc77b20c5bed5",
       "chunks/optional-trading-runtime-DPVS5Y4W.js.br": "93fb0900fd300c11d6b053415686dbb39736c8a53b95f4be0765492d45f23a2a",
       "chunks/optional-trading-runtime-DPVS5Y4W.js.gz": "39d6798710175b854709995617071d11cf62ecc93f83d08e09f5121d72c07d5d",
-      "chunks/research-lab-ACIATJHA.js": "f47dc0c4bbcd4ff7eccdac3a7f9e3394fcd0d66f5525af4586044e48a0360851",
-      "chunks/research-lab-ACIATJHA.js.br": "545bf164993d4cdc2ba1879aba9aa8a722cabc7f88195e8401b1cced8bf5f4ef",
-      "chunks/research-lab-ACIATJHA.js.gz": "374e743891b8eca68ed142630e449d4e12c25d154f22e8fff689ac5662d0cd8d",
+      "chunks/research-lab-5PZX222Y.js": "74d5097473f1438bdbe993c79bc7de21bd9610b87ce4f783f5d25d57a0027e14",
+      "chunks/research-lab-5PZX222Y.js.br": "e0d3d0fe5f68140a99f0be447991195fc50d8c15994f3f891407a1035e048787",
+      "chunks/research-lab-5PZX222Y.js.gz": "6938208d21acf4f503d0af48e2406e4f0e65fc3233103f59521bbfd45e5e9e66",
       "chunks/rvwap-source-service-QM5WGGRX.js": "72d0683a31aa8ca69e3772439c5990281624a2b9aaa2e96dcc8659e592ab54f6",
       "chunks/rvwap-source-service-QM5WGGRX.js.br": "d1d8bd21478cb7b2cb7fa5577464e42d99bff2a880eccf184401fac790c35430",
       "chunks/rvwap-source-service-QM5WGGRX.js.gz": "bb1b973108fadd005aeda995c6f81b33f0e2872a239ceb717a1edbd4eebfa973",
@@ -248,19 +264,19 @@
       "chunks/trades-VAG6CDW4.js": "62a3a031399e9901cd26b3dcf290b65a7758697d138dea46d7f67edfbeac348d",
       "chunks/trades-VAG6CDW4.js.br": "778e08a0424ddfaa64c154bf7095fb63ce3ad98c1cbbf415555e61f8cf6e10ad",
       "chunks/trades-VAG6CDW4.js.gz": "e2e8856b2adb1ec6829dd07ba4279d38d3f9b882df1fc47fc65dfd1eaad6aafd",
-      "index.html": "72e2c5ef5c185110c28f80a64de6b803b11894bc90777bb66fe243a6677847dc",
-      "index.html.br": "47d9b839420f1381daeb4cd990ea715de8e217c17862106186ba4db2f1988ced",
-      "index.html.gz": "cf47e13062b4b36be56f212cd385bcd074e664ba7beea5f62efbde9ecd2f9774",
-      "main-HCIAGP3G.js": "ff296bbd6bcd647b282ed5c52d6001a4d3549412ebb033c2f570dd4fda7bcdb8",
-      "main-HCIAGP3G.js.br": "06ac20f5b81eee024a9f9e8a7992ca796fb4f319ea63befb4b0d84b4f6aff14d",
-      "main-HCIAGP3G.js.gz": "eada157c56a5cd4e4b8387138ca2f9dd8e46c9c6b4e6f8b250d59b2f634cd628",
+      "index.html": "749b063e50438792bf4e602cd20a6afdac845bbf92059714b03518f7770b2a7f",
+      "index.html.br": "cc7360c55051f2dd03609771cbed4a67e62689ebc61823a615bd424dda7dfdb8",
+      "index.html.gz": "0020fae4f900e2b29a72d5cdab2dff157bd371fcf5c7b140bcc8eec479f02485",
+      "main-ZYWGUIIH.js": "e3df1e95490262628adeaebe33da4fbcb459a6171eae03f4ac190d952b8b086c",
+      "main-ZYWGUIIH.js.br": "a31ff41270b3f8cdcd14b0453c2de431270bee1a1c5768e2eb1d43a38f18bb29",
+      "main-ZYWGUIIH.js.gz": "1d6fc9931b901d7449df0b6a75d73688bf5b4748a6d15d2c737129ad44625363",
       "styles-SJGZF3IO.css": "f796cb41a7312760adcaf3faa3d0c93a8fdc7dc77c0d4ff2f433fce225cea073",
       "styles-SJGZF3IO.css.br": "c703f91598e756e717b29110e9f9f77a0bf948355bf7165897d629406397106b",
       "styles-SJGZF3IO.css.gz": "203ef0f9a35bc49670339e3385ea3caef7e9e26ff14f5f9141f8e60ba9d4743a"
     },
     "note": "index.html plus the entry bundle, stylesheet and research-lab chunk and their precompressed twins; older hashed assets stay in web/dist so open tabs and a rollback keep working"
   },
-  "existing_environment": "no new environment variable is required; the three directory variables are optional overrides of the defaults above",
+  "existing_environment": "no new environment variable is required; the five directory variables are optional overrides of the defaults above",
   "known_limitations": [
     "the Research Lab keeps its page in memory, so there are no per-page URLs or browser-history entries (unchanged from before this release)",
     "engines publish their snapshot during a run; the dashboard interprets that honestly but the publishers are unchanged",

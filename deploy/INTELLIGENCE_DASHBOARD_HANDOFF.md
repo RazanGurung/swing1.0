@@ -5,19 +5,18 @@
 ## A. Release identity
 
 - Branch `release/jev-intelligence-dashboard-v1`; release commit = the tip of that branch (a manifest cannot contain its own commit id; use `git rev-parse origin/release/jev-intelligence-dashboard-v1` once pushed).
-- Integration base `1de05ec` (`feature/autonomous-risk-intelligence`). Ancestry is linear: master `e25fdc9` → `recovery/ubuntu-research-lab` `386275e` → rehabilitation `ba8d076` → weighting `5e0f052` → risk `1de05ec`. The risk tip already contains the other features, so no merge was needed and none was fabricated.
-- Included: Research Lab and analytical registry recovery, Model Rehabilitation, Dynamic Model Weighting, Risk/Leverage/Capital, new Intelligence Engines overview.
-- **Excluded on purpose:** `feature/autonomous-execution-intelligence` (Entry/Exit, simulator, attribution) and its worktree, which was not touched. Regime and full Attribution engines do not exist.
+- The release now contains **all five intelligence engines**. Ancestry: master `e25fdc9` → `recovery/ubuntu-research-lab` `386275e` → rehabilitation `ba8d076` → weighting `5e0f052` → risk `1de05ec` → entry/exit `90c722c` → merge of the earlier three-engine dashboard release `81c207f` (`b5a7302`) → Market Regime Intelligence. Each branch already contains its predecessors; the only content merge was `81c207f` (two conflicts, `cmd/server/main.go` and `web/dist/index.html*`, resolved by keeping both sides and rebuilding).
+- Included: Research Lab and analytical registry recovery, Model Rehabilitation, Dynamic Model Weighting, Risk/Leverage/Capital, Entry & Exit Intelligence (with the canonical position simulator and foundational attribution), Market Regime Intelligence, and the Intelligence Engines overview covering all five.
+- A full Trade Decision Attribution engine does not exist and is shown nowhere.
 - Machine-readable identity: `deploy/releases/intelligence-dashboard-v1.json`.
 
 ## B. Inventory
 
-- Backend: `internal/research/consistency.go` (snapshot generation check), `diagnostics.go`, `inventory.go`, `cmd/server/main.go` (startup diagnostics, never blocks start), `route_inventory_test.go`, `deploy/releases/route-inventory.json`.
-- Routes: 62 research routes, all `GET`, all behind authentication: rehabilitation 8, weighting 17, risk 12, analytical registry 7, research lab 18. (The earlier "14 weighting routes" figure was outdated.)
-- Frontend: new page "Intelligence Engines" (`pages-intelligence.js`, `engine-health.js`), execution-evidence sections on the three engine health pages, shadow-only banner on every rehab/weighting/risk page, `degraded` state in `ui-kit.js`, rebuilt `web/dist` (older hashed assets are kept so open tabs and rollback keep working).
-- Deploy tooling (`deploy/`): preflight, build, activate (stage/activate), verify, rollback, shared library, rehearsal test, `intelligence-dashboard.env.example`.
-- Reporting directories (under `/home/rajan/jev-lab/research/runtime/`): `rehabilitation`, `weighting`, `risk-intelligence`. Defaults need no configuration on the current layout.
-- Conflicts: none (linear ancestry). Fixtures were not overwritten.
+- Backend: `internal/research/{consistency,diagnostics,inventory,execution,regime}.go`, `cmd/server/main.go` (startup diagnostics, never blocks start), `route_inventory_test.go`, `deploy/releases/route-inventory.json`, `internal/middleware/api-route-policy.json`.
+- Routes: **94** research routes, all `GET`, all behind authentication: rehabilitation 8, weighting 17, risk 12, execution 16, regime 16, analytical registry 7, research lab 18.
+- Frontend: pages for every engine (`pages-rehab/weighting/risk/execution/regime.js`), the five-engine overview `pages-intelligence.js`, `engine-health.js`, shadow-only banner on every experimental page, `degraded` state in `ui-kit.js`, rebuilt `web/dist` (older hashed assets are kept so open tabs and rollback keep working).
+- Deploy tooling (`deploy/`): preflight, build, activate (stage/activate), verify, rollback, shared library, rehearsal test, `intelligence-dashboard.env.example`. The engines' own installers (`install-*.sh`) are separate and **not** run by this release.
+- Reporting directories (under `/home/rajan/jev-lab/research/runtime/`): `rehabilitation`, `weighting`, `risk-intelligence`, `execution-intelligence`, `regime`. Defaults need no configuration on the current layout.
 
 ## C. Compatibility
 
@@ -31,13 +30,15 @@
 
 | Check | Result |
 |---|---|
-| Frontend, full suite | 218 files, 2238 tests pass |
-| Go `internal/research`, `handlers/http`, `middleware`, `config`, `cmd/server` | pass |
-| `go build ./...` | pass |
-| Deploy rehearsal (`sh deploy/test-intelligence-dashboard.sh`, run under Ubuntu 22.04 on WSL) | 24 checks pass; it found and fixed a rollback file-mode bug |
-| Browser (Chrome, isolated mock API, synthetic fixtures) | 21 pages, 5 viewports, no console errors, no overflow; failure scenarios (engine down, stale, mixed generation, empty) |
+| Frontend, full suite | 220 files, 2280 tests pass |
+| Go `internal/research`, `handlers/http`, `middleware`, `config`, `cmd/server` | pass (94-route inventory, token policy, read-only routes) |
+| `go build ./...`, `go vet` on the changed packages | pass |
+| Deploy rehearsal (`sh deploy/test-intelligence-dashboard.sh`, Ubuntu 22.04 on WSL, five reporting directories) | 24 checks pass |
+| Market Regime engine (Python) | 66 pass; plus 19 end-to-end consumer tests (`python -B test.py --e2e`) |
+| Rehabilitation suite | 76 pass |
+| Browser (Chrome, isolated mock API, synthetic fixtures) | regime pages render; earlier three-engine pages verified in the previous release |
 
-Not run: Go `-race` (no C compiler on the build host; run `go test -race ./internal/research/...` on Linux). The six `TestProfile*` tests in `internal/handlers/websocket` fail on the unmodified base too (Windows directory-fsync, "Access is denied"); not related to this release. Screenshots were taken against synthetic fixtures, not live data. The authenticated live dashboard has not been seen.
+Not run: Go `-race` (no C compiler on the build host; run `go test -race ./internal/research/...` on Linux). The six `TestProfile*` tests in `internal/handlers/websocket` fail on the unmodified base too (Windows directory-fsync); not related. Screenshots use synthetic fixtures; the authenticated live dashboard has not been seen.
 
 ## E. Ubuntu deployment (for Codex)
 
