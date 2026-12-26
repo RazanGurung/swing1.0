@@ -11,12 +11,12 @@ BACKUPS=${DASH_BACKUPS:-$LAB/backups/dashboard}
 TRACKA_END=${DASH_TRACKA_END:-2026-12-31T17:24:00Z}
 BASE_URL=${DASH_BASE_URL:-http://192.168.1.97:5001}
 PY=${DASH_PYTHON:-python3}
-# Reporting directories of the three engines (relative to RUNTIME). These are read-only inputs of the dashboard.
-ENGINE_DIRS="rehabilitation weighting risk-intelligence"
+# Reporting directories of the five engines (relative to RUNTIME). These are read-only inputs of the dashboard.
+ENGINE_DIRS="rehabilitation weighting risk-intelligence execution-intelligence regime"
 # Engine installs the dashboard must never touch (their `current` release link is recorded before and after).
-ENGINE_ROOTS="rehabilitation-lab weighting-lab risk-lab"
+ENGINE_ROOTS="rehabilitation-lab weighting-lab risk-lab execution-lab regime-lab"
 # Everything below is read-only territory for this release.
-PROTECTED="central-lab paper-lab paper-feed evaluation-lab ml-evaluation analytical-evaluation hypothesis-lab knowledge-lab market-archive rehabilitation-lab weighting-lab risk-lab jev-capacity trackb-ml trackb-structure track-b-validation jev-lab/history jev-lab/verification"
+PROTECTED="central-lab paper-lab paper-feed evaluation-lab ml-evaluation analytical-evaluation hypothesis-lab knowledge-lab market-archive rehabilitation-lab weighting-lab risk-lab execution-lab regime-lab jev-capacity trackb-ml trackb-structure track-b-validation jev-lab/history jev-lab/verification"
 
 now_epoch() { printf '%s' "${DASH_NOW_EPOCH:-$(date -u +%s)}"; }
 iso_epoch() { date -u -d "$1" +%s 2>/dev/null || "$PY" -I -c "import sys,datetime;print(int(datetime.datetime.strptime(sys.argv[1],'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc).timestamp()))" "$1"; }

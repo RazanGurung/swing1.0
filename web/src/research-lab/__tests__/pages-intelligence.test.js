@@ -16,6 +16,8 @@ const base = () => ({
   rehabSummary, rehabStatus: ok({ unresolved_incidents: 0, production_activation: 'disabled by protocol (level 3)', engine: {} }), rehabLearning: ok({ entries: [{ id: 'm1', conclusion: 'Shrinkage did not help', status: 'CLOSED', evidence_n: 12, recorded_at: '2026-12-25T10:00:00Z' }] }),
   wtSummary: env('weighting/summary'), wtStatus: env('weighting/status'), wtLearning: env('weighting/learning'), wtNet: env('weighting/netpaper'),
   rkSummary: env('risk/summary'), rkStatus: env('risk/status'), rkLearning: env('risk/learning'),
+  exSummary: env('execution/summary'), exStatus: env('execution/status'), exLearning: env('execution/learning'),
+  rgSummary: env('regime/summary'), rgHealth: env('regime/health'), rgLearning: env('regime/learning'),
   central: env('api-central'),
 });
 const ctx = (over = {}) => ({ api: { ...base(), ...over }, now: Date.now(), ui: {} });
@@ -28,9 +30,9 @@ describe('intelligence overview', () => {
     expect(NAV.find((g) => g.group === 'Overview').items.some((i) => i.id === 'intel_overview')).toBe(true);
     for (const k of PAGES.intel_overview.needs) expect(API[k], k).toMatch(/^\/api\/research\//);
   });
-  it('renders all three engines and Central without placeholder text', () => {
+  it('renders all five engines and Central without placeholder text', () => {
     const html = render();
-    for (const n of ['Model Rehabilitation', 'Dynamic Model Weighting', 'Risk &amp; Capital Intelligence', 'Central Intelligence']) expect(html).toContain(n);
+    for (const n of ['Model Rehabilitation', 'Dynamic Model Weighting', 'Risk &amp; Capital Intelligence', 'Entry &amp; Exit Intelligence', 'Market Regime Intelligence', 'Central Intelligence']) expect(html).toContain(n);
     expect(html).not.toMatch(/\[object Object\]|undefined|NaN|Infinity/);
   });
   it('labels active versus experimental and never calls an experiment active', () => {
@@ -63,7 +65,7 @@ describe('intelligence overview', () => {
     expect(html).not.toMatch(/leaderboard|best performing/i);
   });
   it('keeps the others working when one engine is unavailable', () => {
-    for (const key of [['rehabSummary', 'rehabStatus', 'rehabLearning'], ['wtSummary', 'wtStatus', 'wtLearning', 'wtNet'], ['rkSummary', 'rkStatus', 'rkLearning']]) {
+    for (const key of [['rehabSummary', 'rehabStatus', 'rehabLearning'], ['wtSummary', 'wtStatus', 'wtLearning', 'wtNet'], ['rkSummary', 'rkStatus', 'rkLearning'], ['exSummary', 'exStatus', 'exLearning'], ['rgSummary', 'rgHealth', 'rgLearning']]) {
       const over = Object.fromEntries(key.map((k) => [k, { state: 'unavailable', message: 'x', data: {}, freshness: { stale: true } }]));
       const html = render(over);
       expect(html).toContain('Report unavailable');
@@ -77,7 +79,7 @@ describe('intelligence overview', () => {
     expect(render({ rkSummary: stale, rkStatus: stat })).toContain('Report stale');
   });
   it('shows empty evidence as waiting, not as zero results or errors', () => {
-    const html = render({ rehabLearning: ok({ entries: [] }), wtLearning: ok({ entries: [] }), rkLearning: ok({ findings: [], memory: [] }) });
+    const html = render({ rehabLearning: ok({ entries: [] }), wtLearning: ok({ entries: [] }), rkLearning: ok({ findings: [], memory: [] }), exLearning: ok({ findings: [] }), rgLearning: ok({ memory: [] }) });
     expect(html).toContain('Nothing has been recorded yet');
   });
   it('escapes hostile text from a published finding', () => {
@@ -91,9 +93,21 @@ describe('intelligence overview', () => {
   });
   it('does not show unfinished engines as operational', () => {
     const html = render();
-    // Entry & Exit Intelligence is finished and has its own navigation group; the overview lists only the engines it has verified evidence for.
-    expect(html).not.toMatch(/Trade Attribution|Market Regime Intelligence/);
+    // All five finished engines have their own navigation group; a Trade Attribution engine does not exist yet and must not appear.
+    expect(html).not.toMatch(/Trade Attribution/);
     expect(NAV.some((g) => /Attribution/.test(g.group))).toBe(false);
+  });
+  it('covers exactly the five finished engines, each with a navigation group and an overview link', () => {
+    const groups = NAV.map((g) => g.group);
+    for (const g of ['Model Rehabilitation', 'Dynamic Model Weighting', 'Risk & Capital Intelligence', 'Entry & Exit Intelligence', 'Market Regime Intelligence']) expect(groups, g).toContain(g);
+    const html = render();
+    for (const page of ['rehab_overview', 'wt_overview', 'rk_overview', 'ex_overview', 'mr_overview']) expect(html, page).toContain(`data-rl-go="${page}"`);
+  });
+  it('states the shadow-only mode for the new engines and does not present regime or execution results as improvements', () => {
+    const html = render();
+    expect(html.match(/Shadow research only/g).length).toBeGreaterThanOrEqual(5);
+    expect(html).toMatch(/Insufficient evidence/i);
+    expect(html).not.toMatch(/validated improvement/i);
   });
 });
 

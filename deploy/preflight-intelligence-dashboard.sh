@@ -51,7 +51,8 @@ for d in $ENGINE_DIRS; do
   p="$RUNTIME/$d"
   if [ -f "$p/manifest.json" ]; then
     age=$(( $(now_epoch) - $(stat -c %Y "$p/manifest.json" 2>/dev/null || echo 0) ))
-    [ "$age" -le 1800 ] && check PASS "reports_$d" "manifest ${age}s old" || check WARN "reports_$d" "manifest ${age}s old (stale; the dashboard will say so)"
+    lim=1800; [ "$d" = regime ] && lim=20400     # regime labels change once per 4h candle
+    [ "$age" -le "$lim" ] && check PASS "reports_$d" "manifest ${age}s old" || check WARN "reports_$d" "manifest ${age}s old (stale; the dashboard will say so)"
   elif [ -d "$p" ]; then check WARN "reports_$d" "directory exists but no manifest yet"
   else check WARN "reports_$d" "directory missing: that engine's pages will show 'not published' (optional)"; fi
 done

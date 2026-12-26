@@ -111,7 +111,7 @@ def publish(eng, bars, analysis, mode):
     prov = dict(eng.db.execute("SELECT provenance, COUNT(*) FROM regime_classifications WHERE algorithm_id=? GROUP BY 1", (eng.incumbent,)).fetchall())
     st = analysis.get("status") or dict(status="INSUFFICIENT_EVIDENCE", reason="the heavy analysis has not completed yet", prospective_weeks=0.0,
                                          required_weeks=proto["evaluation"]["prospective_weeks_for_validation"], statuses=list(C.STATUSES))
-    docs["summary"] = dict(engine=dict(software=C.SOFTWARE_VERSION, algorithm=eng.incumbent, taxonomy=eng.taxonomy, protocol=proto["protocol"], protocol_sha256=eng.proto_sha),
+    docs["summary"] = dict(mode=C.MODE, production_activation=False, engine=dict(software=C.SOFTWARE_VERSION, algorithm=eng.incumbent, taxonomy=eng.taxonomy, protocol=proto["protocol"], protocol_sha256=eng.proto_sha),
                            evidence_classes=dict(PROSPECTIVE=prov.get("PROSPECTIVE", 0), HISTORICAL_RECONSTRUCTION=prov.get("HISTORICAL_RECONSTRUCTION", 0),
                                                  INDEPENDENTLY_VALIDATED=eng.db.execute("SELECT COUNT(*) FROM regime_reviews WHERE status='VALIDATED_IMPROVEMENT'").fetchone()[0]),
                            conclusion=st, current={a: {k: v for k, v in docs["current"]["assets"][a].items() if k in ("confirmed_regime", "raw_regime", "confidence", "confidence_kind", "stale", "bars_in_regime", "stability")}

@@ -258,6 +258,10 @@ export function mrTrades(ctx) {
 
 // ------------------------------------------------------------------ 8. autonomous learning
 
+const correctionText = (raw) => {
+  try { return JSON.parse(raw)?.why || NA; } catch { return NA; }
+};
+
 export function mrLearning(ctx) {
   const resp = ctx.api.rgLearning;
   const g = stateGate(resp, 'autonomous learning');
@@ -272,8 +276,10 @@ export function mrLearning(ctx) {
     ${sec('Mistakes identified', table({ id: 'mr-mist', rows: d.mistakes_by_kind || [], emptyText: 'No mistake recorded yet.', cols: [
     { key: 'kind', label: 'Kind', fmt: (r) => esc(humanize(String(r.kind).toLowerCase())) }, { key: 'provenance', label: 'Evidence', fmt: (r) => provPill(r.provenance) }, { key: 'n', label: 'Count', num: true, fmt: (r) => cnt(r.n) }] }))}
     ${sec('Lessons retained', table({ id: 'mr-mem', rows: d.memory || [], emptyText: 'Nothing retained yet.', cols: [
-    { key: 'kind', label: 'Pattern', fmt: (r) => esc(humanize(String(r.kind ?? r.pattern ?? r.key ?? '').toLowerCase())) }, { key: 'count', label: 'Times seen', num: true, fmt: (r) => cnt(r.count) },
-    { key: 'summary', label: 'What was learned', fmt: (r) => esc(String(r.summary ?? r.lesson ?? r.detail ?? '')) }] }))}
+    { key: 'kind', label: 'Pattern', fmt: (r) => esc(humanize(String(r.kind || '').toLowerCase())) }, { key: 'asset', label: 'Asset' },
+    { key: 'count', label: 'Times seen', num: true, fmt: (r) => cnt(r.count) },
+    { key: 'proposed_correction', label: 'Proposed correction', fmt: (r) => esc(correctionText(r.proposed_correction)) },
+    { key: 'disposition', label: 'Status', fmt: (r) => esc(humanize(String(r.disposition || '').toLowerCase())) }] }))}
     ${sec('Algorithms and challengers', table({ id: 'mr-alg', rows: algos, emptyText: 'No algorithm recorded.', cols: [
     { key: 'algorithm_id', label: 'Algorithm', fmt: (r) => esc(String(r.algorithm_id).split('@')[0] + (String(r.algorithm_id).includes('@') ? `@${String(r.algorithm_id).split('@')[1].slice(0, 6)}` : '')) },
     { key: 'role', label: 'Role', fmt: (r) => esc(humanize(String(r.role || '').toLowerCase())) }, { key: 'stage', label: 'Stage', fmt: (r) => esc(humanize(String(r.challenger_stage || r.stage || '').toLowerCase())) },

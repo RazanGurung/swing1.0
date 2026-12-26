@@ -41,13 +41,13 @@ fi
 
 # ---- authenticated: new routes and published data -----------------------------------------------------------------------------------------
 if [ -z "${JEV_VERIFY_TOKEN:-}" ]; then deg authenticated "JEV_VERIFY_TOKEN not provided: published data and route contents were NOT verified"; else
-  for sec in rehabilitation/summary rehabilitation/status weighting/summary weighting/status risk/summary risk/status; do
+  for sec in rehabilitation/summary rehabilitation/status weighting/summary weighting/status risk/summary risk/status execution/summary execution/status regime/summary regime/health; do
     body=$(api "/api/research/$sec" || true)
     st=$(printf '%s' "$body" | "$PY" -I -c "import json,sys;d=json.load(sys.stdin);f=d.get('freshness') or {};print(d.get('state'),'stale' if f.get('stale') else 'fresh',f.get('generated_at'))" 2>/dev/null || echo "invalid")
     case "$st" in "ok fresh"*) ok "api_$sec" "$st";; "ok stale"*) soft "api_$sec" "$st";; unavailable*|invalid) deg "api_$sec" "$st";; degraded*) deg "api_$sec" "$st (snapshot being republished)";; *) soft "api_$sec" "$st";; esac
   done
   # The dashboard counts must equal what the engine itself published (read from the same directory, read-only).
-  for pair in "rehabilitation:summary:monitored_models:rehabilitation" "risk:summary:counts.opportunities:risk-intelligence"; do
+  for pair in "rehabilitation:summary:monitored_models:rehabilitation" "risk:summary:counts.opportunities:risk-intelligence" "execution:summary:opportunities.total:execution-intelligence" "regime:summary:evidence_classes.PROSPECTIVE:regime"; do
     IFS=: read -r feat sec path dir <<EOP
 $pair
 EOP
@@ -68,7 +68,7 @@ if [ -n "$REL_ID" ] && [ -f "$BACKUPS/$REL_ID/integrity-before.txt" ]; then
   { printf 'window=%s\n' "$(sha_of "$VERIF/window.json")"; printf 'crontab=%s\n' "$(crontab -l 2>/dev/null | sha256sum | cut -d' ' -f1)"; printf 'user_units=%s\n' "$(ls -1 "$DASH_HOME/.config/systemd/user" 2>/dev/null | sha256sum | cut -d' ' -f1)"
     for r in $ENGINE_ROOTS; do printf 'engine_%s=%s\n' "$r" "$(readlink "$DASH_HOME/$r/current" 2>/dev/null || echo none)"; done
     for d in $ENGINE_DIRS; do printf 'reports_%s=%s\n' "$d" "$([ -f "$RUNTIME/$d/manifest.json" ] && echo present || echo absent)"; done; } > "$now_i"
-  if cmp -s "$BACKUPS/$REL_ID/integrity-before.txt" "$now_i"; then ok engines_untouched "Track A window file, crontab, user units and the three engine releases are identical to before"; else bad engines_untouched "something outside the dashboard changed: $(diff "$BACKUPS/$REL_ID/integrity-before.txt" "$now_i" | tr '\n' ' ')"; fi
+  if cmp -s "$BACKUPS/$REL_ID/integrity-before.txt" "$now_i"; then ok engines_untouched "Track A window file, crontab, user units and the five engine releases are identical to before"; else bad engines_untouched "something outside the dashboard changed: $(diff "$BACKUPS/$REL_ID/integrity-before.txt" "$now_i" | tr '\n' ' ')"; fi
   rm -f "$now_i"
 else soft engines_untouched "no integrity baseline for this release id"; fi
 if command -v systemctl >/dev/null; then systemctl --user is-active --quiet weighting-observer.timer 2>/dev/null && ok timers "weighting observer timer active" || soft timers "weighting-observer.timer not active (transient timers are lost on reboot)"; fi

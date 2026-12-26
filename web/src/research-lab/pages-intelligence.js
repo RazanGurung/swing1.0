@@ -1,4 +1,4 @@
-// Intelligence Engines overview: one reporting page over what the three shadow research engines and Central Intelligence have published.
+// Intelligence Engines overview: one reporting page over what the five shadow research engines and Central Intelligence have published.
 // It is a consumer of published evidence only. It computes no new score, ranks nothing across engines, and never adds counts that are not the
 // same kind of thing (for example, twenty leverage alternatives built from one Central opportunity are one observation, not twenty).
 import {
@@ -69,6 +69,34 @@ function engineRows(ctx) {
     stage: ksd ? `${fmtInt(ksd.counts?.policies)} experimental risk policies` : null,
     conclusion: ksd ? CONCLUSION(ksd.conclusion) : null,
   });
+  const xs = a.exSummary;
+  const xst = a.exStatus;
+  const xsd = usable(xs) ? xs.data : null;
+  const xd = usable(xst) ? xst.data : null;
+  rows.push({
+    key: 'execution', name: 'Entry & Exit Intelligence', page: 'ex_overview', health: 'ex_engine', resp: xs,
+    ev: xd ? runEvidence({ last_success: xd.last_successful_run?.finished, last_attempt: xd.last_attempted_run?.started, last_attempt_status: xd.last_attempted_run?.status }, xst.freshness) : null,
+    incidents: xd && isNum(xd.unresolved_incidents) ? xd.unresolved_incidents : null,
+    prod: xd ? (xd.production_activation === false ? 'disabled: no production activation' : null) : null,
+    stage: xsd ? `${fmtInt(xsd.policies?.total)} experimental execution policies` : null,
+    conclusion: xsd ? CONCLUSION(xsd.conclusion) : null,
+  });
+
+  const ms = a.rgSummary;
+  const mh = a.rgHealth;
+  const msd = usable(ms) ? ms.data : null;
+  const mhd = usable(mh) ? mh.data : null;
+  const runs = mhd?.runs || [];
+  const iso = (v) => (isNum(v) ? new Date(v).toISOString() : null);
+  const lastOk = runs.find((r) => r.status === 'OK');
+  rows.push({
+    key: 'regime', name: 'Market Regime Intelligence', page: 'mr_overview', health: 'mr_health', resp: ms,
+    ev: mhd ? runEvidence({ last_success: iso(lastOk?.finished_ms), last_attempt: iso(runs[0]?.started_ms), last_attempt_status: runs[0]?.status }, mh.freshness) : null,
+    incidents: mhd && isNum(mhd.incidents_open) ? mhd.incidents_open : null,
+    prod: msd ? (msd.production_activation === false ? 'disabled: no production activation' : null) : null,
+    stage: msd ? `${fmtInt(msd.evidence_classes?.PROSPECTIVE)} prospective regime labels` : null,
+    conclusion: msd ? CONCLUSION(msd.conclusion?.status) : null,
+  });
   return rows;
 }
 
@@ -103,6 +131,8 @@ function improvementSection(ctx) {
   const rs = usable(a.rehabSummary) ? a.rehabSummary.data : null;
   const ws = usable(a.wtSummary) ? a.wtSummary.data : null;
   const ks = usable(a.rkSummary) ? a.rkSummary.data : null;
+  const xs = usable(a.exSummary) ? a.exSummary.data : null;
+  const ms = usable(a.rgSummary) ? a.rgSummary.data : null;
   const row = (label, value, hint = '') => ({ label, value, hint });
   const reh = rs ? [
     row('Models monitored', count(rs.monitored_models)), row('Underperforming', count(rs.underperforming)), row('Eligible for rehabilitation', count(rs.eligible)),
@@ -120,12 +150,22 @@ function improvementSection(ctx) {
     row('Prospective (decided before the outcome)', count(ks.counts?.prospective)), row('Experimental risk policies', count(ks.counts?.policies)),
     row('Shadow decisions recorded', count(ks.counts?.decisions), 'Many policies decide the same opportunity; not independent'),
   ] : [];
+  const ex = xs ? [
+    row('Central opportunities observed', count(xs.opportunities?.total), 'The independent unit of evidence'), row('Prospective (registered before the outcome)', count(xs.opportunities?.prospective)),
+    row('Reconstructed after the fact', count(xs.opportunities?.historical_reconstruction), 'Never counted as confirmation'), row('Experimental execution policies', count(xs.policies?.total)),
+    row('Simulations recorded', count(xs.simulations?.total), 'Many policies replay the same opportunity; not independent'),
+  ] : [];
+  const mr = ms ? [
+    row('Prospective regime labels', count(ms.evidence_classes?.PROSPECTIVE), 'Classified in real time'), row('Reconstructed labels', count(ms.evidence_classes?.HISTORICAL_RECONSTRUCTION), 'Never counted as prospective evidence'),
+    row('Independently validated reviews', count(ms.evidence_classes?.INDEPENDENTLY_VALIDATED)),
+    row('Prospective weeks of evidence', isNum(ms.conclusion?.prospective_weeks) ? esc(ms.conclusion.prospective_weeks.toFixed(1)) : na(ABSENT.unavailable), `${ms.conclusion?.required_weeks ?? 16} required for validation`),
+  ] : [];
   const block = (title, page, items, state) => `<div class="rl-sec-title rl-spaced">${go(page, title)}</div>${items.length ? table({
     id: `intel-imp-${page}`, rows: items, cols: [{ key: 'label', label: 'Measure' }, { key: 'value', label: 'Value', num: true, fmt: (r) => r.value }, { key: 'hint', label: '', fmt: (r) => esc(r.hint) }],
   }) : empty(`${title}: ${stateWord(state).toLowerCase()}`)}`;
   return sec('Autonomous improvement',
     `${info('Each engine counts a different kind of thing, so these figures are shown side by side and never added together. Human intervention is not recorded in any published snapshot, so it is not shown.')}
-     ${block('Model Rehabilitation', 'rehab_overview', reh, a.rehabSummary)}${block('Dynamic Model Weighting', 'wt_overview', wt, a.wtSummary)}${block('Risk & Capital Intelligence', 'rk_overview', rk, a.rkSummary)}`);
+     ${block('Model Rehabilitation', 'rehab_overview', reh, a.rehabSummary)}${block('Dynamic Model Weighting', 'wt_overview', wt, a.wtSummary)}${block('Risk & Capital Intelligence', 'rk_overview', rk, a.rkSummary)}${block('Entry & Exit Intelligence', 'ex_overview', ex, a.exSummary)}${block('Market Regime Intelligence', 'mr_overview', mr, a.rgSummary)}`);
 }
 
 function financialSection(ctx) {
@@ -177,6 +217,14 @@ function learnedSection(ctx) {
     push('Risk & Capital Intelligence', 'rk_learning', a.rkLearning.data.findings, (x) => ({ text: x.finding, status: x.status, n: x.evidence_opportunities, at: x.recorded_at }));
     push('Risk & Capital Intelligence', 'rk_learning', a.rkLearning.data.memory, (x) => ({ text: x.finding, status: x.status, n: x.evidence_n, at: x.recorded_at }));
   }
+  if (usable(a.exLearning)) push('Entry & Exit Intelligence', 'ex_learning', a.exLearning.data.findings, (x) => ({ text: x.finding, status: x.status, n: x.evidence_n, at: x.recorded_at }));
+  if (usable(a.rgLearning)) {
+    push('Market Regime Intelligence', 'mr_learning', a.rgLearning.data.memory, (x) => {
+      let why = null;
+      try { why = JSON.parse(x.proposed_correction)?.why; } catch { why = null; }
+      return { text: `${humanize(String(x.kind).toLowerCase())} (${x.asset}, seen ${x.count} times)${why ? `: ${why}` : ''}`, status: x.disposition, n: x.count, at: x.last_ms };
+    });
+  }
   const clean = items.filter((i) => i.text);
   return sec('What JEV has recorded', clean.length ? table({
     id: 'intel-learned', rows: clean, cols: [
@@ -189,10 +237,10 @@ function learnedSection(ctx) {
 }
 
 export function intelOverview(ctx) {
-  const anyUp = ['rehabSummary', 'wtSummary', 'rkSummary'].some((k) => usable(ctx.api[k]));
+  const anyUp = ['rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary'].some((k) => usable(ctx.api[k]));
   return `<div class="rl-warnbox rl-sealed" role="note"><strong>What is JEV researching, what has it learned, and is it independently improving?</strong>
-      Everything here is read from published reports. The three engines below are experimental and run alongside the Central paper account; none of them changes a Central order, leverage or position.</div>
-    ${anyUp ? '' : warn('None of the three engines has published data to this server yet.')}
+      Everything here is read from published reports. The five engines below are experimental and run alongside the Central paper account; none of them changes a Central order, leverage or position.</div>
+    ${anyUp ? '' : warn('None of the five engines has published data to this server yet.')}
     ${statusSection(ctx)}${improvementSection(ctx)}${financialSection(ctx)}${learnedSection(ctx)}
     ${note('A missing report never means zero activity, and an unpublished figure is shown as unavailable rather than as a value.')}`;
 }

@@ -12,13 +12,13 @@ expect() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (wanted '$3', got '$2'
 SRV=""; trap '[ -n "$SRV" ] && kill "$SRV" 2>/dev/null; rm -rf "$T"' EXIT
 
 H=$T/home; LAB=$H/jev-lab; APP=$LAB/jev
-mkdir -p "$APP/web/dist" "$APP/deploy" "$LAB/verification" "$LAB/research/runtime/rehabilitation" "$LAB/research/runtime/weighting" "$LAB/research/runtime/risk-intelligence" "$H/rehabilitation-lab/releases/r1" "$LAB/history"
+mkdir -p "$APP/web/dist" "$APP/deploy" "$LAB/verification" "$LAB/research/runtime/rehabilitation" "$LAB/research/runtime/weighting" "$LAB/research/runtime/risk-intelligence" "$LAB/research/runtime/execution-intelligence" "$LAB/research/runtime/regime" "$H/rehabilitation-lab/releases/r1" "$LAB/history"
 printf 'old-binary' > "$APP/hyperliquid-server"; chmod 755 "$APP/hyperliquid-server"
 printf '<html>old</html>' > "$APP/web/dist/index.html"; printf 'old-asset' > "$APP/web/dist/old.js"
 printf '{"start":"2026-12-24T17:24:00Z"}' > "$LAB/verification/window.json"
 printf '{"status":"OK","compromised":false,"latest":{"changed_files":0}}' > "$LAB/verification/report.json"
 ln -s "$H/rehabilitation-lab/releases/r1" "$H/rehabilitation-lab/current"
-for d in rehabilitation weighting risk-intelligence; do printf '{}' > "$LAB/research/runtime/$d/manifest.json"; echo data > "$LAB/research/runtime/$d/keep.json"; done
+for d in rehabilitation weighting risk-intelligence execution-intelligence regime; do printf '{}' > "$LAB/research/runtime/$d/manifest.json"; echo data > "$LAB/research/runtime/$d/keep.json"; done
 echo evidence > "$LAB/history/evidence.db"
 
 # a fake health endpoint on a free port
