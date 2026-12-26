@@ -37,6 +37,11 @@ export const NAV = [
     { id: 'ex_overview', label: 'Execution Overview' }, { id: 'ex_entry', label: 'Entry Intelligence' }, { id: 'ex_exit', label: 'Exit Intelligence' },
     { id: 'ex_replay', label: 'Interactive Trade Replay' }, { id: 'ex_leverage', label: 'Leverage & Margin Simulation' }, { id: 'ex_policies', label: 'Policy Leaderboard' },
     { id: 'ex_missed', label: 'Missed and Avoided' }, { id: 'ex_learning', label: 'What JEV Learned' }, { id: 'ex_engine', label: 'Engine Health' }] },
+  { group: 'Market Regime Intelligence', items: [
+    { id: 'mr_overview', label: 'Regime Overview' }, { id: 'mr_timeline', label: 'Regime Timeline' }, { id: 'mr_transitions', label: 'Transition Intelligence' },
+    { id: 'mr_models', label: 'Model Performance by Regime' }, { id: 'mr_integration', label: 'Four-Engine Integration' }, { id: 'mr_risk', label: 'Risk & Leverage by Regime' },
+    { id: 'mr_trades', label: 'Trade Execution by Regime' }, { id: 'mr_learning', label: 'Autonomous Learning' }, { id: 'mr_eval', label: 'Improvement Evaluation' },
+    { id: 'mr_health', label: 'Engine Health' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -78,5 +83,9 @@ export const API = {
   exEntries: '/api/research/execution/entries', exExits: '/api/research/execution/exits', exSimulations: '/api/research/execution/simulations',
   exPolicies: '/api/research/execution/policies', exComparisons: '/api/research/execution/comparisons', exLearning: '/api/research/execution/learning',
   exIncidents: '/api/research/execution/incidents', exTrades: '/api/research/execution/trades',
+  rgSummary: '/api/research/regime/summary', rgCurrent: '/api/research/regime/current', rgTimeline: '/api/research/regime/timeline', rgTransitions: '/api/research/regime/transitions',
+  rgForecasts: '/api/research/regime/forecasts', rgModels: '/api/research/regime/models', rgRisk: '/api/research/regime/risk', rgExecution: '/api/research/regime/execution',
+  rgTrades: '/api/research/regime/trades', rgLearning: '/api/research/regime/learning', rgExperiments: '/api/research/regime/experiments', rgEvaluation: '/api/research/regime/evaluation',
+  rgIntegrations: '/api/research/regime/integrations', rgHealth: '/api/research/regime/health',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

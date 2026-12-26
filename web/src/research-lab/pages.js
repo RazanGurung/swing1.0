@@ -9,6 +9,7 @@ import { rehabOverview, rehabModels, rehabCandidates, rehabComparison, rehabLear
 import { wtOverview, wtWeights, wtReliability, wtRegimes, wtCompare, wtDiagnostics, wtNetRoi, wtLearning, wtEngine } from './pages-weighting.js';
 import { exOverview, exEntry, exExit, exReplay, exLeverage, exPolicies, exMissed, exLearning, exEngine } from './pages-execution.js';
 import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare, rkTrades, rkLearning, rkEngine } from './pages-risk.js';
+import { mrOverview, mrTimeline, mrTransitions, mrModels, mrIntegration, mrRisk, mrTrades, mrLearning, mrEvaluation, mrHealth } from './pages-regime.js';
 import { intelOverview } from './pages-intelligence.js';
 import { renderImprovement } from './render-models.js';
 
@@ -67,6 +68,16 @@ export const PAGES = {
   ex_missed: { needs: ['exLearning', 'exSimulations'], render: exMissed },
   ex_learning: { needs: ['exLearning'], render: exLearning },
   ex_engine: { needs: ['exStatus', 'exIncidents'], render: exEngine },
+  mr_overview: { needs: ['rgSummary', 'rgCurrent'], render: mrOverview },
+  mr_timeline: { needs: ['rgTimeline'], render: mrTimeline },
+  mr_transitions: { needs: ['rgTransitions', 'rgForecasts'], render: mrTransitions },
+  mr_models: { needs: ['rgModels'], render: mrModels },
+  mr_integration: { needs: ['rgIntegrations'], render: mrIntegration },
+  mr_risk: { needs: ['rgRisk'], render: mrRisk },
+  mr_trades: { needs: ['rgTrades', 'rgExecution'], render: mrTrades },
+  mr_learning: { needs: ['rgLearning', 'rgExperiments'], render: mrLearning },
+  mr_eval: { needs: ['rgEvaluation'], render: mrEvaluation },
+  mr_health: { needs: ['rgHealth'], render: mrHealth },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
 
