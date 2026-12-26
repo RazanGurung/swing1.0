@@ -50,7 +50,8 @@ def main():
     parents = {
         "master": "e25fdc9", "recovery/ubuntu-research-lab": "386275e", "feature/autonomous-model-rehabilitation": "ba8d076",
         "feature/dynamic-model-weighting": "5e0f052", "feature/autonomous-risk-intelligence": "1de05ec",
-        "feature/autonomous-execution-intelligence": "90c722c", "feature/market-regime-intelligence (tip before the release commit)": git("rev-parse", "--short", "HEAD"),
+        "feature/autonomous-execution-intelligence": "90c722c", "feature/market-regime-intelligence": "85defb3", "release/jev-intelligence-dashboard-v1 (five-engine dashboard, the fallback release)": "85defb3",
+        "feature/central-decision-fusion (tip before the release commit)": git("rev-parse", "--short", "HEAD"),
     }
     manifest = {
         "release": "jev-intelligence-dashboard-v1",
@@ -59,9 +60,9 @@ def main():
         "integration": {
             "base_revision": "90c722c",
             "ancestry": "linear: master e25fdc9 -> recovery/ubuntu-research-lab 386275e -> rehabilitation ba8d076 -> weighting 5e0f052 -> risk 1de05ec -> entry and exit 90c722c -> (merge of the three-engine dashboard release 81c207f) b5a7302 -> market regime; each branch already contains its predecessors, so no content merge was needed except 81c207f, whose two conflicts (cmd/server/main.go, web/dist/index.html*) were resolved by keeping both sides and rebuilding",
-            "included_features": ["analytical-registry and Research Lab recovery", "model-rehabilitation", "dynamic-model-weighting", "risk-capital-intelligence", "entry-exit-intelligence (with the canonical position simulator and foundational attribution)", "market-regime-intelligence", "intelligence-overview (five engines)"],
+            "included_features": ["analytical-registry and Research Lab recovery", "model-rehabilitation", "dynamic-model-weighting", "risk-capital-intelligence", "entry-exit-intelligence (with the canonical position simulator and foundational attribution)", "market-regime-intelligence", "intelligence-overview (five engines)", "central-decision-fusion (twelve pages, Paper Trading portfolio selector, 16 read-only routes)"],
             "source_revisions": parents,
-            "intentionally_excluded": ["a full Trade Decision Attribution engine does not exist yet and is not shown anywhere"],
+            "intentionally_excluded": ["a full Trade Decision Attribution engine does not exist yet and is not shown anywhere", "the Fusion engine itself (fusion-lab) is installed separately by deploy/install-fusion-engine.sh; this release only reads what it publishes"],
             "release_head_parent_note": "this manifest is part of the release commit and therefore cannot name it; see HANDOFF for the commit id",
         },
         "requirements": {"go": go_ver, "node": "see web/package.json engines / CI; only needed to rebuild web/dist, never on the server", "go_mod_sha256": sha(os.path.join(ROOT, "go.sum")),
@@ -75,9 +76,10 @@ def main():
             "risk-intelligence": {"env": "PEZ_RESEARCH_RISK_DIR", "default": "<parent of PEZ_RESEARCH_DIR>/risk-intelligence", "ubuntu": "/home/rajan/jev-lab/research/runtime/risk-intelligence"},
             "execution-intelligence": {"env": "PEZ_RESEARCH_EXECUTION_DIR", "default": "<parent of PEZ_RESEARCH_DIR>/execution-intelligence", "ubuntu": "/home/rajan/jev-lab/research/runtime/execution-intelligence"},
             "regime": {"env": "PEZ_RESEARCH_REGIME_DIR", "default": "<parent of PEZ_RESEARCH_DIR>/regime", "ubuntu": "/home/rajan/jev-lab/research/runtime/regime"},
+            "fusion": {"env": "PEZ_RESEARCH_FUSION_DIR", "default": "<parent of PEZ_RESEARCH_DIR>/fusion", "ubuntu": "/home/rajan/jev-lab/research/runtime/fusion"},
         },
         "frontend": {"assets": dist_assets(), "note": "index.html plus the entry bundle, stylesheet and research-lab chunk and their precompressed twins; older hashed assets stay in web/dist so open tabs and a rollback keep working"},
-        "existing_environment": "no new environment variable is required; the five directory variables are optional overrides of the defaults above",
+        "existing_environment": "no new environment variable is required; the six directory variables are optional overrides of the defaults above",
         "known_limitations": ["the Research Lab keeps its page in memory, so there are no per-page URLs or browser-history entries (unchanged from before this release)",
                                "engines publish their snapshot during a run; the dashboard interprets that honestly but the publishers are unchanged",
                                "the Go race detector and the six internal/handlers/websocket tests could not run on the Windows build host (see HANDOFF)"],

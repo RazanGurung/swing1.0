@@ -13,7 +13,7 @@
 ## B. Inventory
 
 - Backend: `internal/research/{consistency,diagnostics,inventory,execution,regime}.go`, `cmd/server/main.go` (startup diagnostics, never blocks start), `route_inventory_test.go`, `deploy/releases/route-inventory.json`, `internal/middleware/api-route-policy.json`.
-- Routes: **94** research routes, all `GET`, all behind authentication: rehabilitation 8, weighting 17, risk 12, execution 16, regime 16, analytical registry 7, research lab 18.
+- Routes: **110** research routes, all `GET`, all behind authentication: rehabilitation 8, weighting 17, risk 12, execution 16, regime 16, **fusion 16**, analytical registry 7, research lab 18. (The five-engine release `85defb3` had 94; the Fusion routes are the only addition.)
 - Frontend: pages for every engine (`pages-rehab/weighting/risk/execution/regime.js`), the five-engine overview `pages-intelligence.js`, `engine-health.js`, shadow-only banner on every experimental page, `degraded` state in `ui-kit.js`, rebuilt `web/dist` (older hashed assets are kept so open tabs and rollback keep working).
 - Deploy tooling (`deploy/`): preflight, build, activate (stage/activate), verify, rollback, shared library, rehearsal test, `intelligence-dashboard.env.example`. The engines' own installers (`install-*.sh`) are separate and **not** run by this release.
 - Reporting directories (under `/home/rajan/jev-lab/research/runtime/`): `rehabilitation`, `weighting`, `risk-intelligence`, `execution-intelligence`, `regime`. Defaults need no configuration on the current layout.
@@ -31,7 +31,7 @@
 | Check | Result |
 |---|---|
 | Frontend, full suite | 220 files, 2280 tests pass |
-| Go `internal/research`, `handlers/http`, `middleware`, `config`, `cmd/server` | pass (94-route inventory, token policy, read-only routes) |
+| Go `internal/research`, `handlers/http`, `middleware`, `config`, `cmd/server` | pass (110-route inventory, token policy, read-only routes) |
 | `go build ./...`, `go vet` on the changed packages | pass |
 | Deploy rehearsal (`sh deploy/test-intelligence-dashboard.sh`, Ubuntu 22.04 on WSL, five reporting directories) | 24 checks pass |
 | Market Regime engine (Python) | 66 pass; plus 19 end-to-end consumer tests (`python -B test.py --e2e`) |
