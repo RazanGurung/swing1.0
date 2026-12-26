@@ -105,6 +105,7 @@ export function stateGate(resp, what) {
   if (!resp) return empty(`Loading ${what}…`);
   if (resp.state === 'disabled') return empty('Research Lab is disabled on this server', resp.message || '');
   if (resp.state === 'unavailable') return empty(`${what} not published`, resp.message || 'The producing system has not published this yet.');
+  if (resp.state === 'degraded') return empty(`${what} is being republished`, resp.message || 'No internally consistent snapshot could be read yet; nothing is shown rather than a mix of two generations.');
   if (resp.state === 'invalid') return empty(`Published ${what} was rejected`, resp.message || '');
   if (resp.__error) return empty(`${what} unavailable`, resp.__error);
   return '';

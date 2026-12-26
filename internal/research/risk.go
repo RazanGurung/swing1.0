@@ -45,7 +45,7 @@ func (s *Service) riskFreshness(fallback loadResult) Freshness {
 }
 
 func (s *Service) riskObject(file string) ObjectResponse {
-	res := s.loadIn(s.riskDir(), file, false, nil)
+	res := s.loadConsistent(s.riskDir(), file, false)
 	out := ObjectResponse{APIVersion: APIVersion, State: res.state, Message: res.message, Freshness: s.riskFreshness(res), Data: map[string]any{}}
 	if res.state == StateUnavailable && s.Enabled() {
 		out.Message = "The risk and capital allocation engine has not published any data yet."

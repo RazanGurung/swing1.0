@@ -50,7 +50,7 @@ func (s *Service) executionFreshness(fallback loadResult) Freshness {
 }
 
 func (s *Service) executionObject(file string) ObjectResponse {
-	res := s.loadIn(s.executionDir(), file, false, nil)
+	res := s.loadConsistent(s.executionDir(), file, false)
 	out := ObjectResponse{APIVersion: APIVersion, State: res.state, Message: res.message, Freshness: s.executionFreshness(res), Data: map[string]any{}}
 	if res.state == StateUnavailable && s.Enabled() {
 		out.Message = "The entry and exit intelligence engine has not published any data yet."

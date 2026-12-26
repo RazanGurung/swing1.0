@@ -51,7 +51,7 @@ func (s *Service) weightingFreshness(fallback loadResult) Freshness {
 }
 
 func (s *Service) weightingObject(file string) ObjectResponse {
-	res := s.loadIn(s.weightingDir(), file, false, nil)
+	res := s.loadConsistent(s.weightingDir(), file, false)
 	out := ObjectResponse{APIVersion: APIVersion, State: res.state, Message: res.message, Freshness: s.weightingFreshness(res), Data: map[string]any{}}
 	if res.state == StateUnavailable && s.Enabled() {
 		out.Message = "The dynamic model weighting engine has not published any data yet."
@@ -111,7 +111,7 @@ func (s *Service) WeightingList(name string, params url.Values) (ListResponse, e
 			filters[k] = v
 		}
 	}
-	res := s.loadIn(s.weightingDir(), name+".json", true, nil)
+	res := s.loadConsistent(s.weightingDir(), name+".json", true)
 	out := ListResponse{APIVersion: APIVersion, State: res.state, Message: res.message, Freshness: s.weightingFreshness(res), Items: []map[string]any{},
 		Page: Page{Limit: limit, Offset: offset}, Caveats: []string{
 			"Shadow weighting is experimental; Central Intelligence's own recorded weights remain the only active ones.",

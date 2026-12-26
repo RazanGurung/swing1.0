@@ -2,7 +2,7 @@
 // An item may carry a preset (a pre-filtered view of the same page) and a dot that reflects live/stale state.
 export const NAV = [
   { group: 'Overview', items: [
-    { id: 'command', label: 'Research Command Center' }, { id: 'activity', label: 'Live Activity' }, { id: 'health', label: 'System Health' }] },
+    { id: 'command', label: 'Research Command Center' }, { id: 'intel_overview', label: 'Intelligence Engines' }, { id: 'activity', label: 'Live Activity' }, { id: 'health', label: 'System Health' }] },
   { group: 'Research', items: [
     { id: 'hypotheses', label: 'Hypothesis Engine' }, { id: 'experiments', label: 'Experiments' }, { id: 'findings', label: 'Findings' }, { id: 'knowledge', label: 'Knowledge Registry' }] },
   { group: 'Analytical Models', items: [

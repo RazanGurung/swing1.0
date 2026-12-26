@@ -5,6 +5,7 @@ import {
   esc, na, ABSENT, tile, tiles, sec, note, info, warn, empty, pill, table, bar, staleNote, stateGate, pnlSpan, usd, utc,
 } from './ui-kit.js';
 import { humanize, isNum, fmtInt, NA } from './format.js';
+import { execEvidenceFacts } from './engine-health.js';
 
 const CEILING = 20;
 const SCOPE = `Shadow research only. Nothing here changes Central Intelligence, an order, a leverage or a position size. Absolute leverage ceiling: ${CEILING}×.`;
@@ -282,6 +283,7 @@ export function rkEngine(ctx) {
     ${tiles([tile('Last successful run', e.last_success ? esc(utc(e.last_success)) : na(ABSENT.awaiting), e.stale ? 'Stale' : '', e.stale ? 'warn' : 'neutral'), tile('Runs recorded', esc(fmtInt(e.runs_total))),
     tile('Pending settlements', esc(fmtInt(d.pending_settlements)), 'Opportunities awaiting an outcome'), tile('Unresolved incidents', esc(fmtInt(d.unresolved_incidents)), '', d.unresolved_incidents ? 'warn' : 'neutral'),
     tile('Resource deferrals (24h)', esc(fmtInt(d.resource_deferrals_24h)))])}
+    ${sec('Execution evidence', execEvidenceFacts(e, resp.freshness))}
     ${sec('Sources', Object.keys(d.sources || {}).length ? table({ id: 'rk-src', rows: Object.entries(d.sources).map(([k, v]) => ({ source: k, ...v })), cols: [{ key: 'source', label: 'Source' },
     { key: 'status', label: 'Status' }, { key: 'latest_source', label: 'Latest source data (UTC)', fmt: (r) => when(r.latest_source) }, { key: 'read_at', label: 'Read at (UTC)', fmt: (r) => when(r.read_at) }, { key: 'detail', label: 'Detail', fmt: (r) => esc(r.detail || '') }] }) : empty('No source has been read yet'))}
     ${sec('Optional integrations', table({ id: 'rk-integ', rows: integ, cols: [{ key: 'name', label: 'Integration', fmt: (r) => esc(humanize(r.name)) }, { key: 'contract', label: 'Contract' },

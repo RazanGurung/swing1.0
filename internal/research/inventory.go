@@ -1,0 +1,40 @@
+package research
+
+import "strings"
+
+// SnapshotSource names the published file (relative to the engine's reporting directory) that serves a route of a feature group, or "" when the
+// route is served from a collection or per-item file. It exists so a release can prove, mechanically, that every registered route has a source.
+func SnapshotSource(feature, section string) string {
+	switch feature {
+	case "rehabilitation":
+		switch section {
+		case "status", "summary", "learning", "incidents", "performance":
+			return section + ".json"
+		case "models", "candidates":
+			return section + ".json"
+		}
+	case "weighting":
+		if f, ok := weightingSections[section]; ok {
+			return f
+		}
+		switch section {
+		case "models", "policies":
+			return section + ".json"
+		}
+		if strings.HasPrefix(section, "history/") {
+			return section + ".json"
+		}
+	case "risk":
+		if f, ok := riskSections[section]; ok {
+			return f
+		}
+	case "execution":
+		if f, ok := executionSections[section]; ok {
+			return f
+		}
+	}
+	return ""
+}
+
+// ReportingDirName is the default directory (under the parent of the research directory) of each engine's published reports.
+var ReportingDirName = map[string]string{"rehabilitation": "rehabilitation", "weighting": "weighting", "risk": "risk-intelligence", "execution": "execution-intelligence"}

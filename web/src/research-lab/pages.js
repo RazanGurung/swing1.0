@@ -9,10 +9,12 @@ import { rehabOverview, rehabModels, rehabCandidates, rehabComparison, rehabLear
 import { wtOverview, wtWeights, wtReliability, wtRegimes, wtCompare, wtDiagnostics, wtNetRoi, wtLearning, wtEngine } from './pages-weighting.js';
 import { exOverview, exEntry, exExit, exReplay, exLeverage, exPolicies, exMissed, exLearning, exEngine } from './pages-execution.js';
 import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare, rkTrades, rkLearning, rkEngine } from './pages-risk.js';
+import { intelOverview } from './pages-intelligence.js';
 import { renderImprovement } from './render-models.js';
 
 export const PAGES = {
   command: { needs: ['summary', 'portfolios', 'central', 'hyp', 'learning', 'ops', 'validation'], render: commandCenter },
+  intel_overview: { needs: ['rehabSummary', 'rehabStatus', 'wtSummary', 'wtStatus', 'rkSummary', 'rkStatus', 'central', 'wtNet', 'rehabLearning', 'wtLearning', 'rkLearning'], render: intelOverview },
   health: { needs: ['ops', 'resources', 'sources'], render: (c) => workers(c) + resources(c) },
   knowledge: { needs: ['central'], render: knowledgeRegistry },
   central: { needs: ['central', 'learning'], render: centralOverview },
@@ -67,3 +69,16 @@ export const PAGES = {
   ex_engine: { needs: ['exStatus', 'exIncidents'], render: exEngine },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
+
+// Every page of an experimental engine states, in the same words, that it is shadow research and changes nothing in Central Intelligence.
+// The risk pages already carry their own banner; the others get this one so the wording is identical everywhere.
+const EXPERIMENTAL = /^(rehab|wt|rk)_/;
+const SHADOW_BANNER = '<div class="rl-warnbox rl-sealed" role="note"><strong>SHADOW RESEARCH ONLY</strong> — Experimental policy. It records what it would have done and changes nothing in Central Intelligence, an order, a leverage or a position, and this dashboard has no control that could.</div>';
+for (const [id, page] of Object.entries(PAGES)) {
+  if (!EXPERIMENTAL.test(id)) continue;
+  const render = page.render;
+  page.render = (ctx) => {
+    const html = render(ctx);
+    return typeof html === 'string' && !html.includes('SHADOW RESEARCH ONLY') ? SHADOW_BANNER + html : html;
+  };
+}

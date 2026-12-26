@@ -4,6 +4,7 @@ import {
   esc, na, ABSENT, tile, tiles, sec, note, info, warn, empty, pill, table, progress, staleNote, stateGate, num, utc,
 } from './ui-kit.js';
 import { humanize, isNum, fmtInt, NA } from './format.js';
+import { execEvidenceFacts } from './engine-health.js';
 
 const MEMBERS = ['price', 'activity', 'combined', 'structure', 'levels', 'volume_reference'];
 const VERDICT_TONE = { RESEARCH_ACCEPTED: 'good', PREDICTIVE_IMPROVEMENT: 'good', SHADOW_TESTING: 'active', DEGRADED: 'bad', INTEGRITY_FAILURE: 'bad', RESEARCH_REJECTED: 'bad' };
@@ -245,6 +246,7 @@ export function wtEngine(ctx) {
     ${tiles([tile('Last successful run', e.last_success ? esc(utc(e.last_success)) : na(ABSENT.awaiting), e.stale ? 'Stale' : '', e.stale ? 'warn' : 'neutral'),
     tile('Runs recorded', esc(fmtInt(e.runs_total)), ''), tile('Pending settlements', esc(fmtInt(d.pending_settlements)), 'Decisions awaiting an outcome'),
     tile('Unresolved incidents', esc(fmtInt(d.unresolved_incidents)), '', d.unresolved_incidents ? 'warn' : 'neutral'), tile('Resource deferrals (24h)', esc(fmtInt(d.resource_deferrals_24h)), '')])}
+    ${sec('Execution evidence', execEvidenceFacts(e, resp.freshness))}
     ${sec('Sources', Object.keys(d.sources || {}).length ? table({ id: 'wt-src', rows: Object.entries(d.sources).map(([k, v]) => ({ source: k, ...v })), cols: [
     { key: 'source', label: 'Source' }, { key: 'status', label: 'Status' }, { key: 'latest_source', label: 'Latest source data (UTC)', fmt: (r) => when(r.latest_source) },
     { key: 'read_at', label: 'Read at (UTC)', fmt: (r) => when(r.read_at) }, { key: 'detail', label: 'Detail', fmt: (r) => esc(r.detail || '') }] }) : empty('No source has been read yet'))}
