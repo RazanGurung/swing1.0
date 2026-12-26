@@ -19,6 +19,7 @@ class Ctx:
     notional_usd: float
     risk_budget_usd: float = None
     gap_ms: int = 0                  # time since the previous mark; > 35 000 means the path between them is unobserved
+    prev_mark: float = None          # the previous observed mark (the unobserved path between it and `mark` is unknown when gap_ms > 35 000)
     extras: dict = field(default_factory=dict, hash=False, compare=False)   # optional, causal side information (regime, later predictions)
 
 

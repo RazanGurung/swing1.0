@@ -181,7 +181,8 @@ class Settlement(unittest.TestCase):
         m = Market({"BTC": flat(50_000)}, t_end=T0 + 5 * MIN)
         try:
             r = run(m, spec(decision=T0 + 10 * MIN, entry=T0 + 11 * MIN), now=T0 + 20 * MIN, horizon=T0 + 30 * MIN)
-            self.assertEqual(r.status, "NOT_FILLED")
+            self.assertEqual(r.status, "UNRESOLVED")                       # nothing observable after the decision: missing evidence, never a zero result
+            self.assertIsNone(r.net_pnl_usd)
         finally:
             m.close()
 

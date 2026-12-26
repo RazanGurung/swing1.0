@@ -69,6 +69,7 @@ def simulate(spec, market, tranches, rule, horizon_ms, now_ms, provenance="HISTO
     parts = []                                   # one dict per fill: e (Central entry dict), qty, margin
     pending_entries = False
     slip_usd = 0.0
+    no_data = liquidity_refused = 0
     for tr in sorted(tranches, key=lambda x: x["t_ms"]):
         t = int(tr["t_ms"])
         if t > now_ms:
@@ -77,12 +78,14 @@ def simulate(spec, market, tranches, rule, horizon_ms, now_ms, provenance="HISTO
         q = market.quote(a, t)
         if not q or q["source"] < spec.decision_ms:
             timeline.append(dict(t=t, event="ENTRY_NOT_FILLED", why="no valid quote observed after the decision"))
+            no_data += 1
             continue
         px_est = q["ask"] if side == 1 else q["bid"]
         target = spec.margin_usd * tr["fraction"] * lev / px_est
         f = market.execute(a, t, side, target, spec.decision_ms, min_fill)
         if not f:
             timeline.append(dict(t=t, event="ENTRY_NOT_FILLED", why="insufficient observed liquidity"))
+            liquidity_refused += 1
             continue
         if f["basis"] != "BOOK_DEPTH":
             flags.append("ENTRY_TOP_OF_BOOK_ONLY")
@@ -97,6 +100,8 @@ def simulate(spec, market, tranches, rule, horizon_ms, now_ms, provenance="HISTO
         if pending_entries:
             return SimResult(spec.simulation_id, OPEN, EV.INCOMPLETE_EVIDENCE, True, margin_usd=spec.margin_usd, leverage=spec.leverage,
                              notional_usd=spec.notional_usd, flags=["ENTRY_PENDING"], timeline=timeline)
+        if no_data and not liquidity_refused:      # nothing was observable: that is missing evidence, not a known absence of exposure
+            return _unresolved(spec, flags, timeline, "ENTRY_QUOTE_UNAVAILABLE")
         return SimResult(spec.simulation_id, NOT_FILLED, EV.PROSPECTIVE_SHADOW_EXECUTION if provenance == "PROSPECTIVE" else EV.POSITION_SPECIFIC_SIMULATION,
                          False, net_pnl_usd=0.0, gross_pnl_usd=0.0, fees_usd=0.0, funding_usd=0.0, slippage_usd=0.0, qty=0.0, margin_usd=spec.margin_usd,
                          leverage=lev, notional_usd=spec.notional_usd, flags=flags + ["NO_EXPOSURE"], timeline=timeline)
@@ -111,6 +116,7 @@ def simulate(spec, market, tranches, rule, horizon_ms, now_ms, provenance="HISTO
     prev_t = first_fill
     max_gap = 0
     last_mark = None
+    prev_mark = None
     open_frac = 1.0
     stop = False
     for t, mark, maximum in marks:
@@ -130,8 +136,9 @@ def simulate(spec, market, tranches, rule, horizon_ms, now_ms, provenance="HISTO
         liq_px = avg * liquidation_ratio(side, lev, fee, maximum)
         ctx = Ctx(now=t, mark=mark, side=side, avg_entry=avg, leverage=lev, open_frac=open_frac, elapsed_ms=t - first_fill, remaining_ms=horizon_ms - t,
                   pnl_pct=pnl_pct, mfe_pct=mfe, mae_pct=mae, liq_distance_pct=side * (mark - liq_px) / mark, notional_usd=qf * avg,
-                  risk_budget_usd=spec.risk_budget_usd, gap_ms=gap, extras=spec.config.get("extras", {}))
+                  risk_budget_usd=spec.risk_budget_usd, gap_ms=gap, prev_mark=prev_mark, extras=spec.config.get("extras", {}))
         d = rule.decide(ctx)
+        prev_mark = mark
         if isinstance(d, Exit):
             exits.append((t, 1.0, d.reason, d.ambiguous or gap > GAP_MS))
             open_frac = 0.0
