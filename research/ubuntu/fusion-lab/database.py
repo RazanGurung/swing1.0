@@ -1,0 +1,120 @@
+"""Fusion's own database (WAL, versioned migration, immutability triggers, leverage CHECK constraints at the database level).
+
+Decisions, their inputs and alternatives, positions (original thesis and exit policy), ledger events, equity points, results, attributions, mistakes, reviews and
+policy versions are append-only: a row is never updated or deleted. Corrections are new rows. A separate evaluator database holds the independent comparison."""
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+
+IMMUTABLE = ("fusion_protocols", "fusion_policies", "fusion_portfolios", "fusion_decisions", "fusion_decision_inputs", "fusion_alternatives", "fusion_engine_usage",
+             "fusion_positions", "fusion_position_results", "fusion_ledger_events", "fusion_equity", "fusion_attributions", "fusion_counterfactuals", "fusion_mistakes",
+             "fusion_candidate_events", "fusion_policy_events", "fusion_reviews", "fusion_input_snapshots")
+
+
+def m001():
+    return """
+    CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, applied_ms INTEGER NOT NULL);
+    CREATE TABLE engine_runs(run_id INTEGER PRIMARY KEY, started_ms INTEGER NOT NULL, finished_ms INTEGER, status TEXT NOT NULL, error TEXT, trigger_source TEXT NOT NULL DEFAULT 'timer',
+      software TEXT NOT NULL, protocol_sha TEXT NOT NULL, summary TEXT, mode TEXT);
+    CREATE TABLE task_state(task TEXT PRIMARY KEY, last_started_ms INTEGER, last_finished_ms INTEGER, last_status TEXT, detail TEXT, last_success_ms INTEGER, completed_runs INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE source_health(source TEXT PRIMARY KEY, at_ms INTEGER NOT NULL, status TEXT NOT NULL, latest_source_ms INTEGER, detail TEXT);
+    CREATE TABLE fusion_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE fusion_incidents(incident_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, kind TEXT NOT NULL, ref TEXT, detail TEXT, klass TEXT NOT NULL DEFAULT 'INFRASTRUCTURE',
+      UNIQUE(kind, ref, detail));
+    CREATE TABLE fusion_protocols(version TEXT PRIMARY KEY, sha256 TEXT NOT NULL, body TEXT NOT NULL, frozen_ms INTEGER NOT NULL);
+    CREATE TABLE fusion_policies(policy_id TEXT PRIMARY KEY, params TEXT NOT NULL, params_hash TEXT NOT NULL UNIQUE, parent TEXT, created_ms INTEGER NOT NULL, note TEXT);
+    CREATE TABLE fusion_policy_events(event_id INTEGER PRIMARY KEY, policy_id TEXT NOT NULL REFERENCES fusion_policies, at_ms INTEGER NOT NULL, event TEXT NOT NULL, detail TEXT);
+    CREATE TABLE fusion_portfolios(portfolio_id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('PRIMARY','FROZEN','CHALLENGER','ABLATION')), policy_id TEXT NOT NULL REFERENCES fusion_policies,
+      started_ms INTEGER NOT NULL, initial_equity_usd REAL NOT NULL CHECK(initial_equity_usd > 0), note TEXT);
+    CREATE TABLE fusion_input_snapshots(snapshot_row INTEGER PRIMARY KEY, engine TEXT NOT NULL, asof_ms INTEGER NOT NULL, status TEXT NOT NULL, snapshot_id TEXT, generated_ms INTEGER, detail TEXT);
+
+    CREATE TABLE fusion_decisions(decision_id TEXT PRIMARY KEY, portfolio_id TEXT NOT NULL REFERENCES fusion_portfolios, policy_id TEXT NOT NULL REFERENCES fusion_policies,
+      asset TEXT NOT NULL, slot INTEGER NOT NULL, target_ms INTEGER NOT NULL,
+      decided_ms INTEGER NOT NULL, registered_ms INTEGER NOT NULL, provenance TEXT NOT NULL CHECK(provenance IN ('PROSPECTIVE_SHADOW','HISTORICAL_RECONSTRUCTION')),
+      action TEXT NOT NULL CHECK(action IN ('TRADE','NO_TRADE')), side INTEGER CHECK(side IN (-1,1)),
+      leverage INTEGER NOT NULL CHECK(leverage >= 0 AND leverage <= 20), margin_usd REAL, risk_budget_usd REAL,
+      p_fused REAL, uncertainty REAL, ev_usd REAL, score_usd REAL, regime TEXT, regime_fallback TEXT,
+      central_p REAL, central_decision TEXT, central_leverage INTEGER, no_trade_reason TEXT,
+      stages TEXT NOT NULL, body TEXT NOT NULL,
+      CHECK((action='TRADE' AND leverage BETWEEN 1 AND 20 AND side IS NOT NULL AND margin_usd > 0) OR (action='NO_TRADE' AND leverage = 0)),
+      UNIQUE(portfolio_id, asset, slot));
+    CREATE INDEX ix_dec_time ON fusion_decisions(target_ms, portfolio_id);
+    CREATE TABLE fusion_decision_inputs(decision_id TEXT NOT NULL REFERENCES fusion_decisions, member TEXT NOT NULL, p_original REAL NOT NULL, eligible INTEGER NOT NULL CHECK(eligible IN (0,1)),
+      eligibility TEXT NOT NULL, rehab_level TEXT NOT NULL, weight REAL NOT NULL, exclusion_reason TEXT, PRIMARY KEY(decision_id, member));
+    CREATE TABLE fusion_alternatives(decision_id TEXT NOT NULL REFERENCES fusion_decisions, leverage INTEGER NOT NULL CHECK(leverage >= 0 AND leverage <= 20), ev_usd REAL, risk_usd REAL,
+      p_liquidation REAL, score_usd REAL, feasible INTEGER NOT NULL, rejection TEXT, chosen INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(decision_id, leverage));
+    CREATE TABLE fusion_engine_usage(decision_id TEXT NOT NULL REFERENCES fusion_decisions, engine TEXT NOT NULL, status TEXT NOT NULL, used INTEGER NOT NULL CHECK(used IN (0,1)),
+      fallback TEXT, influence TEXT, detail TEXT, PRIMARY KEY(decision_id, engine));
+
+    CREATE TABLE fusion_positions(position_id TEXT PRIMARY KEY, decision_id TEXT NOT NULL UNIQUE REFERENCES fusion_decisions, portfolio_id TEXT NOT NULL REFERENCES fusion_portfolios,
+      asset TEXT NOT NULL, side INTEGER NOT NULL CHECK(side IN (-1,1)), leverage INTEGER NOT NULL CHECK(leverage BETWEEN 1 AND 20), margin_usd REAL NOT NULL CHECK(margin_usd > 0),
+      risk_budget_usd REAL, entry_ms INTEGER NOT NULL, horizon_ms INTEGER NOT NULL, exit_policy TEXT NOT NULL, entry_plan TEXT NOT NULL, thesis TEXT NOT NULL, spec TEXT NOT NULL, opened_ms INTEGER NOT NULL);
+    CREATE TABLE fusion_position_results(position_id TEXT PRIMARY KEY REFERENCES fusion_positions, status TEXT NOT NULL CHECK(status IN ('SETTLED','LIQUIDATED','NOT_FILLED','UNRESOLVED')),
+      net_pnl_usd REAL, gross_pnl_usd REAL, fees_usd REAL, funding_usd REAL, slippage_usd REAL, entry_px REAL, exit_px REAL, entry_actual_ms INTEGER, exit_ms INTEGER, exit_reason TEXT,
+      mfe_usd REAL, mae_usd REAL, liquidated INTEGER NOT NULL CHECK(liquidated IN (0,1)), evidence TEXT NOT NULL, flags TEXT, settled_ms INTEGER NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE fusion_ledger_events(event_id INTEGER PRIMARY KEY, portfolio_id TEXT NOT NULL REFERENCES fusion_portfolios, position_id TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      kind TEXT NOT NULL CHECK(kind IN ('RESERVE_MARGIN','RELEASE_MARGIN','BOOK_PNL')), amount_usd REAL NOT NULL, detail TEXT, UNIQUE(position_id, kind));
+    CREATE TABLE fusion_equity(portfolio_id TEXT NOT NULL REFERENCES fusion_portfolios, at_ms INTEGER NOT NULL, equity_usd REAL NOT NULL, cash_usd REAL NOT NULL, reserved_usd REAL NOT NULL,
+      realized_usd REAL NOT NULL, unrealized_usd REAL, PRIMARY KEY(portfolio_id, at_ms));
+
+    CREATE TABLE fusion_attributions(position_id TEXT PRIMARY KEY REFERENCES fusion_positions, at_ms INTEGER NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE fusion_counterfactuals(decision_id TEXT NOT NULL REFERENCES fusion_decisions, kind TEXT NOT NULL, leverage INTEGER, net_pnl_usd REAL, evidence TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      body TEXT, PRIMARY KEY(decision_id, kind, leverage));
+    CREATE TABLE fusion_mistakes(mistake_id INTEGER PRIMARY KEY, decision_id TEXT NOT NULL REFERENCES fusion_decisions, portfolio_id TEXT NOT NULL, category TEXT NOT NULL
+      CHECK(category IN ('DIRECTIONAL','MARKET_CONDITION','ENTRY','RISK','EXIT','OPPORTUNITY','INFRASTRUCTURE')), pattern TEXT NOT NULL, loss_usd REAL, detail TEXT, at_ms INTEGER NOT NULL,
+      UNIQUE(decision_id, category));
+    CREATE TABLE fusion_candidates(candidate_id TEXT PRIMARY KEY, policy_id TEXT NOT NULL REFERENCES fusion_policies, parent_policy TEXT NOT NULL, mutation TEXT NOT NULL, hypothesis TEXT NOT NULL,
+      created_ms INTEGER NOT NULL, stage TEXT NOT NULL, status TEXT NOT NULL, portfolio_id TEXT);
+    CREATE TABLE fusion_candidate_events(event_id INTEGER PRIMARY KEY, candidate_id TEXT NOT NULL REFERENCES fusion_candidates, at_ms INTEGER NOT NULL, stage TEXT NOT NULL, verdict TEXT NOT NULL,
+      evidence_class TEXT NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE fusion_reviews(review_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, subject TEXT NOT NULL, versus TEXT NOT NULL, window TEXT NOT NULL, conclusion TEXT NOT NULL, body TEXT NOT NULL);
+    """
+
+
+MIGRATIONS = {1: m001}
+
+
+def open_db(path, readonly=False):
+    path = Path(path)
+    if readonly:
+        db = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=1.0, isolation_level=None)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(str(path), timeout=5.0, isolation_level=None)
+        db.execute("PRAGMA journal_mode=WAL")
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys=ON")
+    return db
+
+
+def migrate(db, now_ms):
+    have = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'")}
+    done = {r[0] for r in db.execute("SELECT version FROM schema_migrations")} if have else set()
+    for v, fn in sorted(MIGRATIONS.items()):
+        if v in done:
+            continue
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers() + "COMMIT;")
+    return db
+
+
+def _triggers():
+    out = []
+    for t in IMMUTABLE:
+        out.append(f"CREATE TRIGGER {t}_no_update BEFORE UPDATE ON {t} BEGIN SELECT RAISE(ABORT,'{t} is append-only'); END;")
+        out.append(f"CREATE TRIGGER {t}_no_delete BEFORE DELETE ON {t} BEGIN SELECT RAISE(ABORT,'{t} is append-only'); END;")
+    return "".join(out)
+
+
+@contextmanager
+def tx(db):
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        yield db
+        db.execute("COMMIT")
+    except BaseException:
+        db.execute("ROLLBACK")
+        raise
+
+
+def incident(db, now, kind, ref, detail, klass="INFRASTRUCTURE"):
+    db.execute("INSERT OR IGNORE INTO fusion_incidents(at_ms,kind,ref,detail,klass) VALUES(?,?,?,?,?)", (int(now), kind, str(ref), str(detail)[:500], klass))
