@@ -47,7 +47,7 @@ MemoryMax 1664M, MemorySwapMax 128M, TasksMax 96) must not be raised for this en
 * Each lane has its own lock (`engine-light.lock`, `engine-heavy.lock`) and only abandons its own interrupted `RUNNING` rows. A finished cycle is published as `IDLE`, never `RUNNING`.
 * Landlock: read access to `~/central-lab` for both lanes; the heavy lane additionally reads `paper-feed/state/feed.db` and `market-archive/state`. Optional sibling directories
   (`regime`, `risk-intelligence`, `weighting`, `rehabilitation`, `attribution` under `jev-lab/research/runtime/`) are added only if they exist (Landlock fails on rules for missing paths).
-  **The light lane is believed not to read the public feeds, but this has only been checked by tests, not under a real Landlock sandbox.** If the first light tick logs an access error, that is the place to look.
+  Only the heavy tasks (`simulate`, `reconcile`, `attribute`, `monitor`) open the public feeds (checked in `engine.py`); the light lane reads Central's ledger and code only. This has not been run under a real Landlock sandbox, so if the first light tick logs an access error, that is the place to look.
 
 ## 4. Track A and the persistent-install restriction
 
