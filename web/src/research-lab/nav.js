@@ -42,6 +42,11 @@ export const NAV = [
     { id: 'mr_models', label: 'Model Performance by Regime' }, { id: 'mr_integration', label: 'Four-Engine Integration' }, { id: 'mr_risk', label: 'Risk & Leverage by Regime' },
     { id: 'mr_trades', label: 'Trade Execution by Regime' }, { id: 'mr_learning', label: 'Autonomous Learning' }, { id: 'mr_eval', label: 'Improvement Evaluation' },
     { id: 'mr_health', label: 'Engine Health' }] },
+  { group: 'Central Decision Fusion', items: [
+    { id: 'fu_overview', label: 'Command Center' }, { id: 'fu_compare', label: 'Central vs Fusion' }, { id: 'fu_positions', label: 'Live Paper Positions' },
+    { id: 'fu_trades', label: 'Trade History' }, { id: 'fu_decisions', label: 'Decision Intelligence' }, { id: 'fu_contrib', label: 'Five-Engine Contributions' },
+    { id: 'fu_leverage', label: 'Leverage and Capital' }, { id: 'fu_missed', label: 'Missed Opportunities' }, { id: 'fu_mistakes', label: 'Mistake Intelligence' },
+    { id: 'fu_learning', label: 'Autonomous Learning' }, { id: 'fu_verify', label: 'Independent Verification' }, { id: 'fu_health', label: 'System Health' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -87,5 +92,9 @@ export const API = {
   rgForecasts: '/api/research/regime/forecasts', rgModels: '/api/research/regime/models', rgRisk: '/api/research/regime/risk', rgExecution: '/api/research/regime/execution',
   rgTrades: '/api/research/regime/trades', rgLearning: '/api/research/regime/learning', rgExperiments: '/api/research/regime/experiments', rgEvaluation: '/api/research/regime/evaluation',
   rgIntegrations: '/api/research/regime/integrations', rgHealth: '/api/research/regime/health',
+  fuStatus: '/api/research/fusion/status', fuOverview: '/api/research/fusion/overview', fuPortfolios: '/api/research/fusion/portfolios', fuComparison: '/api/research/fusion/comparison',
+  fuPositions: '/api/research/fusion/positions?limit=200', fuTrades: '/api/research/fusion/trades?limit=200', fuDecisions: '/api/research/fusion/decisions?limit=200',
+  fuContrib: '/api/research/fusion/contributions', fuLeverage: '/api/research/fusion/leverage', fuMissed: '/api/research/fusion/missed', fuMistakes: '/api/research/fusion/mistakes',
+  fuLearning: '/api/research/fusion/learning', fuVerify: '/api/research/fusion/verification', fuHealth: '/api/research/fusion/health',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

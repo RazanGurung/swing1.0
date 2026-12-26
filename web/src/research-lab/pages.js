@@ -10,12 +10,23 @@ import { wtOverview, wtWeights, wtReliability, wtRegimes, wtCompare, wtDiagnosti
 import { exOverview, exEntry, exExit, exReplay, exLeverage, exPolicies, exMissed, exLearning, exEngine } from './pages-execution.js';
 import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare, rkTrades, rkLearning, rkEngine } from './pages-risk.js';
 import { mrOverview, mrTimeline, mrTransitions, mrModels, mrIntegration, mrRisk, mrTrades, mrLearning, mrEvaluation, mrHealth } from './pages-regime.js';
+import {
+  fuOverview, fuCompare, fuPositions, fuTrades, fuDecisions, fuContrib, fuLeverage, fuMissed, fuMistakes, fuLearning, fuVerify, fuHealth, ptSelector, ptCompare, FUSION_BANNER,
+} from './pages-fusion.js';
 import { intelOverview } from './pages-intelligence.js';
 import { renderImprovement } from './render-models.js';
 
+const PT_NEEDS = { pt_overview: ['fuOverview', 'fuStatus', 'fuComparison'], pt_positions: ['fuOverview', 'fuPositions', 'fuComparison'], pt_trades: ['fuOverview', 'fuTrades', 'fuComparison'] };
+
+/** Extra endpoints a page needs for the selected view. Only the Paper Trading pages have any, and only when Fusion or the comparison is selected. */
+export function extraNeeds(tab, ui) {
+  const v = ui?.ptView || 'central';
+  return v === 'central' ? [] : (PT_NEEDS[tab] || []);
+}
+
 export const PAGES = {
   command: { needs: ['summary', 'portfolios', 'central', 'hyp', 'learning', 'ops', 'validation'], render: commandCenter },
-  intel_overview: { needs: ['rehabSummary', 'rehabStatus', 'wtSummary', 'wtStatus', 'rkSummary', 'rkStatus', 'exSummary', 'exStatus', 'rgSummary', 'rgHealth', 'central', 'wtNet', 'rehabLearning', 'wtLearning', 'rkLearning', 'exLearning', 'rgLearning'], render: intelOverview },
+  intel_overview: { needs: ['rehabSummary', 'rehabStatus', 'wtSummary', 'wtStatus', 'rkSummary', 'rkStatus', 'exSummary', 'exStatus', 'rgSummary', 'rgHealth', 'central', 'wtNet', 'rehabLearning', 'wtLearning', 'rkLearning', 'exLearning', 'rgLearning', 'fuOverview'], render: intelOverview },
   health: { needs: ['ops', 'resources', 'sources'], render: (c) => workers(c) + resources(c) },
   knowledge: { needs: ['central'], render: knowledgeRegistry },
   central: { needs: ['central', 'learning'], render: centralOverview },
@@ -78,6 +89,18 @@ export const PAGES = {
   mr_learning: { needs: ['rgLearning', 'rgExperiments'], render: mrLearning },
   mr_eval: { needs: ['rgEvaluation'], render: mrEvaluation },
   mr_health: { needs: ['rgHealth'], render: mrHealth },
+  fu_overview: { needs: ['fuOverview', 'fuStatus'], render: fuOverview },
+  fu_compare: { needs: ['fuComparison', 'fuPortfolios'], render: fuCompare },
+  fu_positions: { needs: ['fuPositions'], render: fuPositions },
+  fu_trades: { needs: ['fuTrades'], render: fuTrades },
+  fu_decisions: { needs: ['fuDecisions'], render: fuDecisions },
+  fu_contrib: { needs: ['fuContrib'], render: fuContrib },
+  fu_leverage: { needs: ['fuLeverage'], render: fuLeverage },
+  fu_missed: { needs: ['fuMissed'], render: fuMissed },
+  fu_mistakes: { needs: ['fuMistakes'], render: fuMistakes },
+  fu_learning: { needs: ['fuLearning'], render: fuLearning },
+  fu_verify: { needs: ['fuVerify'], render: fuVerify },
+  fu_health: { needs: ['fuHealth', 'fuStatus'], render: fuHealth },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
 
@@ -91,5 +114,28 @@ for (const [id, page] of Object.entries(PAGES)) {
   page.render = (ctx) => {
     const html = render(ctx);
     return typeof html === 'string' && !html.includes('SHADOW RESEARCH ONLY') ? SHADOW_BANNER + html : html;
+  };
+}
+
+// Every Fusion page carries the same paper-only statement (the renderers already include it; this guards a page that returns an empty or gated view).
+for (const [id, page] of Object.entries(PAGES)) {
+  if (!id.startsWith('fu_')) continue;
+  const render = page.render;
+  page.render = (ctx) => {
+    const html = render(ctx);
+    return typeof html === 'string' && !html.includes(FUSION_BANNER) ? `<div class="rl-warnbox rl-sealed" role="note"><strong>${FUSION_BANNER}</strong></div>${html}` : html;
+  };
+}
+
+// Paper Trading integration: a portfolio selector on the three account pages. "Existing Central" renders the original, unchanged page.
+const PT_FUSION = { pt_overview: fuOverview, pt_positions: fuPositions, pt_trades: fuTrades };
+for (const [id, fusionRender] of Object.entries(PT_FUSION)) {
+  const page = PAGES[id];
+  const original = page.render;
+  const view = (ctx) => ctx.ui?.ptView || 'central';
+  page.render = (ctx) => {
+    const v = view(ctx);
+    const body = v === 'fusion' ? fusionRender(ctx) : v === 'compare' ? ptCompare(ctx) : original(ctx);
+    return `${ptSelector(v)}${body}`;
   };
 }

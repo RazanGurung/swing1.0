@@ -160,12 +160,17 @@ function improvementSection(ctx) {
     row('Independently validated reviews', count(ms.evidence_classes?.INDEPENDENTLY_VALIDATED)),
     row('Prospective weeks of evidence', isNum(ms.conclusion?.prospective_weeks) ? esc(ms.conclusion.prospective_weeks.toFixed(1)) : na(ABSENT.unavailable), `${ms.conclusion?.required_weeks ?? 16} required for validation`),
   ] : [];
+  const fs = usable(a.fuOverview) ? a.fuOverview.data : null;
+  const fu = fs ? [
+    row('Fusion decisions recorded', count(fs.counts?.decisions), 'Includes no-trade decisions'), row('Prospective decisions', count(fs.counts?.prospective), 'Decided before the outcome'),
+    row('Paper trades settled', count(fs.counts?.settled)), row('Independent conclusion vs Central', esc(String(fs.conclusion || 'INSUFFICIENT_EVIDENCE').toLowerCase().replace(/_/g, ' ')), 'Evaluator only; a higher return so far is not an improvement'),
+  ] : [];
   const block = (title, page, items, state) => `<div class="rl-sec-title rl-spaced">${go(page, title)}</div>${items.length ? table({
     id: `intel-imp-${page}`, rows: items, cols: [{ key: 'label', label: 'Measure' }, { key: 'value', label: 'Value', num: true, fmt: (r) => r.value }, { key: 'hint', label: '', fmt: (r) => esc(r.hint) }],
   }) : empty(`${title}: ${stateWord(state).toLowerCase()}`)}`;
   return sec('Autonomous improvement',
     `${info('Each engine counts a different kind of thing, so these figures are shown side by side and never added together. Human intervention is not recorded in any published snapshot, so it is not shown.')}
-     ${block('Model Rehabilitation', 'rehab_overview', reh, a.rehabSummary)}${block('Dynamic Model Weighting', 'wt_overview', wt, a.wtSummary)}${block('Risk & Capital Intelligence', 'rk_overview', rk, a.rkSummary)}${block('Entry & Exit Intelligence', 'ex_overview', ex, a.exSummary)}${block('Market Regime Intelligence', 'mr_overview', mr, a.rgSummary)}`);
+     ${block('Model Rehabilitation', 'rehab_overview', reh, a.rehabSummary)}${block('Dynamic Model Weighting', 'wt_overview', wt, a.wtSummary)}${block('Risk & Capital Intelligence', 'rk_overview', rk, a.rkSummary)}${block('Entry & Exit Intelligence', 'ex_overview', ex, a.exSummary)}${block('Market Regime Intelligence', 'mr_overview', mr, a.rgSummary)}${block('Central Decision Fusion (consumes all five)', 'fu_overview', fu, a.fuOverview)}`);
 }
 
 function financialSection(ctx) {

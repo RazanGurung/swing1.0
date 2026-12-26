@@ -19,7 +19,7 @@ import {
 import { fmtAge, fmtTimeOnly } from './format.js';
 import { escapeHtml as esc } from '../utils/html.js';
 import { NAV, FLAT, keyOf, PRESETS, PRESET_NOTE, API, DEFAULT_PAGE } from './nav.js';
-import { PAGES } from './pages.js';
+import { PAGES, extraNeeds } from './pages.js';
 import { sortTable } from './ui-kit.js';
 import { project, FALLBACK_KEYS } from './fallback.js';
 
@@ -147,11 +147,19 @@ export function createResearchLab({
     });
   }
 
+  /** One published Fusion trade or decision record at a time; the key is validated server-side against a strict pattern. */
+  async function fetchFusionDetail(slot, kind, key, signal) {
+    try { state.api[slot] = await apiGet(`/api/research/fusion/${kind}/${encodeURIComponent(key)}`, { signal }); } catch (e) {
+      if (signal?.aborted || e?.name === 'AbortError') throw e;
+      state.api[slot] = { state: 'unavailable', __error: e?.status === 404 ? 'This record is not in the current snapshot.' : 'The request failed.', data: {} };
+    }
+  }
+
   async function fetchTab(signal) {
     const tab = state.tab;
     if (PAGES[tab]) {
       state.api.status = state.status;
-      await fetchApi(PAGES[tab].needs, signal);
+      await fetchApi([...PAGES[tab].needs, ...extraNeeds(tab, state.ui)], signal);
       if (tab === 'ex_replay' && state.ui.exTrade) {
         // One published trade at a time; the key is validated server-side against a strict pattern.
         try { state.api.exTrade = await apiGet(`/api/research/execution/trade/${encodeURIComponent(state.ui.exTrade)}`, { signal }); } catch (e) {
@@ -159,6 +167,8 @@ export function createResearchLab({
           state.api.exTrade = { state: 'unavailable', __error: e?.status === 404 ? 'This trade is not in the current snapshot.' : 'The request failed.', data: {} };
         }
       }
+      if ((tab === 'fu_trades' || tab === 'pt_trades') && state.ui.fuTrade) await fetchFusionDetail('fuTrade', 'trade', state.ui.fuTrade, signal);
+      if (tab === 'fu_decisions' && state.ui.fuDecision) await fetchFusionDetail('fuDecision', 'decision', state.ui.fuDecision, signal);
       return;
     }
     if (tab === 'activity') {
@@ -459,7 +469,7 @@ export function createResearchLab({
       sortTable(tbl, idx, th.getAttribute('aria-sort') === 'ascending' ? 'desc' : 'asc');
       return;
     }
-    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy]');
+    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview]');
     if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     if (t.dataset.rlMenu !== undefined) { doc.body.classList.toggle('rl-menu-open'); return; }
@@ -470,6 +480,10 @@ export function createResearchLab({
     }
     if (t.dataset.rlTrade) { state.ui = { ...state.ui, exTrade: t.dataset.rlTrade, exTradePolicy: '' }; state.api.exTrade = null; lastPanelSig = ''; render(); refresh({ force: true }); return; }
     if (t.dataset.rlTradePolicy) { state.ui = { ...state.ui, exTradePolicy: t.dataset.rlTradePolicy }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlFuwin) { state.ui = { ...state.ui, fuWindow: t.dataset.rlFuwin }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlFutrade) { state.ui = { ...state.ui, fuTrade: t.dataset.rlFutrade }; state.api.fuTrade = null; lastPanelSig = ''; render(); refresh({ force: true }); return; }
+    if (t.dataset.rlFudec) { state.ui = { ...state.ui, fuDecision: t.dataset.rlFudec }; state.api.fuDecision = null; lastPanelSig = ''; render(); refresh({ force: true }); return; }
+    if (t.dataset.rlPtview) { state.ui = { ...state.ui, ptView: t.dataset.rlPtview }; lastPanelSig = ''; render(); refresh({ force: true }); return; }
     if (t.dataset.rlRange) { state.ui.range = { ...state.ui.range, preset: t.dataset.rlRange }; lastPanelSig = ''; render(); return; }
     if (t.dataset.rlHfilter !== undefined) { state.ui.historyFilter = t.dataset.rlHfilter; lastPanelSig = ''; render(); return; }
     if (t.dataset.rlGo) return goTo(t.dataset.rlGo, t.dataset.rlId);
