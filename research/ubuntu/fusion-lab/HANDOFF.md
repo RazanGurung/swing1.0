@@ -34,14 +34,14 @@ The pending sudo step `sh /home/rajan/jev-lab/jev/deploy/activate-analytical-reg
 |---|---|---|---|
 | fusion-engine-observer | `00/4:12,20,27:30` (3 runs after each 4h close) | light | seconds |
 | fusion-engine-positions | `*:05/10:45` (every 10 min) | light | seconds |
-| fusion-engine-analysis | `02/4:11:30` (hours 02,06,...) | heavy | 300 s, nice 19, CPUQuota 50%, 512 MB |
-| fusion-engine-evaluator | `01/2:27:30` (odd hours) | heavy | same |
+| fusion-engine-analysis | `02/4:11:30` (hours 02,06,...) | heavy | 300 s, CPUQuota 20%, MemoryMax 256 MB (see the unit files) |
+| fusion-engine-evaluator | `01/2:27:30` (odd hours) | heavy | same as analysis |
 
 **Verify against the schedules actually deployed before activating.** Known: existing observers at minutes 0-4 of each 5, weighting analysis :17, execution :21, risk :23, Track A
 worker :00/:30 and verification :08/:38. The regime analysis is `00/4:47:30` in the repository but was reported deployed at minute 52; none of the Fusion calendars collide with
 either value. Analysis never runs in the hours the observer uses, so the prospective window is not delayed.
 
-Estimated steady state: well under 100 MB RSS per job, a few MB of database growth per day (about 8 portfolios x 2 assets x 6 slots of decision records), snapshots under ~1 MB.
+Expected steady state (an estimate, not yet measured on the server; the engine samples its own resources into health.json): small per-job memory, a few MB of database growth per day (about 8 portfolios x 2 assets x 6 slots of decision records), snapshots under ~1 MB.
 
 ## 5. Isolation facts
 
