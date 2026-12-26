@@ -59,3 +59,16 @@ export const PAGES = {
   rk_engine: { needs: ['rkStatus', 'rkIncidents'], render: rkEngine },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
+
+// Every page of an experimental engine states, in the same words, that it is shadow research and changes nothing in Central Intelligence.
+// The risk pages already carry their own banner; the others get this one so the wording is identical everywhere.
+const EXPERIMENTAL = /^(rehab|wt|rk)_/;
+const SHADOW_BANNER = '<div class="rl-warnbox rl-sealed" role="note"><strong>SHADOW RESEARCH ONLY</strong> — Experimental policy. It records what it would have done and changes nothing in Central Intelligence, an order, a leverage or a position, and this dashboard has no control that could.</div>';
+for (const [id, page] of Object.entries(PAGES)) {
+  if (!EXPERIMENTAL.test(id)) continue;
+  const render = page.render;
+  page.render = (ctx) => {
+    const html = render(ctx);
+    return typeof html === 'string' && !html.includes('SHADOW RESEARCH ONLY') ? SHADOW_BANNER + html : html;
+  };
+}

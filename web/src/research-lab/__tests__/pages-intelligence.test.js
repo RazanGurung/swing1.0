@@ -96,6 +96,20 @@ describe('intelligence overview', () => {
   });
 });
 
+describe('experimental labelling', () => {
+  it('puts the same shadow-research statement on every experimental page', () => {
+    const a = {
+      ...base(), wtCurrent: env('weighting/current'), wtReliability: env('weighting/reliability'), wtCorr: env('weighting/correlations'), wtRegimes: env('weighting/regimes'),
+      wtPolicies: { state: 'ok', freshness: { stale: false }, items: fx('weighting/policies').items }, wtComparisons: env('weighting/comparisons'), wtDiag: env('weighting/diagnostics'),
+      wtPerf: env('weighting/performance'), wtIncidents: env('weighting/incidents'), rkCurrent: env('risk/current-risk'), rkLeverage: env('risk/leverage'),
+    };
+    for (const id of ['rehab_overview', 'wt_overview', 'wt_weights', 'wt_reliability', 'wt_compare', 'wt_engine', 'rk_overview', 'rk_current', 'rk_leverage', 'rk_engine']) {
+      const html = PAGES[id].render({ api: a, now: Date.now(), ui: {} });
+      expect(html, id).toContain('SHADOW RESEARCH ONLY');
+    }
+  });
+});
+
 describe('degraded snapshots', () => {
   it('never renders an engine page from a mixed-generation snapshot', () => {
     const resp = { state: 'degraded', message: 'being replaced', data: {}, freshness: { stale: false } };
