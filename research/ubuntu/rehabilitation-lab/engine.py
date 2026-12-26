@@ -120,6 +120,11 @@ class Engine:
                     self.db.execute("UPDATE engine_runs SET finished_ms=?,status='DEFERRED',summary=? WHERE run_id=?",
                                     (self.now(), C.dump(summary), run_id))
                 return dict(run_id=run_id, status="COMPLETED", error=None, summary=summary)
+            try:
+                from diagnostics import mri
+                summary["market_regime"] = mri.refresh(self.paths.regime_dir, self.now())["status"]   # optional context; never blocks this engine
+            except Exception as err:  # noqa: BLE001
+                summary["market_regime"] = f"error: {type(err).__name__}"
             summary["recovered"] = self._recover(run_id)
             ok, why = self._ok_to_run_heavy(run_id)
             summary["heavy_allowed"], summary["resource_note"] = ok, why
@@ -557,7 +562,7 @@ class Engine:
                     folds, _, why = wf.refit_folds(spec, stream.key, samples, self.proto, stream.opps[0].slot if stream.opps else 10 ** 9)
                 else:
                     from diagnostics.regimes import tag
-                    folds, why = wf.posthoc_folds(spec, tag(ev.labeled), self.proto)
+                    folds, why = wf.posthoc_folds(spec, tag(ev.labeled, asset=stream.asset), self.proto)
                 verdict = wf.judge(folds, self.proto, c["seed"]) if folds else dict(passed=None, reasons=[why])
             except Exception as err:
                 verdict = dict(passed=None, reasons=[f"{type(err).__name__}: {err}"])

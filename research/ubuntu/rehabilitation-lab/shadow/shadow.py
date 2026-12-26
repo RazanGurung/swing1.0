@@ -24,7 +24,7 @@ def register(db, now, cand, stream, fitted):
     """Register pending predictions; returns dict(registered, missed). Idempotent (primary keys on candidate+slot)."""
     spec = json.loads(cand["config"])
     created = cand["shadow_start_ms"] or cand["created_ms"]
-    tagged = {o.slot: o for o in tag(stream.opps)}
+    tagged = {o.slot: o for o in tag(stream.opps, asset=stream.asset)}
     reg = miss = 0
     known = {r[0] for r in db.execute("SELECT slot FROM shadow_predictions WHERE candidate_id=?", (cand["candidate_id"],))}
     known |= {r[0] for r in db.execute("SELECT slot FROM missed_opportunities WHERE candidate_id=?", (cand["candidate_id"],))}

@@ -109,6 +109,7 @@ class Paths:
         self.logs = self.root / "logs"
         self.config = self.root / "configuration"
         self.publish = self.home / "jev-lab/research/runtime/rehabilitation"
+        self.regime_dir = self.home / "jev-lab/research/runtime/regime"   # optional Market Regime Intelligence labels (read-only)
         # protected sources (read-only)
         self.ml_models_db = self.home / "ml-evaluation/state/models.db"
         self.ml_report = self.home / "ml-evaluation/state/report.json"

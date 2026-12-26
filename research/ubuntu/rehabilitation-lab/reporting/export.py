@@ -132,6 +132,14 @@ def summary(db, now, status, models):
         conclusion=performance.build(db, now)["conclusion"])
 
 
+def _mri_health():
+    try:
+        from diagnostics import mri
+        return dict(mri.HEALTH)
+    except Exception:  # noqa: BLE001
+        return dict(status="not_connected", detail="reader unavailable")
+
+
 def status_doc(db, paths, now, proto, sources):
     last = db.execute("SELECT * FROM engine_runs ORDER BY run_id DESC LIMIT 1").fetchone()
     ok = db.execute("SELECT * FROM engine_runs WHERE status='COMPLETED' ORDER BY run_id DESC LIMIT 1").fetchone()
@@ -156,6 +164,8 @@ def status_doc(db, paths, now, proto, sources):
                                                        reason=r["failure_reason"]) for r in cur],
                    current_experiment=next((dict(cycle=r["cycle_id"], model=r["model_id"], stage=r["stage"]) for r in cur
                                             if r["status"] in ("RUNNING", "PENDING")), None)),
+        integrations=dict(market_regime=dict(status=_mri_health()["status"], contract="regime-v1", labelled_observations=_mri_health().get("labelled_observations"), taxonomy=_mri_health().get("taxonomy"),
+                                             detail=_mri_health().get("detail"), used_for="two optional diagnostic dimensions (mri_regime, mri_transition); never required")),
         production_activation="disabled by protocol (level 3)")
 
 

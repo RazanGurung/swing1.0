@@ -10,6 +10,9 @@ app=$root/current
 trigger=${1:-timer}
 pub=$home/jev-lab/research/runtime/rehabilitation
 mkdir -p "$root/state" "$root/locks" "$root/logs" "$root/artifacts" "$root/reports" "$pub"
+# Optional Market Regime Intelligence labels (read-only). A Landlock rule on a path that does not exist makes setpriv fail, so the rule exists only when the folder does.
+extra=""
+[ -d "$home/jev-lab/research/runtime/regime" ] && extra="--landlock-rule path-beneath:read-file,read-dir:$home/jev-lab/research/runtime/regime"
 exec 9>"$root/locks/launch.lock"
 flock -n 9 || { echo "another tick is running"; exit 0; }
 exec /usr/bin/systemd-run --user --quiet --collect --wait --unit=rehabilitation-engine-tick \
@@ -35,4 +38,5 @@ exec /usr/bin/systemd-run --user --quiet --collect --wait --unit=rehabilitation-
   --landlock-rule path-beneath:read-file:"$home/trackb-ml/data/candles_4h.csv" \
   --landlock-rule path-beneath:read-file:"$home/analytical-evaluation/state/audit.db" \
   --landlock-rule path-beneath:read-file:"$home/analytical-evaluation/state/report.json" \
+  $extra \
   /usr/bin/python3 -IBS "$app/engine.py" --root "$root" --home "$home" --mode cycle --trigger "$trigger"

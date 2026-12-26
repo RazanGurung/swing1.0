@@ -37,6 +37,52 @@ def consume(lab, regime_dir, now_ms, asset="BTC", at_ms=0):
     return json.loads(r.stdout)
 
 
+REHAB = r"""
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from diagnostics import mri
+h = mri.refresh(sys.argv[2], int(sys.argv[3]))
+dims = mri.dimensions("BTC", int(sys.argv[4]))
+print(json.dumps(dict(health=dict(h), dims=dims)))
+"""
+
+
+def rehab(regime_dir, now_ms, at_ms):
+    r = subprocess.run([sys.executable, "-I", "-B", "-c", REHAB, str(UBUNTU / "rehabilitation-lab"), str(regime_dir), str(now_ms), str(at_ms)], capture_output=True, text=True, timeout=60)
+    if r.returncode:
+        raise AssertionError(r.stderr[-800:])
+    return json.loads(r.stdout)
+
+
+WEIGHT = r"""
+import json, sys, tempfile
+sys.path.insert(0, sys.argv[1])
+import configuration as C
+import database as D
+from adapters import regime as RG
+from weighting import regimes as W
+regime_dir, now, at_a, at_b = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
+class P: pass
+p = P(); p.regime_dir = regime_dir
+db = D.open_engine_db(tempfile.mkdtemp() + "/w.db")
+D.migrate(db)
+for slot, at in ((10, at_a), (11, at_b)):
+    db.execute("INSERT INTO observations(asset,slot,at_ms,inputs,inputs_digest,central_p,central_decision,central_weights,central_samples,ingested_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+               ("BTC", slot, at, "{}", "d", 0.5, "x", "{}", "{}", now))
+labels = RG.load(p, now)
+done, missing = W.record(db, now, labels, 12 * 3600 * 1000)
+rows = [dict(r) for r in db.execute("SELECT slot, regime, taxonomy, label_start_ms, label_available_ms, provenance FROM observation_regimes ORDER BY slot")]
+print(json.dumps(dict(done=done, missing=missing, rows=rows)))
+"""
+
+
+def weighting_record(regime_dir, now_ms, at_a, at_b):
+    r = subprocess.run([sys.executable, "-I", "-B", "-c", WEIGHT, str(UBUNTU / "weighting-lab"), str(regime_dir), str(now_ms), str(at_a), str(at_b)], capture_output=True, text=True, timeout=60)
+    if r.returncode:
+        raise AssertionError(r.stderr[-1200:])
+    return json.loads(r.stdout)
+
+
 class ConsumerTests(unittest.TestCase):
     def setUp(self):
         self.env = Env(700)
@@ -58,6 +104,25 @@ class ConsumerTests(unittest.TestCase):
             self.assertEqual(set(out["count"]), {"BTC", "ETH"})
             self.assertGreater(out["count"]["BTC"], 400)
             self.assertIsNotNone(out["label"], lab)
+
+    def test_rehabilitation_reader_accepts_the_published_snapshot_and_tags_opportunities(self):
+        out = rehab(self.dir, self.now, self.env.btc[-1]["open_ms"] + 2 * B)
+        self.assertEqual(out["health"]["status"], "available")
+        self.assertEqual(out["health"]["taxonomy"], "regime-v1")
+        self.assertIn("mri_regime", out["dims"])
+        self.assertRegex(out["dims"]["mri_regime"], r"^(BULLISH|BEARISH|SIDEWAYS)_(LOW|NORMAL|HIGH)$|^UNKNOWN$")
+        (self.dir / "labels.json").unlink()
+        self.assertEqual(rehab(self.dir, self.now, self.now)["health"]["status"], "not_connected")
+
+    def test_weighting_engine_freezes_the_label_that_was_available_at_each_observation(self):
+        labs = self.labels["data"]["assets"]["BTC"]["labels"]
+        last, prev = labs[-1], labs[-2]
+        out = weighting_record(self.dir, self.now, last["available_ms"] + 1, last["available_ms"] - 1)
+        self.assertEqual((out["done"], out["missing"]), (2, 0))
+        by_slot = {r["slot"]: r for r in out["rows"]}
+        self.assertEqual(by_slot[10]["regime"], last["regime"])
+        self.assertEqual(by_slot[11]["regime"], prev["regime"])                 # known one tick earlier: never the label computed afterwards
+        self.assertTrue(all(r["taxonomy"] == "regime-v1" and r["label_available_ms"] <= (last["available_ms"] + 1) for r in out["rows"]))
 
     def test_label_used_is_the_newest_available_one_at_decision_time(self):
         labs = self.labels["data"]["assets"]["BTC"]["labels"]

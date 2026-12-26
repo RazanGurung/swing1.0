@@ -18,7 +18,7 @@ def _rows(spec, fitted, opps):
 def screen_posthoc(db, stream, spec, proto, cycle_id, now, seed):
     """Fit parameters on the training segment only; judge on later development/selection segments; walk-forward on the series."""
     h = proto["historical"]
-    opps = tag(stream.labeled)
+    opps = tag(stream.labeled, asset=stream.asset)
     seg = splits.split(opps, h["fractions"], h["purge_slots"], h["embargo_slots"])
     if len(seg["train"]) < 100 or len(seg["selection"]) < h["min_selection"]:
         return dict(status="INSUFFICIENT_DATA", passed=None,

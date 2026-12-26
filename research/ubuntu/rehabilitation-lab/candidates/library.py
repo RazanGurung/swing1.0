@@ -12,7 +12,7 @@ from configuration import APPROVED_STRATEGIES, POST_HOC, REFIT, ML_FAMILY_COLUMN
 from source_adapters import ml_model
 from stats import brier, mean, platt_fit, sigmoid, logit, clip
 
-VOL_DIMENSIONS = ("volatility", "trend", "volume", "state")
+VOL_DIMENSIONS = ("volatility", "trend", "volume", "state", "mri_regime", "mri_transition")
 
 
 class CandidateError(ValueError):

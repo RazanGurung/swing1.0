@@ -23,7 +23,7 @@ def _slope_stat(blocks):
 
 def diagnose(stream, proto, now_ms):
     d = proto["diagnosis"]
-    labeled = tag(stream.labeled)
+    labeled = tag(stream.labeled, asset=stream.asset)
     n = len(labeled)
     out = []
     if n < proto["eligibility"]["min_labeled_for_diagnosis"]:
