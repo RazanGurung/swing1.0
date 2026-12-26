@@ -1,0 +1,13 @@
+[Unit]
+Description=Fusion analysis: every two hours at UTC :11:30 (even hours)
+
+[Timer]
+OnCalendar=*-*-* 00/2:11:30 UTC
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=4min
+Persistent=true
+Unit=fusion-engine-analysis.service
+
+[Install]
+WantedBy=timers.target

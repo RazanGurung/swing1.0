@@ -104,7 +104,7 @@ class Observer(WorldCase):
     def test_central_and_public_sources_are_untouched(self):
         self.assertEqual(table_dump(self.tmp / "home/central-lab/state/ledger.db", ["orders", "decisions", "ticks"]), self.ledger_before)
         for f in ("margin.py", "execution.py", "bridge.py"):
-            self.assertEqual((self.tmp / "home/central-lab" / f).read_bytes(), (C.F.REPO / "central-lab" / f).read_bytes())
+            self.assertEqual((self.tmp / "home/central-lab" / f).read_bytes(), (C.F.central_src() / f).read_bytes())
 
     def test_capital_is_reserved_not_spent_and_ledger_reconciles(self):
         for p in ("fusion-primary", "fusion-frozen-baseline"):

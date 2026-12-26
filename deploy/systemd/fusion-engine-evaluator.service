@@ -1,0 +1,16 @@
+[Unit]
+Description=Central Decision Fusion independent evaluator (heavy; read-only on Fusion and Central) under the shared heavy lock
+
+[Service]
+Type=oneshot
+Slice=jevlabs.slice
+ExecStart=%h/jev-capacity/guard heavy /bin/sh %h/fusion-lab/current/launch.sh timer evaluator
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=256M
+TasksMax=8
+TimeoutStartSec=300
+TimeoutStopSec=10
+NoNewPrivileges=yes
+UMask=0077

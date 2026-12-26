@@ -11,6 +11,15 @@ from pathlib import Path
 B = 14_400_000
 H = 3_600_000
 REPO = Path(__file__).resolve().parents[2]            # research/ubuntu
+
+
+def central_src():
+    """Central's pinned mechanics, byte-identical: the repository copy, or the deployed ~/central-lab on the server."""
+    import os
+    for c in (os.environ.get("FUSION_CENTRAL_SRC"), REPO / "central-lab", Path.home() / "central-lab"):
+        if c and (Path(c) / "margin.py").is_file():
+            return Path(c)
+    raise FileNotFoundError("Central's margin.py/execution.py/bridge.py were not found for the tests")
 T0 = 400 * B                                          # slot 400 starts here (an arbitrary but 4h-aligned instant)
 
 
@@ -55,7 +64,7 @@ class World:
                   "jev-lab/research/runtime/execution-intelligence/integration", "jev-lab/research/runtime/rehabilitation"):
             (h / d).mkdir(parents=True, exist_ok=True)
         for f in ("margin.py", "execution.py", "bridge.py"):
-            shutil.copyfile(REPO / "central-lab" / f, h / "central-lab" / f)          # byte-identical so the pinned hashes verify
+            shutil.copyfile(central_src() / f, h / "central-lab" / f)          # byte-identical so the pinned hashes verify
         self.price_path()
         self.feed()
         self.books()

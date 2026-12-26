@@ -1,0 +1,16 @@
+[Unit]
+Description=Central Decision Fusion position manager (light, paper ledger only) under the shared resource guard
+
+[Service]
+Type=oneshot
+Slice=jevlabs.slice
+ExecStart=%h/jev-capacity/guard light /bin/sh %h/fusion-lab/current/launch.sh timer positions
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=256M
+TasksMax=8
+TimeoutStartSec=200
+TimeoutStopSec=10
+NoNewPrivileges=yes
+UMask=0077

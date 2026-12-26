@@ -261,7 +261,10 @@ class Engine:
                 self.finish_run(run, "DEFERRED", summary=why)
                 return dict(status="DEFERRED", reason=why)
             res = {}
-            if mode == "observer":
+            if mode == "status":
+                res["status"] = dict(software=SOFTWARE_VERSION, protocol_sha=self.proto_sha[:16], simulation_available=self.sim is not None, simulation_error=self.sim_error,
+                                     portfolios=[p["portfolio_id"] for p in self.active_portfolios()], epoch_ms=self.meta("epoch_ms"))
+            elif mode == "observer":
                 res["observe"] = self.observe()
                 res["positions"] = self.positions()
             elif mode == "positions":
@@ -272,8 +275,9 @@ class Engine:
             elif mode == "evaluator":
                 import evaluator
                 res["evaluator"] = evaluator.run(self, self.now)
-            import publish
-            res["publish"] = publish.run(self, self.now, light=mode in ("observer", "positions"))
+            if mode != "status":
+                import publish
+                res["publish"] = publish.run(self, self.now, light=mode in ("observer", "positions"))
             summary = json.dumps(res, default=str)[:900]
             self.task(mode, "COMPLETED", summary)
         except Exception as e:
@@ -288,7 +292,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(Path.home() / "fusion-lab"))
     ap.add_argument("--home", default=None)
-    ap.add_argument("--mode", default="observer", choices=("observer", "positions", "analysis", "evaluator"))
+    ap.add_argument("--mode", default="observer", choices=("status", "observer", "positions", "analysis", "evaluator"))
     ap.add_argument("--trigger", default="timer")
     a = ap.parse_args(argv)
     paths = Paths(a.root, a.home)

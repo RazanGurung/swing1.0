@@ -1,0 +1,13 @@
+[Unit]
+Description=Fusion observer: three tries after every 4h close (UTC :12:30, :20:30, :27:30), inside the 30 minute prospective window; later tries are idempotent
+
+[Timer]
+OnCalendar=*-*-* 00/4:12,20,27:30 UTC
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=4min
+Persistent=true
+Unit=fusion-engine-observer.service
+
+[Install]
+WantedBy=timers.target
