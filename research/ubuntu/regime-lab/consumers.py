@@ -9,6 +9,48 @@ from pathlib import Path
 
 import stats
 from sources import read_only
+from contextlib import contextmanager
+import sqlite3, tempfile, shutil
+
+@contextmanager
+def settled_reader(path):
+    # No SHM creation in sibling directories. Fall back only on a stable,
+    # checkpointed, bounded private copy when read-only WAL setup fails.
+    path = Path(path).resolve()
+    try:
+        with read_only(path) as probe:
+            probe.execute("PRAGMA schema_version").fetchone()
+    except sqlite3.OperationalError as exc:
+        if "readonly" not in str(exc).lower():
+            raise
+    else:
+        with read_only(path) as con:
+            yield con
+        return
+    def stamp():
+        st = path.stat()
+        if st.st_size > 16*1024*1024 or any(Path(str(path)+ext).exists() for ext in ("-wal","-journal")):
+            return None
+        return st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns
+    before=stamp()
+    if before is None:
+        raise sqlite3.OperationalError("source is busy or too large for safe private read")
+    root=Path(__file__).resolve().parents[2]/"state"
+    with tempfile.TemporaryDirectory(dir=root if root.is_dir() else None) as tmp:
+        dst=Path(tmp)/"checkpoint.db"
+        shutil.copyfile(path,dst)
+        if stamp()!=before:
+            raise sqlite3.OperationalError("source changed during private read")
+        with sqlite3.connect(dst.as_uri()+"?mode=ro&immutable=1",uri=True) as con:
+            try:
+                con.execute("pragma query_only=on")
+                if con.execute("pragma quick_check").fetchone()!=("ok",):
+                    raise sqlite3.DatabaseError("checkpoint integrity failed")
+                yield con
+            finally:
+                pass
+        con.close()
+
 
 B = 14_400_000
 BASELINE_BRIER = 0.25
@@ -43,7 +85,7 @@ def central_trades(ledger_path, limit=5000):
     if not Path(ledger_path).exists():
         return []
     out = []
-    with read_only(ledger_path) as con:
+    with settled_reader(ledger_path) as con:
         have = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
         if "orders" not in have:
             return []
@@ -85,7 +127,7 @@ def member_observations(weighting_db, limit=20000):
     if not Path(weighting_db).exists():
         return []
     out = []
-    with read_only(weighting_db) as con:
+    with settled_reader(weighting_db) as con:
         have = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
         if "observations" not in have:
             return []

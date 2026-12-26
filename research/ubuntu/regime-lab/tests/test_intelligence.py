@@ -205,7 +205,9 @@ class LearningTests(unittest.TestCase):
         n = self.e.db.execute("SELECT COUNT(*) FROM regime_classifications WHERE algorithm_id=?", (aid,)).fetchone()[0]
         self.assertGreater(n, 1000)
         labels_after = json.loads((self.e.paths.publish / "labels.json").read_text())["data"]["assets"]["BTC"]["labels"]
-        inc = [(r[0], r[1], r[2]) for r in self.e.db.execute("SELECT classification_start_ms, classification_available_ms, confirmed_regime FROM regime_classifications WHERE asset='BTC' AND algorithm_id=? ORDER BY open_ms", (self.e.incumbent,))]
+        inc = [(r[0], max(r[1],r[3]), r[2]) for r in self.e.db.execute("SELECT classification_start_ms, classification_available_ms, confirmed_regime, registered_ms FROM regime_classifications WHERE asset='BTC' AND algorithm_id=? AND provenance='PROSPECTIVE' ORDER BY open_ms", (self.e.incumbent,))]
+        self.assertTrue(inc)
+        self.assertEqual(len(labels_after),len(inc))
         self.assertEqual([(l["start_ms"], l["available_ms"], l["regime"]) for l in labels_after], inc[-len(labels_after):])
 
 

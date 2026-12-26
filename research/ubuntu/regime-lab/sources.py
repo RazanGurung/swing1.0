@@ -61,6 +61,12 @@ def read_bars(market_db, since_open_ms, now_ms, limit=60_000):
                 break
             if t in out[sym]:
                 continue                        # a later observation of an already accepted bar: the first complete one stays authoritative
+            # Production OHLCV is decimal TEXT.
+            try:
+                o,h,l,c,v = (float(x) if isinstance(x,str) else x for x in (o,h,l,c,v))
+            except (ValueError, OverflowError):
+                problems.append(dict(kind="BAD_OBSERVATION", asset=sym, open_ms=t, detail="invalid decimal"))
+                continue
             why = valid(o, h, l, c, v, t, end, saved, seen)
             if why:
                 problems.append(dict(kind="BAD_OBSERVATION", asset=sym, open_ms=t, detail=why))

@@ -88,8 +88,16 @@ class ConsumerTests(unittest.TestCase):
     def setUp(self):
         self.env = Env(700)
         self.addCleanup(self.env.close)
-        self.e = self.env.make()
+        # The live feed carries PROSPECTIVE labels only (historical reconstruction never enters it), so the feed is built the way production builds it:
+        # one tick per candle close, each at that candle's own observation time. The older bars are classified as reconstruction and stay out of the feed.
+        self.PROSPECTIVE_BARS = 40
+        first = self.env.btc[-self.PROSPECTIVE_BARS]["observed_ms"] + 60_000
+        self.e = self.env.make(first)
         self.e.tick("light")
+        for b in self.env.btc[-self.PROSPECTIVE_BARS + 1:]:
+            self.e.db.close()
+            self.e = self.env.make(b["observed_ms"] + 60_000)
+            self.e.tick("light")
         self.dir = self.e.paths.publish
         self.now = self.env.now
         self.labels = json.loads((self.dir / "labels.json").read_text())
@@ -103,7 +111,7 @@ class ConsumerTests(unittest.TestCase):
             self.assertEqual(len(out["taxonomy"]["regimes"]), 10)
             self.assertIn("unknown", out["taxonomy"]["regimes"])
             self.assertEqual(set(out["count"]), {"BTC", "ETH"})
-            self.assertGreater(out["count"]["BTC"], 400)
+            self.assertGreaterEqual(out["count"]["BTC"], self.PROSPECTIVE_BARS - 2)
             self.assertIsNotNone(out["label"], lab)
 
     def test_rehabilitation_reader_accepts_the_published_snapshot_and_tags_opportunities(self):
@@ -194,8 +202,13 @@ class ConsumerTests(unittest.TestCase):
         S.make_test_store(str(env.store), candle_rows("BTC", gapped) + candle_rows("ETH", full))
         env.btc, env.eth = gapped, full
         env.now = full[-1]["observed_ms"] + 60_000
-        eng = env.make()
+        # Production publishes one prospective label per candle close; replay the closes around the gap (older bars are reconstruction and never enter the feed).
+        eng = env.make(gapped[495]["observed_ms"] + 60_000)
         eng.tick("light")
+        for b in gapped[496:]:
+            eng.db.close()
+            eng = env.make(b["observed_ms"] + 60_000)
+            eng.tick("light")
         labs = json.loads((eng.paths.publish / "labels.json").read_text())["data"]["assets"]["BTC"]["labels"]
         by_start = {l["start_ms"]: l for l in labs}
         after_gap = gapped[500]["open_ms"] + B                       # the first bar after the hole

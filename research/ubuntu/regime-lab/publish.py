@@ -44,11 +44,11 @@ def labels_doc(eng):
     cap = eng.proto["publishing"]["max_labels_per_asset"]
     assets = {}
     for asset in C.ASSETS:
-        rows = eng.db.execute("SELECT classification_start_ms, classification_available_ms, confirmed_regime FROM regime_classifications WHERE asset=? AND algorithm_id=? ORDER BY open_ms DESC LIMIT ?",
+        rows = eng.db.execute("SELECT classification_start_ms, max(classification_available_ms, registered_ms), confirmed_regime FROM regime_classifications WHERE asset=? AND algorithm_id=? AND provenance='PROSPECTIVE' ORDER BY open_ms DESC LIMIT ?",
                               (asset, eng.incumbent, cap)).fetchall()
         assets[asset] = dict(labels=[dict(start_ms=r[0], available_ms=r[1], regime=r[2]) for r in reversed(rows)])
     return dict(taxonomy=dict(version=eng.taxonomy, regimes=C.regime_names(eng.proto)), assets=assets,
-                note="label.start_ms is when the described 4h period starts (the close of the classified candle); available_ms is when that candle, and every candle the features used, had first been observed. "
+                note="label.start_ms is when the described 4h period starts (the close of the classified candle); available_ms is no earlier than registration and source availability. "
                      "'unknown' is an explicit abstention: a consumer must not carry an earlier label across it.")
 
 
