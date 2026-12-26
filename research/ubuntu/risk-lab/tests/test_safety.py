@@ -167,5 +167,13 @@ class Isolation(unittest.TestCase):
             h.close()
 
 
+class FrozenProtocolPin(unittest.TestCase):
+    def test_the_frozen_protocol_matches_its_published_hash(self):
+        import hashlib
+        raw = (Path(__file__).resolve().parent.parent / "protocols" / "protocol_v1.json").read_bytes()
+        self.assertNotIn(b"\r", raw)                                              # line endings must never change the hash
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), "ea21928b4baf5973122cb45a004bd032bfae1eba5e62206e2f498cd6f6888e6b")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -7,6 +7,7 @@ import { hypothesisImprovement, modelComparison, learningHistory, mistakeAnalysi
 import { coverage, workers, resources, verify } from './pages-infra.js';
 import { rehabOverview, rehabModels, rehabCandidates, rehabComparison, rehabLearning, rehabVerify, rehabEngine } from './pages-rehab.js';
 import { wtOverview, wtWeights, wtReliability, wtRegimes, wtCompare, wtDiagnostics, wtNetRoi, wtLearning, wtEngine } from './pages-weighting.js';
+import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare, rkTrades, rkLearning, rkEngine } from './pages-risk.js';
 import { renderImprovement } from './render-models.js';
 
 export const PAGES = {
@@ -45,5 +46,14 @@ export const PAGES = {
   wt_netroi: { needs: ['wtNet'], render: wtNetRoi },
   wt_learning: { needs: ['wtLearning', 'wtPerf'], render: wtLearning },
   wt_engine: { needs: ['wtStatus', 'wtIncidents'], render: wtEngine },
+  rk_overview: { needs: ['rkSummary', 'rkStatus'], render: rkOverview },
+  rk_current: { needs: ['rkCurrent'], render: rkCurrent },
+  rk_leverage: { needs: ['rkLeverage'], render: rkLeverage },
+  rk_allocation: { needs: ['rkAllocation'], render: rkAllocation },
+  rk_drawdown: { needs: ['rkDrawdown'], render: rkDrawdown },
+  rk_compare: { needs: ['rkPortfolios', 'rkComparisons'], render: rkCompare },
+  rk_trades: { needs: ['rkTrades'], render: rkTrades },
+  rk_learning: { needs: ['rkLearning'], render: rkLearning },
+  rk_engine: { needs: ['rkStatus', 'rkIncidents'], render: rkEngine },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };

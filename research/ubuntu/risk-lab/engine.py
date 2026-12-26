@@ -477,12 +477,33 @@ class Engine:
                 perf.store_review(self.db, rev, self.proto["version"], now)
                 self.db.execute("UPDATE policy_status SET verdict=?,reason=?,updated_ms=? WHERE policy_id=?", (rev["verdict"], f"frozen review {rev['review_id']}", now, p["policy_id"]))
                 bad = rev["verdict"] in ("NO_CONFIRMED_IMPROVEMENT", "DEGRADED")
+                if rev["verdict"] == "STATISTICALLY_SUPPORTED":      # level 1 only; level 3 (active paper integration) is never written by this engine
+                    self.db.execute("INSERT OR IGNORE INTO promotion_decisions(policy_id,level,decision,reason,evidence_ref,decided_ms) VALUES(?,?,?,?,?,?)",
+                                    (p["policy_id"], 1, "RESEARCH_ACCEPTED", "frozen review supported the policy against Central and fixed 1x", rev["review_id"], now))
                 self.db.execute("INSERT OR IGNORE INTO research_memory VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                                 ("M-" + rev["review_id"][2:], "policy_review", None, f"{p['policy_id']} reviewed: {rev['verdict']}", p["config_hash"], rev["verdict"], len(rev["comparisons"]),
                                  "no benefit shown" if bad else "supported", "CONFIRMED_HARMFUL" if rev["verdict"] == "DEGRADED" else ("CONFIRMED_NO_BENEFIT" if bad else "CONFIRMED_BENEFIT"), p["policy_id"], now))
                 out.append((p["policy_id"], rev["verdict"]))
+            self._champion(now)
             self._task("review", "OK", dict(reviews=out), started)
         return dict(reviews=out)
+
+    def _champion(self, now):
+        """Level 2: the research-accepted policy with the best prospective result becomes the shadow champion. Benchmarks keep being compared against it."""
+        accepted = [r[0] for r in self.db.execute("SELECT policy_id FROM promotion_decisions WHERE level=1")]
+        best, best_mean = None, None
+        for pid in accepted:
+            rows = perf.settled_rows(self.db, pid, "PROSPECTIVE")
+            if not rows:
+                continue
+            mean = sum(r["pnl"] for r in rows) / len(rows)
+            if best_mean is None or mean > best_mean:
+                best, best_mean = pid, mean
+        last = self.db.execute("SELECT policy_id FROM champion_history WHERE level=2 ORDER BY id DESC LIMIT 1").fetchone()
+        if best and (last is None or last["policy_id"] != best):
+            self.db.execute("INSERT INTO champion_history(at_ms,policy_id,level,reason) VALUES(?,?,?,?)", (now, best, 2, f"best prospective mean result per opportunity among research-accepted policies ({best_mean:+.4f} USD)"))
+            self.db.execute("INSERT OR IGNORE INTO promotion_decisions(policy_id,level,decision,reason,evidence_ref,decided_ms) VALUES(?,?,?,?,?,?)",
+                            (best, 2, "SHADOW_CHAMPION", "best prospective result among research-accepted policies; still compared against every benchmark", None, now))
 
     # ------------------------------------------------------------------ heavy lane
     def market(self, force=False, budget=None):

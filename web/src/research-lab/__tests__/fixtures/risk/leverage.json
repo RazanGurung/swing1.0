@@ -1,0 +1,358 @@
+{
+ "data": {
+  "absolute_ceiling": 20,
+  "by_leverage": {
+   "BTC": [
+    {
+     "best_usd": 5.85976837,
+     "leverage": 1,
+     "losing_share": 0.375,
+     "mean_net_usd": 0.658294747,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -7.0547703
+    },
+    {
+     "best_usd": 11.71953673,
+     "leverage": 2,
+     "losing_share": 0.375,
+     "mean_net_usd": 1.316589496,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -14.10954061
+    },
+    {
+     "best_usd": 17.5793051,
+     "leverage": 3,
+     "losing_share": 0.375,
+     "mean_net_usd": 1.974884243,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -21.16431091
+    },
+    {
+     "best_usd": 23.43907346,
+     "leverage": 4,
+     "losing_share": 0.375,
+     "mean_net_usd": 2.6331789905,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -28.21908121
+    },
+    {
+     "best_usd": 29.29884183,
+     "leverage": 5,
+     "losing_share": 0.375,
+     "mean_net_usd": 3.29147373825,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -35.27385152
+    }
+   ],
+   "ETH": [
+    {
+     "best_usd": 5.68454491,
+     "leverage": 1,
+     "losing_share": 0.45,
+     "mean_net_usd": -0.07380342999999999,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -6.95939922
+    },
+    {
+     "best_usd": 11.36908982,
+     "leverage": 2,
+     "losing_share": 0.45,
+     "mean_net_usd": -0.14760685925000003,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -13.91879844
+    },
+    {
+     "best_usd": 17.05363473,
+     "leverage": 3,
+     "losing_share": 0.45,
+     "mean_net_usd": -0.2214102890000001,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -20.87819766
+    },
+    {
+     "best_usd": 22.73817964,
+     "leverage": 4,
+     "losing_share": 0.45,
+     "mean_net_usd": -0.2952137182500002,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -27.83759688
+    },
+    {
+     "best_usd": 28.42272455,
+     "leverage": 5,
+     "losing_share": 0.45,
+     "mean_net_usd": -0.36901714799999974,
+     "opportunities": 40,
+     "prospective": 0,
+     "reconstructed": 40,
+     "worst_usd": -34.7969961
+    }
+   ]
+  },
+  "by_policy": [
+   {
+    "average_leverage": 2.696969696969697,
+    "by_asset": {
+     "BTC": 2.7777777777777777,
+     "ETH": 2.6
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 19,
+     "5": 14
+    },
+    "maximum_leverage": 5,
+    "no_trade": 47,
+    "policy_id": "adaptive_leverage@1",
+    "trades": 33
+   },
+   {
+    "average_leverage": 2.696969696969697,
+    "by_asset": {
+     "BTC": 2.7777777777777777,
+     "ETH": 2.6
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 19,
+     "5": 14
+    },
+    "maximum_leverage": 5,
+    "no_trade": 47,
+    "policy_id": "adaptive_margin@1",
+    "trades": 33
+   },
+   {
+    "average_leverage": 2.953488372093023,
+    "by_asset": {
+     "BTC": 3.0,
+     "ETH": 2.8947368421052633
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 22,
+     "5": 21
+    },
+    "maximum_leverage": 5,
+    "no_trade": 37,
+    "policy_id": "auto_net_pnl_fixed_drawdown@1",
+    "trades": 43
+   },
+   {
+    "average_leverage": 2.953488372093023,
+    "by_asset": {
+     "BTC": 3.0,
+     "ETH": 2.8947368421052633
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 22,
+     "5": 21
+    },
+    "maximum_leverage": 5,
+    "no_trade": 37,
+    "policy_id": "auto_net_pnl_fixed_joint@1",
+    "trades": 43
+   },
+   {
+    "average_leverage": 2.953488372093023,
+    "by_asset": {
+     "BTC": 3.0,
+     "ETH": 2.8947368421052633
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 22,
+     "5": 21
+    },
+    "maximum_leverage": 5,
+    "no_trade": 37,
+    "policy_id": "auto_net_pnl_fixed_none@1",
+    "trades": 43
+   },
+   {
+    "average_leverage": 2.696969696969697,
+    "by_asset": {
+     "BTC": 2.7777777777777777,
+     "ETH": 2.6
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 19,
+     "5": 14
+    },
+    "maximum_leverage": 5,
+    "no_trade": 47,
+    "policy_id": "capital_optimized@1",
+    "trades": 33
+   },
+   {
+    "average_leverage": 1.0,
+    "by_asset": {
+     "BTC": 1.0,
+     "ETH": 1.0
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 80
+    },
+    "maximum_leverage": 1,
+    "no_trade": 0,
+    "policy_id": "central_incumbent@1",
+    "trades": 80
+   },
+   {
+    "average_leverage": 1.0,
+    "by_asset": {
+     "BTC": 1.0,
+     "ETH": 1.0
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 21
+    },
+    "maximum_leverage": 1,
+    "no_trade": 59,
+    "policy_id": "conservative_growth@1",
+    "trades": 21
+   },
+   {
+    "average_leverage": 2.696969696969697,
+    "by_asset": {
+     "BTC": 2.7777777777777777,
+     "ETH": 2.6
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 19,
+     "5": 14
+    },
+    "maximum_leverage": 5,
+    "no_trade": 47,
+    "policy_id": "drawdown_protected@1",
+    "trades": 33
+   },
+   {
+    "average_leverage": 2.4936708860759493,
+    "by_asset": {
+     "BTC": 2.3333333333333335,
+     "ETH": 2.65
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 26,
+     "3": 47,
+     "5": 6
+    },
+    "maximum_leverage": 5,
+    "no_trade": 1,
+    "policy_id": "existing_adaptive@1",
+    "trades": 79
+   },
+   {
+    "average_leverage": 1.0,
+    "by_asset": {
+     "BTC": 1.0,
+     "ETH": 1.0
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 80
+    },
+    "maximum_leverage": 1,
+    "no_trade": 0,
+    "policy_id": "fixed_1x@1",
+    "trades": 80
+   },
+   {
+    "average_leverage": 2.35,
+    "by_asset": {
+     "BTC": 2.3,
+     "ETH": 2.4
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 26,
+     "3": 54
+    },
+    "maximum_leverage": 3,
+    "no_trade": 0,
+    "policy_id": "fixed_margin@1",
+    "trades": 80
+   },
+   {
+    "average_leverage": 2.8484848484848486,
+    "by_asset": {
+     "BTC": 2.9444444444444446,
+     "ETH": 2.7333333333333334
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 13,
+     "3": 1,
+     "4": 17,
+     "5": 2
+    },
+    "maximum_leverage": 5,
+    "no_trade": 47,
+    "policy_id": "hybrid_risk@1",
+    "trades": 33
+   },
+   {
+    "average_leverage": 2.696969696969697,
+    "by_asset": {
+     "BTC": 2.7777777777777777,
+     "ETH": 2.6
+    },
+    "decisions": 80,
+    "distribution": {
+     "1": 19,
+     "5": 14
+    },
+    "maximum_leverage": 5,
+    "no_trade": 47,
+    "policy_id": "volatility_adjusted@1",
+    "trades": 33
+   }
+  ],
+  "independent_opportunities": 80,
+  "limitations": [
+   "Central's trial only covers leverage up to its own feasible cap at the time, so higher leverage has fewer observations.",
+   "Margin-scaled results are linear approximations and are flagged."
+  ],
+  "note": "Each opportunity counts once however many leverage levels Central simulated for it. Figures per leverage are descriptive means of Central's own trial results."
+ },
+ "expires_at": "1970-01-31T09:22:30Z",
+ "generated_at": "1970-01-31T09:02:30Z",
+ "mode": "SHADOW_ONLY",
+ "production_activation": false,
+ "schema_version": 1,
+ "snapshot_id": "82830703374813969c38",
+ "source_freshness": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central_ledger": {
+   "detail": "0 opportunities visible",
+   "latest_source": "1970-01-31T08:00:30Z",
+   "read_at": "1970-01-31T09:02:30Z",
+   "status": "available"
+  }
+ }
+}

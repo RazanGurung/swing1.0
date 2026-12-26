@@ -253,3 +253,15 @@ func (h *ResearchHandler) WeightingHistory(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, out)
 }
+
+func (h *ResearchHandler) RiskSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().RiskSection(name)
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}

@@ -1,0 +1,573 @@
+{
+ "data": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central": {
+   "approximate_share": 0.0,
+   "avg_leverage": 1.0,
+   "avg_margin_usd": 500.0,
+   "capital_utilisation": 0.05,
+   "end_equity_usd": 10023.379653,
+   "liquidation_rate": 0.0,
+   "liquidations": 0,
+   "max_drawdown": 0.005870720106614051,
+   "max_drawdown_duration_ms": 518400000,
+   "max_leverage": 1,
+   "mean_pnl_per_opportunity": 0.29224565850000006,
+   "mean_pnl_per_trade": 0.29224565850000006,
+   "net_pnl_usd": 23.379653,
+   "net_roi": 0.002337965268000153,
+   "no_trade": 0,
+   "observed_from_ms": 1497630000,
+   "observed_to_ms": 2620830000,
+   "opportunities": 80,
+   "pnl_per_trade_sd": 5.037212563710897,
+   "profit_factor": 1.126255338801837,
+   "start_equity_usd": 10000,
+   "trades": 80
+  },
+  "conclusion": "INSUFFICIENT_EVIDENCE",
+  "counts": {
+   "decisions": 1120,
+   "opportunities": 80,
+   "policies": 14,
+   "prospective": 0,
+   "settled": 80
+  },
+  "headline": [
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 2.696969696969697,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.020625,
+     "end_equity_usd": 10337.734381,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.001303824464686994,
+     "max_drawdown_duration_ms": 403200000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 4.221679768625,
+     "mean_pnl_per_trade": 10.234375196666665,
+     "net_pnl_usd": 337.734381,
+     "net_roi": 0.03377343814899996,
+     "no_trade": 47,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 11.44261607360638,
+     "profit_factor": 11.780436048894742,
+     "start_equity_usd": 10000,
+     "trades": 33
+    },
+    "policy_id": "adaptive_leverage@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 2.696969696969697,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.020625,
+     "end_equity_usd": 10337.734381,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.001303824464686994,
+     "max_drawdown_duration_ms": 403200000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 4.221679768625,
+     "mean_pnl_per_trade": 10.234375196666665,
+     "net_pnl_usd": 337.734381,
+     "net_roi": 0.03377343814899996,
+     "no_trade": 47,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 11.44261607360638,
+     "profit_factor": 11.780436048894742,
+     "start_equity_usd": 10000,
+     "trades": 33
+    },
+    "policy_id": "adaptive_margin@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 2.953488372093023,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.026875,
+     "end_equity_usd": 10509.05416,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.001303824464686994,
+     "max_drawdown_duration_ms": 230400000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 6.363177005,
+     "mean_pnl_per_trade": 11.838468846511628,
+     "net_pnl_usd": 509.05416,
+     "net_roi": 0.050905416040000276,
+     "no_trade": 37,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 11.18241189856039,
+     "profit_factor": 17.24894035781932,
+     "start_equity_usd": 10000,
+     "trades": 43
+    },
+    "policy_id": "auto_net_pnl_fixed_drawdown@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.32558139534883723,
+     "avg_leverage": 2.953488372093023,
+     "avg_margin_usd": 461.5490834231346,
+     "capital_utilisation": 0.024808263233993485,
+     "end_equity_usd": 10468.038147,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.001241909374269656,
+     "max_drawdown_duration_ms": 316800000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 5.850476837257743,
+     "mean_pnl_per_trade": 10.88460806931673,
+     "net_pnl_usd": 468.038147,
+     "net_roi": 0.04680381469806216,
+     "no_trade": 37,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 10.578674341798713,
+     "profit_factor": 16.820167895855693,
+     "start_equity_usd": 10000,
+     "trades": 43
+    },
+    "policy_id": "auto_net_pnl_fixed_joint@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 2.953488372093023,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.026875,
+     "end_equity_usd": 10509.05416,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.001303824464686994,
+     "max_drawdown_duration_ms": 230400000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 6.363177005,
+     "mean_pnl_per_trade": 11.838468846511628,
+     "net_pnl_usd": 509.05416,
+     "net_roi": 0.050905416040000276,
+     "no_trade": 37,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 11.18241189856039,
+     "profit_factor": 17.24894035781932,
+     "start_equity_usd": 10000,
+     "trades": 43
+    },
+    "policy_id": "auto_net_pnl_fixed_none@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.2727272727272727,
+     "avg_leverage": 2.696969696969697,
+     "avg_margin_usd": 469.1885032104534,
+     "capital_utilisation": 0.0193540257574312,
+     "end_equity_usd": 10320.245819,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.001241909374269656,
+     "max_drawdown_duration_ms": 489600000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 4.003072733374954,
+     "mean_pnl_per_trade": 9.704418747575646,
+     "net_pnl_usd": 320.245819,
+     "net_roi": 0.0320245818669995,
+     "no_trade": 47,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 11.179351587617024,
+     "profit_factor": 11.824636094277349,
+     "start_equity_usd": 10000,
+     "trades": 33
+    },
+    "policy_id": "capital_optimized@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   },
+   {
+    "evidence_label": "INSUFFICIENT_EVIDENCE",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 1.0,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.05,
+     "end_equity_usd": 10023.379653,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.005870720106614051,
+     "max_drawdown_duration_ms": 518400000,
+     "max_leverage": 1,
+     "mean_pnl_per_opportunity": 0.29224565850000006,
+     "mean_pnl_per_trade": 0.29224565850000006,
+     "net_pnl_usd": 23.379653,
+     "net_roi": 0.002337965268000153,
+     "no_trade": 0,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 5.037212563710897,
+     "profit_factor": 1.126255338801837,
+     "start_equity_usd": 10000,
+     "trades": 80
+    },
+    "policy_id": "central_incumbent@1",
+    "role": "incumbent",
+    "verdict": null
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 1.0,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.013125,
+     "end_equity_usd": 10092.706992,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.0,
+     "max_drawdown_duration_ms": 0,
+     "max_leverage": 1,
+     "mean_pnl_per_opportunity": 1.15883740025,
+     "mean_pnl_per_trade": 4.414618667619048,
+     "net_pnl_usd": 92.706992,
+     "net_roi": 0.009270699201999742,
+     "no_trade": 59,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 1.0816537072326458,
+     "profit_factor": null,
+     "start_equity_usd": 10000,
+     "trades": 21
+    },
+    "policy_id": "conservative_growth@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 2.696969696969697,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.020625,
+     "end_equity_usd": 10337.734381,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.001303824464686994,
+     "max_drawdown_duration_ms": 403200000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 4.221679768625,
+     "mean_pnl_per_trade": 10.234375196666665,
+     "net_pnl_usd": 337.734381,
+     "net_roi": 0.03377343814899996,
+     "no_trade": 47,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 11.44261607360638,
+     "profit_factor": 11.780436048894742,
+     "start_equity_usd": 10000,
+     "trades": 33
+    },
+    "policy_id": "drawdown_protected@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 2.4936708860759493,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.049375,
+     "end_equity_usd": 10091.349018,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.015878482943369483,
+     "max_drawdown_duration_ms": 518400000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 1.141862727625,
+     "mean_pnl_per_trade": 1.1563166862025316,
+     "net_pnl_usd": 91.349018,
+     "net_roi": 0.009134901821000312,
+     "no_trade": 1,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 13.67514785450178,
+     "profit_factor": 1.2085562541968946,
+     "start_equity_usd": 10000,
+     "trades": 79
+    },
+    "policy_id": "existing_adaptive@1",
+    "role": "benchmark",
+    "verdict": null
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 1.0,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.05,
+     "end_equity_usd": 10023.379653,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.005870720106614051,
+     "max_drawdown_duration_ms": 518400000,
+     "max_leverage": 1,
+     "mean_pnl_per_opportunity": 0.29224565850000006,
+     "mean_pnl_per_trade": 0.29224565850000006,
+     "net_pnl_usd": 23.379653,
+     "net_roi": 0.002337965268000153,
+     "no_trade": 0,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 5.037212563710897,
+     "profit_factor": 1.126255338801837,
+     "start_equity_usd": 10000,
+     "trades": 80
+    },
+    "policy_id": "fixed_1x@1",
+    "role": "benchmark",
+    "verdict": null
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 2.35,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.05,
+     "end_equity_usd": 10023.050973,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.016564627336754897,
+     "max_drawdown_duration_ms": 518400000,
+     "max_leverage": 3,
+     "mean_pnl_per_opportunity": 0.28813716324999994,
+     "mean_pnl_per_trade": 0.28813716324999994,
+     "net_pnl_usd": 23.050973,
+     "net_roi": 0.0023050973060002432,
+     "no_trade": 0,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 13.007505146463933,
+     "profit_factor": 1.0503945726589388,
+     "start_equity_usd": 10000,
+     "trades": 80
+    },
+    "policy_id": "fixed_margin@1",
+    "role": "benchmark",
+    "verdict": null
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 1.0,
+     "avg_leverage": 2.8484848484848486,
+     "avg_margin_usd": 834.4264824484279,
+     "capital_utilisation": 0.03442009240099765,
+     "end_equity_usd": 10548.416372,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.002481296008053769,
+     "max_drawdown_duration_ms": 432000000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 6.855204645023063,
+     "mean_pnl_per_trade": 16.618677927328637,
+     "net_pnl_usd": 548.416372,
+     "net_roi": 0.054841637160184475,
+     "no_trade": 47,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 15.670602554324592,
+     "profit_factor": 10.268517033865226,
+     "start_equity_usd": 10000,
+     "trades": 33
+    },
+    "policy_id": "hybrid_risk@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   },
+   {
+    "evidence_label": "EARLY_OBSERVATION",
+    "lifetime": {
+     "approximate_share": 0.0,
+     "avg_leverage": 2.696969696969697,
+     "avg_margin_usd": 500.0,
+     "capital_utilisation": 0.020625,
+     "end_equity_usd": 10337.734381,
+     "liquidation_rate": 0.0,
+     "liquidations": 0,
+     "max_drawdown": 0.001303824464686994,
+     "max_drawdown_duration_ms": 403200000,
+     "max_leverage": 5,
+     "mean_pnl_per_opportunity": 4.221679768625,
+     "mean_pnl_per_trade": 10.234375196666665,
+     "net_pnl_usd": 337.734381,
+     "net_roi": 0.03377343814899996,
+     "no_trade": 47,
+     "observed_from_ms": 1497630000,
+     "observed_to_ms": 2620830000,
+     "opportunities": 80,
+     "pnl_per_trade_sd": 11.44261607360638,
+     "profit_factor": 11.780436048894742,
+     "start_equity_usd": 10000,
+     "trades": 33
+    },
+    "policy_id": "volatility_adjusted@1",
+    "role": "challenger",
+    "verdict": "PROSPECTIVE_TESTING"
+   }
+  ],
+  "note": "Central's own paper portfolio is unchanged. Everything else here is shadow research; no figure is a recommendation to trade.",
+  "questions": [
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +3.93 USD per matched opportunity (adaptive_leverage@1 minus fixed_1x@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      -1.0620821737500001,
+      10.950516122857143
+     ],
+     "identical": false,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 3.929434110125
+    },
+    "question": "Does automatic leverage outperform fixed 1x?"
+   },
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +3.08 USD per matched opportunity (adaptive_leverage@1 minus existing_adaptive@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      -1.8600623691666662,
+      5.308779253333333
+     ],
+     "identical": false,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 3.079817041
+    },
+    "question": "Does the new approach outperform Central's existing adaptive-v1?"
+   },
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +0.00 USD per matched opportunity (adaptive_margin@1 minus adaptive_leverage@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "identical": true,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 0.0
+    },
+    "question": "Does dynamic margin improve net result?"
+   },
+   {
+    "answer": "PRELIMINARY_NEGATIVE_SIGNAL",
+    "detail": "net result per opportunity: -0.22 USD per matched opportunity (capital_optimized@1 minus adaptive_leverage@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      -0.6073306140284886,
+      -0.021436286612628013
+     ],
+     "identical": false,
+     "matched_opportunities": 80,
+     "mean_diff_usd": -0.21860703525004613
+    },
+    "question": "Does BTC/ETH-aware allocation improve net result?"
+   },
+   {
+    "answer": "NOT_CONNECTED",
+    "detail": "regime_adjusted@1 is not registered (its optional dependency is not connected)",
+    "evidence": null,
+    "question": "Does market regime information improve leverage selection?"
+   },
+   {
+    "answer": "NOT_CONNECTED",
+    "detail": "weighting_aware@1 is not registered (its optional dependency is not connected)",
+    "evidence": null,
+    "question": "Does model agreement information improve risk decisions?"
+   },
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +0.00 USD per matched opportunity (drawdown_protected@1 minus adaptive_leverage@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "identical": true,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 0.0
+    },
+    "question": "Does drawdown protection change the net result?"
+   },
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +6.56 USD per matched opportunity (hybrid_risk@1 minus central_incumbent@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      -1.1576736578085893,
+      15.030601574890522
+     ],
+     "identical": false,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 6.562958986523064
+    },
+    "question": "Does the hybrid risk policy outperform Central?"
+   }
+  ]
+ },
+ "expires_at": "1970-01-31T09:22:30Z",
+ "generated_at": "1970-01-31T09:02:30Z",
+ "mode": "SHADOW_ONLY",
+ "production_activation": false,
+ "schema_version": 1,
+ "snapshot_id": "7eb60f4cd3506a738cb0",
+ "source_freshness": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central_ledger": {
+   "detail": "0 opportunities visible",
+   "latest_source": "1970-01-31T08:00:30Z",
+   "read_at": "1970-01-31T09:02:30Z",
+   "status": "available"
+  }
+ }
+}

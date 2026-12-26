@@ -52,8 +52,8 @@ func TestResearchRoutesAreReadOnly(t *testing.T) {
 			}
 		}
 	}
-	if n != 50 {
-		t.Fatalf("expected 50 research routes, got %d", n)
+	if n != 62 {
+		t.Fatalf("expected 62 research routes, got %d", n)
 	}
 	for _, method := range []string{http.MethodPost, http.MethodPut, http.MethodDelete, http.MethodPatch} {
 		req := httptest.NewRequest(method, "/api/research/status", nil)
@@ -75,7 +75,8 @@ func TestResearchRoutesRequireTokenWhenConfigured(t *testing.T) {
 		"rehabilitation/summary", "rehabilitation/status", "rehabilitation/learning", "rehabilitation/incidents", "rehabilitation/performance",
 		"rehabilitation/models", "rehabilitation/models/ml-direction-btc", "rehabilitation/candidates",
 		"weighting/summary", "weighting/status", "weighting/current", "weighting/reliability", "weighting/correlations", "weighting/regimes", "weighting/comparisons",
-		"weighting/learning", "weighting/incidents", "weighting/performance", "weighting/integration", "weighting/diagnostics", "weighting/netpaper", "weighting/integrations", "weighting/models", "weighting/policies", "weighting/history/BTC"} {
+		"weighting/learning", "weighting/incidents", "weighting/performance", "weighting/integration", "weighting/diagnostics", "weighting/netpaper", "weighting/integrations", "weighting/models", "weighting/policies", "weighting/history/BTC",
+		"risk/summary", "risk/status", "risk/current", "risk/leverage", "risk/allocation", "risk/portfolios", "risk/drawdown", "risk/comparisons", "risk/learning", "risk/incidents", "risk/trades", "risk/integration"} {
 		path := "/api/research/" + p
 		if rec := get(r, path, ""); rec.Code != http.StatusUnauthorized {
 			t.Fatalf("%s without token = %d", path, rec.Code)

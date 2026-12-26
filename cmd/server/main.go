@@ -391,6 +391,7 @@ func runServer() (runErr error) {
 		RegistryStaleAfter: time.Duration(cfg.ResearchRegistryStaleSeconds) * time.Second,
 		RehabilitationDir:  cfg.ResearchRehabilitationDir,
 		WeightingDir:       cfg.ResearchWeightingDir,
+		RiskDir:            cfg.ResearchRiskDir,
 	}))
 	if cfg.ResearchEnabled {
 		slog.Info("research lab enabled (read-only)", "stale_after_seconds", cfg.ResearchStaleSeconds)
@@ -910,6 +911,19 @@ func setupRouter(
 		r.GET("/api/research/weighting/models", researchHandler.WeightingList("models"))
 		r.GET("/api/research/weighting/policies", researchHandler.WeightingList("policies"))
 		r.GET("/api/research/weighting/history/:asset", researchHandler.WeightingHistory)
+		// Risk, Leverage and Capital Allocation Intelligence (read-only snapshots from the isolated, shadow-only risk engine).
+		r.GET("/api/research/risk/summary", researchHandler.RiskSection("summary"))
+		r.GET("/api/research/risk/status", researchHandler.RiskSection("status"))
+		r.GET("/api/research/risk/current", researchHandler.RiskSection("current"))
+		r.GET("/api/research/risk/leverage", researchHandler.RiskSection("leverage"))
+		r.GET("/api/research/risk/allocation", researchHandler.RiskSection("allocation"))
+		r.GET("/api/research/risk/portfolios", researchHandler.RiskSection("portfolios"))
+		r.GET("/api/research/risk/drawdown", researchHandler.RiskSection("drawdown"))
+		r.GET("/api/research/risk/comparisons", researchHandler.RiskSection("comparisons"))
+		r.GET("/api/research/risk/learning", researchHandler.RiskSection("learning"))
+		r.GET("/api/research/risk/incidents", researchHandler.RiskSection("incidents"))
+		r.GET("/api/research/risk/trades", researchHandler.RiskSection("trades"))
+		r.GET("/api/research/risk/integration", researchHandler.RiskSection("integration"))
 	}
 
 	r.GET("/metrics", metricsHandler)

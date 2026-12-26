@@ -29,6 +29,10 @@ export const NAV = [
     { id: 'wt_regimes', label: 'Regime Weighting' }, { id: 'wt_compare', label: 'Policy Comparison' }, { id: 'wt_diagnostics', label: 'Preliminary Diagnostics' },
     { id: 'wt_netroi', label: 'Net ROI vs Central' }, { id: 'wt_learning', label: 'What JEV Learned' },
     { id: 'wt_engine', label: 'Engine Health' }] },
+  { group: 'Risk & Capital Intelligence', items: [
+    { id: 'rk_overview', label: 'Risk Overview' }, { id: 'rk_current', label: 'Current Risk Decisions' }, { id: 'rk_leverage', label: 'Leverage Evidence' },
+    { id: 'rk_allocation', label: 'Capital Allocation' }, { id: 'rk_drawdown', label: 'Drawdown Protection' }, { id: 'rk_compare', label: 'Policy Comparison' },
+    { id: 'rk_trades', label: 'Trade Review' }, { id: 'rk_learning', label: 'What JEV Learned' }, { id: 'rk_engine', label: 'Engine Health' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -63,5 +67,8 @@ export const API = {
   wtReliability: '/api/research/weighting/reliability', wtCorr: '/api/research/weighting/correlations', wtRegimes: '/api/research/weighting/regimes',
   wtPolicies: '/api/research/weighting/policies?limit=200', wtComparisons: '/api/research/weighting/comparisons', wtLearning: '/api/research/weighting/learning',
   wtPerf: '/api/research/weighting/performance', wtDiag: '/api/research/weighting/diagnostics', wtNet: '/api/research/weighting/netpaper', wtIntegrations: '/api/research/weighting/integrations', wtIncidents: '/api/research/weighting/incidents',
+  rkSummary: '/api/research/risk/summary', rkStatus: '/api/research/risk/status', rkCurrent: '/api/research/risk/current', rkLeverage: '/api/research/risk/leverage',
+  rkAllocation: '/api/research/risk/allocation', rkPortfolios: '/api/research/risk/portfolios', rkDrawdown: '/api/research/risk/drawdown', rkComparisons: '/api/research/risk/comparisons',
+  rkLearning: '/api/research/risk/learning', rkIncidents: '/api/research/risk/incidents', rkTrades: '/api/research/risk/trades',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

@@ -1,0 +1,107 @@
+{
+ "data": {
+  "incidents": [
+   {
+    "count": 1,
+    "detail": "Central chose 1x, replay chose 3x",
+    "first_seen": "1970-01-31T09:00:30Z",
+    "kind": "replica_mismatch",
+    "last_seen": "1970-01-31T09:00:30Z",
+    "ref": "ETH:1497600000",
+    "resolved": null
+   },
+   {
+    "count": 1,
+    "detail": "Central chose 1x, replay chose 3x",
+    "first_seen": "1970-01-31T09:00:30Z",
+    "kind": "replica_mismatch",
+    "last_seen": "1970-01-31T09:00:30Z",
+    "ref": "BTC:1555200000",
+    "resolved": null
+   },
+   {
+    "count": 1,
+    "detail": "Central chose 1x, replay chose 3x",
+    "first_seen": "1970-01-31T09:00:30Z",
+    "kind": "replica_mismatch",
+    "last_seen": "1970-01-31T09:00:30Z",
+    "ref": "ETH:1584000000",
+    "resolved": null
+   },
+   {
+    "count": 1,
+    "detail": "Central chose 1x, replay chose 3x",
+    "first_seen": "1970-01-31T09:00:30Z",
+    "kind": "replica_mismatch",
+    "last_seen": "1970-01-31T09:00:30Z",
+    "ref": "BTC:1612800000",
+    "resolved": null
+   },
+   {
+    "count": 1,
+    "detail": "Central chose 1x, replay chose 3x",
+    "first_seen": "1970-01-31T09:00:30Z",
+    "kind": "replica_mismatch",
+    "last_seen": "1970-01-31T09:00:30Z",
+    "ref": "ETH:1612800000",
+    "resolved": null
+   },
+   {
+    "count": 1,
+    "detail": "Central chose 1x, replay chose 3x",
+    "first_seen": "1970-01-31T09:00:30Z",
+    "kind": "replica_mismatch",
+    "last_seen": "1970-01-31T09:00:30Z",
+    "ref": "BTC:1641600000",
+    "resolved": null
+   },
+   {
+    "count": 1,
+    "detail": "Central chose 1x, replay chose 3x",
+    "first_seen": "1970-01-31T09:00:30Z",
+    "kind": "replica_mismatch",
+    "last_seen": "1970-01-31T09:00:30Z",
+    "ref": "ETH:1641600000",
+    "resolved": null
+   },
+   {
+    "count": 1,
+    "detail": "Central chose 1x, replay chose 3x",
+    "first_seen": "1970-01-31T09:00:30Z",
+    "kind": "replica_mismatch",
+    "last_seen": "1970-01-31T09:00:30Z",
+    "ref": "BTC:1670400000",
+    "resolved": null
+   }
+  ],
+  "sources": {
+   "central_code": {
+    "detail": "reused unmodified; hashes margin.py=b9120e4bff, execution.py=d8d6113010, bridge.py=b4d4ebfdd4",
+    "latest_source": null,
+    "read_at": "1970-01-31T09:00:30Z",
+    "status": "available"
+   },
+   "central_ledger": {
+    "detail": "0 opportunities visible",
+    "latest_source": "1970-01-31T08:00:30Z",
+    "read_at": "1970-01-31T09:02:30Z",
+    "status": "available"
+   }
+  }
+ },
+ "expires_at": "1970-01-31T09:22:30Z",
+ "generated_at": "1970-01-31T09:02:30Z",
+ "mode": "SHADOW_ONLY",
+ "production_activation": false,
+ "schema_version": 1,
+ "snapshot_id": "9dc4981a2c5f9665cd5b",
+ "source_freshness": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central_ledger": {
+   "detail": "0 opportunities visible",
+   "latest_source": "1970-01-31T08:00:30Z",
+   "read_at": "1970-01-31T09:02:30Z",
+   "status": "available"
+  }
+ }
+}

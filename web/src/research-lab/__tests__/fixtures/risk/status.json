@@ -1,0 +1,115 @@
+{
+ "data": {
+  "absolute_leverage_ceiling": 20,
+  "engine": {
+   "last_attempt": "1970-01-31T09:02:30Z",
+   "last_attempt_status": "RUNNING",
+   "last_success": "1970-01-31T09:01:30Z",
+   "mode": "SHADOW_ONLY",
+   "protocol": "risk-protocol-1",
+   "runs_total": 3,
+   "software": "risk-engine-0.1.0",
+   "stale": false
+  },
+  "integrations": {
+   "attribution": {
+    "contract": "attribution-v1",
+    "status": "not_connected",
+    "used_for": "context only (the attribution engine is not integrated)"
+   },
+   "central_code": {
+    "contract": "margin.py / execution.py reused unmodified, hash-pinned",
+    "status": "available"
+   },
+   "central_ledger": {
+    "contract": "central ledger (read-only)",
+    "status": "available"
+   },
+   "regime": {
+    "contract": "regime-v1",
+    "status": "not_connected",
+    "used_for": "evidence weighting in regime_adjusted only; never raises exposure"
+   },
+   "rehabilitation": {
+    "contract": "rehabilitation-v1",
+    "status": "not_consumed",
+    "used_for": "context only (no policy consumes it yet)"
+   },
+   "weighting": {
+    "contract": "weighting-v1",
+    "status": "not_connected",
+    "used_for": "reduce-only exposure scaling in weighting_aware only"
+   }
+  },
+  "last_resources": {
+   "at": "1970-01-31T09:02:30Z",
+   "db_mb": 6.63552,
+   "decision": "run",
+   "free_disk_mb": 50000.0,
+   "free_mem_mb": 4000.0,
+   "loadavg": 0.1
+  },
+  "missed_opportunities": 0,
+  "operating_mode": "SHADOW RESEARCH ONLY",
+  "pending_settlements": 0,
+  "production_activation": "disabled by design (level 3)",
+  "resource_deferrals_24h": 0,
+  "sources": {
+   "central_code": {
+    "detail": "reused unmodified; hashes margin.py=b9120e4bff, execution.py=d8d6113010, bridge.py=b4d4ebfdd4",
+    "latest_source": null,
+    "read_at": "1970-01-31T09:00:30Z",
+    "status": "available"
+   },
+   "central_ledger": {
+    "detail": "0 opportunities visible",
+    "latest_source": "1970-01-31T08:00:30Z",
+    "read_at": "1970-01-31T09:02:30Z",
+    "status": "available"
+   }
+  },
+  "tasks": {
+   "decide": {
+    "last_run": "1970-01-31T09:02:30Z",
+    "status": "OK"
+   },
+   "evaluate": {
+    "last_run": "1970-01-31T09:00:30Z",
+    "status": "OK"
+   },
+   "generate": {
+    "last_run": "1970-01-31T09:00:30Z",
+    "status": "OK"
+   },
+   "ingest": {
+    "last_run": "1970-01-31T09:02:30Z",
+    "status": "OK"
+   },
+   "review": {
+    "last_run": "1970-01-31T09:00:30Z",
+    "status": "OK"
+   },
+   "settle": {
+    "last_run": "1970-01-31T09:02:30Z",
+    "status": "OK"
+   }
+  },
+  "unresolved_decisions": 0,
+  "unresolved_incidents": 54
+ },
+ "expires_at": "1970-01-31T09:22:30Z",
+ "generated_at": "1970-01-31T09:02:30Z",
+ "mode": "SHADOW_ONLY",
+ "production_activation": false,
+ "schema_version": 1,
+ "snapshot_id": "25335b2e5eb60425bace",
+ "source_freshness": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central_ledger": {
+   "detail": "0 opportunities visible",
+   "latest_source": "1970-01-31T08:00:30Z",
+   "read_at": "1970-01-31T09:02:30Z",
+   "status": "available"
+  }
+ }
+}

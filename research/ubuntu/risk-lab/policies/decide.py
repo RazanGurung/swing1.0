@@ -20,7 +20,7 @@ NEEDS_CENTRAL = ("fixed_margin", "existing_adaptive")
 
 def build_ctx(opp, extra=None):
     c = dict(side=opp["side"], entry_px=opp["entry_px"], bid=opp.get("bid"), ask=opp.get("ask"), capacity=opp.get("capacity"), budget_usd=opp.get("budget_usd"),
-             stress=opp.get("stress"), range_1h=opp.get("range_1h"), max_venue_leverage=None, funding_rate_hourly=None, stale=False, integrity_failure=False)
+             stress=opp.get("stress"), range_1h=opp.get("range_1h"), central_cap=opp.get("central_cap"), max_venue_leverage=None, funding_rate_hourly=None, stale=False, integrity_failure=False)
     c.update(extra or {})
     return c
 

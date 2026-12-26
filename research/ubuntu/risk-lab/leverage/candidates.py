@@ -44,6 +44,8 @@ def candidates(ctx, margin_fn, limits, fee=FEE, slip=SLIP):
             r.append("MODEL_INTEGRITY_FAILURE")
         if ctx.get("stale"):
             r.append("STALE_MARKET_DATA")
+        if isinstance(ctx.get("central_cap"), int) and lev > ctx["central_cap"]:
+            r.append("OUTSIDE_COUNTERFACTUAL_TRIAL")      # Central's trial never simulated this leverage, so its result could not be settled honestly
         if lev > limits.max_leverage:
             r.append("DRAWDOWN_RESTRICTION" if limits.max_leverage < MAX_LEVERAGE else "MAXIMUM_LEVERAGE_EXCEEDED")
         if m <= 0 or m > limits.margin_ceiling() + 1e-9:

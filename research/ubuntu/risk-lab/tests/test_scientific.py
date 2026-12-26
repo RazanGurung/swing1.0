@@ -451,5 +451,44 @@ class Fidelity(unittest.TestCase):
             h.close()
 
 
+class Promotion(unittest.TestCase):
+    def test_a_supported_review_accepts_to_level_1_and_2_and_never_reaches_level_3(self):
+        h = synth.Harness()
+        try:
+            finish_world = h.populate(14)
+            h.clock["now"] = finish_world + 3600_000
+            h.run("light")
+            eng = h.engine()
+            real_review, real_store, real_rows = perf.review, perf.store_review, perf.settled_rows
+            perf.review = lambda db, pid, proto, n, now: dict(review_id="R-test", verdict="STATISTICALLY_SUPPORTED" if pid == "adaptive_leverage@1" else "NO_CONFIRMED_IMPROVEMENT", comparisons=[])
+            perf.store_review = lambda *a, **k: None
+            perf.settled_rows = lambda db, pid, prov=None: [dict(pnl=2.0)] if (prov and pid == "adaptive_leverage@1") else real_rows(db, pid, prov)
+            try:
+                eng.review(force=True)
+            finally:
+                perf.review, perf.store_review, perf.settled_rows = real_review, real_store, real_rows
+            rows = {(r["policy_id"], r["level"]): r["decision"] for r in eng.db.execute("select policy_id, level, decision from promotion_decisions")}
+            self.assertEqual(rows.get(("adaptive_leverage@1", 1)), "RESEARCH_ACCEPTED")
+            self.assertEqual(rows.get(("adaptive_leverage@1", 2)), "SHADOW_CHAMPION")
+            self.assertFalse([k for k in rows if k[1] == 3])
+            self.assertFalse(eng.db.execute("select 1 from promotion_decisions where production_activation<>0").fetchone())
+            self.assertEqual(len([k for k in rows if k[1] == 1]), 1)               # policies without a supported review are not promoted
+        finally:
+            h.close()
+
+    def test_leverage_above_centrals_trial_is_never_chosen_because_it_could_not_be_settled(self):
+        from leverage import candidates as cand
+        from risk_budget import limits as lim
+        ctx = dict(side=1, entry_px=50000.0, bid=49999.5, ask=50000.5, capacity=1000.0, budget_usd=400.0, stress=0.01, central_cap=3)
+        lm = lim.Limits(PROTO, 10000.0, 0.0, 0.0, 0, "NORMAL")
+        out = cand.candidates(ctx, lambda l: 100.0, lm)
+        for c in out:
+            if c["leverage"] > 3:
+                self.assertIn("OUTSIDE_COUNTERFACTUAL_TRIAL", c["rejections"])
+                self.assertFalse(c["eligible"])
+            elif c["leverage"]:
+                self.assertNotIn("OUTSIDE_COUNTERFACTUAL_TRIAL", c["rejections"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -114,3 +114,19 @@ before each Central decision's target opens and never changes Central's weights,
 `PEZ_RESEARCH_WEIGHTING_DIR` overrides the directory. Missing, stale, invalid or unpublished data is reported as such. Regime weighting
 shows "not connected" until Market Regime Intelligence labels exist, and net paper performance until Central has a usable closed trade; diagnostics are always labelled preliminary; historical reconstruction is always
 labelled and never mixed with prospective shadow evidence.
+
+## Risk & Capital Intelligence (ARLCA)
+
+A "Risk & Capital Intelligence" sidebar group (9 pages) displays the isolated risk engine's published snapshots
+(`research/ubuntu/risk-lab/`, see its README). The engine is shadow research only: it records the leverage, margin and no-trade decision it
+would have made for each opportunity Central trades, before the outcome is known, and measures them against Central and fixed 1x. It never changes
+Central's orders, leverage or sizing, and no leverage above 20x can be produced. Every page carries a "SHADOW RESEARCH ONLY" indicator.
+
+| Endpoint (GET only, token-protected like all research routes) | Snapshot file |
+|---|---|
+| `/api/research/risk/summary`, `/status`, `/leverage`, `/allocation`, `/portfolios`, `/drawdown`, `/comparisons`, `/learning`, `/incidents`, `/trades`, `/integration` | `<parent of PEZ_RESEARCH_DIR>/risk-intelligence/<name>.json` |
+| `/api/research/risk/current` | `current-risk.json` |
+
+`PEZ_RESEARCH_RISK_DIR` overrides the directory. Missing, stale, invalid or unpublished data is reported as such; an unmeasured value is shown as
+unavailable, never zero; prospective and reconstructed results are always in separate columns, and a result is never described as an improvement
+unless a completed frozen review says so.

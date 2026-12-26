@@ -1,0 +1,267 @@
+{
+ "data": {
+  "current": [
+   {
+    "drawdown": 0.0,
+    "equity_usd": 10337.73438149,
+    "max_drawdown": 0.001303824464686994,
+    "max_drawdown_duration_ms": 403200000,
+    "peak_usd": 10337.73438149,
+    "policy_id": "adaptive_leverage@1",
+    "state": "NORMAL"
+   },
+   {
+    "drawdown": 0.0,
+    "equity_usd": 10337.73438149,
+    "max_drawdown": 0.001303824464686994,
+    "max_drawdown_duration_ms": 403200000,
+    "peak_usd": 10337.73438149,
+    "policy_id": "adaptive_margin@1",
+    "state": "NORMAL"
+   },
+   {
+    "drawdown": null,
+    "equity_usd": null,
+    "max_drawdown": 0.001303824464686994,
+    "max_drawdown_duration_ms": 230400000,
+    "peak_usd": null,
+    "policy_id": "auto_net_pnl_fixed_drawdown@1",
+    "state": null
+   },
+   {
+    "drawdown": null,
+    "equity_usd": null,
+    "max_drawdown": 0.001241909374269656,
+    "max_drawdown_duration_ms": 316800000,
+    "peak_usd": null,
+    "policy_id": "auto_net_pnl_fixed_joint@1",
+    "state": null
+   },
+   {
+    "drawdown": null,
+    "equity_usd": null,
+    "max_drawdown": 0.001303824464686994,
+    "max_drawdown_duration_ms": 230400000,
+    "peak_usd": null,
+    "policy_id": "auto_net_pnl_fixed_none@1",
+    "state": null
+   },
+   {
+    "drawdown": 0.0,
+    "equity_usd": 10320.245818669997,
+    "max_drawdown": 0.001241909374269656,
+    "max_drawdown_duration_ms": 489600000,
+    "peak_usd": 10320.245818669997,
+    "policy_id": "capital_optimized@1",
+    "state": "NORMAL"
+   },
+   {
+    "drawdown": 0.004832167604790775,
+    "equity_usd": 10023.37965268,
+    "max_drawdown": 0.005870720106614051,
+    "max_drawdown_duration_ms": 518400000,
+    "peak_usd": 10072.04948391,
+    "policy_id": "central_incumbent@1",
+    "state": "NORMAL"
+   },
+   {
+    "drawdown": 0.0,
+    "equity_usd": 10092.70699202,
+    "max_drawdown": 0.0,
+    "max_drawdown_duration_ms": 0,
+    "peak_usd": 10092.70699202,
+    "policy_id": "conservative_growth@1",
+    "state": "NORMAL"
+   },
+   {
+    "drawdown": 0.0,
+    "equity_usd": 10337.73438149,
+    "max_drawdown": 0.001303824464686994,
+    "max_drawdown_duration_ms": 403200000,
+    "peak_usd": 10337.73438149,
+    "policy_id": "drawdown_protected@1",
+    "state": "NORMAL"
+   },
+   {
+    "drawdown": 0.006455401516604851,
+    "equity_usd": 10091.34901821,
+    "max_drawdown": 0.015878482943369483,
+    "max_drawdown_duration_ms": 518400000,
+    "peak_usd": 10156.91598909,
+    "policy_id": "existing_adaptive@1",
+    "state": "NORMAL"
+   },
+   {
+    "drawdown": 0.004832167604790775,
+    "equity_usd": 10023.37965268,
+    "max_drawdown": 0.005870720106614051,
+    "max_drawdown_duration_ms": 518400000,
+    "peak_usd": 10072.04948391,
+    "policy_id": "fixed_1x@1",
+    "state": "NORMAL"
+   },
+   {
+    "drawdown": 0.013179691175332055,
+    "equity_usd": 10023.05097306,
+    "max_drawdown": 0.016564627336754897,
+    "max_drawdown_duration_ms": 518400000,
+    "peak_usd": 10156.91598909,
+    "policy_id": "fixed_margin@1",
+    "state": "CAUTION"
+   },
+   {
+    "drawdown": 0.0,
+    "equity_usd": 10548.416371601845,
+    "max_drawdown": 0.002481296008053769,
+    "max_drawdown_duration_ms": 432000000,
+    "peak_usd": 10548.416371601845,
+    "policy_id": "hybrid_risk@1",
+    "state": "NORMAL"
+   },
+   {
+    "drawdown": 0.0,
+    "equity_usd": 10337.73438149,
+    "max_drawdown": 0.001303824464686994,
+    "max_drawdown_duration_ms": 403200000,
+    "peak_usd": 10337.73438149,
+    "policy_id": "volatility_adjusted@1",
+    "state": "NORMAL"
+   }
+  ],
+  "note": "Every state only reduces exposure. There is no martingale and no limit expansion.",
+  "protection_effect": {
+   "losses_potentially_avoided_usd": 0.0,
+   "matched_opportunities": 80,
+   "note": "Descriptive, counterfactual, drawdown_protected vs adaptive_leverage.",
+   "profits_potentially_missed_usd": 0
+  },
+  "restrictions": {
+   "enter": {
+    "CAPITAL_PRESERVATION": 0.08,
+    "CAUTION": 0.01,
+    "DEFENSIVE": 0.05,
+    "REDUCED_RISK": 0.025
+   },
+   "exit_fraction_of_entry": 0.5,
+   "exposure_multiplier": {
+    "CAPITAL_PRESERVATION": 0.0,
+    "CAUTION": 0.75,
+    "DEFENSIVE": 0.25,
+    "NORMAL": 1.0,
+    "RECOVERY": 0.5,
+    "REDUCED_RISK": 0.5
+   },
+   "leverage_ceiling": {
+    "CAPITAL_PRESERVATION": 0,
+    "CAUTION": 6,
+    "DEFENSIVE": 2,
+    "NORMAL": 20,
+    "RECOVERY": 2,
+    "REDUCED_RISK": 3
+   },
+   "recovery_min_opportunities": 6,
+   "states": [
+    "NORMAL",
+    "CAUTION",
+    "REDUCED_RISK",
+    "DEFENSIVE",
+    "CAPITAL_PRESERVATION",
+    "RECOVERY"
+   ]
+  },
+  "state_changes": [
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.0,
+    "policy_id": "adaptive_leverage@1",
+    "reason": "drawdown 0.00% from peak",
+    "state": "NORMAL"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.0,
+    "policy_id": "adaptive_margin@1",
+    "reason": "drawdown 0.00% from peak",
+    "state": "NORMAL"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.0,
+    "policy_id": "capital_optimized@1",
+    "reason": "drawdown 0.00% from peak",
+    "state": "NORMAL"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.004832167604790775,
+    "policy_id": "central_incumbent@1",
+    "reason": "drawdown 0.48% from peak",
+    "state": "NORMAL"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.0,
+    "policy_id": "conservative_growth@1",
+    "reason": "drawdown 0.00% from peak",
+    "state": "NORMAL"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.0,
+    "policy_id": "drawdown_protected@1",
+    "reason": "drawdown 0.00% from peak",
+    "state": "NORMAL"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.006455401516604851,
+    "policy_id": "existing_adaptive@1",
+    "reason": "drawdown 0.65% from peak",
+    "state": "NORMAL"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.004832167604790775,
+    "policy_id": "fixed_1x@1",
+    "reason": "drawdown 0.48% from peak",
+    "state": "NORMAL"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.013179691175332055,
+    "policy_id": "fixed_margin@1",
+    "reason": "drawdown 1.32% from peak",
+    "state": "CAUTION"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.0,
+    "policy_id": "hybrid_risk@1",
+    "reason": "drawdown 0.00% from peak",
+    "state": "NORMAL"
+   },
+   {
+    "at": "1970-01-31T08:00:30Z",
+    "drawdown": 0.0,
+    "policy_id": "volatility_adjusted@1",
+    "reason": "drawdown 0.00% from peak",
+    "state": "NORMAL"
+   }
+  ]
+ },
+ "expires_at": "1970-01-31T09:22:30Z",
+ "generated_at": "1970-01-31T09:02:30Z",
+ "mode": "SHADOW_ONLY",
+ "production_activation": false,
+ "schema_version": 1,
+ "snapshot_id": "1a5d6536f14cc3b76b65",
+ "source_freshness": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central_ledger": {
+   "detail": "0 opportunities visible",
+   "latest_source": "1970-01-31T08:00:30Z",
+   "read_at": "1970-01-31T09:02:30Z",
+   "status": "available"
+  }
+ }
+}
