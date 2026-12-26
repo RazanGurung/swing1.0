@@ -64,7 +64,7 @@ Expected steady state (an estimate, not yet measured on the server; the engine s
 
 ## 8. Test evidence (local, Windows host plus real Linux rehearsal)
 
-* Fusion 95/95; regime 71/71; rehabilitation 76/76; Fusion also 95/95 on Ubuntu 22.04 (WSL) using the deployed-layout variables; installer rehearsal (dry run, install, idempotent re-install, persistent and unguarded activation refused, verify, rollback) in a throw-away HOME.
+* Fusion 95/95; regime 71/71; rehabilitation 76/76; weighting 105/105; risk 88/88; execution 62/62; Fusion also 95/95 on Ubuntu 22.04 (WSL) using the deployed-layout variables; installer rehearsal (dry run, install, idempotent re-install, persistent and unguarded activation refused, verify, rollback) in a throw-away HOME.
 * Go: `cmd/server`, `internal/research`, `internal/handlers/http`, `internal/config`, `internal/middleware` pass; the six `TestProfile*` tests in `internal/handlers/websocket` fail on Windows (access denied syncing a temp directory), as before this work.
 * Frontend: 222 files / 2308 tests pass; production build succeeds; browser check against the mock server renders all 12 pages and the selector.
 * Not run: the Go race detector and the WSL rehearsal of systemd activation (no systemd in WSL).
