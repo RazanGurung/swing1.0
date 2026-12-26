@@ -2,6 +2,7 @@
   "counts": {
     "analytical-registry": 7,
     "execution": 16,
+    "fusion": 16,
     "regime": 16,
     "rehabilitation": 8,
     "research-lab": 18,
@@ -287,6 +288,166 @@
       "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
       "authorization_policy": "read-only research policy",
       "source_snapshot": "",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/comparison",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/comparison.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/contributions",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/contributions.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/decision/:key",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/(per-item file selected by a validated identifier)",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/decisions",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/decisions.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/health",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/health.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/learning",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/learning.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/leverage",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/leverage.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/missed",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/missed.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/mistakes",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/mistakes.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/overview",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/overview.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/portfolios",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/portfolios.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/positions",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/positions.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/status",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/status.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/trade/:key",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/(per-item file selected by a validated identifier)",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/trades",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/trades.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/fusion/verification",
+      "method": "GET",
+      "feature": "fusion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "fusion/verification.json",
       "schema_version": 1,
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     },
@@ -951,5 +1112,5 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     }
   ],
-  "total_research_routes": 94
+  "total_research_routes": 110
 }

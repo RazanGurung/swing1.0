@@ -52,8 +52,8 @@ func TestResearchRoutesAreReadOnly(t *testing.T) {
 			}
 		}
 	}
-	if n != 94 {
-		t.Fatalf("expected 94 research routes, got %d", n)
+	if n != 110 {
+		t.Fatalf("expected 110 research routes, got %d", n)
 	}
 	for _, method := range []string{http.MethodPost, http.MethodPut, http.MethodDelete, http.MethodPatch} {
 		req := httptest.NewRequest(method, "/api/research/status", nil)

@@ -394,6 +394,7 @@ func runServer() (runErr error) {
 		RiskDir:            cfg.ResearchRiskDir,
 		ExecutionDir:       cfg.ResearchExecutionDir,
 		RegimeDir:          cfg.ResearchRegimeDir,
+		FusionDir:          cfg.ResearchFusionDir,
 	})
 	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
@@ -953,6 +954,22 @@ func setupRouter(
 		r.GET("/api/research/regime/versions", researchHandler.RegimeSection("versions"))
 		r.GET("/api/research/regime/integrations", researchHandler.RegimeSection("integrations"))
 		r.GET("/api/research/regime/health", researchHandler.RegimeSection("health"))
+		r.GET("/api/research/fusion/status", researchHandler.FusionSection("status"))
+		r.GET("/api/research/fusion/overview", researchHandler.FusionSection("overview"))
+		r.GET("/api/research/fusion/portfolios", researchHandler.FusionSection("portfolios"))
+		r.GET("/api/research/fusion/comparison", researchHandler.FusionSection("comparison"))
+		r.GET("/api/research/fusion/positions", researchHandler.FusionSection("positions"))
+		r.GET("/api/research/fusion/trades", researchHandler.FusionSection("trades"))
+		r.GET("/api/research/fusion/decisions", researchHandler.FusionSection("decisions"))
+		r.GET("/api/research/fusion/contributions", researchHandler.FusionSection("contributions"))
+		r.GET("/api/research/fusion/leverage", researchHandler.FusionSection("leverage"))
+		r.GET("/api/research/fusion/missed", researchHandler.FusionSection("missed"))
+		r.GET("/api/research/fusion/mistakes", researchHandler.FusionSection("mistakes"))
+		r.GET("/api/research/fusion/learning", researchHandler.FusionSection("learning"))
+		r.GET("/api/research/fusion/verification", researchHandler.FusionSection("verification"))
+		r.GET("/api/research/fusion/health", researchHandler.FusionSection("health"))
+		r.GET("/api/research/fusion/decision/:key", researchHandler.FusionDecision)
+		r.GET("/api/research/fusion/trade/:key", researchHandler.FusionTrade)
 		r.GET("/api/research/execution/summary", researchHandler.ExecutionSection("summary"))
 		r.GET("/api/research/execution/status", researchHandler.ExecutionSection("status"))
 		r.GET("/api/research/execution/opportunities", researchHandler.ExecutionSection("opportunities"))

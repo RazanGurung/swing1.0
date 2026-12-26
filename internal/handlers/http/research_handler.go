@@ -299,3 +299,35 @@ func (h *ResearchHandler) RiskSection(name string) gin.HandlerFunc {
 		c.JSON(http.StatusOK, out)
 	}
 }
+
+func (h *ResearchHandler) FusionSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().FusionSection(name, c.Request.URL.Query())
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) FusionDecision(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().FusionDecision(c.Param("key"))
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}
+
+func (h *ResearchHandler) FusionTrade(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().FusionTrade(c.Param("key"))
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}

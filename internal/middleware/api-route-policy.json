@@ -653,5 +653,85 @@
     "method": "GET",
     "route": "/api/research/regime/health",
     "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/overview",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/portfolios",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/comparison",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/positions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/trades",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/decisions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/contributions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/leverage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/missed",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/mistakes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/verification",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/decision/:key",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/trade/:key",
+    "auditIntercept": false
   }
 ]
