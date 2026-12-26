@@ -493,5 +493,85 @@
     "method": "GET",
     "route": "/api/research/risk/integration",
     "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/opportunities",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/entries",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/exits",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/positions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/simulations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/policies",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/portfolios",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/comparisons",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/incidents",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/trades",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/integration",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/risk-outcomes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/trade/:key",
+    "auditIntercept": false
   }
 ]

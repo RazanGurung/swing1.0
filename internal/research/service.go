@@ -80,6 +80,9 @@ type Config struct {
 	// RiskDir holds the risk, leverage and capital allocation engine snapshots. Empty means "<parent of Dir>/risk-intelligence".
 	RiskDir        string
 	RiskStaleAfter time.Duration
+	// ExecutionDir holds the entry and exit intelligence engine snapshots. Empty means "<parent of Dir>/execution-intelligence".
+	ExecutionDir        string
+	ExecutionStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -115,6 +118,9 @@ func NewService(cfg Config) *Service {
 	}
 	if cfg.RiskStaleAfter <= 0 {
 		cfg.RiskStaleAfter = 20 * time.Minute
+	}
+	if cfg.ExecutionStaleAfter <= 0 {
+		cfg.ExecutionStaleAfter = 20 * time.Minute
 	}
 	if cfg.WeightingStaleAfter <= 0 {
 		cfg.WeightingStaleAfter = 20 * time.Minute

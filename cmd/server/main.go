@@ -392,6 +392,7 @@ func runServer() (runErr error) {
 		RehabilitationDir:  cfg.ResearchRehabilitationDir,
 		WeightingDir:       cfg.ResearchWeightingDir,
 		RiskDir:            cfg.ResearchRiskDir,
+		ExecutionDir:       cfg.ResearchExecutionDir,
 	}))
 	if cfg.ResearchEnabled {
 		slog.Info("research lab enabled (read-only)", "stale_after_seconds", cfg.ResearchStaleSeconds)
@@ -924,6 +925,23 @@ func setupRouter(
 		r.GET("/api/research/risk/incidents", researchHandler.RiskSection("incidents"))
 		r.GET("/api/research/risk/trades", researchHandler.RiskSection("trades"))
 		r.GET("/api/research/risk/integration", researchHandler.RiskSection("integration"))
+		// Entry & Exit Intelligence (read-only snapshots from the isolated, shadow-only execution engine).
+		r.GET("/api/research/execution/summary", researchHandler.ExecutionSection("summary"))
+		r.GET("/api/research/execution/status", researchHandler.ExecutionSection("status"))
+		r.GET("/api/research/execution/opportunities", researchHandler.ExecutionSection("opportunities"))
+		r.GET("/api/research/execution/entries", researchHandler.ExecutionSection("entries"))
+		r.GET("/api/research/execution/exits", researchHandler.ExecutionSection("exits"))
+		r.GET("/api/research/execution/positions", researchHandler.ExecutionSection("positions"))
+		r.GET("/api/research/execution/simulations", researchHandler.ExecutionSection("simulations"))
+		r.GET("/api/research/execution/policies", researchHandler.ExecutionSection("policies"))
+		r.GET("/api/research/execution/portfolios", researchHandler.ExecutionSection("portfolios"))
+		r.GET("/api/research/execution/comparisons", researchHandler.ExecutionSection("comparisons"))
+		r.GET("/api/research/execution/learning", researchHandler.ExecutionSection("learning"))
+		r.GET("/api/research/execution/incidents", researchHandler.ExecutionSection("incidents"))
+		r.GET("/api/research/execution/trades", researchHandler.ExecutionSection("trades"))
+		r.GET("/api/research/execution/integration", researchHandler.ExecutionSection("integration"))
+		r.GET("/api/research/execution/risk-outcomes", researchHandler.ExecutionSection("risk-outcomes"))
+		r.GET("/api/research/execution/trade/:key", researchHandler.ExecutionTrade)
 	}
 
 	r.GET("/metrics", metricsHandler)
