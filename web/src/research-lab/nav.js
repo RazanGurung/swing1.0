@@ -33,6 +33,10 @@ export const NAV = [
     { id: 'rk_overview', label: 'Risk Overview' }, { id: 'rk_current', label: 'Current Risk Decisions' }, { id: 'rk_leverage', label: 'Leverage Evidence' },
     { id: 'rk_allocation', label: 'Capital Allocation' }, { id: 'rk_drawdown', label: 'Drawdown Protection' }, { id: 'rk_compare', label: 'Policy Comparison' },
     { id: 'rk_trades', label: 'Trade Review' }, { id: 'rk_learning', label: 'What JEV Learned' }, { id: 'rk_engine', label: 'Engine Health' }] },
+  { group: 'Entry & Exit Intelligence', items: [
+    { id: 'ex_overview', label: 'Execution Overview' }, { id: 'ex_entry', label: 'Entry Intelligence' }, { id: 'ex_exit', label: 'Exit Intelligence' },
+    { id: 'ex_replay', label: 'Interactive Trade Replay' }, { id: 'ex_leverage', label: 'Leverage & Margin Simulation' }, { id: 'ex_policies', label: 'Policy Leaderboard' },
+    { id: 'ex_missed', label: 'Missed and Avoided' }, { id: 'ex_learning', label: 'What JEV Learned' }, { id: 'ex_engine', label: 'Engine Health' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -70,5 +74,9 @@ export const API = {
   rkSummary: '/api/research/risk/summary', rkStatus: '/api/research/risk/status', rkCurrent: '/api/research/risk/current', rkLeverage: '/api/research/risk/leverage',
   rkAllocation: '/api/research/risk/allocation', rkPortfolios: '/api/research/risk/portfolios', rkDrawdown: '/api/research/risk/drawdown', rkComparisons: '/api/research/risk/comparisons',
   rkLearning: '/api/research/risk/learning', rkIncidents: '/api/research/risk/incidents', rkTrades: '/api/research/risk/trades',
+  exSummary: '/api/research/execution/summary', exStatus: '/api/research/execution/status', exOpportunities: '/api/research/execution/opportunities',
+  exEntries: '/api/research/execution/entries', exExits: '/api/research/execution/exits', exSimulations: '/api/research/execution/simulations',
+  exPolicies: '/api/research/execution/policies', exComparisons: '/api/research/execution/comparisons', exLearning: '/api/research/execution/learning',
+  exIncidents: '/api/research/execution/incidents', exTrades: '/api/research/execution/trades',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

@@ -7,6 +7,7 @@ import { hypothesisImprovement, modelComparison, learningHistory, mistakeAnalysi
 import { coverage, workers, resources, verify } from './pages-infra.js';
 import { rehabOverview, rehabModels, rehabCandidates, rehabComparison, rehabLearning, rehabVerify, rehabEngine } from './pages-rehab.js';
 import { wtOverview, wtWeights, wtReliability, wtRegimes, wtCompare, wtDiagnostics, wtNetRoi, wtLearning, wtEngine } from './pages-weighting.js';
+import { exOverview, exEntry, exExit, exReplay, exLeverage, exPolicies, exMissed, exLearning, exEngine } from './pages-execution.js';
 import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare, rkTrades, rkLearning, rkEngine } from './pages-risk.js';
 import { renderImprovement } from './render-models.js';
 
@@ -55,5 +56,14 @@ export const PAGES = {
   rk_trades: { needs: ['rkTrades'], render: rkTrades },
   rk_learning: { needs: ['rkLearning'], render: rkLearning },
   rk_engine: { needs: ['rkStatus', 'rkIncidents'], render: rkEngine },
+  ex_overview: { needs: ['exSummary'], render: exOverview },
+  ex_entry: { needs: ['exEntries', 'exOpportunities'], render: exEntry },
+  ex_exit: { needs: ['exExits'], render: exExit },
+  ex_replay: { needs: ['exTrades'], render: exReplay },
+  ex_leverage: { needs: ['exSimulations'], render: exLeverage },
+  ex_policies: { needs: ['exPolicies', 'exComparisons'], render: exPolicies },
+  ex_missed: { needs: ['exLearning', 'exSimulations'], render: exMissed },
+  ex_learning: { needs: ['exLearning'], render: exLearning },
+  ex_engine: { needs: ['exStatus', 'exIncidents'], render: exEngine },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
