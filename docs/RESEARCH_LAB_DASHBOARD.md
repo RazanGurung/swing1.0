@@ -130,3 +130,25 @@ Central's orders, leverage or sizing, and no leverage above 20x can be produced.
 `PEZ_RESEARCH_RISK_DIR` overrides the directory. Missing, stale, invalid or unpublished data is reported as such; an unmeasured value is shown as
 unavailable, never zero; prospective and reconstructed results are always in separate columns, and a result is never described as an improvement
 unless a completed frozen review says so.
+
+## Entry & Exit Intelligence (AEEI)
+
+An "Entry & Exit Intelligence" sidebar group (9 pages) displays the isolated execution engine's published snapshots
+(`research/ubuntu/execution-lab/`, see its README). The engine is shadow research only: for each opportunity Central trades it simulates alternative
+entries, exits, leverages and margins through Central's own hash-pinned mechanics and measures them against Central's recorded outcome and an
+immediate-entry replay. It never changes an order, a leverage or a position, and no leverage above 20x can be produced. Every page carries a
+"SHADOW RESEARCH ONLY" indicator.
+
+Pages: Execution Overview, Entry Intelligence (BTC and ETH panels), Exit Intelligence, Interactive Trade Replay (public mark path with simulated
+fills, lifecycle, attribution), Leverage & Margin Simulation, Policy Leaderboard (24h, 7d, 30d, 60d, 90d, lifetime), Missed and Avoided, What JEV
+Learned, Engine Health.
+
+| Endpoint (GET only, token-protected like all research routes) | Snapshot file |
+|---|---|
+| `/api/research/execution/summary`, `/status`, `/opportunities`, `/entries`, `/exits`, `/positions`, `/simulations`, `/policies`, `/portfolios`, `/comparisons`, `/learning`, `/incidents` | `<parent of PEZ_RESEARCH_DIR>/execution-intelligence/<name>.json` |
+| `/api/research/execution/trades`, `/integration`, `/risk-outcomes` | `trades/index.json`, `integration/central-execution-shadow.json`, `integration/risk-outcomes.json` |
+| `/api/research/execution/trade/:key` (`BTC-<ms>` or `ETH-<ms>` only) | `trades/<key>.json` |
+
+`PEZ_RESEARCH_EXECUTION_DIR` overrides the directory. Missing, stale, invalid or unpublished data is reported as such; an unmeasured or unresolved
+value is shown as unavailable, never zero; estimates and incomplete results are labelled as never confirmable; and a result is never described as
+an improvement unless a completed frozen review says so.
