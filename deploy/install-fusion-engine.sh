@@ -10,7 +10,7 @@
 # Four jobs, all in jevlabs.slice and all started through ~/jev-capacity/guard (verify these calendars against the deployed schedules before activating):
 #   fusion-engine-observer   (guard light,  UTC 00/4:12,20,27:30)  register the immutable decisions for the new 4h slot inside the 30 minute prospective window
 #   fusion-engine-positions  (guard light,  UTC every 10 min :05:45) settle and mark the paper positions, publish live snapshots
-#   fusion-engine-analysis   (guard heavy,  UTC 00/2:11:30)  attribution, counterfactuals, mistake memory, bounded challenger lifecycle
+#   fusion-engine-analysis   (guard heavy,  UTC 02/4:11:30)  attribution, counterfactuals, mistake memory, bounded challenger lifecycle
 #   fusion-engine-evaluator  (guard heavy,  UTC 01/2:27:30)  independent comparison with Central and every benchmark
 # Light jobs never wait on heavy work; heavy jobs take the shared heavy lock like every other research job.
 #
@@ -147,7 +147,7 @@ case "$ACTIVATE" in
       fi; }
     start_transient fusion-engine-observer '*-*-* 00/4:12,20,27:30 UTC' light observer 200
     start_transient fusion-engine-positions '*-*-* *:05/10:45 UTC' light positions 200
-    start_transient fusion-engine-analysis '*-*-* 00/2:11:30 UTC' heavy analysis 300
+    start_transient fusion-engine-analysis '*-*-* 02/4:11:30 UTC' heavy analysis 300
     start_transient fusion-engine-evaluator '*-*-* 01/2:27:30 UTC' heavy evaluator 300
     say "transient timers do not survive a reboot; install the persistent units after $WINDOW_END.";;
   persistent)
