@@ -1,0 +1,15 @@
+[Unit]
+Description=JEV dynamic model weighting engine (shadow mode) (one bounded tick)
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh %h/weighting-lab/current/launch.sh timer
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=256M
+TasksMax=8
+RuntimeMaxSec=300
+NoNewPrivileges=yes
+UMask=0077

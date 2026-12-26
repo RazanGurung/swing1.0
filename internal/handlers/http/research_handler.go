@@ -219,3 +219,37 @@ func (h *ResearchHandler) RehabilitationModel(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, out)
 }
+
+func (h *ResearchHandler) WeightingSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().WeightingSection(name)
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) WeightingList(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().WeightingList(name, c.Request.URL.Query())
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) WeightingHistory(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().WeightingHistory(c.Param("asset"))
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}

@@ -348,5 +348,75 @@
     "method": "GET",
     "route": "/api/research/rehabilitation/candidates",
     "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/current",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/reliability",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/correlations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/regimes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/comparisons",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/incidents",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/integration",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/models",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/policies",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/history/:asset",
+    "auditIntercept": false
   }
 ]

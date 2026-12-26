@@ -98,3 +98,19 @@ A separate "Model Rehabilitation" sidebar group (7 pages) displays the isolated 
 
 `PEZ_RESEARCH_REHABILITATION_DIR` overrides the directory. Missing, stale, invalid or unpublished data is reported as such; historical and
 walk-forward results are labelled as not prospective, and the before/after page stays empty until a prospective review exists.
+
+## Dynamic Model Weighting (DMWE)
+
+A "Dynamic Model Weighting" sidebar group (7 pages) displays the isolated weighting engine's published snapshots
+(`research/ubuntu/weighting-lab/`, see its README). The engine runs in shadow mode only: it records what it would have weighted
+before each Central decision's target opens and never changes Central's weights, decisions, orders, leverage or sizing.
+
+| Endpoint (GET only, token-protected like all research routes) | Snapshot file |
+|---|---|
+| `/api/research/weighting/summary`, `/status`, `/current`, `/reliability`, `/correlations`, `/regimes`, `/comparisons`, `/learning`, `/performance`, `/incidents` | `<parent of PEZ_RESEARCH_DIR>/weighting/<name>.json` |
+| `/api/research/weighting/models` and `/policies` (paged; filters asset, family, role, verdict, q) | `models.json`, `policies.json` |
+| `/api/research/weighting/history/BTC` and `/history/ETH` | `history/<asset>.json` (only these two assets are accepted) |
+
+`PEZ_RESEARCH_WEIGHTING_DIR` overrides the directory. Missing, stale, invalid or unpublished data is reported as such. Regime-conditioned
+weighting and net paper performance are shown as not connected until their producers publish; historical reconstruction is always
+labelled and never mixed with prospective shadow evidence.

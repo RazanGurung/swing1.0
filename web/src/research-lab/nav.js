@@ -24,6 +24,10 @@ export const NAV = [
     { id: 'rehab_overview', label: 'Rehabilitation Overview' }, { id: 'rehab_models', label: 'Rehabilitation Models' }, { id: 'rehab_candidates', label: 'Candidate Models' },
     { id: 'rehab_compare', label: 'Before and After' }, { id: 'rehab_learning', label: 'What JEV Learned' }, { id: 'rehab_verify', label: 'Improvement Verification' },
     { id: 'rehab_engine', label: 'Engine Health' }] },
+  { group: 'Dynamic Model Weighting', items: [
+    { id: 'wt_overview', label: 'Weighting Overview' }, { id: 'wt_weights', label: 'Model Weights' }, { id: 'wt_reliability', label: 'Reliability and Redundancy' },
+    { id: 'wt_regimes', label: 'Regime Weighting' }, { id: 'wt_compare', label: 'Policy Comparison' }, { id: 'wt_learning', label: 'What JEV Learned' },
+    { id: 'wt_engine', label: 'Engine Health' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -54,5 +58,9 @@ export const API = {
   rehabSummary: '/api/research/rehabilitation/summary', rehabStatus: '/api/research/rehabilitation/status', rehabModels: '/api/research/rehabilitation/models?limit=200',
   rehabCandidates: '/api/research/rehabilitation/candidates?limit=200', rehabLearning: '/api/research/rehabilitation/learning', rehabPerf: '/api/research/rehabilitation/performance',
   rehabIncidents: '/api/research/rehabilitation/incidents',
+  wtSummary: '/api/research/weighting/summary', wtStatus: '/api/research/weighting/status', wtCurrent: '/api/research/weighting/current',
+  wtReliability: '/api/research/weighting/reliability', wtCorr: '/api/research/weighting/correlations', wtRegimes: '/api/research/weighting/regimes',
+  wtPolicies: '/api/research/weighting/policies?limit=200', wtComparisons: '/api/research/weighting/comparisons', wtLearning: '/api/research/weighting/learning',
+  wtPerf: '/api/research/weighting/performance', wtIncidents: '/api/research/weighting/incidents',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

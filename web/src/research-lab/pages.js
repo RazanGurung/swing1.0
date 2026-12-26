@@ -6,6 +6,7 @@ import { portfolioOverview, positions, trades, risk, postmortems } from './pages
 import { hypothesisImprovement, modelComparison, learningHistory, mistakeAnalysis } from './pages-learning.js';
 import { coverage, workers, resources, verify } from './pages-infra.js';
 import { rehabOverview, rehabModels, rehabCandidates, rehabComparison, rehabLearning, rehabVerify, rehabEngine } from './pages-rehab.js';
+import { wtOverview, wtWeights, wtReliability, wtRegimes, wtCompare, wtLearning, wtEngine } from './pages-weighting.js';
 import { renderImprovement } from './render-models.js';
 
 export const PAGES = {
@@ -35,5 +36,12 @@ export const PAGES = {
   rehab_learning: { needs: ['rehabLearning'], render: rehabLearning },
   rehab_verify: { needs: ['rehabPerf'], render: rehabVerify },
   rehab_engine: { needs: ['rehabStatus', 'rehabIncidents'], render: rehabEngine },
+  wt_overview: { needs: ['wtSummary', 'wtCurrent'], render: wtOverview },
+  wt_weights: { needs: ['wtCurrent'], render: wtWeights },
+  wt_reliability: { needs: ['wtReliability', 'wtCorr'], render: wtReliability },
+  wt_regimes: { needs: ['wtRegimes'], render: wtRegimes },
+  wt_compare: { needs: ['wtPolicies', 'wtComparisons'], render: wtCompare },
+  wt_learning: { needs: ['wtLearning', 'wtPerf'], render: wtLearning },
+  wt_engine: { needs: ['wtStatus', 'wtIncidents'], render: wtEngine },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };

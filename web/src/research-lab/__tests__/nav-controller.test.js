@@ -60,7 +60,7 @@ describe('grouped navigation', () => {
     const { lab } = setup();
     lab.open(); await flush(); await flush();
     expect([...document.querySelectorAll('.rl-group-h')].map((b) => b.childNodes[0].textContent)).toEqual(
-      ['Overview', 'Research', 'Analytical Models', 'Central Intelligence', 'Paper Trading', 'Performance & Learning', 'Model Rehabilitation', 'Validation & Infrastructure']);
+      ['Overview', 'Research', 'Analytical Models', 'Central Intelligence', 'Paper Trading', 'Performance & Learning', 'Model Rehabilitation', 'Dynamic Model Weighting', 'Validation & Infrastructure']);
     expect(document.querySelector('.rl-tab.active').textContent).toBe('Research Command Center');
     expect(text()).toContain('System architecture');
     expect(document.getElementById('rlMenuLabel').textContent).toBe('Research Command Center');

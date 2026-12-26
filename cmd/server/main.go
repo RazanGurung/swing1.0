@@ -390,6 +390,7 @@ func runServer() (runErr error) {
 		RegistryDir:        cfg.ResearchRegistryDir,
 		RegistryStaleAfter: time.Duration(cfg.ResearchRegistryStaleSeconds) * time.Second,
 		RehabilitationDir:  cfg.ResearchRehabilitationDir,
+		WeightingDir:       cfg.ResearchWeightingDir,
 	}))
 	if cfg.ResearchEnabled {
 		slog.Info("research lab enabled (read-only)", "stale_after_seconds", cfg.ResearchStaleSeconds)
@@ -891,6 +892,21 @@ func setupRouter(
 		r.GET("/api/research/rehabilitation/models", researchHandler.RehabilitationList("models"))
 		r.GET("/api/research/rehabilitation/models/:id", researchHandler.RehabilitationModel)
 		r.GET("/api/research/rehabilitation/candidates", researchHandler.RehabilitationList("candidates"))
+		// Dynamic Model Weighting (read-only snapshots from the isolated, shadow-only weighting engine).
+		r.GET("/api/research/weighting/summary", researchHandler.WeightingSection("summary"))
+		r.GET("/api/research/weighting/status", researchHandler.WeightingSection("status"))
+		r.GET("/api/research/weighting/current", researchHandler.WeightingSection("current"))
+		r.GET("/api/research/weighting/reliability", researchHandler.WeightingSection("reliability"))
+		r.GET("/api/research/weighting/correlations", researchHandler.WeightingSection("correlations"))
+		r.GET("/api/research/weighting/regimes", researchHandler.WeightingSection("regimes"))
+		r.GET("/api/research/weighting/comparisons", researchHandler.WeightingSection("comparisons"))
+		r.GET("/api/research/weighting/learning", researchHandler.WeightingSection("learning"))
+		r.GET("/api/research/weighting/incidents", researchHandler.WeightingSection("incidents"))
+		r.GET("/api/research/weighting/performance", researchHandler.WeightingSection("performance"))
+		r.GET("/api/research/weighting/integration", researchHandler.WeightingSection("integration"))
+		r.GET("/api/research/weighting/models", researchHandler.WeightingList("models"))
+		r.GET("/api/research/weighting/policies", researchHandler.WeightingList("policies"))
+		r.GET("/api/research/weighting/history/:asset", researchHandler.WeightingHistory)
 	}
 
 	r.GET("/metrics", metricsHandler)

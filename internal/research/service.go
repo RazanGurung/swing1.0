@@ -74,6 +74,9 @@ type Config struct {
 	// RehabilitationDir holds the model rehabilitation engine snapshots. Empty means "<parent of Dir>/rehabilitation".
 	RehabilitationDir        string
 	RehabilitationStaleAfter time.Duration
+	// WeightingDir holds the dynamic model weighting engine snapshots. Empty means "<parent of Dir>/weighting".
+	WeightingDir        string
+	WeightingStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -106,6 +109,9 @@ func NewService(cfg Config) *Service {
 	}
 	if cfg.RegistryStaleAfter <= 0 {
 		cfg.RegistryStaleAfter = 20 * time.Minute
+	}
+	if cfg.WeightingStaleAfter <= 0 {
+		cfg.WeightingStaleAfter = 20 * time.Minute
 	}
 	if cfg.RehabilitationStaleAfter <= 0 {
 		cfg.RehabilitationStaleAfter = 20 * time.Minute
