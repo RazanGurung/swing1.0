@@ -14,8 +14,16 @@ no(){ printf 'FAIL  %s\n' "$*"; bad=$((bad+1)); }
 warn(){ printf 'NOTE  %s\n' "$*"; }
 
 [ -L "$ROOT/current" ] && ok "release linked: $(basename "$(readlink "$ROOT/current")")" || no "no current release"
-if systemctl --user is-active --quiet weighting-engine.timer; then ok "timer active ($(systemctl --user is-enabled weighting-engine.timer 2>/dev/null || echo transient))"; else no "weighting-engine.timer not active"; fi
-if systemctl --user is-enabled --quiet weighting-engine.timer 2>/dev/null; then ok "starts automatically after boot (enabled)"; else warn "transient timer: will NOT restart after a reboot (install persistent units after the Track A window)"; fi
+for u in weighting-observer weighting-analysis; do
+  if systemctl --user is-active --quiet "$u.timer"; then ok "$u timer active ($(systemctl --user is-enabled "$u.timer" 2>/dev/null || echo transient))"; else no "$u.timer not active"; fi
+  slice=$(systemctl --user show "$u.service" -p Slice --value 2>/dev/null || true)
+  [ "$slice" = jevlabs.slice ] && ok "$u runs in jevlabs.slice" || no "$u is not in jevlabs.slice (is '${slice:-unknown}')"
+  exec_line=$(systemctl --user show "$u.service" -p ExecStart --value 2>/dev/null || true)
+  case "$exec_line" in *jev-capacity/guard*) ok "$u starts through the shared guard";; *) no "$u does not start through ~/jev-capacity/guard";; esac
+done
+systemctl --user show weighting-analysis.service -p ExecStart --value 2>/dev/null | grep -q 'guard heavy' && ok "analysis participates in the shared heavy lock" || no "analysis is not a 'guard heavy' job"
+systemctl --user show weighting-observer.service -p ExecStart --value 2>/dev/null | grep -q 'guard light' && ok "observer is a light job (independent of heavy training)" || no "observer is not a 'guard light' job"
+if systemctl --user is-enabled --quiet weighting-observer.timer 2>/dev/null; then ok "starts automatically after boot (enabled)"; else warn "transient timers: will NOT restart after a reboot (install persistent units after the Track A window)"; fi
 
 python3 -I - "$ROOT/state/weighting.db" "$MAXAGE" <<'PY' || bad=$((bad+1))
 import sqlite3, sys, time
@@ -32,14 +40,15 @@ good &= say(d.execute("pragma foreign_key_check").fetchall() == [], "foreign key
 v = d.execute("pragma user_version").fetchone()[0]
 good &= say(v >= 1, f"schema version {v}")
 now = int(time.time() * 1000)
-last = d.execute("select started_ms,status,trigger_source from engine_runs where trigger_source='timer' order by run_id desc limit 1").fetchone()
-if last:
-    age = (now - last[0]) / 60000
-    good &= say(age <= maxage and last[1] in ("COMPLETED", "DEFERRED"), f"last scheduled (timer-triggered) run {age:.1f} min ago, status {last[1]}")
-else:
-    good &= say(False, "no timer-triggered run recorded yet (a manual test does not prove autonomous operation)")
-n = d.execute("select count(*) from engine_runs where trigger_source='timer' and status='COMPLETED'").fetchone()[0]
-say(True, f"{n} completed scheduled runs on record")
+for lane, limit in (("light", maxage), ("heavy", 90)):
+    last = d.execute("select started_ms,status,trigger_source from engine_runs where trigger_source='timer' and mode=? order by run_id desc limit 1", (lane,)).fetchone()
+    if last:
+        age = (now - last[0]) / 60000
+        good &= say(age <= limit and last[1] in ("COMPLETED", "DEFERRED"), f"last scheduled {lane} run {age:.1f} min ago, status {last[1]}")
+    else:
+        good &= say(False, f"no timer-triggered {lane} run recorded yet (a manual test does not prove autonomous operation; a guard DEFER also leaves no run)")
+    n = d.execute("select count(*) from engine_runs where trigger_source='timer' and mode=? and status='COMPLETED'", (lane,)).fetchone()[0]
+    say(True, f"{n} completed scheduled {lane} runs on record")
 for q, m in (("select count(*) from weighting_policies", "policies registered"), ("select count(*) from observations", "Central decisions observed"),
              ("select count(*) from observations where y is not null", "decisions settled"), ("select count(*) from shadow_decisions", "shadow decisions"),
              ("select count(*) from missed_opportunities", "missed opportunities (recorded, never reconstructed)"), ("select count(*) from statistical_reviews", "completed independent reviews"),
@@ -62,7 +71,7 @@ if [ -f "$base" ]; then
   cmp(){ k=$1; now=$2; was=$(grep "^$k=" "$base" | cut -d= -f2); [ "$was" = "$now" ] && ok "$k unchanged" || no "$k changed since the baseline"; }
   cmp crontab_sha "$(crontab -l 2>/dev/null | sha256sum | cut -d' ' -f1)"
   cmp user_units_sha "$(ls -1 "$HOME_DIR/.config/systemd/user" 2>/dev/null | sha256sum | cut -d' ' -f1)"
-  cmp timers_sha "$(systemctl --user list-timers --all --no-legend 2>/dev/null | awk '{print $NF}' | grep -v '^weighting-engine' | sort | sha256sum | cut -d' ' -f1)"
+  cmp timers_sha "$(systemctl --user list-timers --all --no-legend 2>/dev/null | awk '{print $NF}' | grep -v '^weighting-' | sort | sha256sum | cut -d' ' -f1)"
   cmp window_sha "$(sha256sum "$HOME_DIR/jev-lab/verification/window.json" 2>/dev/null | cut -d' ' -f1)"
 else warn "no integrity baseline (install not run here?)"; fi
 exit "$bad"

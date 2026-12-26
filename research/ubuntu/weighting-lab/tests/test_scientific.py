@@ -99,7 +99,7 @@ class Review(unittest.TestCase):
 
     def test_financial_evidence_is_never_invented(self):
         r = self.verdict(lambda g, q, y: (clip(q), clip(q), clip(q), "long"))
-        self.assertEqual(r["summary"]["financial"]["status"], "NOT_CONNECTED")
+        self.assertEqual(r["summary"]["financial"]["status"], "SUPPLEMENTARY")
 
 
 class Anti_Leakage(unittest.TestCase):

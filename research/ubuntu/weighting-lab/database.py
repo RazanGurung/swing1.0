@@ -91,7 +91,36 @@ def m001():
     return sql + "\n".join(t)
 
 
-MIGRATIONS = [m001]
+def m002():
+    """Extensions: frozen regime labels per observation, frozen external context, and counterfactual net paper results."""
+    sql = """
+    ALTER TABLE engine_runs ADD COLUMN mode TEXT;
+    CREATE TABLE observation_regimes(
+      asset TEXT NOT NULL, slot INTEGER NOT NULL, regime TEXT NOT NULL, taxonomy TEXT NOT NULL, label_start_ms INTEGER NOT NULL,
+      label_available_ms INTEGER NOT NULL, recorded_ms INTEGER NOT NULL, provenance TEXT NOT NULL CHECK(provenance IN ('PROSPECTIVE','HISTORICAL_BACKFILL')),
+      PRIMARY KEY(asset, slot), FOREIGN KEY(asset, slot) REFERENCES observations(asset, slot));
+    CREATE TABLE external_context(
+      kind TEXT NOT NULL, ref TEXT NOT NULL, recorded_ms INTEGER NOT NULL, schema_version INTEGER NOT NULL, body TEXT NOT NULL,
+      PRIMARY KEY(kind, ref, recorded_ms));
+    CREATE TABLE netpaper_reference(
+      asset TEXT NOT NULL, slot INTEGER NOT NULL, central_side INTEGER NOT NULL, central_p REAL NOT NULL, central_pnl REAL NOT NULL,
+      margin_usd REAL NOT NULL, notional_usd REAL NOT NULL, leverage REAL, entry_at_ms INTEGER NOT NULL, entry_px REAL NOT NULL,
+      exit_at_ms INTEGER, exit_px REAL, exit_reason TEXT NOT NULL, funding_usd REAL, entry_json TEXT NOT NULL, exit_json TEXT NOT NULL,
+      recorded_ms INTEGER NOT NULL, PRIMARY KEY(asset, slot));
+    CREATE TABLE netpaper_trades(
+      strategy_id TEXT NOT NULL, asset TEXT NOT NULL, slot INTEGER NOT NULL, side INTEGER, status TEXT NOT NULL CHECK(status IN
+        ('SAME_SIDE_ACTUAL','COUNTERFACTUAL','ABSTAINED','EXCLUDED')), pnl REAL, margin_usd REAL, fee_usd REAL, funding_usd REAL,
+      liquidated INTEGER NOT NULL DEFAULT 0, reason TEXT, computed_ms INTEGER NOT NULL, PRIMARY KEY(strategy_id, asset, slot));
+    CREATE INDEX ix_np_strategy ON netpaper_trades(strategy_id, asset, slot);
+    """
+    t = []
+    for table in ("observation_regimes", "external_context", "netpaper_reference", "netpaper_trades"):
+        for op in ("UPDATE", "DELETE"):
+            t.append(f"CREATE TRIGGER {table}_no_{op.lower()} BEFORE {op} ON {table} BEGIN SELECT RAISE(ABORT, '{table} is immutable'); END;")
+    return sql + "\n".join(t)
+
+
+MIGRATIONS = [m001, m002]
 
 
 @contextmanager

@@ -17,6 +17,7 @@ var weightingSections = map[string]string{
 	"status": "status.json", "summary": "summary.json", "current": "current.json", "reliability": "reliability.json",
 	"correlations": "correlations.json", "regimes": "regimes.json", "comparisons": "comparisons.json", "learning": "learning.json",
 	"incidents": "incidents.json", "performance": "performance.json", "integration": "integration/central-weighting-shadow.json",
+	"diagnostics": "diagnostics.json", "netpaper": "netpaper.json", "integrations": "integrations.json",
 }
 
 var weightingAssets = map[string]bool{"BTC": true, "ETH": true}

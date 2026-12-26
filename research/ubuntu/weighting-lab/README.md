@@ -29,8 +29,29 @@ All are instantiated from an approved catalog with frozen parameter grids (`prot
 | `online_hedge` | multiplicative-weights learner |
 | `hybrid`, `hybrid_gate` | blend of reliability and diversity, optionally abstaining when trust is low |
 
-Not implemented in v1 (reported as such, never simulated): regime-conditioned weighting (needs Market Regime Intelligence output) and
-a stacking meta-learner.
+Added in 1.1 (frozen parameters in `protocols/extensions_v1.json`, version `weighting-extensions-v1`):
+
+| Kind | What it is |
+|---|---|
+| `stacking` | non-negative, ridge-regularised logistic stack over the members' logits. It is refitted every 6 slots and uses only rows that settled before the refit boundary, with the same model versions, so it never sees an outcome it is being scored on. It falls back (and says so) while it has too little training data. |
+| `regime_conditioned` | per-regime Brier skill, partially pooled toward overall skill. Registered only when Market Regime Intelligence labels are available; each decision uses a label frozen at decision time (provenance PROSPECTIVE or HISTORICAL_BACKFILL). |
+
+The extension policies join the **same** Bonferroni family and the **same frozen 16-block review** (`protocols/protocol_v1.json`, sha256
+`63490620...f115f639`, pinned by a test). Their only effect on the protocol is a larger family, which makes the review stricter.
+
+### Preliminary diagnostics
+
+`diagnostics.json` reports, per policy, the paired Brier gain over Central for the last 24 hours, 7 days, 30 days, 60 days and lifetime,
+with a block-bootstrap interval where there are enough observations. Everything there is labelled `PRELIMINARY_DIAGNOSTIC` and
+`statistically_confirmed: false`, shows progress toward the 16 required weekly blocks, and can never create a verdict.
+
+### Net paper performance
+
+`netpaper.json` re-settles the trades Central itself opened (same entry, margin, leverage and notional) under each strategy's direction.
+Same side as Central reuses Central's recorded pnl unchanged; the opposite side is settled with Central's own `margin.py` and `execution.py`
+(fee, slippage, funding, liquidation); an abstention is zero. Central's code is loaded only if its files match the sha256 pins in the
+extensions protocol, otherwise the report is `UNAVAILABLE`. It does not simulate the intratrade budget stop, trades that Central closed at
+a risk stop or liquidation are excluded, and there is no second trading engine. It is supplementary: only the Brier review decides.
 
 ## Constraints and transparency
 
@@ -59,7 +80,7 @@ on a schedule.
   calibration or log-loss worsening) and it must also beat the equal-family benchmark.
 * Verdicts: `RESEARCH_ACCEPTED, DEGRADED, NO_MEASURABLE_IMPROVEMENT, RESEARCH_REJECTED, SHADOW_TESTING, INSUFFICIENT_EVIDENCE`.
   Engine conclusions: `INSUFFICIENT_EVIDENCE, NO_CONFIRMED_IMPROVEMENT, DYNAMIC_WEIGHTING_UNDERPERFORMING, STATIC_WEIGHTING_CURRENTLY_PREFERRED`, or a confirmed improvement.
-* Net paper performance and drawdown are `NOT_CONNECTED`; no counterfactual execution is simulated.
+* Net paper performance (`netpaper.json`) is supplementary and never part of a verdict; it reports `NO_REFERENCE_TRADES` until Central has a usable closed trade.
 * A research memory entry is written for every completed review (including failures) and consulted before new challengers are generated.
 
 ## Isolation
@@ -70,7 +91,7 @@ on a schedule.
 | Engine database | the only writable connection; `open_engine_db()` refuses protected paths. A test forbids `sqlite3.connect` elsewhere. |
 | Models, forecasts, weights, orders, leverage | never written. |
 | Track A, Track B (sealed holdout), ML engine, evaluators, paper trading | not read, not imported, not restarted. The unit is **not** named `jev-*` (Track A hashes those); the persistent install is refused before the verification window ends. |
-| Optional engines (regime, rehabilitation, attribution) | probed read-only through versioned snapshots; v1 reports availability but does not consume them. |
+| Optional engines (regime, rehabilitation, attribution) | read only through versioned snapshot contracts (`regime-v1`, `rehabilitation-v1`, `attribution-v1`) that no sibling worktree is touched to provide. Regime labels feed the regime policy; rehabilitation and attribution findings are attached to explanations as context and never change a weight (a test proves identical weights with and without them). |
 | Schedules | crontab and existing timers are never edited. |
 
 ## Layout
@@ -99,7 +120,8 @@ python3 -IBS engine.py --root <state dir> --home <home dir> --mode cycle --trigg
 ```
 
 Deployment files are in `deploy/` (`install-dynamic-weighting.sh`, `verify-dynamic-weighting.sh`, `rollback-dynamic-weighting.sh`,
-`systemd/weighting-engine.{service,timer}`). Nothing is activated by the repository itself.
+`systemd/weighting-{observer,analysis}.{service,timer}`). Nothing is activated by the repository itself. See `HANDOFF.md` for the
+integration and deployment notes, including the shared resource guard (`jevlabs.slice`, `/home/rajan/jev-capacity/guard`).
 
 ## Honest status
 

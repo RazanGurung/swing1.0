@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Explicit archive preparation; ordinary builds retain older open-tab assets.
 import { readFile, readdir, stat, unlink } from 'node:fs/promises';
-import { dirname, relative, resolve } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { init, parse } from '../web/node_modules/es-module-lexer/dist/lexer.js';
 
@@ -15,8 +15,10 @@ export async function pruneDist(directory, { write = false } = {}) {
   await init;
   const local = (name, owner) => {
     const path = name.startsWith('/dist/') ? resolve(root, name.slice('/dist/'.length)) : resolve(root, dirname(owner), name);
-    const target = relative(root, path);
-    if (target.startsWith('..') || target === '' || target.includes('\\')) throw Error(`Asset escapes dist: ${name}`);
+    // relative() uses the platform separator; normalise it so Windows behaves like POSIX. A backslash inside the
+    // asset name itself is still refused on every platform.
+    const target = relative(root, path).split(sep).join('/');
+    if (target.startsWith('..') || target === '' || target.includes('\\') || name.includes('\\')) throw Error(`Asset escapes dist: ${name}`);
     return target;
   };
   while (queue.length) {
@@ -44,7 +46,7 @@ export async function pruneDist(directory, { write = false } = {}) {
   for (const item of await readdir(root, { recursive: true, withFileTypes: true })) {
     if (!item.isFile() || !/-[A-Z0-9]{8}\.(?:js|css)(?:\.(?:br|gz|map))?$/.test(item.name)) continue;
     const path = resolve(item.parentPath, item.name);
-    const name = relative(root, path);
+    const name = relative(root, path).split(sep).join('/');
     if (current.has(name.replace(/\.(?:br|gz|map)$/, ''))) continue;
     bytes += (await stat(path)).size;
     removed.push(name);

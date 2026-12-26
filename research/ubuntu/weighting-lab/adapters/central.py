@@ -76,3 +76,27 @@ class CentralSource:
         except Exception as err:
             health.update(status="error", detail=f"{type(err).__name__}: {err}")
         return out, health
+
+    def orders(self, limit=800):
+        """Central's own paper orders (read-only). Used only to reuse Central's recorded entries, exits and funding as the reference for
+        counterfactual net paper performance; never to change an order. Returns (orders, health)."""
+        out, health = [], dict(status="ok", detail=None)
+        try:
+            with read_only(self.paths.central_ledger) as db:
+                tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                if "orders" not in tables:
+                    return [], dict(status="unavailable", detail="Central has no orders table yet")
+                cols = [r[1] for r in db.execute("PRAGMA table_info(orders)")]
+                need = ["model", "coin", "start", "p", "status", "entry", "exit", "pnl"]
+                if any(c not in cols for c in need):
+                    return [], dict(status="schema_changed", detail=f"unexpected orders schema {cols}")
+                for r in db.execute("SELECT model,coin,start,p,status,entry,exit,pnl FROM orders WHERE model='Central' AND status='closed' ORDER BY start DESC LIMIT ?", (limit,)):
+                    try:
+                        out.append(dict(asset=r["coin"], start=r["start"], p=float(r["p"]), entry=json.loads(r["entry"]), exit=json.loads(r["exit"]), pnl=float(r["pnl"])))
+                    except (TypeError, ValueError, KeyError):
+                        health["detail"] = "some closed orders were skipped because they could not be parsed"
+        except FileNotFoundError:
+            return [], dict(status="unavailable", detail="Central ledger not found")
+        except Exception as err:
+            return [], dict(status="error", detail=f"{type(err).__name__}: {err}")
+        return list(reversed(out)), health

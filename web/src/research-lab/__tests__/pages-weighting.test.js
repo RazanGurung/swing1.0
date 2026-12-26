@@ -9,9 +9,10 @@ const env = (n) => { const f = snap(n); return f.items ? { state: 'ok', freshnes
 const api = () => ({
   wtSummary: env('summary'), wtCurrent: env('current'), wtReliability: env('reliability'), wtCorr: env('correlations'), wtRegimes: env('regimes'), wtPolicies: env('policies'),
   wtComparisons: env('comparisons'), wtLearning: env('learning'), wtPerf: env('performance'), wtStatus: env('status'), wtIncidents: env('incidents'),
+  wtDiag: env('diagnostics'), wtNet: env('netpaper'), wtIntegrations: env('integrations'),
 });
 const ctx = (over = {}) => ({ api: { ...api(), ...over }, now: Date.now(), ui: {} });
-const IDS = ['wt_overview', 'wt_weights', 'wt_reliability', 'wt_regimes', 'wt_compare', 'wt_learning', 'wt_engine'];
+const IDS = ['wt_overview', 'wt_weights', 'wt_reliability', 'wt_regimes', 'wt_compare', 'wt_diagnostics', 'wt_netroi', 'wt_learning', 'wt_engine'];
 
 describe('dynamic model weighting pages', () => {
   it('are routable, grouped, and every data key has a weighting endpoint', () => {
@@ -37,7 +38,7 @@ describe('dynamic model weighting pages', () => {
     const html = PAGES.wt_weights.render(ctx());
     for (const m of ['Price', 'Activity', 'Combined', 'Structure', 'Levels', 'Volume reference']) expect(html.toLowerCase()).toContain(m.toLowerCase());
     expect(html).toContain('equal family');
-    expect(html).toContain('All 13 shadow policies');
+    expect(html).toMatch(/All \d+ shadow policies/);
   });
   it('never shows an unmeasured value as zero', () => {
     const c = snap('correlations');
@@ -48,16 +49,52 @@ describe('dynamic model weighting pages', () => {
     r.data.assets.BTC[0].skill_vs_coin = null;
     expect(PAGES.wt_reliability.render(ctx({ wtReliability: { state: 'ok', freshness: { stale: false }, data: r.data } }))).toContain('Insufficient evidence');
   });
-  it('keeps regime weighting visibly not connected rather than inventing a matrix', () => {
+  it('shows the regime matrix when labels are connected and a visible not-connected state when they are not', () => {
     const html = PAGES.wt_regimes.render(ctx());
-    expect(html).toMatch(/NOT CONNECTED/i);
-    expect(html).toContain('Nothing is simulated');
+    expect(html).toContain('CONNECTED');
+    expect(html).toContain('BTC skill by regime');
+    expect(html).toContain('regime-v1');
+    const r = snap('regimes');
+    const off = { ...r.data, status: 'NOT_CONNECTED', matrix: {}, taxonomy: null, labelled_observations: null, policies: [], provenance: {} };
+    const html2 = PAGES.wt_regimes.render(ctx({ wtRegimes: { state: 'ok', freshness: { stale: false }, data: off } }));
+    expect(html2).toMatch(/NOT CONNECTED/i);
+    expect(html2).toContain('Nothing is simulated');
   });
-  it('separates historical reconstruction from prospective evidence and marks financial results not connected', () => {
+  it('separates historical reconstruction from prospective evidence and points to the net ROI page for financial results', () => {
     const html = PAGES.wt_compare.render(ctx());
     expect(html).toContain('Historical reconstruction (not prospective)');
-    expect(html).toContain('Not connected');
+    expect(html).toContain('Net paper performance is reported');
     expect(html).toContain('No review has completed');
+  });
+  it('labels every diagnostic window preliminary and never as confirmed improvement', () => {
+    const html = PAGES.wt_diagnostics.render(ctx());
+    expect(html).toContain('PRELIMINARY');
+    expect(html).toContain('not statistically confirmed');
+    for (const w of ['24 hours', '7 days', '30 days', '60 days', 'Lifetime']) expect(html).toContain(w);
+    expect(html).toContain('16');
+    expect(html).not.toMatch(/accepted|verified improvement|proven/i);
+  });
+  it('answers the net ROI question against Central, equal weighting and the individual models', () => {
+    const html = PAGES.wt_netroi.render(ctx());
+    expect(html).toContain('Do dynamic weighting policies improve net ROI?');
+    for (const t of ['Central Intelligence (actual trades)', 'Equal weighting', 'Individual models', 'Dynamic weighting policies', 'Paired net PnL comparisons']) expect(html).toContain(t);
+    expect(html).toContain('never changes a verdict');
+    expect(html).toMatch(/budget stop/i);
+  });
+  it('shows no net ROI table, and no zero, when there are no reference trades', () => {
+    const n = snap('netpaper');
+    const bare = { status: 'NO_REFERENCE_TRADES', answer: 'INSUFFICIENT_EVIDENCE', answer_note: 'Central has not closed a paper trade yet.', label: n.data.label, strategies: [] };
+    const html = PAGES.wt_netroi.render(ctx({ wtNet: { state: 'ok', freshness: { stale: false }, data: bare } }));
+    expect(html).toContain('INSUFFICIENT EVIDENCE');
+    expect(html).not.toContain('<table');
+    expect(html).not.toMatch(/\+0\.00%/);
+  });
+  it('lists each optional integration with its contract and what it is used for', () => {
+    const html = PAGES.wt_engine.render(ctx());
+    expect(html).toContain('regime-v1');
+    expect(html).toContain('Used by weighting');
+    expect(html).toContain('rehabilitation-v1');
+    expect(html).toContain('attribution-v1');
   });
   it('escapes research text instead of rendering it', () => {
     const p = snap('policies');

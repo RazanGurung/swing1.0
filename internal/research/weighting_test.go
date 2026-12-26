@@ -24,6 +24,9 @@ func weightingFixture(t *testing.T) *Service {
 	put("manifest.json", `{"schema_version":1,"generated_at":"`+now+`","data":{"files":[]}}`)
 	put("policies.json", `{"schema_version":1,"generated_at":"`+now+`","items":[{"id":"central_replica@1","role":"incumbent","kind":"central_replica"},{"id":"recency_h24@1","role":"challenger","kind":"recency","verdict":"SHADOW_TESTING"}]}`)
 	put("summary.json", `{"schema_version":1,"generated_at":"`+now+`","data":{"mode":"SHADOW_ONLY","final":"x","sealed":true}}`)
+	for _, name := range []string{"diagnostics", "netpaper", "integrations"} {
+		put(name+".json", `{"schema_version":1,"generated_at":"`+now+`","data":{"label":"`+name+`","statistically_confirmed":false}}`)
+	}
 	put("history/BTC.json", `{"schema_version":1,"generated_at":"`+now+`","data":{"asset":"BTC","points":[]}}`)
 	return NewService(Config{Enabled: true, Dir: filepath.Join(dir, "publish")})
 }
@@ -40,6 +43,16 @@ func TestWeightingSectionsAreAllowlisted(t *testing.T) {
 	for _, bad := range []string{"../manifest", "manifest", "", "models/x", "policies"} {
 		if _, err := s.WeightingSection(bad); err == nil {
 			t.Fatalf("section %q must be refused", bad)
+		}
+	}
+}
+
+func TestWeightingDiagnosticsNetPaperAndIntegrationsAreServedReadOnly(t *testing.T) {
+	s := weightingFixture(t)
+	for _, name := range []string{"diagnostics", "netpaper", "integrations"} {
+		out, err := s.WeightingSection(name)
+		if err != nil || out.State != StateOK || out.Data["label"] != name || out.Data["statistically_confirmed"] != false {
+			t.Fatalf("%s: %+v err=%v", name, out, err)
 		}
 	}
 }

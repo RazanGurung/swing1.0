@@ -140,18 +140,35 @@ def small_protocol(tmp, **over):
     return f
 
 
+def small_extensions(tmp, **over):
+    """Extension parameters sized for fast tests: same structure, smaller evidence thresholds. Production reports never use it."""
+    e, _ = C.load_extensions()
+    e = json.loads(json.dumps(e))
+    e["version"] = "weighting-extensions-test"
+    e["stacking"].update(min_train=40, iterations=60, refit_every_slots=6)
+    e["regime"].update(min_regime_settled=10, pooling_strength=10)
+    e["diagnostics"].update(min_settled_for_interval=12, bootstrap_resamples=300)
+    e["netpaper"].update(min_trades_for_interval=8, bootstrap_resamples=300, retry_incomplete_hours=0)
+    for k, v in over.items():
+        e[k].update(v) if isinstance(v, dict) else e.__setitem__(k, v)
+    f = Path(tmp) / "extensions_test.json"
+    f.write_text(json.dumps(e))
+    return f
+
+
 def readings(**kw):
     return lambda: dict(loadavg=0.1, cpus=4, free_disk_mb=1e5, free_mem_mb=4000, db_mb=1, **kw)
 
 
-def make_engine(market=None, **proto_over):
+def make_engine(market=None, ext_over=None, engine_kw=None, **proto_over):
     from engine import Engine
     tmp = tempfile.mkdtemp(prefix="dmwe-test-")
     paths = C.Paths(Path(tmp) / "weighting-lab", Path(tmp))
     paths.ensure()
     ledger = Ledger(tmp, market or Market())
     clock = {"now": 0}
-    eng = Engine(paths, now_fn=lambda: clock["now"], readings_fn=readings(), protocol_path=small_protocol(tmp, **proto_over), export=True)
+    eng = Engine(paths, now_fn=lambda: clock["now"], readings_fn=readings(), protocol_path=small_protocol(tmp, **proto_over), export=True,
+                 extensions_path=small_extensions(tmp, **(ext_over or {})), **(engine_kw or {}))
     return eng, ledger, clock, paths, tmp
 
 

@@ -1,0 +1,42 @@
+{
+  "version": "weighting-extensions-v1",
+  "description": "Frozen parameters for extension policies, preliminary diagnostics and the optional integrations. This file never changes weighting-protocol-v1: the review window (16 weekly blocks), margin, alpha, correction, coverage and calibration limits stay exactly as frozen there. Extension challengers join the same Bonferroni family, which can only make the review stricter.",
+  "requires_protocol": "weighting-protocol-v1",
+  "protocol_v1_sha256": "63490620008c1b8d552befb9120a31bf6667b67817ae8753b6d97f52e115f639",
+  "diagnostics": {
+    "label": "PRELIMINARY_DIAGNOSTIC",
+    "windows_slots": {"last_24_hours": 6, "last_7_days": 42, "last_30_days": 180, "last_60_days": 360, "lifetime": null},
+    "min_settled_for_interval": 30,
+    "bootstrap_resamples": 1000,
+    "block_slots": 6
+  },
+  "stacking": {
+    "ridge_lambda": [0.05, 0.5],
+    "min_train": 120,
+    "max_train": 600,
+    "refit_every_slots": 6,
+    "iterations": 150,
+    "logit_clip": 0.001
+  },
+  "regime": {
+    "pooling_strength": 30,
+    "min_regime_settled": 40,
+    "prior_n": 96,
+    "max_label_age_ms": 43200000
+  },
+  "netpaper": {
+    "label": "PRELIMINARY_NET_PAPER",
+    "account_usd": 10000,
+    "max_new_trades_per_run": 80,
+    "block_slots": 6,
+    "bootstrap_resamples": 1000,
+    "min_trades_for_interval": 20,
+    "retry_incomplete_hours": 6,
+    "mechanics_sha256": {
+      "margin.py": "b9120e4bffe218d287058a4800488bd4d0fb18894f99ffff1e6f7dc009fa6a75",
+      "execution.py": "d8d61130106bfa7085c6c561f728f1e1f2271084fbf00e6ba939c3e62af85c5b",
+      "bridge.py": "b4d4ebfdd4f39279f28e60d6a3b78a348d1ca6e49dcc6362566dd8a1afa46ae6"
+    }
+  },
+  "budget": {"max_extension_challengers": 4}
+}

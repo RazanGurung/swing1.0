@@ -101,16 +101,16 @@ walk-forward results are labelled as not prospective, and the before/after page 
 
 ## Dynamic Model Weighting (DMWE)
 
-A "Dynamic Model Weighting" sidebar group (7 pages) displays the isolated weighting engine's published snapshots
+A "Dynamic Model Weighting" sidebar group (9 pages, including Preliminary Diagnostics and Net ROI vs Central) displays the isolated weighting engine's published snapshots
 (`research/ubuntu/weighting-lab/`, see its README). The engine runs in shadow mode only: it records what it would have weighted
 before each Central decision's target opens and never changes Central's weights, decisions, orders, leverage or sizing.
 
 | Endpoint (GET only, token-protected like all research routes) | Snapshot file |
 |---|---|
-| `/api/research/weighting/summary`, `/status`, `/current`, `/reliability`, `/correlations`, `/regimes`, `/comparisons`, `/learning`, `/performance`, `/incidents` | `<parent of PEZ_RESEARCH_DIR>/weighting/<name>.json` |
+| `/api/research/weighting/summary`, `/status`, `/current`, `/reliability`, `/correlations`, `/regimes`, `/comparisons`, `/diagnostics`, `/netpaper`, `/integrations`, `/learning`, `/performance`, `/incidents` | `<parent of PEZ_RESEARCH_DIR>/weighting/<name>.json` |
 | `/api/research/weighting/models` and `/policies` (paged; filters asset, family, role, verdict, q) | `models.json`, `policies.json` |
 | `/api/research/weighting/history/BTC` and `/history/ETH` | `history/<asset>.json` (only these two assets are accepted) |
 
-`PEZ_RESEARCH_WEIGHTING_DIR` overrides the directory. Missing, stale, invalid or unpublished data is reported as such. Regime-conditioned
-weighting and net paper performance are shown as not connected until their producers publish; historical reconstruction is always
+`PEZ_RESEARCH_WEIGHTING_DIR` overrides the directory. Missing, stale, invalid or unpublished data is reported as such. Regime weighting
+shows "not connected" until Market Regime Intelligence labels exist, and net paper performance until Central has a usable closed trade; diagnostics are always labelled preliminary; historical reconstruction is always
 labelled and never mixed with prospective shadow evidence.

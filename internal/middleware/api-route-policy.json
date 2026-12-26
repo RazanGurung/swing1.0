@@ -406,6 +406,21 @@
   },
   {
     "method": "GET",
+    "route": "/api/research/weighting/diagnostics",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/netpaper",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/integrations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
     "route": "/api/research/weighting/models",
     "auditIntercept": false
   },

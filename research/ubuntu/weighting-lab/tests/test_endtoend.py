@@ -31,7 +31,7 @@ class EndToEnd(unittest.TestCase):
             self.assertIn(r["verdict"], C.TERMINAL + (C.V_REJECTED, C.V_INCONCLUSIVE))
             w = body["summary"]["window"]
             self.assertEqual(w["end_block"] - w["first_block"], self.eng.proto["review"]["min_blocks"])
-            self.assertEqual(body["summary"]["financial"]["status"], "NOT_CONNECTED")
+            self.assertEqual(body["summary"]["financial"]["status"], "SUPPLEMENTARY")
         n = self.eng.db.execute("SELECT count(*) FROM statistical_reviews").fetchone()[0]
         self.eng.run("cycle", True, "timer")
         self.assertEqual(n, self.eng.db.execute("SELECT count(*) FROM statistical_reviews").fetchone()[0], "a finished review is never repeated")

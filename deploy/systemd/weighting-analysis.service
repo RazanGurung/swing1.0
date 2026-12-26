@@ -1,0 +1,16 @@
+[Unit]
+Description=JEV dynamic weighting analysis (heavy: reliability, replay, net paper) under the shared heavy lock
+
+[Service]
+Type=oneshot
+Slice=jevlabs.slice
+ExecStart=%h/jev-capacity/guard heavy /bin/sh %h/weighting-lab/current/launch.sh timer heavy
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=256M
+TasksMax=8
+TimeoutStartSec=300
+TimeoutStopSec=10
+NoNewPrivileges=yes
+UMask=0077

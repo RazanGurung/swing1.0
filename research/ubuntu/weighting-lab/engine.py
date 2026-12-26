@@ -13,27 +13,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import configuration as C  # noqa: E402
 import database as D  # noqa: E402
 import resources  # noqa: E402
-from adapters import optional  # noqa: E402
+from adapters import mechanics, optional  # noqa: E402
 from adapters.central import CentralSource  # noqa: E402
-from evaluation import review as R  # noqa: E402
+from evaluation import netpaper, review as R  # noqa: E402
 from learning import catalog as K, memory  # noqa: E402
 from stats import digest  # noqa: E402
-from weighting import analysis, replay, shadow  # noqa: E402
+from weighting import analysis, regimes, replay, shadow  # noqa: E402
 from weighting.history import settled_before  # noqa: E402
 
 MIN = 60_000
-INTERVALS = dict(observe=0, reliability=360 * MIN, deterioration=1440 * MIN, replay=1440 * MIN, review=15 * MIN, generate=1440 * MIN)
+INTERVALS = dict(observe=0, reliability=360 * MIN, deterioration=1440 * MIN, replay=1440 * MIN, review=15 * MIN, generate=1440 * MIN, netpaper=60 * MIN)
+# Light tasks must never depend on heavy work: shadow decisions have to be registered before a target opens even while heavy analysis is deferred.
+LIGHT = ("observe", "review", "generate")
+HEAVY = ("reliability", "deterioration", "replay", "netpaper")
 
 
 class Engine:
-    def __init__(self, paths, source=None, now_fn=None, readings_fn=None, protocol_path=None, export=True):
+    def __init__(self, paths, source=None, now_fn=None, readings_fn=None, protocol_path=None, export=True, extensions_path=None, mechanics_fn=None):
         self.paths = paths
         self.source = source or CentralSource(paths)
         self.now = now_fn or (lambda: time.time_ns() // 1_000_000)
         self.readings = readings_fn or (lambda: resources.sample(paths.root))
         self.proto, self.proto_sha = C.load_protocol(protocol_path)
+        self.ext, self.ext_sha = C.load_extensions(extensions_path)
+        self.loaded = None
         self.db = D.open_engine_db(paths.db, paths.protected())
         self.export_enabled = export
+        self.mechanics_fn = mechanics_fn
         self.source_health = {}
         self._init_protocol()
 
@@ -54,6 +60,15 @@ class Engine:
             with D.transaction(self.db):
                 D.incident(self.db, self.now(), "protocol_file_changed", self.proto["version"], "protocol file differs from the frozen stored copy; the stored copy is used")
 
+        row = self.db.execute("SELECT sha256 FROM protocols WHERE version=?", (self.ext["version"],)).fetchone()
+        if row is None:
+            with D.transaction(self.db):
+                self.db.execute("INSERT INTO protocols VALUES(?,?,?,?)", (self.ext["version"], self.ext_sha, C.dump(self.ext), self.now()))
+        elif row["sha256"] != self.ext_sha:
+            self.ext = json.loads(self.db.execute("SELECT body FROM protocols WHERE version=?", (self.ext["version"],)).fetchone()["body"])
+            with D.transaction(self.db):
+                D.incident(self.db, self.now(), "protocol_file_changed", self.ext["version"], "extension file differs from the frozen stored copy; the stored copy is used")
+
     def _due(self, task, force=False):
         if force:
             return True
@@ -70,8 +85,8 @@ class Engine:
     def run(self, mode="cycle", force=False, trigger="unknown"):
         started = self.now()
         with D.transaction(self.db):
-            run_id = self.db.execute("INSERT INTO engine_runs(started_ms,status,software,protocol_sha,trigger_source) VALUES(?,?,?,?,?)",
-                                     (started, "RUNNING", C.SOFTWARE_VERSION, self.proto_sha, trigger)).lastrowid
+            run_id = self.db.execute("INSERT INTO engine_runs(started_ms,status,software,protocol_sha,trigger_source,mode) VALUES(?,?,?,?,?,?)",
+                                     (started, "RUNNING", C.SOFTWARE_VERSION, self.proto_sha, trigger, mode)).lastrowid
         summary, error = {}, None
         budget = resources.Budget(C.RESOURCES["max_runtime_s"])
         try:
@@ -85,15 +100,20 @@ class Engine:
                 return dict(run_id=run_id, status="COMPLETED", error=None, summary=summary)
             heavy_ok, hwhy = resources.decide(r, heavy=True)
             with D.transaction(self.db):
-                n = self.db.execute("UPDATE engine_runs SET status='ABANDONED',finished_ms=? WHERE status='RUNNING' AND run_id<>?", (self.now(), run_id)).rowcount
+                # only a run of the same lane can be superseded: a light observer must never mark a concurrently running heavy analysis as abandoned
+                n = self.db.execute("UPDATE engine_runs SET status='ABANDONED',finished_ms=? WHERE status='RUNNING' AND run_id<>? AND coalesce(mode,'cycle')=?",
+                                    (self.now(), run_id, mode)).rowcount
                 if n:
                     D.audit(self.db, self.now(), "recovered_after_interruption", None, dict(abandoned_runs=n))
                 self.db.execute("INSERT INTO resource_usage(run_id,at_ms,loadavg,free_disk_mb,free_mem_mb,db_mb,decision) VALUES(?,?,?,?,?,?,?)",
                                 (run_id, self.now(), r["loadavg"], r["free_disk_mb"], r["free_mem_mb"],
                                  (self.paths.db.stat().st_size / 1e6) if self.paths.db.exists() else None, "run" if heavy_ok else "defer: " + hwhy))
             summary.update(recovered=n, heavy_allowed=heavy_ok, resource_note=hwhy)
-            order = ["observe", "reliability", "deterioration", "replay", "review", "generate"] if mode in ("cycle", "all") else ([] if mode in ("export", "status") else [mode])
-            heavy = {"reliability", "deterioration", "replay"}
+            self.loaded = optional.load_all(self.paths, self.now())
+            full = ["observe", "reliability", "deterioration", "replay", "netpaper", "review", "generate"]
+            order = {"cycle": full, "all": full, "light": ["observe", "review", "generate"], "heavy": ["reliability", "deterioration", "replay", "netpaper"],
+                     "export": [], "status": []}.get(mode, [mode])
+            heavy = set(HEAVY)
             for name in order:
                 if budget.exhausted():
                     summary[name] = "skipped: run-time budget exhausted"
@@ -107,9 +127,10 @@ class Engine:
                     summary[name] = f"failed: {type(err).__name__}: {err}"
                     with D.transaction(self.db):
                         D.incident(self.db, self.now(), "task_failed", name, f"{type(err).__name__}: {err}"[:300])
-            if self.export_enabled and mode in ("cycle", "all", "export"):
+            if self.export_enabled and mode in ("cycle", "all", "export", "light", "heavy"):
                 from reporting import export
-                summary["export"] = export.publish(self.db, self.paths, self.now(), self.proto, self.source_health, optional.status(self.paths, self.now()))
+                summary["export"] = export.publish(self.db, self.paths, self.now(), self.proto, self.source_health, optional.status(self.paths, self.now(), self.loaded),
+                                                   ext=self.ext, loaded=self.loaded)
             status = "COMPLETED"
         except Exception as err:
             status, error = "FAILED", f"{type(err).__name__}: {err}"
@@ -149,20 +170,33 @@ class Engine:
             for item in [i for i in K.catalog(self.proto) if i["role"] != "challenger" and i["id"] not in have]:
                 self._register(item, now)
                 made.append(item["id"])
-            active = self.db.execute("SELECT count(*) FROM policy_status WHERE verdict NOT IN ('NO_MEASURABLE_IMPROVEMENT','DEGRADED','RESEARCH_REJECTED','RESEARCH_ACCEPTED','INTEGRITY_FAILURE')").fetchone()[0]
+            ext_kinds = ",".join("'%s'" % k for k in C.EXTENSION_KINDS)
+            live = "verdict NOT IN ('NO_MEASURABLE_IMPROVEMENT','DEGRADED','RESEARCH_REJECTED','RESEARCH_ACCEPTED','INTEGRITY_FAILURE')"
+            active = self.db.execute(f"SELECT count(*) FROM policy_status WHERE {live} AND policy_id NOT IN (SELECT policy_id FROM weighting_policies WHERE kind IN ({ext_kinds}))").fetchone()[0]
+            ext_active = self.db.execute(f"SELECT count(*) FROM policy_status WHERE {live} AND policy_id IN (SELECT policy_id FROM weighting_policies WHERE kind IN ({ext_kinds}))").fetchone()[0]
             today = self.db.execute("SELECT count(*) FROM weighting_policies WHERE role='challenger' AND created_ms>?", (now - C.DAY,)).fetchone()[0]
             settled = self.db.execute("SELECT count(*) FROM observations WHERE y IS NOT NULL").fetchone()[0]
+            regime_ok = bool(self.loaded and self.loaded["regime"].available)
             for item in [i for i in K.catalog(self.proto) if i["role"] == "challenger" and i["id"] not in have]:
-                if active >= b["max_active_challengers"] or today >= b["max_new_challengers_per_day"]:
-                    break
+                if item.get("extension"):
+                    if ext_active >= self.ext["budget"]["max_extension_challengers"]:
+                        continue
+                    if item.get("requires") == "regime" and not regime_ok:
+                        skipped.append(dict(policy=item["id"], reason="Market Regime Intelligence has not published usable labels; the policy is not registered until it does"))
+                        continue
+                elif active >= b["max_active_challengers"] or today >= b["max_new_challengers_per_day"]:
+                    continue                # the original lane is full or rate-limited today; extension challengers have their own budget
                 ok, why = memory.consult(self.db, item["kind"], settled)
                 if not ok:
                     skipped.append(dict(policy=item["id"], reason=why))
                     continue
                 self._register(item, now)
                 made.append(item["id"])
-                active += 1
-                today += 1
+                if item.get("extension"):
+                    ext_active += 1
+                else:
+                    active += 1
+                    today += 1
             self._task("generate", "OK", dict(created=made, skipped=skipped), started)
         return dict(created=made, skipped=skipped)
 
@@ -183,9 +217,31 @@ class Engine:
                 self._task("observe", "SOURCE_" + health["status"].upper(), health, started)
                 return dict(source=health["status"], detail=health.get("detail"))
             ing = shadow.ingest(self.db, now, decisions)
-            reg = shadow.register(self.db, now, self.proto, self.policies())
-            self._task("observe", "OK", dict(ingest=ing, shadow=reg), started)
+            labels = (self.loaded or optional.load_all(self.paths, now))["regime"]
+            rec, unl = regimes.record(self.db, now, labels, self.ext["regime"]["max_label_age_ms"])
+            if labels.health["status"] in ("invalid", "unsupported_schema", "stale"):
+                D.incident(self.db, now, "integration_unusable", "regime", labels.health["detail"][:200])
+            reg = shadow.register(self.db, now, self.proto, self.policies(), ext=self.ext, context=self._context(now))
+            self._task("observe", "OK", dict(ingest=ing, regimes=dict(recorded=rec, unlabelled=unl, status=labels.health["status"]), shadow=reg), started)
         return dict(ingest=ing, shadow=reg)
+
+    def _context(self, now):
+        """Optional sibling context attached to member explanations. Informative only: it is never an input to a weight."""
+        from adapters import attribution as att, rehabilitation as reh
+        got = self.loaded or optional.load_all(self.paths, now)
+        out = {}
+        for asset in C.ASSETS:
+            out[asset] = {}
+            for m in C.MEMBERS:
+                ctx = {}
+                r = reh.context_for(got["rehabilitation"], asset, m)
+                a = att.context_for(got["attribution"], asset, m)
+                if r:
+                    ctx["rehabilitation"] = r
+                if a:
+                    ctx["attribution"] = a
+                out[asset][m] = ctx
+        return out
 
     # ---------------------------------------------------------------- evidence snapshots
     def _history_old_first(self, asset, limit=3000):
@@ -234,7 +290,8 @@ class Engine:
         started, now = self.now(), self.now()
         need = self.proto["replay"]["min_history_slots"]
         obs = [dict(asset=r["asset"], slot=r["slot"], at=r["at_ms"], inputs=json.loads(r["inputs"]), y=r["y"], scored=r["scored_ms"], central_p=r["central_p"],
-                    central_decision=r["central_decision"]) for r in self.db.execute("SELECT * FROM observations ORDER BY slot")]
+                    central_decision=r["central_decision"], regime=r["regime"]) for r in self.db.execute(
+                        "SELECT o.*, g.regime AS regime FROM observations o LEFT JOIN observation_regimes g ON g.asset=o.asset AND g.slot=o.slot ORDER BY o.slot")]
         settled = sum(1 for o in obs if o["y"] is not None)
         if settled < need + 30:
             with D.transaction(self.db):
@@ -244,7 +301,7 @@ class Engine:
         deadline = time.monotonic() + 90
         for pol in self.policies():
             cfg = json.loads(pol["config"])
-            rows, state = replay.replay(obs, cfg, self.proto, deadline=deadline)
+            rows, state = replay.replay(obs, cfg, self.proto, deadline=deadline, ext=self.ext)
             if rows:
                 with D.transaction(self.db):
                     self.db.execute("INSERT OR IGNORE INTO backtests(policy_id,asset,period,computed_ms,result) VALUES(?,?,?,?,?)",
@@ -255,6 +312,42 @@ class Engine:
         with D.transaction(self.db):
             self._task("replay", "OK", done, started)
         return done
+
+    # ---------------------------------------------------------------- net paper performance (counterfactual, supplementary)
+    def netpaper(self, force=False, budget=None):
+        """Settle every strategy's shadow decisions on the trades Central itself opened, using Central's own fee/funding/liquidation mechanics.
+        Heavy (reads the public paper feed and archived books). Fails closed: a changed Central rule disables it and is reported."""
+        if not self._due("netpaper", force):
+            return "not due"
+        started, now = self.now(), self.now()
+        orders, health = self.source.orders() if hasattr(self.source, "orders") else ([], dict(status="unavailable", detail="source has no orders"))
+        with D.transaction(self.db):
+            added = netpaper.store_references(self.db, orders, now) if orders else 0
+        if not self.db.execute("SELECT 1 FROM netpaper_reference LIMIT 1").fetchone():
+            with D.transaction(self.db):
+                self._task("netpaper", "NO_REFERENCE_TRADES", dict(orders=health, detail="Central has no closed paper trades to use as a reference yet"), started)
+            return dict(status="NO_REFERENCE_TRADES")
+        try:
+            mech = (self.mechanics_fn or (lambda: mechanics.load(self.paths, self.ext["netpaper"]["mechanics_sha256"])))()
+        except mechanics.MechanicsUnavailable as err:
+            with D.transaction(self.db):
+                D.incident(self.db, now, "netpaper_unavailable", "mechanics", str(err)[:300])
+                self._task("netpaper", "UNAVAILABLE", dict(reason=str(err), orders=health), started)
+            return dict(status="UNAVAILABLE", reason=str(err))
+        strategies = netpaper.strategy_ids(self.db)
+        try:
+            with mechanics.public_feeds(self.paths) as feeds:
+                # every row is an idempotent immutable insert; autocommit keeps each write lock short so the light observer is never blocked behind this heavy task
+                res = netpaper.settle_pending(self.db, now, self.ext, strategies, mech, feeds, budget or resources.Budget(C.RESOURCES["max_runtime_s"]))
+        except Exception as err:
+            why = f"{type(err).__name__}: {err}"[:300]
+            with D.transaction(self.db):
+                D.incident(self.db, now, "netpaper_feed_unavailable", "feeds", why)
+                self._task("netpaper", "FEED_UNAVAILABLE", dict(reason=why), started)
+            return dict(status="FEED_UNAVAILABLE", reason=why)
+        with D.transaction(self.db):
+            self._task("netpaper", "OK", dict(res, new_references=added, central_orders=len(orders), mechanics=mech["hashes"]), started)
+        return dict(res, new_references=added)
 
     # ---------------------------------------------------------------- independent evaluation
     def review(self, force=False, budget=None):
@@ -302,20 +395,35 @@ class Engine:
                                 (best, 2, "SHADOW_CHAMPION", "best accepted research policy; production activation is disabled", now))
 
 
+LANE_OF = {"observe": "light", "review": "light", "generate": "light", "light": "light", "reliability": "heavy", "deterioration": "heavy", "replay": "heavy",
+           "netpaper": "heavy", "heavy": "heavy"}
+
+
+def lanes_for(mode):
+    """The light observer and the heavy analysis use separate single-instance locks so a long heavy task can never make the observer miss a registration window."""
+    return [LANE_OF[mode]] if mode in LANE_OF else ["light", "heavy"]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="JEV Dynamic Model Weighting Engine (one bounded execution, shadow mode only)")
     ap.add_argument("--root", default=str(Path.home() / "weighting-lab"))
     ap.add_argument("--home", default=None)
-    ap.add_argument("--mode", default="cycle", choices=["cycle", "observe", "reliability", "deterioration", "replay", "review", "generate", "export", "status"])
+    ap.add_argument("--mode", default="cycle", choices=["cycle", "light", "heavy", "observe", "reliability", "deterioration", "replay", "netpaper", "review", "generate", "export", "status"])
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--trigger", default="manual", choices=["timer", "manual", "boot"])
     args = ap.parse_args(argv)
     paths = C.Paths(args.root, args.home)
     paths.ensure()
-    lock = resources.Lock(paths.locks / "engine.lock")
-    if not lock.acquire():
-        print("another instance is running; exiting", file=sys.stderr)
-        return 0
+    lanes = lanes_for(args.mode)
+    locks = []
+    for lane in lanes:
+        lk = resources.Lock(paths.locks / f"engine-{lane}.lock")
+        if not lk.acquire():
+            for held in locks:
+                held.release()
+            print(f"another {lane} instance is running; exiting", file=sys.stderr)
+            return 0
+        locks.append(lk)
     try:
         eng = Engine(paths)
         if args.force:
@@ -329,7 +437,8 @@ def main(argv=None):
         print(json.dumps(res, default=str)[:4000])
         return 0 if res["status"] == "COMPLETED" else 1
     finally:
-        lock.release()
+        for lk in locks:
+            lk.release()
 
 
 if __name__ == "__main__":

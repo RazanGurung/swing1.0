@@ -6,7 +6,7 @@ import configuration as C
 from database import audit, incident, transaction
 from stats import digest
 from weighting import ensemble
-from weighting.history import previous_weights, settled_before
+from weighting.history import previous_weights, regime_of, settled_before
 
 
 def ingest(db, now, decisions):
@@ -32,7 +32,7 @@ def ingest(db, now, decisions):
     return dict(new=new, settled=settled)
 
 
-def register(db, now, proto, policies, budget=400):
+def register(db, now, proto, policies, budget=400, ext=None, context=None):
     """Create the shadow decision of every active policy for every observation that still can be forecast prospectively."""
     done = missed = 0
     for pol in policies:
@@ -47,9 +47,13 @@ def register(db, now, proto, policies, budget=400):
                 missed += 1
                 continue
             hist = settled_before(db, o["asset"], o["at_ms"])
-            ctx = dict(asset=o["asset"], slot=o["slot"], at=o["at_ms"], inputs=json.loads(o["inputs"]), history=hist, proto=proto,
-                       prev=previous_weights(db, pol["policy_id"], o["asset"], o["slot"]))
+            ctx = dict(asset=o["asset"], slot=o["slot"], at=o["at_ms"], inputs=json.loads(o["inputs"]), history=hist, proto=proto, ext=ext,
+                       regime=regime_of(db, o["asset"], o["slot"]), prev=previous_weights(db, pol["policy_id"], o["asset"], o["slot"]))
             d = ensemble.decide(cfg, ctx)
+            for m, e in d["explanation"].items():          # optional sibling context: informative only, never a weight input
+                extra = {k: v for k, v in ((context or {}).get(o["asset"], {}).get(m, {})).items() if v}
+                if extra:
+                    e["context"] = extra
             db.execute("INSERT OR IGNORE INTO shadow_decisions(policy_id,asset,slot,registered_ms,evidence_cutoff_ms,weights,explanation,eligible,excluded,p_original,p_combined,"
                        "p_calibrated,family_p,disagreement,disagreement_class,effective_models,concentration,action,abstain_reason,fallback) "
                        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",

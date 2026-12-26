@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { build } from 'esbuild';
 import { runInNewContext } from 'node:vm';
+import { fileURLToPath } from 'node:url';
 import { indicatorWorkerBundlePlugin } from '../../../indicator-worker-build.mjs';
 import { computeWeekPathProjection } from '../../research/week-path-projection.js';
 import { computePriceProjection } from '../../research/price-projection.js';
@@ -14,7 +15,7 @@ import {
 describe('production indicator worker', () => {
   it('bundles every job and preserves the complete projection results', async () => {
     const { outputFiles } = await build({
-      entryPoints: [new URL('../compiled-indicator-worker.js', import.meta.url).pathname],
+      entryPoints: [fileURLToPath(new URL('../compiled-indicator-worker.js', import.meta.url))],
       bundle: true, minify: true, format: 'esm', write: false,
       plugins: [indicatorWorkerBundlePlugin],
     });
@@ -48,7 +49,7 @@ describe('production indicator worker', () => {
 
   it('runs all three minified jobs with the same output as their source helpers', async () => {
     const { outputFiles } = await build({
-      entryPoints: [new URL('../indicator-worker-code.js', import.meta.url).pathname],
+      entryPoints: [fileURLToPath(new URL('../indicator-worker-code.js', import.meta.url))],
       bundle: true, minify: true, format: 'esm', write: false,
     });
     const bundled = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`);

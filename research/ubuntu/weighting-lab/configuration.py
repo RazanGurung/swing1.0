@@ -4,9 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 
-SOFTWARE_VERSION = "weighting-engine-1.0.0"
+SOFTWARE_VERSION = "weighting-engine-1.1.0"
 HERE = Path(__file__).resolve().parent
 PROTOCOL_FILE = HERE / "protocols" / "protocol_v1.json"
+EXTENSIONS_FILE = HERE / "protocols" / "extensions_v1.json"
 B = 14_400_000          # one 4h slot
 DAY = 6 * B
 ASSETS = ("BTC", "ETH")
@@ -45,7 +46,9 @@ RESOURCES = dict(max_loadavg_per_cpu=0.75, min_free_disk_mb=1024, min_free_mem_m
 
 # Only these approved families of weighting policy exist. The engine can instantiate configurations from the frozen grids;
 # it cannot create new code paths, run generated code or install anything.
-APPROVED_KINDS = ("central_replica", "equal_member", "equal_family", "long_term", "recency", "reliability", "diversity", "online_hedge", "hybrid")
+APPROVED_KINDS = ("central_replica", "equal_member", "equal_family", "long_term", "recency", "reliability", "diversity", "online_hedge", "hybrid",
+                  "stacking", "regime_conditioned")
+EXTENSION_KINDS = ("stacking", "regime_conditioned")   # separate challenger lane; see extensions_v1.json budget
 
 
 def dump(obj):
@@ -59,6 +62,18 @@ def sha(b):
 def load_protocol(path=None):
     raw = Path(path or PROTOCOL_FILE).read_bytes()
     return json.loads(raw), sha(raw)
+
+
+_EXT = {}
+
+
+def load_extensions(path=None):
+    """Frozen extension parameters (stacking, regime, diagnostics, net paper). Cached; the file is hashed and recorded like the protocol."""
+    key = str(path or EXTENSIONS_FILE)
+    if key not in _EXT:
+        raw = Path(key).read_bytes()
+        _EXT[key] = (json.loads(raw), sha(raw))
+    return _EXT[key]
 
 
 class Paths:
@@ -76,13 +91,17 @@ class Paths:
         self.publish = self.home / "jev-lab" / "research" / "runtime" / "weighting"
         # protected sources (read-only)
         self.central_ledger = self.home / "central-lab" / "state" / "ledger.db"
+        # Central's own settlement code and the public feeds it settles on. Read-only: net paper performance reuses Central's mechanics.
+        self.central_code = self.home / "central-lab"
+        self.paper_feed_db = self.home / "paper-feed" / "state" / "feed.db"
+        self.books_db = self.home / "market-archive" / "state" / "events.db"
         # optional inputs published by sibling engines; absence is a normal, recorded fallback
         self.regime_dir = self.home / "jev-lab" / "research" / "runtime" / "regime"
         self.rehab_dir = self.home / "jev-lab" / "research" / "runtime" / "rehabilitation"
         self.attribution_dir = self.home / "jev-lab" / "research" / "runtime" / "attribution"
 
     def protected(self):
-        return [self.central_ledger]
+        return [self.central_ledger, self.paper_feed_db, self.books_db]
 
     def ensure(self):
         for p in (self.state, self.locks, self.logs, self.artifacts, self.reports, self.publish):

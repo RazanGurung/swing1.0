@@ -9,7 +9,9 @@ import json
 import os
 
 import configuration as C
-from evaluation import review as R
+from adapters import optional as optional_adapters
+from evaluation import diagnostics as DG, netpaper as NP, review as R
+from weighting import regimes as RG
 from stats import digest
 
 SCHEMA = 1
@@ -128,8 +130,64 @@ def performance_doc(db, now):
                 questions=[dict(question=t, metric=k) for t, k in questions], lifetime_terminal_reviews=terminal)
 
 
-def publish(db, paths, now, proto, source_health, optional):
+def netpaper_doc(db, ext, now):
+    np_ = ext["netpaper"]
+    refs = db.execute("SELECT count(*) FROM netpaper_reference").fetchone()[0]
+    task = db.execute("SELECT last_status,detail,last_finished_ms FROM task_state WHERE task='netpaper'").fetchone()
+    base = dict(label=NP.LABEL, statistically_confirmed=False, account_usd=np_["account_usd"], reference_trades=refs,
+                task=dict(status=task["last_status"] if task else "NOT_RUN", at=iso(task["last_finished_ms"]) if task else None,
+                          detail=_j(task["detail"], {}) if task else {}),
+                method="Every strategy is evaluated on the trades Central itself opened (same entry, margin, leverage and notional). Same direction: Central's recorded net result. Opposite direction: "
+                       "settled with Central's own fee, slippage, funding and liquidation mechanics. Abstaining earns and risks nothing. The intratrade budget stop is not simulated for a counterfactual position.",
+                caveats=["Descriptive and supplementary: the frozen Brier-score review alone decides verdicts.", "Counterfactual positions use Central's entry; they are not independent paper accounts.",
+                         "Slots whose reference position ended by a risk stop or liquidation cannot reconstruct an opposite-side exit and are excluded for opposite-side strategies."])
+    if not refs:
+        why = (task["last_status"] if task else "NOT_RUN")
+        return dict(base, status="NO_REFERENCE_TRADES" if why in ("NO_REFERENCE_TRADES", "NOT_RUN", "OK") else why, strategies=[], comparisons={},
+                    answer="INSUFFICIENT_EVIDENCE", answer_note="Central has no closed paper trade recorded for the weighting engine to use as a reference yet.")
+    strategies = NP.strategy_ids(db)
+    summaries = NP.summarize(db, ext, strategies)
+    comp = NP.comparisons(db, ext, summaries)
+    enough = [k for k, v in comp.items() if v["vs_central"]["signal"] != "TOO_FEW_TRADES"]
+    better = [k for k, v in comp.items() if v["vs_central"]["signal"] == "POSITIVE_SIGNAL" and v["vs_equal_family"]["signal"] != "NEGATIVE_SIGNAL"
+              and (not v["vs_best_member"] or v["vs_best_member"]["signal"] != "NEGATIVE_SIGNAL")]
+    if not enough:
+        answer, note = "INSUFFICIENT_EVIDENCE", "Too few paired trades yet for even a preliminary interval."
+    elif better:
+        answer, note = "PRELIMINARY_POSITIVE_SIGNAL", "At least one policy shows a positive paired net ROI signal against Central without losing to equal weighting or the best single model. Preliminary, not confirmed."
+    else:
+        answer, note = "NO_PRELIMINARY_NET_ROI_ADVANTAGE", "No dynamic policy shows a clear net ROI advantage over Central, equal weighting and the individual models."
+    roles = {r["policy_id"]: r["role"] for r in db.execute("SELECT policy_id, role FROM weighting_policies")}
+    groups = dict(central=[NP.CENTRAL], equal_weighting=[p for p in ("equal_member@1", "equal_family@1") if p in roles], individual_models=[f"member:{m}" for m in C.MEMBERS],
+                  dynamic_policies=[p for p, r in roles.items() if r == "challenger"], incumbent_replica=[p for p, r in roles.items() if r == "incumbent"])
+    return dict(base, status="OK" if (task and task["last_status"] == "OK") else (task["last_status"] if task else "NOT_RUN"), strategies=summaries, groups=groups, comparisons=comp,
+                answer=answer, answer_note=note)
+
+
+def regimes_doc(db, proto, ext, optional, loaded):
+    info = optional["regime"]
+    n_rows = db.execute("SELECT count(*) FROM observation_regimes").fetchone()[0]
+    pols = [r["policy_id"] for r in db.execute("SELECT policy_id FROM weighting_policies WHERE kind='regime_conditioned' ORDER BY policy_id")]
+    if info["status"] != "available" and not n_rows:
+        return dict(status="NOT_CONNECTED", detail=info["detail"], integration=info, policies=pols, matrix={}, contract="regime-v1",
+                    note="Regime-conditioned weighting is implemented against a versioned optional contract. Until Market Regime Intelligence publishes labels, no regime weights are shown or simulated.")
+    return dict(status="CONNECTED" if info["status"] == "available" else "PARTIAL_" + info["status"].upper(), detail=info["detail"], integration=info, policies=pols, contract="regime-v1",
+                taxonomy=loaded["regime"].taxonomy, labelled_observations=n_rows,
+                provenance=dict(db.execute("SELECT provenance, count(*) FROM observation_regimes GROUP BY 1").fetchall()),
+                matrix=RG.matrix(db, proto, ext["regime"]["min_regime_settled"]),
+                note="Skill is measured per regime from labels frozen at decision time. Cells with too few settled observations stay unavailable; they are not zero.")
+
+
+def integrations_doc(optional, loaded):
+    return dict(integrations=optional, rehabilitation_models=[dict(asset=a, member=m, **{k: v for k, v in e.items() if k != "source_id"}, source_id=e["source_id"]) for (a, m), e in sorted(loaded["rehabilitation"]["by_member"].items())],
+                attribution_findings=loaded["attribution"]["findings"][:200],
+                note="Contracts regime-v1, rehabilitation-v1 and attribution-v1 are read-only and optional. Sibling output is context or a policy input where stated, and never changes a weight on its own authority.")
+
+
+def publish(db, paths, now, proto, source_health, optional, ext=None, loaded=None):
     out = paths.publish
+    ext = ext or C.load_extensions()[0]
+    loaded = loaded or optional_adapters.load_all(paths, now)
     try:
         counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("observations", "shadow_decisions", "missed_opportunities", "weighting_policies", "statistical_reviews", "research_memory")}
         settled = db.execute("SELECT count(*) FROM observations WHERE y IS NOT NULL").fetchone()[0]
@@ -168,15 +226,20 @@ def publish(db, paths, now, proto, source_health, optional):
             "SELECT * FROM backtests WHERE computed_ms=(SELECT max(computed_ms) FROM backtests b WHERE b.policy_id=backtests.policy_id) ORDER BY policy_id")]
         reviews = [dict(id=r["review_id"], policy_id=r["policy_id"], verdict=r["verdict"], reviewed_at=iso(r["reviewed_ms"]), family_size=r["family_size"], **(_j(r["body"], {}).get("summary") and dict(summary=_j(r["body"], {})["summary"], reason=_j(r["body"], {}).get("reason")) or {}))
                    for r in db.execute("SELECT * FROM statistical_reviews ORDER BY reviewed_ms DESC")]
-        comparisons = dict(policies=pols, historical_reconstruction=backtests, reviews=reviews, financial=dict(status="NOT_CONNECTED", detail="Net paper PnL exists only for Central's own trades; no counterfactual execution is simulated for shadow policies."))
+        np_doc = netpaper_doc(db, ext, now)
+        comparisons = dict(policies=pols, historical_reconstruction=backtests, reviews=reviews,
+                           financial=dict(status=np_doc["status"], detail="Net paper performance is reported separately (supplementary; the frozen Brier review alone decides verdicts)."))
+        diag = DG.build(db, proto, ext)
+        regime_doc = regimes_doc(db, proto, ext, optional, loaded)
+        integ_doc = integrations_doc(optional, loaded)
         sid = digest([now, counts, len(pols)])[:16]
         fresh = {k: dict(status=v["status"], latest_source=v["latest_source"]) for k, v in sh.items()}
         env = lambda **kw: dict(schema_version=SCHEMA, snapshot_id=sid, generated_at=iso(now), expires_at=iso(now + FRESH_MS), source_freshness=fresh, **kw)
         docs = {"status.json": env(data=status), "summary.json": env(data=dict(conclusion=perf["conclusion"], counts=counts, settled_decisions=settled, policies=len(pols),
                                                                                accepted=sum(1 for p in pols if p["verdict"] == "RESEARCH_ACCEPTED"), mode="SHADOW_ONLY", engine=status["engine"])),
                 "current.json": env(data=current_doc(db, proto)), "models.json": env(items=members), "reliability.json": env(data=dict(assets=reliability, deterioration=det)),
-                "correlations.json": env(data=dict(assets=corr)), "regimes.json": env(data=dict(status="NOT_CONNECTED", detail=optional["regime"]["detail"], integration=optional["regime"],
-                                                                                              note="Regime-conditioned weighting is implemented only as an integration interface; no regime weights are shown until a regime snapshot is published.")),
+                "correlations.json": env(data=dict(assets=corr)), "regimes.json": env(data=regime_doc),
+                "diagnostics.json": env(data=diag), "netpaper.json": env(data=np_doc), "integrations.json": env(data=integ_doc),
                 "policies.json": env(items=pols), "comparisons.json": env(data=comparisons), "learning.json": env(data=learning), "incidents.json": env(data=incidents),
                 "performance.json": env(data=perf)}
         hist = {}

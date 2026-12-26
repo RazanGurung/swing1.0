@@ -87,13 +87,17 @@ def decide(policy_cfg, ctx):
     intro = [m for m in eligible if out["counts"].get(m, 0) < proto["constraints"]["intro_min_settled"]]
     constrained = policy_cfg.get("constrained", policy_cfg["kind"] not in ("central_replica", "equal_member", "equal_family"))
     fallback = None
+    policy_fallback = out.get("fallback")
     weights, flags, bad = constraints.apply(raw, eligible, intro, ctx.get("prev"), proto, constrained)
     if weights is None:
         fallback = bad
         weights, f2, _ = constraints.apply({m: 1.0 for m in eligible}, eligible, intro, None, proto, False)
         flags = flags + ["FALLBACK_EQUAL_MEMBER"]
     probs = {m: ctx["inputs"][m]["p"] for m in eligible}
-    p = out["p_override"] if "p_override" in out and fallback is None else sum(weights[m] * probs[m] for m in eligible)
+    if fallback is None and "combine" in out:
+        p = out["combine"](weights)          # probability-space policies (stacking) map the constrained weights to a calibrated forecast
+    else:
+        p = out["p_override"] if "p_override" in out and fallback is None else sum(weights[m] * probs[m] for m in eligible)
     fam_p = {}
     for f in present:
         keys = [m for m in eligible if C.MEMBERS[m]["family"] == f]
@@ -121,4 +125,4 @@ def decide(policy_cfg, ctx):
                            adjustments=[f for f in flags] + (["INTRODUCTORY_LIMIT"] if m in intro and "INTRO_CAP" in flags else []))
     return dict(base, weights=weights, p_original=sum(weights[m] * probs[m] for m in eligible), p_combined=p, family_p=fam_p, disagreement=sd, disagreement_class=cls,
                 effective_models=1 / hhi if hhi else None, concentration=hhi, action=action, abstain_reason=reason if action == "abstain" else None,
-                fallback=fallback, flags=flags, explanation=expl, policy_parts=out["parts"] if not isinstance(out["parts"], dict) or "components" in out["parts"] or "eta" in out["parts"] else {})
+                fallback=fallback or policy_fallback, flags=flags, explanation=expl, policy_parts=out["parts"] if not isinstance(out["parts"], dict) or "components" in out["parts"] or "eta" in out["parts"] else {})

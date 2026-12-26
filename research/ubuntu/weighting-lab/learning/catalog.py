@@ -39,8 +39,16 @@ def catalog(proto):
         items.append(dict(id=pid("hybrid", f"b{b}"), kind="hybrid", params={"blend": b}, role="challenger", question=q["hybrid"]))
         items.append(dict(id=pid("hybrid_gate", f"b{b}"), kind="hybrid", params={"blend": b}, role="challenger", abstain_on=["HIGH_DISAGREEMENT", "EXTREME_DISAGREEMENT"],
                           question="Does abstaining under high model disagreement improve decision quality without gutting coverage?"))
+    ext, _ = C.load_extensions()
+    for lam in ext["stacking"]["ridge_lambda"]:
+        items.append(dict(id=pid("stacking", f"l{lam}"), kind="stacking", params={"ridge_lambda": lam}, role="challenger", extension=True,
+                          question="Does a regularized, non-negative probability stacker fitted on strictly earlier settled outcomes improve the combined forecast?"))
+    for n0 in (32, ext["regime"]["prior_n"]):
+        items.append(dict(id=pid("regime_conditioned", f"n{n0}"), kind="regime_conditioned", params={"prior_n": n0}, role="challenger", extension=True, requires="regime",
+                          question="Does weighting models by their skill within the regime known at decision time improve the combined forecast over regime-free weighting?"))
     for it in items:
         it.setdefault("constrained", it["kind"] not in ("central_replica", "equal_member", "equal_family"))
+        it.setdefault("extension", False)
         it["config"] = dict(kind=it["kind"], params=it["params"], constrained=it["constrained"], abstain_on=it.get("abstain_on"), protocol=proto["version"])
         it["config_hash"] = digest(it["config"])
     return items

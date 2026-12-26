@@ -116,7 +116,7 @@ class Policies(unittest.TestCase):
     def test_cold_start_equals_incumbent_and_is_finite(self):
         d = ensemble.decide(dict(kind="central_replica", params={}), ctx_of(inputs(0.52)))
         for kind in policies.KINDS:
-            r = ensemble.decide(dict(kind=kind, params=dict(half_life_slots=24, eta=1.0, strength=0.5, blend=0.5, prior_n=32)), ctx_of(inputs(0.52)))
+            r = ensemble.decide(dict(kind=kind, params=dict(half_life_slots=24, eta=1.0, strength=0.5, blend=0.5, prior_n=32, ridge_lambda=0.5)), ctx_of(inputs(0.52)))
             self.assertTrue(0 <= r["p_combined"] <= 1, kind)
             self.assertAlmostEqual(sum(r["weights"].values()), 1.0, 9, kind)
             self.assertTrue(all(math.isfinite(v) and v >= 0 for v in r["weights"].values()), kind)

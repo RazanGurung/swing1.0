@@ -91,7 +91,7 @@ def review(db, now, proto, policy_id, family_size):
     summary["coverage"] = cov
     eq_rows, _ = other_rows(db, policy_id, "equal_family@1")
     summary["vs_equal_family"] = compare([x for x in eq_rows if x["slot"] in scope_slots], "cp", proto) if eq_rows else dict(n=0, status="INSUFFICIENT_EVIDENCE")
-    summary["financial"] = dict(status="NOT_CONNECTED", detail="Counterfactual execution is not simulated; net paper PnL is only available for Central's own trades.")
+    summary["financial"] = dict(status="SUPPLEMENTARY", detail="Net paper performance is reported separately (netpaper.json) using Central's own execution mechanics; it never changes this verdict.")
     if not complete:
         return dict(base, verdict=C.V_SHADOW, final=False, summary=summary,
                     reason=f"fixed window incomplete: {summary['blocks_complete']} of {r['min_blocks']} blocks; interim figures are not a verdict")

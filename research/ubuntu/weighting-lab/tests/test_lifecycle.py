@@ -168,13 +168,14 @@ class Lifecycle(unittest.TestCase):
         eng, ledger, clock, paths, tmp = self.engine()
         clock["now"] = B * 1001
         eng.generate(True)
-        n1 = eng.db.execute("select count(*) from weighting_policies where role='challenger'").fetchone()[0]
+        ORIG = "select count(*) from weighting_policies where role='challenger' and kind not in ('stacking','regime_conditioned')"      # the extension lane has its own budget
+        n1 = eng.db.execute(ORIG).fetchone()[0]
         self.assertEqual(n1, eng.proto["budget"]["max_new_challengers_per_day"])
         eng.generate(True)                                                    # same day: the budget holds
-        self.assertEqual(eng.db.execute("select count(*) from weighting_policies where role='challenger'").fetchone()[0], n1)
+        self.assertEqual(eng.db.execute(ORIG).fetchone()[0], n1)
         clock["now"] += C.DAY + 1
         eng.generate(True)
-        self.assertEqual(eng.db.execute("select count(*) from weighting_policies where role='challenger'").fetchone()[0], 2 * n1)
+        self.assertEqual(eng.db.execute(ORIG).fetchone()[0], 2 * n1)
         from learning import memory
         for k in range(3):
             eng.db.execute("INSERT INTO research_memory(memory_id,kind,finding,config_hash,outcome,evidence_n,conclusion,status,policy_id,created_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
@@ -207,7 +208,7 @@ class ExportHonesty(unittest.TestCase):
         self.assertNotIn(str(paths.home), text.replace("\\\\", "/").replace("\\", "/") if str(paths.home) in text else "")
         self.assertFalse(list(pub.rglob("*.tmp")))
         cmp_doc = json.loads((pub / "comparisons.json").read_text())["data"]
-        self.assertEqual(cmp_doc["financial"]["status"], "NOT_CONNECTED")
+        self.assertEqual(cmp_doc["financial"]["status"], "NO_REFERENCE_TRADES")
 
     def test_failed_export_keeps_previous_snapshot(self):
         from reporting import export

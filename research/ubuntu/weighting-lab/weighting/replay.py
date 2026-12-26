@@ -8,7 +8,7 @@ from evaluation import review
 from weighting import ensemble
 
 
-def replay(observations, policy_cfg, proto, max_points=250, deadline=None, history_cap=1500):
+def replay(observations, policy_cfg, proto, max_points=250, deadline=None, history_cap=1500, ext=None):
     """observations: [{asset, slot, at, inputs, y, scored}] for one or both assets. Returns rows compatible with evaluation.review.compare."""
     out = []
     by_asset = {}
@@ -25,7 +25,7 @@ def replay(observations, policy_cfg, proto, max_points=250, deadline=None, histo
                 return out, "TIME_BUDGET_EXHAUSTED"
             # information available when Central decided: scored by then, slot finished at least four slots earlier
             hist = [h for h in reversed(settled) if h["scored"] is not None and h["scored"] <= o["at"] and h["slot"] + 4 <= o["at"] // C.B][:history_cap]
-            d = ensemble.decide(policy_cfg, dict(asset=asset, slot=o["slot"], at=o["at"], inputs=o["inputs"], history=hist, proto=proto, prev=prev.get(asset)))
+            d = ensemble.decide(policy_cfg, dict(asset=asset, slot=o["slot"], at=o["at"], inputs=o["inputs"], history=hist, proto=proto, ext=ext, regime=o.get("regime"), prev=prev.get(asset)))
             if d["p_combined"] is None:
                 continue
             prev[asset] = d["weights"]

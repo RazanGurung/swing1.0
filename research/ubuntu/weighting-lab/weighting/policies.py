@@ -196,5 +196,126 @@ def hybrid(ctx, cfg):
                 family_halves=False)
 
 
+# ------------------------------------------------------------------ regime-conditioned weighting (optional MRI integration)
+
+def regime_conditioned(ctx, cfg):
+    """Long-term skill measured *within the current regime*, partially pooled toward the member's overall skill so a thin regime cannot
+    produce extreme weights. The regime label of the current decision and of every historical row is the frozen copy recorded when that
+    decision was made (labels known at that time only). Without a label, or without enough same-regime evidence, it falls back to the
+    regime-free long-term policy and says so."""
+    ext = ctx.get("ext") or C.load_extensions()[0]
+    rg = ext["regime"]
+    prior = float(cfg.get("prior_n", rg["prior_n"]))
+    pool = float(rg["pooling_strength"])
+    minimum = int(rg["min_regime_settled"])
+    current = ctx.get("regime")
+    base = long_term(ctx, {"prior_n": prior, "family_halves": True})
+    if not current:
+        base["fallback"] = "REGIME_UNAVAILABLE"
+        for m in base["parts"]:
+            base["parts"][m]["regime"] = None
+        return base
+    thin = 0
+    for m in ctx["eligible"]:
+        v = ctx["inputs"][m]["v"]
+        pairs = losses_for(m, v, ctx["history"])
+        allmean = (sum(l for l, _ in pairs) / len(pairs)) if pairs else 0.25
+        inside = [l for l, h in pairs if h.get("regime") == current]
+        n_r = len(inside)
+        if n_r < minimum:
+            thin += 1
+        n_eff = n_r + pool
+        total = sum(inside) + pool * allmean
+        base["scores"][m] = central_score(n_eff, total, prior)
+        base["parts"][m].update(regime=current, n_regime=n_r, pooled_with=pool, regime_mean_brier=(sum(inside) / n_r) if n_r else None,
+                                overall_mean_brier=allmean if pairs else None, thin_regime=n_r < minimum)
+    if thin == len(ctx["eligible"]):
+        base["fallback"] = "REGIME_EVIDENCE_THIN"
+    return base
+
+
+# ------------------------------------------------------------------ regularized probability stacking
+
+_FITS = {}
+
+
+def _sigmoid(z):
+    if z >= 0:
+        return 1.0 / (1.0 + math.exp(-z))
+    e = math.exp(z)
+    return e / (1.0 + e)
+
+
+def logit(p, clip):
+    p = min(1.0 - clip, max(clip, p))
+    return math.log(p / (1.0 - p))
+
+
+def fit_stack(xs, ys, lam, iterations):
+    """Ridge-regularized logistic stacker on the logit of each member probability. Coefficients are constrained to be non-negative
+    (a member can lose influence but cannot be inverted), and the penalty pulls them toward an equal split with zero intercept, so thin
+    evidence leaves the stacker close to equal weighting. Deterministic projected gradient descent: same data, same coefficients."""
+    n, k = len(xs), len(xs[0])
+    theta0 = [1.0 / k] * k + [0.0]
+    theta = list(theta0)
+    curvature = 0.25 * (sum(sum(v * v for v in row) + 1.0 for row in xs) / n) + 2.0 * lam
+    step = 1.0 / curvature
+    for _ in range(iterations):
+        grad = [0.0] * (k + 1)
+        for row, y in zip(xs, ys):
+            e = _sigmoid(sum(t * x for t, x in zip(theta, row)) + theta[k]) - y
+            for i in range(k):
+                grad[i] += e * row[i]
+            grad[k] += e
+        theta = [t - step * (g / n + 2.0 * lam * (t - t0)) for t, g, t0 in zip(theta, grad, theta0)]
+        for i in range(k):
+            theta[i] = max(0.0, theta[i])
+    return theta
+
+
+def stacking(ctx, cfg):
+    """Chronologically honest stacking. At a decision made at time `at` the stacker is fitted only on outcomes that were already settled
+    (the shared history rule), only up to the most recent refit boundary, and only on rows whose model versions match the current inputs.
+    Every decision it makes is therefore an out-of-sample prediction of a stacker that has never seen that outcome or any later one.
+    The fit is reused between refit boundaries (cache); the cache key contains the exact training rows, so reuse cannot change a result."""
+    ext = ctx.get("ext") or C.load_extensions()[0]
+    st = ext["stacking"]
+    members = list(ctx["eligible"])
+    lam = float(cfg["ridge_lambda"])
+    refit = int(st["refit_every_slots"])
+    boundary = (ctx["slot"] // refit) * refit
+    versions = {m: ctx["inputs"][m]["v"] for m in members}
+    rows = [h for h in ctx["history"] if h["slot"] < boundary and h["scored"] is not None and h["scored"] <= ctx["at"]
+            and all(h["inputs"][m]["v"] == versions[m] for m in members)][:int(st["max_train"])]
+    counts = {m: len(rows) for m in members}
+    equal = {m: 1.0 for m in members}
+    if len(rows) < int(st["min_train"]):
+        return dict(scores=equal, counts=counts, parts={m: dict(training_rows=len(rows), required=int(st["min_train"]), note="equal weights until enough chronological history exists") for m in members},
+                    family_halves=True, fallback="STACKING_INSUFFICIENT_TRAINING")
+    clip = float(st["logit_clip"])
+    xs = [[logit(h["inputs"][m]["p"], clip) for m in members] for h in rows]
+    ys = [h["y"] for h in rows]
+    key = (ctx["asset"], boundary, lam, tuple(members), tuple(sorted(versions.items())), len(rows), rows[0]["slot"], rows[-1]["slot"], sum(ys))
+    theta = _FITS.get(key)
+    if theta is None:
+        theta = fit_stack(xs, ys, lam, int(st["iterations"]))
+        if len(_FITS) > 128:
+            _FITS.clear()
+        _FITS[key] = theta
+    beta, bias = theta[:-1], theta[-1]
+    scale = sum(beta)
+    if scale <= 1e-9:
+        return dict(scores=equal, counts=counts, parts={m: dict(training_rows=len(rows), note="stacker collapsed to zero; equal weights") for m in members}, family_halves=True,
+                    fallback="STACKING_DEGENERATE")
+    x_now = {m: logit(ctx["inputs"][m]["p"], clip) for m in members}
+
+    def combine(w):
+        return _sigmoid(scale * sum(w[m] * x_now[m] for m in members) + bias)
+
+    parts = {m: dict(training_rows=len(rows), fit_boundary_slot=boundary, coefficient=beta[i], ridge_lambda=lam, sharpness=scale, intercept=bias,
+                     training_window=[rows[-1]["slot"], rows[0]["slot"]]) for i, m in enumerate(members)}
+    return dict(scores={m: beta[i] for i, m in enumerate(members)}, counts=counts, parts=parts, family_halves=False, combine=combine)
+
+
 KINDS = dict(central_replica=central_replica, equal_member=equal_member, equal_family=equal_family, long_term=long_term, recency=recency,
-             reliability=reliability, diversity=diversity, online_hedge=online_hedge, hybrid=hybrid)
+             reliability=reliability, diversity=diversity, online_hedge=online_hedge, hybrid=hybrid, regime_conditioned=regime_conditioned, stacking=stacking)

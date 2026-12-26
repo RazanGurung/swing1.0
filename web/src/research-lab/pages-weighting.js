@@ -95,6 +95,7 @@ export function wtWeights(ctx) {
     { key: 'settled_observations', label: 'Settled observations', num: true }, { key: 'previous_weight', label: 'Previous', num: true, fmt: (r) => w(r.previous_weight) },
     { key: 'proposed_weight', label: 'Proposed', num: true, fmt: (r) => w(r.proposed_weight) }, { key: 'final_weight', label: 'Final', num: true, fmt: (r) => w(r.final_weight) },
     { key: 'adjustments', label: 'Adjustments', fmt: (r) => esc((r.adjustments || []).map((x) => humanize(x.toLowerCase())).join(', ') || 'none') }] })}
+      ${Object.entries(c.d.explanation).filter(([, x]) => x.context).map(([m, x]) => `<div class="rl-note">${esc(label(m))}: ${esc(Object.entries(x.context).map(([k, v]) => `${humanize(k)} — ${v.classification ? humanize(String(v.classification).toLowerCase()) : (v.findings || []).map((f) => humanize(String(f.code).toLowerCase())).join(', ')} (context only; no weight is changed)`).join('; '))}</div>`).join('')}
       <div class="rl-note">${esc(`Evidence cutoff ${c.d.evidence_cutoff ? utc(c.d.evidence_cutoff) : NA}. ${c.d.fallback ? `Fallback: ${c.d.fallback}.` : 'No fallback was needed.'}`)}</div></details>`).join('');
     return sec(`${asset} — target ${utc(inc.target_open)}`, `<div class="rl-table-wrap"><table class="rl-table"><thead>${head}</thead><tbody>${body}${foot}</tbody></table></div>${why}${everyone}`,
       'Central’s column is what is active. Shadow columns were registered before the outcome and cannot be edited afterwards.');
@@ -145,10 +146,32 @@ export function wtRegimes(ctx) {
   const g = stateGate(resp, 'regime weighting status');
   if (g) return g;
   const d = resp.data;
-  return `${info(`Regime-conditioned weighting: ${String(d.status || 'NOT_CONNECTED').replace(/_/g, ' ')}.`)}
-    ${sec('Market Regime Intelligence integration', `<div class="rl-facts"><div><span class="rl-dim">Status</span> ${esc(humanize(String(d.integration?.status || 'not_connected')))}</div>
-      <div><span class="rl-dim">Detail</span> ${esc(d.integration?.detail || NA)}</div></div>`, d.note || '')}
-    ${empty('No regime weighting matrix', 'A regime × model weight matrix is shown only after a regime snapshot is published and enough regime-specific outcomes exist. Nothing is simulated.')}`;
+  const connected = String(d.status || '').startsWith('CONNECTED');
+  const integ = d.integration || {};
+  const head = `${info(`Regime-conditioned weighting: ${String(d.status || 'NOT_CONNECTED').replace(/_/g, ' ')}.`)}
+    ${sec('Market Regime Intelligence integration', `<div class="rl-facts"><div><span class="rl-dim">Contract</span> ${esc(d.contract || 'regime-v1')}</div>
+      <div><span class="rl-dim">Status</span> ${esc(humanize(String(integ.status || 'not_connected')))}</div>
+      <div><span class="rl-dim">Detail</span> ${esc(integ.detail || d.detail || NA)}</div>
+      <div><span class="rl-dim">Regime names</span> ${d.taxonomy ? esc((d.taxonomy.regimes || []).join(', ')) : na(ABSENT.notConnected)}</div>
+      <div><span class="rl-dim">Labelled decisions</span> ${isNum(d.labelled_observations) ? esc(fmtInt(d.labelled_observations)) : na(ABSENT.notConnected)}</div>
+      <div><span class="rl-dim">Provenance</span> ${d.provenance ? esc(Object.entries(d.provenance).map(([k, v]) => `${humanize(k.toLowerCase())}: ${v}`).join(', ') || NA) : esc(NA)}</div>
+      <div><span class="rl-dim">Regime policies</span> ${(d.policies || []).length ? esc((d.policies || []).map(policyName).join(', ')) : na(ABSENT.notConnected, 'Registered only once regime labels are published')}</div></div>`, d.note || '')}`;
+  if (!connected && !Object.keys(d.matrix || {}).length) {
+    return `${head}${empty('No regime weighting matrix', 'A regime × model skill matrix is shown only after Market Regime Intelligence publishes labels and enough regime-specific outcomes exist. Nothing is simulated.')}`;
+  }
+  const tables = ['BTC', 'ETH'].map((asset) => {
+    const m = d.matrix?.[asset] || {};
+    const names = Object.keys(m);
+    if (!names.length) return sec(`${asset} skill by regime`, empty('No labelled settled decisions yet'));
+    const rows = names.map((r) => `<tr><th>${esc(humanize(r))}</th><td class="n">${esc(fmtInt(m[r].n))}</td>${MEMBERS.map((k) => {
+      const c = m[r].members?.[k];
+      if (!c || !isNum(c.skill_vs_coin)) return `<td class="n">${na(ABSENT.insufficient, `${c ? c.n : 0} settled in this regime; not zero skill`)}</td>`;
+      return `<td class="n" ${cellColor(c.skill_vs_coin * 20)} title="n=${esc(c.n)}">${esc(c.skill_vs_coin.toFixed(4))}</td>`;
+    }).join('')}</tr>`).join('');
+    return sec(`${asset} skill by regime`, `<div class="rl-table-wrap"><table class="rl-table"><thead><tr><th>Regime</th><th class="n">Settled</th>${MEMBERS.map((k) => `<th class="n">${esc(label(k))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`,
+      'Skill versus a 50/50 forecast (Brier 0.25 minus the model’s Brier); positive beats a coin flip. Labels are the copies frozen when each decision was made.');
+  }).join('');
+  return `${head}${tables}`;
 }
 
 // ------------------------------------------------------------------ comparison and leaderboard
@@ -170,7 +193,7 @@ export function wtCompare(ctx) {
     { key: 'ci', label: '95% interval', fmt: (r) => (best(r).ci ? esc(`${best(r).ci[0].toFixed(5)} … ${best(r).ci[1].toFixed(5)}`) : na(ABSENT.insufficient)), sort: () => '' },
     { key: 'coverage', label: 'Calls vs Central', num: true, fmt: (r) => (r.coverage?.ratio != null ? esc(`${(r.coverage.ratio * 100).toFixed(0)}%`) : na(ABSENT.insufficient)), sort: (r) => r.coverage?.ratio },
     { key: 'missed', label: 'Missed', num: true }, { key: 'verdict', label: 'Status', fmt: (r) => pillOf(r.verdict), sort: (r) => r.verdict }] })}
-    ${sec('Net paper performance and drawdown', empty('Not connected', cmp?.financial?.detail || 'No counterfactual execution is simulated; historical simulated results are never shown as paper PnL.'))}
+    ${sec('Net paper performance and drawdown', `<div class="rl-facts"><div><span class="rl-dim">Status</span> ${esc(humanize(String(cmp?.financial?.status || 'not_connected').toLowerCase()))}</div></div>${note(cmp?.financial?.detail || 'Net paper performance is reported on the Net ROI page. Historical simulated results are never shown as paper PnL.')}`)}
     ${sec('Completed independent reviews', (cmp?.reviews || []).length ? table({ id: 'wt-reviews', rows: cmp.reviews, cols: [
     { key: 'policy_id', label: 'Policy', fmt: (r) => esc(policyName(r.policy_id)) }, { key: 'verdict', label: 'Verdict', fmt: (r) => pillOf(r.verdict) },
     { key: 'gain', label: 'Gain', num: true, fmt: (r) => (isNum(r.summary?.gain) ? esc(r.summary.gain.toFixed(5)) : esc(NA)), sort: (r) => r.summary?.gain },
@@ -225,11 +248,97 @@ export function wtEngine(ctx) {
     ${sec('Sources', Object.keys(d.sources || {}).length ? table({ id: 'wt-src', rows: Object.entries(d.sources).map(([k, v]) => ({ source: k, ...v })), cols: [
     { key: 'source', label: 'Source' }, { key: 'status', label: 'Status' }, { key: 'latest_source', label: 'Latest source data (UTC)', fmt: (r) => when(r.latest_source) },
     { key: 'read_at', label: 'Read at (UTC)', fmt: (r) => when(r.read_at) }, { key: 'detail', label: 'Detail', fmt: (r) => esc(r.detail || '') }] }) : empty('No source has been read yet'))}
-    ${sec('Optional integrations', table({ id: 'wt-opt', rows: opt, cols: [{ key: 'name', label: 'Engine' }, { key: 'status', label: 'Status', fmt: (r) => esc(humanize(String(r.status))) },
-    { key: 'consumed', label: 'Used by weighting', fmt: (r) => (r.consumed ? pill('Yes', 'active') : pill('Not yet', 'neutral')) }, { key: 'detail', label: 'Detail' }] }), 'Each integration has a versioned interface and a recorded fallback. An engine being available does not mean its output is used.')}
+    ${sec('Optional integrations', table({ id: 'wt-opt', rows: opt, cols: [{ key: 'name', label: 'Engine' }, { key: 'contract', label: 'Contract' }, { key: 'status', label: 'Status', fmt: (r) => esc(humanize(String(r.status))) },
+    { key: 'consumed', label: 'Used by weighting', fmt: (r) => (r.consumed ? pill('Yes', 'active') : pill('No', 'neutral')) }, { key: 'used_for', label: 'How it is used' }, { key: 'detail', label: 'Detail' }] }),
+    'Each integration is a versioned, read-only contract with a recorded fallback. A sibling engine being available does not change a weight on its own authority.')}
     ${sec('Scheduled tasks', Object.keys(d.tasks || {}).length ? table({ id: 'wt-tasks', rows: Object.entries(d.tasks).map(([k, v]) => ({ task: k, ...v })), cols: [
     { key: 'task', label: 'Task' }, { key: 'last_run', label: 'Last finished (UTC)', fmt: (r) => when(r.last_run) }, { key: 'status', label: 'Result' }] }) : empty('No task has run yet'))}
     ${sec('Incidents', inc.length ? table({ id: 'wt-inc', rows: inc, cols: [{ key: 'kind', label: 'Kind' }, { key: 'ref', label: 'Reference' }, { key: 'detail', label: 'Detail' },
     { key: 'count', label: 'Count', num: true }, { key: 'last_seen', label: 'Last seen (UTC)', fmt: (r) => when(r.last_seen) }] }) : empty('No incidents recorded'))}
     ${note(`${d.production_activation ? `Production activation: ${d.production_activation}. ` : ''}The engine runs on its own schedule; this page never starts or triggers it.`)}`;
+}
+
+
+// ------------------------------------------------------------------ preliminary diagnostics
+
+const SIGNAL_TONE = { POSITIVE_SIGNAL: 'active', NEGATIVE_SIGNAL: 'warn', NO_CLEAR_SIGNAL: 'neutral', TOO_FEW_OBSERVATIONS: 'neutral', TOO_FEW_TRADES: 'neutral' };
+const WINDOW_LABEL = { last_24_hours: '24 hours', last_7_days: '7 days', last_30_days: '30 days', last_60_days: '60 days', lifetime: 'Lifetime' };
+const signed = (v, d = 5) => (isNum(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}` : null);
+
+export function wtDiagnostics(ctx) {
+  const resp = ctx.api.wtDiag;
+  const g = stateGate(resp, 'preliminary diagnostics');
+  if (g) return g;
+  const d = resp.data;
+  const wins = (d.windows || []).map((w) => w.id);
+  const cell = (c) => {
+    const v = c?.vs_central;
+    if (!v || !v.n) return na(ABSENT.awaiting, 'No settled shadow decision in this window');
+    const gain = signed(v.gain);
+    const ci = v.ci ? ` [${v.ci[0].toFixed(5)}, ${v.ci[1].toFixed(5)}]` : '';
+    return `<div>${gain ? esc(gain) : na(ABSENT.unavailable)}</div><div class="rl-dim">${esc(`n=${v.n}${ci}`)}</div>${pill(humanize(String(v.signal).toLowerCase()), SIGNAL_TONE[v.signal] || 'neutral')}`;
+  };
+  const bench = d.benchmarks || {};
+  return `${staleNote(resp, 'Weighting data')}
+    ${warn('PRELIMINARY — not statistically confirmed. These windows describe settled shadow decisions; they do not shorten, relax or replace the independent 16-week review, and a positive signal is a reason to keep observing, not evidence of improvement.')}
+    ${sec('Paired Brier gain versus Central by window', table({ id: 'wt-diag', rows: d.policies || [], emptyText: 'No policies yet.', cols: [
+    { key: 'id', label: 'Policy', fmt: (r) => esc(policyName(r.id)) }, { key: 'role', label: 'Role', fmt: (r) => esc(humanize(r.role)) },
+    ...wins.map((w) => ({ key: w, label: WINDOW_LABEL[w] || humanize(w), num: true, fmt: (r) => cell(r.windows?.[w]), sort: (r) => r.windows?.[w]?.vs_central?.gain, title: 'Positive means the policy’s Brier score was lower (better) than Central’s' })),
+    { key: 'progress', label: 'Independent review progress', fmt: (r) => `${progress(r.protocol_progress?.blocks_complete || 0, r.protocol_progress?.blocks_required || 16, 'weekly blocks')}${r.verdict ? pillOf(r.verdict) : ''}`, sort: (r) => r.protocol_progress?.blocks_complete }] }),
+    `Gain is the policy’s Brier improvement over Central on the same slots; the interval is a block bootstrap, shown only with enough observations. The anchor is the newest settled slot (${esc(d.anchor_slot ?? NA)}).`)}
+    ${sec('The raw ingredients over the same windows', Object.keys(bench).length ? table({ id: 'wt-bench', rows: Object.entries(bench).map(([w, b]) => ({ w, ...b })), cols: [
+    { key: 'w', label: 'Window', fmt: (r) => esc(WINDOW_LABEL[r.w] || humanize(r.w)) }, { key: 'n', label: 'Settled', num: true },
+    { key: 'central', label: 'Central Brier', num: true, fmt: (r) => p4(r.central) },
+    ...MEMBERS.map((m) => ({ key: m, label: label(m), num: true, fmt: (r) => p4(r.members?.[m]), sort: (r) => r.members?.[m] })),
+    { key: 'best', label: 'Best single model', fmt: (r) => (r.best_member ? esc(`${label(r.best_member.member)} ${r.best_member.brier.toFixed(4)}`) : na(ABSENT.unavailable)), sort: (r) => r.best_member?.brier }] }) : empty('No settled decisions yet'),
+    'Lower Brier is better; 0.25 is a constant 50/50 forecast.')}
+    ${note(`${d.protocol?.note || ''} Required for a verdict: ${d.protocol?.required_blocks ?? 16} consecutive weekly blocks, significance ${d.protocol?.alpha ?? 0.05} adjusted for the number of policies, protected metrics intact, and a better result than equal-family weighting.`)}`;
+}
+
+// ------------------------------------------------------------------ net ROI
+
+const roi = (v) => (isNum(v) ? esc(`${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(2)}%`) : na(ABSENT.insufficient, 'No trades, so no return on margin exists'));
+const usd = (v) => (isNum(v) ? esc(`${v >= 0 ? '+' : '−'}$${Math.abs(v).toFixed(2)}`) : na(ABSENT.unavailable));
+
+export function wtNetRoi(ctx) {
+  const resp = ctx.api.wtNet;
+  const g = stateGate(resp, 'net paper performance');
+  if (g) return g;
+  const d = resp.data;
+  const head = `${staleNote(resp, 'Net paper data')}
+    ${warn(`${d.label || 'PRELIMINARY_NET_PAPER'}: descriptive and supplementary. The frozen Brier-score review alone decides whether a policy is accepted; net ROI here never changes a verdict.`)}
+    ${info(`Do dynamic weighting policies improve net ROI? ${String(d.answer || 'INSUFFICIENT_EVIDENCE').replace(/_/g, ' ')}. ${d.answer_note || ''}`)}`;
+  if (!Array.isArray(d.strategies) || !d.strategies.length) {
+    return `${head}${empty(humanize(String(d.status || 'no_reference_trades').toLowerCase()), d.answer_note || 'Central has not closed a paper trade the engine can use as a reference yet.')}${note(d.method || '')}`;
+  }
+  const by = Object.fromEntries(d.strategies.map((s) => [s.strategy, s]));
+  const group = (title, ids, blurb) => {
+    const rows = (ids || []).map((id) => by[id]).filter(Boolean);
+    return sec(title, table({ id: `wt-np-${title}`, rows, emptyText: 'No strategies in this group yet.', cols: [
+      { key: 'strategy', label: 'Strategy', fmt: (r) => esc(r.strategy.startsWith('member:') ? `${label(r.strategy.slice(7))} (single model)` : r.strategy === 'central_actual' ? 'Central (actual)' : policyName(r.strategy)) },
+      { key: 'trades', label: 'Trades', num: true, fmt: (r) => esc(fmtInt(r.result.trades)), sort: (r) => r.result.trades },
+      { key: 'abst', label: 'Abstained', num: true, fmt: (r) => esc(fmtInt(r.result.abstentions)), sort: (r) => r.result.abstentions },
+      { key: 'pnl', label: 'Net PnL', num: true, fmt: (r) => usd(r.result.net_pnl_usd), sort: (r) => r.result.net_pnl_usd },
+      { key: 'roi', label: 'Net ROI on margin', num: true, fmt: (r) => roi(r.result.net_roi_on_margin), sort: (r) => r.result.net_roi_on_margin },
+      { key: 'acct', label: 'Return on account', num: true, fmt: (r) => roi(r.result.roi_on_account), sort: (r) => r.result.roi_on_account },
+      { key: 'win', label: 'Win rate', num: true, fmt: (r) => (isNum(r.result.win_rate) ? esc(`${(r.result.win_rate * 100).toFixed(0)}%`) : na(ABSENT.insufficient)), sort: (r) => r.result.win_rate },
+      { key: 'pf', label: 'Profit factor', num: true, fmt: (r) => (isNum(r.result.profit_factor) ? esc(r.result.profit_factor.toFixed(2)) : na(ABSENT.insufficient, 'No losing trade')), sort: (r) => r.result.profit_factor },
+      { key: 'dd', label: 'Max drawdown', num: true, fmt: (r) => usd(-r.result.max_drawdown_usd), sort: (r) => r.result.max_drawdown_usd },
+      { key: 'liq', label: 'Liquidations', num: true, fmt: (r) => esc(fmtInt(r.result.liquidations)), sort: (r) => r.result.liquidations },
+      { key: 'diff', label: 'Δ vs Central per slot', num: true, title: 'Mean per-slot net PnL minus Central on the same slots',
+        fmt: (r) => `${usd(r.result.mean_pnl_difference_vs_central_usd)} ${pill(humanize(String(r.result.signal || '').toLowerCase()), SIGNAL_TONE[r.result.signal] || 'neutral')}`, sort: (r) => r.result.mean_pnl_difference_vs_central_usd },
+      { key: 'ex', label: 'Excluded', num: true, fmt: (r) => esc(fmtInt(r.excluded)), sort: (r) => r.excluded, title: 'Slots whose opposite-side result cannot be reconstructed' }] }), blurb);
+  };
+  const comps = Object.entries(d.comparisons || {});
+  return `${head}
+    ${group('Central Intelligence (actual trades)', d.groups?.central, 'The reference: Central’s own recorded paper trades.')}
+    ${group('Equal weighting', d.groups?.equal_weighting, 'Simple benchmarks a dynamic policy must beat.')}
+    ${group('Individual models', d.groups?.individual_models, 'Each model’s own direction, using Central’s neutral band.')}
+    ${group('Dynamic weighting policies', d.groups?.dynamic_policies, 'Shadow policies. Their results are counterfactual and nothing here was executed.')}
+    ${sec('Paired net PnL comparisons', comps.length ? table({ id: 'wt-np-cmp', rows: comps.map(([id, c]) => ({ id, ...c })), cols: [
+    { key: 'id', label: 'Policy', fmt: (r) => esc(policyName(r.id)) },
+    ...[['vs_central', 'vs Central'], ['vs_equal_family', 'vs equal family'], ['vs_best_member', 'vs best single model']].map(([k, t]) => ({ key: k, label: t, num: true, sort: (r) => r[k]?.mean_pnl_difference_usd,
+      fmt: (r) => (r[k] ? `${usd(r[k].mean_pnl_difference_usd)}<div class="rl-dim">${esc(r[k].ci ? `[${r[k].ci[0].toFixed(2)}, ${r[k].ci[1].toFixed(2)}] n=${r[k].n}` : `n=${r[k].n}`)}</div>${pill(humanize(String(r[k].signal).toLowerCase()), SIGNAL_TONE[r[k].signal] || 'neutral')}` : na(ABSENT.unavailable)) }))] }) : empty('No dynamic policy has results yet'),
+    'The best single model is chosen with hindsight over the same period, a deliberately demanding comparator. Intervals are block bootstraps, shown only with enough trades.')}
+    ${sec('Method and caveats', `<div class="rl-note">${esc(d.method || '')}</div>${(d.caveats || []).map((c) => `<div class="rl-note">${esc(c)}</div>`).join('')}`)}`;
 }
