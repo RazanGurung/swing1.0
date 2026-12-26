@@ -49,6 +49,8 @@ type Config struct {
 	ResearchRiskDir string
 	// ResearchExecutionDir is where the entry and exit intelligence engine publishes (default: <parent of ResearchDir>/execution-intelligence).
 	ResearchExecutionDir string
+	// ResearchRegimeDir is where Market Regime Intelligence publishes (default: <parent of ResearchDir>/regime).
+	ResearchRegimeDir string
 }
 
 // ValidateExposure prevents an accidental LAN/public trading endpoint. A
@@ -96,6 +98,7 @@ func Load() *Config {
 		ResearchWeightingDir:         strings.TrimSpace(getEnv("PEZ_RESEARCH_WEIGHTING_DIR", "")),
 		ResearchRiskDir:              strings.TrimSpace(getEnv("PEZ_RESEARCH_RISK_DIR", "")),
 		ResearchExecutionDir:         strings.TrimSpace(getEnv("PEZ_RESEARCH_EXECUTION_DIR", "")),
+		ResearchRegimeDir:            strings.TrimSpace(getEnv("PEZ_RESEARCH_REGIME_DIR", "")),
 		ResearchRegistryStaleSeconds: getEnvInt("PEZ_RESEARCH_REGISTRY_STALE_SECONDS", 1200),
 	}
 }

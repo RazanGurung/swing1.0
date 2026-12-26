@@ -32,9 +32,13 @@ func SnapshotSource(feature, section string) string {
 		if f, ok := executionSections[section]; ok {
 			return f
 		}
+	case "regime":
+		if f, ok := regimeSections[section]; ok {
+			return f
+		}
 	}
 	return ""
 }
 
 // ReportingDirName is the default directory (under the parent of the research directory) of each engine's published reports.
-var ReportingDirName = map[string]string{"rehabilitation": "rehabilitation", "weighting": "weighting", "risk": "risk-intelligence", "execution": "execution-intelligence"}
+var ReportingDirName = map[string]string{"rehabilitation": "rehabilitation", "weighting": "weighting", "risk": "risk-intelligence", "execution": "execution-intelligence", "regime": "regime"}

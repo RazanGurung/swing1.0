@@ -266,6 +266,18 @@ func (h *ResearchHandler) ExecutionSection(name string) gin.HandlerFunc {
 	}
 }
 
+func (h *ResearchHandler) RegimeSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().RegimeSection(name)
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
 func (h *ResearchHandler) ExecutionTrade(c *gin.Context) {
 	noStore(c)
 	out, err := h.service().ExecutionTrade(c.Param("key"))

@@ -573,5 +573,85 @@
     "method": "GET",
     "route": "/api/research/execution/trade/:key",
     "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/current",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/timeline",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/transitions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/forecasts",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/taxonomy",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/models",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/risk",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/execution",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/trades",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/experiments",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/evaluation",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/versions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/integrations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/health",
+    "auditIntercept": false
   }
 ]

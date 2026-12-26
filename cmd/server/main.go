@@ -393,6 +393,7 @@ func runServer() (runErr error) {
 		WeightingDir:       cfg.ResearchWeightingDir,
 		RiskDir:            cfg.ResearchRiskDir,
 		ExecutionDir:       cfg.ResearchExecutionDir,
+		RegimeDir:          cfg.ResearchRegimeDir,
 	})
 	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
@@ -935,6 +936,23 @@ func setupRouter(
 		r.GET("/api/research/risk/trades", researchHandler.RiskSection("trades"))
 		r.GET("/api/research/risk/integration", researchHandler.RiskSection("integration"))
 		// Entry & Exit Intelligence (read-only snapshots from the isolated, shadow-only execution engine).
+		// Market Regime Intelligence (read-only snapshots; shadow research only).
+		r.GET("/api/research/regime/summary", researchHandler.RegimeSection("summary"))
+		r.GET("/api/research/regime/current", researchHandler.RegimeSection("current"))
+		r.GET("/api/research/regime/timeline", researchHandler.RegimeSection("timeline"))
+		r.GET("/api/research/regime/transitions", researchHandler.RegimeSection("transitions"))
+		r.GET("/api/research/regime/forecasts", researchHandler.RegimeSection("forecasts"))
+		r.GET("/api/research/regime/taxonomy", researchHandler.RegimeSection("taxonomy"))
+		r.GET("/api/research/regime/models", researchHandler.RegimeSection("models"))
+		r.GET("/api/research/regime/risk", researchHandler.RegimeSection("risk"))
+		r.GET("/api/research/regime/execution", researchHandler.RegimeSection("execution"))
+		r.GET("/api/research/regime/trades", researchHandler.RegimeSection("trades"))
+		r.GET("/api/research/regime/learning", researchHandler.RegimeSection("learning"))
+		r.GET("/api/research/regime/experiments", researchHandler.RegimeSection("experiments"))
+		r.GET("/api/research/regime/evaluation", researchHandler.RegimeSection("evaluation"))
+		r.GET("/api/research/regime/versions", researchHandler.RegimeSection("versions"))
+		r.GET("/api/research/regime/integrations", researchHandler.RegimeSection("integrations"))
+		r.GET("/api/research/regime/health", researchHandler.RegimeSection("health"))
 		r.GET("/api/research/execution/summary", researchHandler.ExecutionSection("summary"))
 		r.GET("/api/research/execution/status", researchHandler.ExecutionSection("status"))
 		r.GET("/api/research/execution/opportunities", researchHandler.ExecutionSection("opportunities"))

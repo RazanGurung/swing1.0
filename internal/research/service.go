@@ -83,6 +83,9 @@ type Config struct {
 	// ExecutionDir holds the entry and exit intelligence engine snapshots. Empty means "<parent of Dir>/execution-intelligence".
 	ExecutionDir        string
 	ExecutionStaleAfter time.Duration
+	// RegimeDir holds the Market Regime Intelligence snapshots. Empty means "<parent of Dir>/regime". Labels change once per 4h candle, so the default staleness limit is 5h30m.
+	RegimeDir        string
+	RegimeStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -118,6 +121,9 @@ func NewService(cfg Config) *Service {
 	}
 	if cfg.RiskStaleAfter <= 0 {
 		cfg.RiskStaleAfter = 20 * time.Minute
+	}
+	if cfg.RegimeStaleAfter <= 0 {
+		cfg.RegimeStaleAfter = 5*time.Hour + 30*time.Minute
 	}
 	if cfg.ExecutionStaleAfter <= 0 {
 		cfg.ExecutionStaleAfter = 20 * time.Minute
