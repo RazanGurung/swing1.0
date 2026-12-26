@@ -8,10 +8,12 @@ import { coverage, workers, resources, verify } from './pages-infra.js';
 import { rehabOverview, rehabModels, rehabCandidates, rehabComparison, rehabLearning, rehabVerify, rehabEngine } from './pages-rehab.js';
 import { wtOverview, wtWeights, wtReliability, wtRegimes, wtCompare, wtDiagnostics, wtNetRoi, wtLearning, wtEngine } from './pages-weighting.js';
 import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare, rkTrades, rkLearning, rkEngine } from './pages-risk.js';
+import { intelOverview } from './pages-intelligence.js';
 import { renderImprovement } from './render-models.js';
 
 export const PAGES = {
   command: { needs: ['summary', 'portfolios', 'central', 'hyp', 'learning', 'ops', 'validation'], render: commandCenter },
+  intel_overview: { needs: ['rehabSummary', 'rehabStatus', 'wtSummary', 'wtStatus', 'rkSummary', 'rkStatus', 'central', 'wtNet', 'rehabLearning', 'wtLearning', 'rkLearning'], render: intelOverview },
   health: { needs: ['ops', 'resources', 'sources'], render: (c) => workers(c) + resources(c) },
   knowledge: { needs: ['central'], render: knowledgeRegistry },
   central: { needs: ['central', 'learning'], render: centralOverview },

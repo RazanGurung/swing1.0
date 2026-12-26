@@ -46,7 +46,7 @@ func (s *Service) rehabFreshness(fallback loadResult) Freshness {
 }
 
 func (s *Service) rehabObject(file string) ObjectResponse {
-	res := s.loadIn(s.rehabDir(), file, false, nil)
+	res := s.loadConsistent(s.rehabDir(), file, false)
 	out := ObjectResponse{APIVersion: APIVersion, State: res.state, Message: res.message, Freshness: s.rehabFreshness(res), Data: map[string]any{}}
 	if res.state == StateUnavailable && s.Enabled() {
 		out.Message = "The model rehabilitation engine has not published any data yet."
@@ -101,7 +101,7 @@ func (s *Service) RehabilitationList(name string, params url.Values) (ListRespon
 	if len(search) > 80 {
 		return ListResponse{}, badQuery("q is too long")
 	}
-	res := s.loadIn(s.rehabDir(), name+".json", true, nil)
+	res := s.loadConsistent(s.rehabDir(), name+".json", true)
 	out := ListResponse{APIVersion: APIVersion, State: res.state, Message: res.message, Freshness: s.rehabFreshness(res),
 		Items: []map[string]any{}, Page: Page{Limit: limit, Offset: offset}, Caveats: []string{
 			"Rehabilitation results are research evidence only; nothing is activated in production.",
@@ -166,7 +166,7 @@ func (s *Service) RehabilitationModel(id string) (ObjectResponse, error) {
 	if !rehabIDPattern.MatchString(id) {
 		return ObjectResponse{}, badQuery("invalid model id")
 	}
-	idx := s.loadIn(s.rehabDir(), "models.json", true, nil)
+	idx := s.loadConsistent(s.rehabDir(), "models.json", true)
 	if idx.snap != nil {
 		found := false
 		for _, it := range idx.snap.Items {

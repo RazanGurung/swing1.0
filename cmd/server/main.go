@@ -382,7 +382,7 @@ func runServer() (runErr error) {
 	jevHandler := h.NewJevHandler(jevService)
 	// Research Lab: read-only view of data published by the Python research
 	// component. Disabled unless PEZ_RESEARCH_ENABLED is set; never blocks startup.
-	researchHandler := h.NewResearchHandler(research.NewService(research.Config{
+	researchService := research.NewService(research.Config{
 		Enabled:            cfg.ResearchEnabled,
 		Dir:                cfg.ResearchDir,
 		StaleAfter:         time.Duration(cfg.ResearchStaleSeconds) * time.Second,
@@ -392,9 +392,18 @@ func runServer() (runErr error) {
 		RehabilitationDir:  cfg.ResearchRehabilitationDir,
 		WeightingDir:       cfg.ResearchWeightingDir,
 		RiskDir:            cfg.ResearchRiskDir,
-	}))
+	})
+	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
 		slog.Info("research lab enabled (read-only)", "stale_after_seconds", cfg.ResearchStaleSeconds)
+		// A wrong or missing reporting directory is a configuration fault worth seeing at startup; it never blocks startup.
+		for _, d := range researchService.Diagnose() {
+			if d.Problem != "" {
+				slog.Warn("research reporting directory", "name", d.Name, "path", d.Path, "env", d.EnvVariable, "problem", d.Problem)
+			} else {
+				slog.Info("research reporting directory", "name", d.Name, "path", d.Path, "manifest", d.HasManifest)
+			}
+		}
 	}
 	// Watchlist preload hints: primary tabs POST their watchlist here so the warm
 	// coordinator keeps those (otherwise backend-invisible) coins warm. Validated

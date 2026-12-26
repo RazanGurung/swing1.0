@@ -4,6 +4,7 @@ import {
   esc, na, ABSENT, tile, tiles, sec, note, info, empty, pill, table, progress, staleNote, stateGate, num, utc,
 } from './ui-kit.js';
 import { humanize, isNum, fmtInt, NA } from './format.js';
+import { execEvidenceFacts } from './engine-health.js';
 
 const CLASS_TONE = {
   HEALTHY: 'active', INSUFFICIENT_EVIDENCE: 'neutral', DECLINING: 'warn', UNDERPERFORMING: 'warn', REJECTED: 'bad', REHABILITATION_ELIGIBLE: 'warn',
@@ -40,8 +41,7 @@ export function rehabOverview(ctx) {
     tile('Shadow predictions', esc(fmtInt(s.shadow_predictions)), `${fmtInt(s.missed_opportunities)} missed opportunities recorded`)])}
     ${sec('Engine', `<div class="rl-facts">
       <div><span class="rl-dim">Software</span> ${esc(eng.software || NA)}</div><div><span class="rl-dim">Protocol</span> ${esc(eng.protocol || NA)}</div>
-      <div><span class="rl-dim">Last successful run</span> ${when(eng.last_success)}</div><div><span class="rl-dim">Last attempt</span> ${when(eng.last_attempt)} ${eng.last_attempt_status ? esc(`(${humanize(String(eng.last_attempt_status).toLowerCase())})`) : ''}</div>
-      <div><span class="rl-dim">Next expected run</span> ${when(eng.next_expected?.at)}</div><div><span class="rl-dim">Open cycles</span> ${esc(fmtInt(s.open_cycles))}</div></div>
+      <div><span class="rl-dim">Open cycles</span> ${esc(fmtInt(s.open_cycles))}</div></div>${execEvidenceFacts(eng, resp.freshness)}
       ${eng.stale ? info('The engine has not completed a run recently. Its published data may be out of date.') : ''}`,
     eng.next_expected?.derived_from ? `Next run is derived from the timer calendar: ${eng.next_expected.derived_from}.` : '')}
     ${sec('Classification', Object.entries(s.by_classification || {}).map(([k, v]) => `${classPill(k)} <strong>${esc(fmtInt(v))}</strong>`).join(' &nbsp; ') || empty('No models assessed yet'))}`;
@@ -216,6 +216,7 @@ export function rehabEngine(ctx) {
     ${tiles([tile('Last successful run', e.last_success ? esc(utc(e.last_success)) : na(ABSENT.awaiting), e.stale ? 'Stale' : '', e.stale ? 'warn' : 'neutral'),
     tile('Runs recorded', esc(fmtInt(e.runs_total)), ''), tile('Unresolved incidents', esc(fmtInt(d.unresolved_incidents)), '', d.unresolved_incidents ? 'warn' : 'neutral'),
     tile('Resource deferrals (24h)', esc(fmtInt(d.resource_deferrals_24h)), 'Runs postponed to protect other services')])}
+    ${sec('Execution evidence', execEvidenceFacts(e, resp.freshness))}
     ${sec('Current experiments', (d.queue?.cycles || []).length ? table({ id: 'rehab-queue', rows: d.queue.cycles, cols: [
     { key: 'cycle', label: 'Cycle' }, { key: 'model', label: 'Model' }, { key: 'stage', label: 'Stage', fmt: (r2) => esc(humanize(String(r2.stage).toLowerCase())) },
     { key: 'status', label: 'Status' }, { key: 'reason', label: 'Waiting reason', fmt: (r2) => esc(r2.reason || NA) }] }) : empty('No experiment is open'))}
