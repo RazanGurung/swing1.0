@@ -4,7 +4,7 @@
 #   sh install-regime-engine.sh                 # preflight + install files, NO activation (default, non-destructive)
 #   sh install-regime-engine.sh --dry-run       # preflight only, writes nothing
 #   sh install-regime-engine.sh --activate transient    # also start two transient user timers (no daemon-reload)
-#   sh install-regime-engine.sh --activate persistent   # unit files + enable (needs daemon-reload; refused inside the Track A window)
+#   sh install-regime-engine.sh --activate persistent   # unit files + enable (needs daemon-reload; refused inside the Track A window and without --track-a-verified)
 #   --skip-selftest   skip the release self-tests (only when the identical revision was tested elsewhere; they are heavy and run through the shared guard)
 #
 # Two jobs, both in jevlabs.slice and both started through ~/jev-capacity/guard. Regime labels only change when a 4h candle closes, so neither job
@@ -24,11 +24,13 @@ UNITS=${REGIME_UNITS:-$HOME_DIR/jev-lab/jev/deploy/systemd}
 WINDOW_END=${REGIME_WINDOW_END:-2026-12-31T17:24:00Z}   # Track A seven-day verification ends; no daemon-reload before this
 DRY=0; ACTIVATE=none; SELFTEST=1
 CAP=${REGIME_CAPACITY:-$HOME_DIR/jev-capacity}
+TRACKA_OK=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1;;
     --activate) shift; ACTIVATE=${1:-none};;
     --skip-selftest) SELFTEST=0;;
+    --track-a-verified) TRACKA_OK=1;;
     -h|--help) sed -n 2,16p "$0"; exit 0;;
     *) echo "unknown option $1" >&2; exit 64;;
   esac; shift
@@ -67,6 +69,9 @@ guard_ok=0
 if [ -x "$CAP/guard" ] && systemctl --user cat jevlabs.slice >/dev/null 2>&1; then guard_ok=1; say "shared guard and jevlabs.slice present"; else
   say "WARNING: $CAP/guard or jevlabs.slice not found"
   [ "$ACTIVATE" = none ] || fail "refusing to activate without the shared resource guard (heavy jobs must participate in its lock)"
+fi
+if [ "$ACTIVATE" = persistent ] && [ "$TRACKA_OK" -ne 1 ]; then
+  fail "persistent installation needs the operator to confirm that the protected Track A observation and its final verification completed successfully and were not compromised. The date alone is not accepted: re-run with --track-a-verified after checking the verification report."
 fi
 say "preflight ok: ${free_mb} MB disk, load $load/$cpus cpus, ${mem_mb} MB memory, Track A window inside=$in_window (ends $WINDOW_END)"
 [ "$DRY" -eq 1 ] && { say "dry run: nothing written"; exit 0; }
