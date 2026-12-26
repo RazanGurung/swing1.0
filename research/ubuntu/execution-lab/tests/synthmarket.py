@@ -1,6 +1,7 @@
 """Synthetic public market for tests: marks, hourly funding rates and archived books in the real schemas, plus Central's real (unmodified) code.
 Never touches production data."""
 import json
+import os
 import shutil
 import sqlite3
 import sys
@@ -13,7 +14,9 @@ sys.path.insert(0, str(HERE.parent))
 from simulation import mechanics  # noqa: E402
 from simulation.market import MarketData  # noqa: E402
 
-CENTRAL_SRC = HERE.parents[1] / "central-lab"
+# Central's own mechanics are reused unmodified and verified against their pinned hashes (mechanics.load fails closed on any mismatch).
+# In the repository they are a sibling lab; in an installed release the installer exposes a read-only copy of the three pinned files here.
+CENTRAL_SRC = Path(os.environ["EXECUTION_TEST_CENTRAL"]) if os.environ.get("EXECUTION_TEST_CENTRAL") else HERE.parents[1] / "central-lab"
 B = 14_400_000
 H = 3_600_000
 T0 = 118_056 * B

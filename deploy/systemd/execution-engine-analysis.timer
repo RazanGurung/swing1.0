@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the execution intelligence engine analysis hourly at :21 (away from :00/:30 worker, :08/:38 verification and the other labs at :17 and :25)
+
+[Timer]
+OnCalendar=*:21
+AccuracySec=60s
+RandomizedDelaySec=20s
+Persistent=true
+Unit=execution-engine-analysis.service
+
+[Install]
+WantedBy=timers.target
