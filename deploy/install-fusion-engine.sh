@@ -115,13 +115,13 @@ version=$(python3 -I -c "import sys; sys.path.insert(0,'$tmp'); import configura
 rel="$ROOT/releases/$version-$hash"
 if [ -d "$rel" ]; then say "release $version-$hash already installed"; else mv "$tmp" "$rel"; trap - EXIT; say "installed release $version-$hash"; fi
 if [ "$SELFTEST" -eq 1 ]; then
-  # The release self-tests use synthetic candles in temporary databases only; tests that need sibling labs skip themselves when those labs are absent.
+  # The release self-tests use synthetic candles in temporary databases only. They use the DEPLOYED execution library and Central mechanics (the same files the engine runs on), found through the two variables below.
   if [ "$guard_ok" -eq 1 ]; then
     /usr/bin/systemd-run --user --quiet --collect --wait --pipe --slice=jevlabs.slice -p Nice=19 -p CPUQuota=50% -p MemoryMax=512M \
-      "$CAP/guard" heavy /bin/sh -c "cd '$rel' && python3 -IBS test.py" >"$ROOT/logs/install-tests.log" 2>&1 || true
+      "$CAP/guard" heavy /bin/sh -c "export FUSION_EXECUTION_LAB='$EXE' FUSION_CENTRAL_SRC='$HOME_DIR/central-lab'; cd '$rel' && python3 -IBS test.py" >"$ROOT/logs/install-tests.log" 2>&1 || true
     if grep -q '^DEFER' "$ROOT/logs/install-tests.log"; then tail -3 "$ROOT/logs/install-tests.log" >&2; fail "the shared guard deferred the self-tests ($(grep '^DEFER' "$ROOT/logs/install-tests.log" | head -1)); retry later. Link not switched"; fi
   else
-    ( cd "$rel" && nice -n 19 python3 -IBS test.py >"$ROOT/logs/install-tests.log" 2>&1 ) || true
+    ( cd "$rel" && FUSION_EXECUTION_LAB="$EXE" FUSION_CENTRAL_SRC="$HOME_DIR/central-lab" nice -n 19 python3 -IBS test.py >"$ROOT/logs/install-tests.log" 2>&1 ) || true
   fi
   tail -4 "$ROOT/logs/install-tests.log" | grep -q '^OK' || { tail -20 "$ROOT/logs/install-tests.log" >&2; fail "release self-tests failed; link not switched"; }
   say "release self-tests passed (temporary databases only)"
