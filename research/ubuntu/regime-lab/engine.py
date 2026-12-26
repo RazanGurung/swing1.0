@@ -321,9 +321,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", required=True)
     ap.add_argument("--home")
-    ap.add_argument("--mode", choices=("light", "heavy"), default="light")
+    ap.add_argument("--mode", choices=("light", "heavy", "status"), default="light")
     ap.add_argument("--trigger", default="timer")
     args = ap.parse_args(argv)
+    if args.mode == "status":                      # initialise / migrate the engine's own database only; no source is read, nothing is published
+        e = Engine(args.root, args.home)
+        print(json.dumps(dict(status="READY", software=C.SOFTWARE_VERSION, algorithm=e.incumbent, protocol_sha=e.proto_sha, database=str(e.paths.db))))
+        return 0
     lock = resources.Lock(Path(args.root) / "locks" / f"engine-{args.mode}.lock")
     with lock as got:
         if got is None:

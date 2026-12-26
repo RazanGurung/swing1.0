@@ -1,0 +1,12 @@
+[Unit]
+Description=Market regime intelligence analysis every 4h at UTC :47:30 (clear of :00/:30 Track A worker, :08/:38 verification and the labs at :17 :21 :23)
+
+[Timer]
+OnCalendar=*-*-* 00/4:47:30 UTC
+AccuracySec=60s
+RandomizedDelaySec=20s
+Persistent=true
+Unit=regime-engine-analysis.service
+
+[Install]
+WantedBy=timers.target

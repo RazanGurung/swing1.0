@@ -75,7 +75,7 @@
   },
   "publishing": {
     "schema_version": 1,
-    "freshness_ms": 1200000,
+    "freshness_ms": 18000000,
     "max_labels_per_asset": 18000,
     "max_regimes": 24,
     "max_file_bytes": 8388608,

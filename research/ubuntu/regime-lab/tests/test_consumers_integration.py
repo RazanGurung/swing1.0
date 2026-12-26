@@ -83,6 +83,7 @@ def weighting_record(regime_dir, now_ms, at_a, at_b):
     return json.loads(r.stdout)
 
 
+@unittest.skipUnless(all((UBUNTU / lab).is_dir() for lab in LABS + ["rehabilitation-lab"]), "sibling engine source trees are not next to this release")
 class ConsumerTests(unittest.TestCase):
     def setUp(self):
         self.env = Env(700)
