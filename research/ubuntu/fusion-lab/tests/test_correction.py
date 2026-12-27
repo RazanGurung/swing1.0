@@ -110,6 +110,55 @@ class DecisionPath(WorldCase):
         self.assertEqual(r["effect"], CR.REMOVES if asm["edge"] < 0.06 else None)
 
 
+class ProductionShaped(WorldCase):
+    """Sanitised equivalents of the audited production findings (Finding G): three missed opportunities that stopped on EDGE_DOES_NOT_COVER_COSTS with the edge between the
+    old and the proposed minimum, and one rejection for insufficient market evidence. Original outcomes are never rewritten; only what a change WOULD have done is computed."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.eng = engine(cls.tmp, NOW)
+        cls.eng.set_meta("epoch_ms", 0)
+
+    def shaped(self, edge, ev_unit):
+        def edit(rec):
+            for s in rec["stages"]:
+                if s["stage"] == "NO_TRADE_ASSESSMENT":
+                    s["data"].update(edge=edge, ev_unit=ev_unit)
+            rec["no_trade_reason"] = "EDGE_DOES_NOT_COVER_COSTS"
+        return edit
+
+    def test_the_three_missed_opportunities_are_partial_and_the_insufficient_data_rejection_is_unaffected(self):
+        cases = [("BTC", 0.015508, -0.001014), ("ETH", 0.017369, -0.000954), ("BTC", 0.018704, -0.000970)]
+        proto = self.eng.proto
+        ids = []
+        for i, (asset, edge, ev) in enumerate(cases):
+            ids.append(record(self.eng, 500 + i, 0.52, edit=self.shaped(edge, ev), asset=asset))
+        for did in ids:
+            d = rows(self.eng, "select * from fusion_decisions where decision_id=?", did)[0]
+            r = CR.decision_path(d, {"min_edge": [0.02, 0.015]}, proto)
+            self.assertEqual(r["classification"], CR.PARTIAL, did)
+            self.assertIn("non-positive", r["explanation"])
+        # the audited insufficient-liquidity style rejection stops long before any threshold is read
+        c = pctx(0.55, market=dict(sigma_1h=0.003, mark=60000.0, maximum=40, funding_rate=0.00001, bid=None, ask=None, samples=0, reason="NO_BOOK"))
+        c.update(slot=600, target_ms=602 * C.B, now=601 * C.B + 900_000, issued_ms=601 * C.B + 600_000)
+        rec = P.decide(c, "primary@1", self.eng.params("primary@1"), proto, "fusion-primary")
+        self.assertEqual(rec["action"], "NO_TRADE")
+        d = dict(rec, stages=json.dumps(rec["stages"]))
+        r = CR.decision_path(d, {"min_edge": [0.02, 0.015]}, proto)
+        self.assertEqual(r["classification"], CR.NO_EFFECT, rec["no_trade_reason"])
+
+    def test_the_whole_universe_screen_rejects_the_proposal_without_inventing_a_gain(self):
+        for i, (asset, edge, ev) in enumerate([("BTC", 0.015508, -0.001014), ("ETH", 0.017369, -0.000954), ("BTC", 0.018704, -0.000970)]):
+            record(self.eng, 700 + i, 0.52, edit=self.shaped(edge, ev), asset=asset)
+        with D.tx(self.eng.db):
+            u = CR.universe(self.eng, {"min_edge": [0.02, 0.015]}, NOW)
+        self.assertEqual(u["verdict"], "INEFFECTIVE")
+        self.assertEqual(u["gain_usd_from_settled_evidence"], 0.0)
+        self.assertEqual(u["adds_confirmed_settled"], 0)
+        self.assertIn("not applied by this screen", u["portfolio_realism"])
+
+
 class Contract(WorldCase):
     @classmethod
     def setUpClass(cls):

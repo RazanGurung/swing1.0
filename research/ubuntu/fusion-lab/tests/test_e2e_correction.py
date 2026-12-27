@@ -11,6 +11,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import unittest
 from pathlib import Path
 
 import analysis as AN
@@ -33,6 +34,8 @@ def bridge(*args):
     return json.loads(r.stdout.strip().splitlines()[-1])
 
 
+@unittest.skipUnless((DE / "tests" / "e2e_bridge.py").exists(),
+                     "the decision-evaluation source tree is not beside this release; the cross-engine lifecycle is verified from a full repository checkout")
 class Lifecycle(WorldCase):
     @classmethod
     def setUpClass(cls):
