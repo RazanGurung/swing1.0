@@ -1,0 +1,13 @@
+[Unit]
+Description=Leverage evaluator: UTC 01, 05, 09, 13, 17, 21 at :44:20 (heavy lock)
+
+[Timer]
+OnCalendar=*-*-* 01/4:44:20 UTC
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=13min
+Persistent=true
+Unit=leverage-engine-evaluator.service
+
+[Install]
+WantedBy=timers.target
