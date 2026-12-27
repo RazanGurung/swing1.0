@@ -128,6 +128,9 @@ def incident(db, now, kind, ref, detail, klass="INFRASTRUCTURE"):
     db.execute("INSERT OR IGNORE INTO leverage_incidents(at_ms,kind,ref,detail,klass) VALUES(?,?,?,?,?)", (int(now), kind, str(ref), str(detail)[:400], klass))
 
 
+SCRATCH = None        # set by the engine to its private writable artifacts directory (the sandbox allows no other writable place)
+
+
 @contextmanager
 def read_only(path, scratch=None, max_copy=512 * 1024 * 1024):
     """A sibling database, read-only. `mode=ro` never `immutable` (the file is live WAL). When the directory is not writable and no shared-memory sidecar exists,
@@ -141,7 +144,7 @@ def read_only(path, scratch=None, max_copy=512 * 1024 * 1024):
         except sqlite3.OperationalError:
             if not path.exists() or path.stat().st_size > max_copy:
                 raise
-            tmp = Path(tempfile.mkdtemp(prefix="lev-ro-", dir=scratch))
+            tmp = Path(tempfile.mkdtemp(prefix="lev-ro-", dir=scratch or SCRATCH))
             shutil.copy2(path, tmp / path.name)
             wal = Path(str(path) + "-wal")
             if wal.exists():

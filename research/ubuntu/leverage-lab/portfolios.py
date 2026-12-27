@@ -48,6 +48,11 @@ def ensure(eng):
         add_portfolio(eng, "lev-adaptive-champion", "ADAPTIVE_CHAMPION", "adaptive_champion@1", dict(type="policy", policy_id="adaptive_champion@1"), "joint policy that may be replaced by a validated challenger")
         if eng.meta("adaptive_policy") is None:
             eng.set_meta("adaptive_policy", "adaptive_champion@1")
+        for name, hyp in (("margin_grid", "Margin size interacts with leverage: the dollar margin grid is explored at every leverage"), ("fixed_notional", "Fixed exposure: does the same notional at different leverage/margin splits behave differently?"),
+                          ("equal_risk", "Equal risk to a volatility stop: does risk-equalised sizing improve risk-adjusted return?"), ("directional", "Secondary: the opposite direction at a fixed margin, kept separate from the original-direction analysis")):
+            db_exp = eng.db.execute("SELECT 1 FROM leverage_experiments WHERE experiment_id=?", (name,)).fetchone()
+            if not db_exp:
+                eng.db.execute("INSERT INTO leverage_experiments VALUES(?,?,?,?,?)", (name, "EXPLORATION", hyp, canonical(eng.proto["grid"]), eng.now))
 
 
 def policy_params(eng, policy_id):

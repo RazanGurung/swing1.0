@@ -37,6 +37,7 @@ class Engine:
         self.clock = clock
         self.now = clock()
         self.proto, self.proto_sha = load_protocol()
+        D.SCRATCH = str(self.paths.artifacts)
         self.db = D.open_db(self.paths.db)
         D.migrate(self.db, self.now)
         self.sim, self.sim_error = None, None
@@ -101,3 +102,72 @@ class Engine:
         if not self.require_sim("settlement"):
             return dict(status="UNAVAILABLE", reason=self.sim_error)
         return dict(status="OK", **settlement.settle_due(self, now, **kw))
+
+    def advance_portfolios(self, now=None):
+        import portfolios
+        now = self.now if now is None else now
+        n = portfolios.build_examples(self, now)
+        return dict(examples_built=n, **portfolios.run(self, now))
+
+    def tick(self, mode="observer", trigger="timer"):
+        import resources
+        run = self.start_run(mode, trigger)
+        summary, status, err = None, "COMPLETED", None
+        try:
+            ok, why = resources.decide(resources.sample(self.paths.root), heavy=mode in ("learning", "evaluator"))
+            if not ok:
+                self.task(mode, "DEFERRED", why, ok=False)
+                self.finish_run(run, "DEFERRED", summary=why)
+                return dict(status="DEFERRED", reason=why)
+            res = {}
+            if mode == "status":
+                res["status"] = dict(software=SOFTWARE_VERSION, protocol_sha=self.proto_sha[:16], simulation_available=self.sim is not None, simulation_error=self.sim_error, epoch_ms=self.meta("epoch_ms"),
+                                     adaptive_policy=self.meta("adaptive_policy"))
+            elif mode == "observer":
+                res["observe"] = self.observe()
+            elif mode == "settlement":
+                res["settle"] = self.settle()
+                res["portfolios"] = self.advance_portfolios()
+            elif mode == "learning":
+                import analysis
+                res["analysis"] = analysis.run(self, self.now)
+            elif mode == "evaluator":
+                import evaluator
+                import portfolios
+                portfolios.ensure(self)
+                res["evaluator"] = len(evaluator.run(self, self.now))
+            if mode != "status":
+                import publish
+                res["publish"] = publish.run(self, self.now, light=mode in ("observer", "settlement"))
+            summary = json.dumps(res, default=str)[:900]
+            self.task(mode, "COMPLETED", summary)
+        except Exception as e:
+            status, err = "FAILED", f"{type(e).__name__}: {e}\n{traceback.format_exc()[-1500:]}"
+            self.task(mode, "FAILED", str(e)[:300], ok=False)
+            self.incident("task_failed", mode, f"{type(e).__name__}: {e}")
+        self.finish_run(run, status, summary, err)
+        return dict(status=status, summary=summary, error=err)
+
+
+def main(argv=None):
+    import resources
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=str(Path.home() / "leverage-lab"))
+    ap.add_argument("--home", default=None)
+    ap.add_argument("--mode", default="observer", choices=("status", "observer", "settlement", "learning", "evaluator"))
+    ap.add_argument("--trigger", default="timer")
+    a = ap.parse_args(argv)
+    paths = Paths(a.root, a.home)
+    paths.ensure()
+    with resources.Lock(paths.locks / f"{a.mode}.lock") as lk:
+        if lk is None:
+            print(f"another {a.mode} run is active")
+            return 0
+        eng = Engine(a.root, a.home)
+        out = eng.tick(a.mode, a.trigger)
+        print(json.dumps(out, default=str)[:1500])
+        return 0 if out["status"] in ("COMPLETED", "DEFERRED") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
