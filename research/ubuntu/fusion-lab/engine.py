@@ -196,6 +196,8 @@ class Engine:
                         continue
                     if ctxs[asset]["forecasts"] is None:
                         continue
+                    if not 0 <= now - ctxs[asset]["issued_ms"] <= self.proto["decision"]["prospective_eligibility_ms"]:
+                        continue  # no historical paper orders on a late start
                     with D.tx(self.db):
                         ctx = dict(ctxs[asset], portfolio=PF.portfolio_state(self.sim, self.db, p["portfolio_id"], p["initial_equity_usd"], self.proto["account"]["base_margin_usd"]),
                                    correlation=corr, regime_skill=skill)

@@ -139,16 +139,17 @@ case "$ACTIVATE" in
   transient)
     start_transient(){  # name calendar guard-mode launch-mode timeout
       if systemctl --user is-active --quiet "$1.timer"; then say "$1 timer already active"; else
-        /usr/bin/systemd-run --user --unit="$1" --slice=jevlabs.slice --on-calendar="$2" \
-          --timer-property=AccuracySec=30s --timer-property=RandomizedDelaySec=15s \
+        case "$4" in observer) delay=6;; positions) delay=20;; analysis) delay=35;; evaluator) delay=55;; esac
+        /usr/bin/systemd-run --user --on-active="${delay}s" --unit="$1" --slice=jevlabs.slice --on-calendar="$2" \
+          --timer-property=AccuracySec=2s --timer-property=RandomizedDelaySec=2s \
           -p Nice=19 -p IOSchedulingClass=idle -p CPUQuota=20% -p MemoryMax=256M -p TasksMax=8 -p TimeoutStartSec="$5" -p NoNewPrivileges=yes -p UMask=0077 \
           "$CAP/guard" "$3" /bin/sh "$ROOT/current/launch.sh" timer "$4"
         say "transient $1 timer started ($2, guard $3)"
       fi; }
-    start_transient fusion-engine-observer '*-*-* 00/4:12,20,27:30 UTC' light observer 200
-    start_transient fusion-engine-positions '*-*-* *:05/10:45 UTC' light positions 200
+    start_transient fusion-engine-observer '*-*-* 00/4:40,46,56:30 UTC' light observer 200
+    start_transient fusion-engine-positions '*-*-* *:02/10:52 UTC' light positions 200
     start_transient fusion-engine-analysis '*-*-* 02/4:11:30 UTC' heavy analysis 300
-    start_transient fusion-engine-evaluator '*-*-* 01/2:27:30 UTC' heavy evaluator 300
+    start_transient fusion-engine-evaluator '*-*-* 01/2:12:30 UTC' heavy evaluator 300
     say "transient timers do not survive a reboot; install the persistent units after $WINDOW_END.";;
   persistent)
     mkdir -p "$HOME_DIR/.config/systemd/user"

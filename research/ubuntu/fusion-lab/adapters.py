@@ -209,9 +209,13 @@ def rehab_levels(directory, asset, members, now, max_age_ms, proto):
         for it in items:
             if not isinstance(it, dict):
                 continue
-            if not (it.get("asset") == asset or asset.lower() in _tokens(it.get("id", ""))):
+            if it.get("asset", asset) != asset:
                 continue
-            if m in _tokens(it.get("id", "")) or str(it.get("label", "")).lower() == m:
+            # Do not join adjusted, transition or other models on a partial token.
+            key = str(it.get("id","")).lower()
+            exact = (f"ml-direction-{asset.lower()}:{m}" if m in ("price","activity","combined")
+                     else f"analytical-{m.replace('_','-')}-{asset.lower()}")
+            if key in (exact, f"{m}_{asset.lower()}"):
                 level = mapping.get(str(it.get("classification")), "UNAVAILABLE")
                 # a successful, prospectively reviewed rehabilitation of THIS model raises the level; nothing else does
                 if str(it.get("cycle_outcome")) == "REHABILITATION_SUCCESSFUL" and level != "REJECTED":

@@ -126,6 +126,16 @@ class Downtime(WorldCase):
         self.assertEqual(rows(eng, "select count(*) n from fusion_decisions")[0]["n"], 0)
         self.assertEqual(rows(eng, "select count(*) n from fusion_positions")[0]["n"], 0)
 
+    def test_no_historical_paper_order_when_started_after_the_prospective_window(self):
+        late = B * (SLOT + 1) + 600_000 + 31 * 60_000     # forecasts were issued 10 minutes after the close; the 30 minute window has passed
+        prime(self.w, now=late)
+        eng = engine(self.tmp, late)
+        eng.set_meta("epoch_ms", 0)
+        out = eng.observe()
+        self.assertEqual(out["slot"], SLOT)
+        self.assertEqual(out["decisions"], [], "a late start must not paper-trade a slot whose decision window has closed")
+        self.assertEqual(rows(eng, "select count(*) n from fusion_positions")[0]["n"], 0)
+
     def test_nothing_before_the_matched_epoch(self):
         prime(self.w)
         eng = engine(self.tmp, NOW)

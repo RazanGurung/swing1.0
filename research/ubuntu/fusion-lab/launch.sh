@@ -40,7 +40,7 @@ case "$mode" in
   *) runtime=120; cpu=20%;;
 esac
 
-exec 8>"$root/locks/launch-$mode.lock"
+exec 8>"$root/locks/launch.lock"
 flock -n 8 || { echo "another $mode tick is running"; exit 0; }
 # --slice keeps the inner sandbox inside the shared budget; a detached job could otherwise escape the guard's accounting.
 exec /usr/bin/systemd-run --user --quiet --collect --wait --unit="fusion-engine-$mode-tick" --slice=jevlabs.slice \

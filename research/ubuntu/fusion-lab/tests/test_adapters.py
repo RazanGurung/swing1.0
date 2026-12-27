@@ -196,3 +196,23 @@ class Gather(AdapterBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class RehabIdentity(AdapterBase):
+    """Production model ids (Ubuntu compatibility): exact ids only, never a partial-token join with an adjusted or transition model."""
+
+    def put(self, items):
+        self.w.publish("rehabilitation", "models.json", None, NOW, 60_000, extra=dict(items=items))
+
+    def levels(self, asset="BTC"):
+        return A.rehab_levels(self.paths.engine_dirs["rehabilitation"], asset, PROTO["decision"]["model_members"], NOW, AGE, PROTO)[1]
+
+    def test_exact_production_ids_match_and_lookalikes_do_not(self):
+        self.put([dict(id="ml-direction-btc:price-adjusted", asset="BTC", classification="HEALTHY"), dict(id="ml-direction-btc:price", asset="BTC", classification="REJECTED"),
+                  dict(id="analytical-volume-reference-btc", asset="BTC", classification="UNDERPERFORMING"), dict(id="analytical-levels-transition-btc", asset="BTC", classification="HEALTHY"),
+                  dict(id="ml-direction-eth:activity", asset="ETH", classification="REJECTED")])
+        lv = self.levels()
+        self.assertEqual(lv["price"], "REJECTED")
+        self.assertNotEqual(lv["volume_reference"], "UNAVAILABLE")
+        self.assertEqual(lv["levels"], "UNAVAILABLE", "a transition model is a different model")
+        self.assertEqual(lv["activity"], "UNAVAILABLE", "an ETH model is never used for BTC")
+        self.assertEqual(self.levels("ETH")["activity"], "REJECTED")
