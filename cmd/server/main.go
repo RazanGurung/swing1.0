@@ -383,19 +383,20 @@ func runServer() (runErr error) {
 	// Research Lab: read-only view of data published by the Python research
 	// component. Disabled unless PEZ_RESEARCH_ENABLED is set; never blocks startup.
 	researchService := research.NewService(research.Config{
-		Enabled:            cfg.ResearchEnabled,
-		Dir:                cfg.ResearchDir,
-		StaleAfter:         time.Duration(cfg.ResearchStaleSeconds) * time.Second,
-		OllamaURL:          cfg.ResearchOllamaURL,
-		RegistryDir:        cfg.ResearchRegistryDir,
-		RegistryStaleAfter: time.Duration(cfg.ResearchRegistryStaleSeconds) * time.Second,
-		RehabilitationDir:  cfg.ResearchRehabilitationDir,
-		WeightingDir:       cfg.ResearchWeightingDir,
-		RiskDir:            cfg.ResearchRiskDir,
-		ExecutionDir:       cfg.ResearchExecutionDir,
-		RegimeDir:          cfg.ResearchRegimeDir,
-		FusionDir:          cfg.ResearchFusionDir,
-		LeverageDir:        cfg.ResearchLeverageDir,
+		Enabled:               cfg.ResearchEnabled,
+		Dir:                   cfg.ResearchDir,
+		StaleAfter:            time.Duration(cfg.ResearchStaleSeconds) * time.Second,
+		OllamaURL:             cfg.ResearchOllamaURL,
+		RegistryDir:           cfg.ResearchRegistryDir,
+		RegistryStaleAfter:    time.Duration(cfg.ResearchRegistryStaleSeconds) * time.Second,
+		RehabilitationDir:     cfg.ResearchRehabilitationDir,
+		WeightingDir:          cfg.ResearchWeightingDir,
+		RiskDir:               cfg.ResearchRiskDir,
+		ExecutionDir:          cfg.ResearchExecutionDir,
+		RegimeDir:             cfg.ResearchRegimeDir,
+		FusionDir:             cfg.ResearchFusionDir,
+		LeverageDir:           cfg.ResearchLeverageDir,
+		DecisionEvaluationDir: cfg.ResearchDecisionEvaluationDir,
 	})
 	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
@@ -995,6 +996,16 @@ func setupRouter(
 		r.GET("/api/research/leverage/health", researchHandler.LeverageSection("health"))
 		r.GET("/api/research/leverage/opportunity/:key", researchHandler.LeverageOpportunity)
 		r.GET("/api/research/leverage/trade-replay/:key", researchHandler.LeverageReplay)
+		r.GET("/api/research/decision-evaluation/summary", researchHandler.DecisionEvaluationSection("summary"))
+		r.GET("/api/research/decision-evaluation/decisions", researchHandler.DecisionEvaluationSection("decisions"))
+		r.GET("/api/research/decision-evaluation/abstentions", researchHandler.DecisionEvaluationSection("abstentions"))
+		r.GET("/api/research/decision-evaluation/thresholds", researchHandler.DecisionEvaluationSection("thresholds"))
+		r.GET("/api/research/decision-evaluation/patterns", researchHandler.DecisionEvaluationSection("patterns"))
+		r.GET("/api/research/decision-evaluation/questions", researchHandler.DecisionEvaluationSection("questions"))
+		r.GET("/api/research/decision-evaluation/evolution", researchHandler.DecisionEvaluationSection("evolution"))
+		r.GET("/api/research/decision-evaluation/verification", researchHandler.DecisionEvaluationSection("verification"))
+		r.GET("/api/research/decision-evaluation/health", researchHandler.DecisionEvaluationSection("health"))
+		r.GET("/api/research/decision-evaluation/detail/:key", researchHandler.DecisionEvaluationDetail)
 		r.GET("/api/research/execution/summary", researchHandler.ExecutionSection("summary"))
 		r.GET("/api/research/execution/status", researchHandler.ExecutionSection("status"))
 		r.GET("/api/research/execution/opportunities", researchHandler.ExecutionSection("opportunities"))

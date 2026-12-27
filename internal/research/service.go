@@ -92,6 +92,9 @@ type Config struct {
 	// LeverageDir holds the Autonomous Leverage Exploration snapshots. Empty means "<parent of Dir>/leverage-intelligence". The settlement task refreshes them every ten minutes.
 	LeverageDir        string
 	LeverageStaleAfter time.Duration
+	// DecisionEvaluationDir holds the Decision Evaluation snapshots. Empty means "<parent of Dir>/decision-evaluation". The evaluate task refreshes them every thirty minutes.
+	DecisionEvaluationDir        string
+	DecisionEvaluationStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -136,6 +139,9 @@ func NewService(cfg Config) *Service {
 	}
 	if cfg.LeverageStaleAfter <= 0 {
 		cfg.LeverageStaleAfter = 90 * time.Minute
+	}
+	if cfg.DecisionEvaluationStaleAfter <= 0 {
+		cfg.DecisionEvaluationStaleAfter = 3 * time.Hour
 	}
 	if cfg.ExecutionStaleAfter <= 0 {
 		cfg.ExecutionStaleAfter = 20 * time.Minute

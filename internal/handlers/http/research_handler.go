@@ -363,3 +363,25 @@ func (h *ResearchHandler) LeverageReplay(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, out)
 }
+
+func (h *ResearchHandler) DecisionEvaluationSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().DecisionEvaluationSection(name, c.Request.URL.Query())
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) DecisionEvaluationDetail(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().DecisionEvaluationDetail(c.Param("key"))
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}

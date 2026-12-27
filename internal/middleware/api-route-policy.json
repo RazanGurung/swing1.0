@@ -853,5 +853,55 @@
     "method": "GET",
     "route": "/api/research/leverage/trade-replay/:key",
     "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/decisions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/abstentions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/thresholds",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/patterns",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/questions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/evolution",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/verification",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/detail/:key",
+    "auditIntercept": false
   }
 ]

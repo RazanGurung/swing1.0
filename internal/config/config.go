@@ -55,6 +55,8 @@ type Config struct {
 	ResearchFusionDir string
 	// ResearchLeverageDir is where Autonomous Leverage Exploration publishes (default: <parent of ResearchDir>/leverage-intelligence).
 	ResearchLeverageDir string
+	// ResearchDecisionEvaluationDir is where the Decision Evaluation engine publishes (default: <parent of ResearchDir>/decision-evaluation).
+	ResearchDecisionEvaluationDir string
 }
 
 // ValidateExposure prevents an accidental LAN/public trading endpoint. A
@@ -97,15 +99,16 @@ func Load() *Config {
 		ResearchStaleSeconds: getEnvInt("PEZ_RESEARCH_STALE_SECONDS", 300),
 		ResearchOllamaURL:    strings.TrimSpace(getEnv("PEZ_RESEARCH_OLLAMA_URL", "")),
 
-		ResearchRegistryDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_REGISTRY_DIR", "")),
-		ResearchRehabilitationDir:    strings.TrimSpace(getEnv("PEZ_RESEARCH_REHABILITATION_DIR", "")),
-		ResearchWeightingDir:         strings.TrimSpace(getEnv("PEZ_RESEARCH_WEIGHTING_DIR", "")),
-		ResearchRiskDir:              strings.TrimSpace(getEnv("PEZ_RESEARCH_RISK_DIR", "")),
-		ResearchExecutionDir:         strings.TrimSpace(getEnv("PEZ_RESEARCH_EXECUTION_DIR", "")),
-		ResearchRegimeDir:            strings.TrimSpace(getEnv("PEZ_RESEARCH_REGIME_DIR", "")),
-		ResearchFusionDir:            strings.TrimSpace(getEnv("PEZ_RESEARCH_FUSION_DIR", "")),
-		ResearchLeverageDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_LEVERAGE_DIR", "")),
-		ResearchRegistryStaleSeconds: getEnvInt("PEZ_RESEARCH_REGISTRY_STALE_SECONDS", 1200),
+		ResearchRegistryDir:           strings.TrimSpace(getEnv("PEZ_RESEARCH_REGISTRY_DIR", "")),
+		ResearchRehabilitationDir:     strings.TrimSpace(getEnv("PEZ_RESEARCH_REHABILITATION_DIR", "")),
+		ResearchWeightingDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_WEIGHTING_DIR", "")),
+		ResearchRiskDir:               strings.TrimSpace(getEnv("PEZ_RESEARCH_RISK_DIR", "")),
+		ResearchExecutionDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_EXECUTION_DIR", "")),
+		ResearchRegimeDir:             strings.TrimSpace(getEnv("PEZ_RESEARCH_REGIME_DIR", "")),
+		ResearchFusionDir:             strings.TrimSpace(getEnv("PEZ_RESEARCH_FUSION_DIR", "")),
+		ResearchLeverageDir:           strings.TrimSpace(getEnv("PEZ_RESEARCH_LEVERAGE_DIR", "")),
+		ResearchDecisionEvaluationDir: strings.TrimSpace(getEnv("PEZ_RESEARCH_DECISION_EVALUATION_DIR", "")),
+		ResearchRegistryStaleSeconds:  getEnvInt("PEZ_RESEARCH_REGISTRY_STALE_SECONDS", 1200),
 	}
 }
 
