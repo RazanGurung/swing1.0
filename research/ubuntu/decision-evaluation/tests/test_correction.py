@@ -281,3 +281,41 @@ class ReadOnlyHelper(Base):
 if __name__ == "__main__":
     import unittest
     unittest.main()
+
+
+class Safety(Seeded):
+    def test_lineage_and_sources_only_read_other_engines_and_never_touch_track_a(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        for name in ("lineage.py", "sources.py"):
+            src = (root / name).read_text(encoding="utf-8")
+            low = src.lower()
+            for forbidden in ("track-a", "tracka", "/etc/jev", "systemctl", "daemon-reload", "subprocess", "os.system", "insert into fusion", "update fusion", "delete from fusion", "drop table"):
+                self.assertNotIn(forbidden, low, f"{name} must not contain {forbidden!r}")
+        self.assertNotIn("mode=rw", (root / "sources.py").read_text(encoding="utf-8"))
+
+    def test_heavy_learning_is_deferred_under_resource_pressure_and_writes_nothing(self):
+        import resources
+        eng = self.engine(NOW0)
+        self.seed(eng)
+        eng.db.close()
+        orig = resources.decide
+        try:
+            resources.decide = lambda sample, heavy=False: (False, "the shared capacity guard is busy")
+            out = self.engine(NOW0).tick("learn")
+        finally:
+            resources.decide = orig
+        self.assertEqual(out["status"], "DEFERRED")
+        eng = self.engine(NOW0)
+        self.assertEqual(eng.db.execute("select count(*) from proposal_events").fetchone()[0], 0)
+
+    def test_the_20x_ceiling_is_part_of_every_published_proposal(self):
+        eng = self.engine(NOW0)
+        self.seed(eng)
+        publish.inbox(eng, NOW0, eng.paths.publish)
+        for f in (eng.paths.publish / "research-inbox").glob("C-*.json"):
+            d = json.loads(f.read_text())
+            self.assertEqual(d["max_leverage"], 20)
+            self.assertEqual(d["risk_constraints"]["max_leverage"], 20)
+            self.assertTrue(d["risk_constraints"]["shadow_only"])
+            self.assertIn("none", d["authority"])

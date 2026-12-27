@@ -372,6 +372,8 @@ def sync_proposals(eng, now, reports):
         elif st in ("REJECTED", "PROMOTION_ELIGIBLE", "PROMOTED", "ROLLED_BACK"):
             if st in ("PROMOTION_ELIGIBLE", "PROMOTED", "ROLLED_BACK"):
                 event(eng.db, now, pid, "INDEPENDENT_REVIEW", None, dict(candidate_id=r["candidate_id"]))
+            if st == "ROLLED_BACK":                       # a rollback only ever follows a promotion, even when both happened between two synchronisations
+                event(eng.db, now, pid, "PROMOTED", None, dict(candidate_id=r["candidate_id"], note="recorded retroactively: promotion and rollback occurred within one synchronisation interval"))
             event(eng.db, now, pid, st, None, dict(candidate_id=r["candidate_id"]))
 
 
