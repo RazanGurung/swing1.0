@@ -1,0 +1,142 @@
+"""The engine's own database (WAL, versioned migration, immutability triggers). It stores only DERIVED evaluation records and stable references to the engines it reads:
+no forecast, candle, order book, leverage scenario, position ledger or decision payload is copied. Reviews, conditions, evaluations, links, pattern events and improvement events
+are append-only; a correction is a new revision row."""
+import shutil
+import sqlite3
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+IMMUTABLE = ("de_protocols", "decision_reviews", "abstention_conditions", "decision_evaluations", "outcome_links", "pattern_events", "pattern_members", "improvement_events")
+SCRATCH = None
+
+
+def m001():
+    return """
+    CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, applied_ms INTEGER NOT NULL);
+    CREATE TABLE de_runs(run_id INTEGER PRIMARY KEY, started_ms INTEGER NOT NULL, finished_ms INTEGER, status TEXT NOT NULL, error TEXT, trigger_source TEXT NOT NULL DEFAULT 'timer',
+      software TEXT NOT NULL, protocol_sha TEXT NOT NULL, summary TEXT, mode TEXT, eligible_matured INTEGER, evaluated_now INTEGER);
+    CREATE TABLE de_tasks(task TEXT PRIMARY KEY, last_started_ms INTEGER, last_finished_ms INTEGER, last_status TEXT, detail TEXT, last_success_ms INTEGER, completed_runs INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE de_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE de_incidents(incident_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, kind TEXT NOT NULL, ref TEXT, detail TEXT, klass TEXT NOT NULL DEFAULT 'INFRASTRUCTURE', UNIQUE(kind, ref, detail));
+    CREATE TABLE de_protocols(version TEXT PRIMARY KEY, sha256 TEXT NOT NULL, body TEXT NOT NULL, frozen_ms INTEGER NOT NULL);
+    CREATE TABLE de_source_health(source TEXT PRIMARY KEY, at_ms INTEGER NOT NULL, status TEXT NOT NULL, latest_source_ms INTEGER, detail TEXT);
+
+    CREATE TABLE decision_reviews(review_id TEXT PRIMARY KEY, source_engine TEXT NOT NULL CHECK(source_engine IN ('FUSION','CENTRAL')), portfolio_id TEXT NOT NULL, source_decision_id TEXT NOT NULL,
+      policy_id TEXT, asset TEXT NOT NULL, slot INTEGER NOT NULL, target_ms INTEGER NOT NULL, decided_ms INTEGER, source_registered_ms INTEGER, first_seen_ms INTEGER NOT NULL,
+      provenance TEXT NOT NULL, action TEXT NOT NULL CHECK(action IN ('TRADE','NO_TRADE')), side INTEGER CHECK(side IS NULL OR side IN (-1,1)),
+      leverage INTEGER NOT NULL CHECK(leverage BETWEEN 0 AND 20), margin_usd REAL, risk_budget_usd REAL, p_fused REAL, uncertainty REAL, regime TEXT, first_reason TEXT,
+      times TEXT NOT NULL, refs TEXT NOT NULL, source_digest TEXT NOT NULL, UNIQUE(source_engine, portfolio_id, source_decision_id));
+    CREATE INDEX ix_rev_target ON decision_reviews(target_ms, source_engine);
+    CREATE TABLE review_status(review_id TEXT PRIMARY KEY REFERENCES decision_reviews, status TEXT NOT NULL, reason TEXT, attempts INTEGER NOT NULL DEFAULT 0, last_attempt_ms INTEGER,
+      updated_ms INTEGER NOT NULL, matured_ms INTEGER NOT NULL, rev INTEGER NOT NULL DEFAULT 0);
+    CREATE INDEX ix_status ON review_status(status, matured_ms);
+    CREATE TABLE abstention_conditions(review_id TEXT NOT NULL REFERENCES decision_reviews, condition TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('FIRST_STOP','ADDITIONAL')),
+      blocking INTEGER NOT NULL CHECK(blocking IN (0,1)), detail TEXT, PRIMARY KEY(review_id, condition));
+    CREATE TABLE decision_evaluations(review_id TEXT NOT NULL REFERENCES decision_reviews, rev INTEGER NOT NULL, evaluated_ms INTEGER NOT NULL, financial_outcome TEXT NOT NULL,
+      alt_outcome TEXT, realized_net_usd REAL, alt_name TEXT, alt_net_usd REAL, alt_margin_usd REAL, alt_evidence TEXT, alt_mae_usd REAL, hindsight_cell TEXT, hindsight_net_usd REAL,
+      quality TEXT NOT NULL, learning_disposition TEXT NOT NULL, root_causes TEXT NOT NULL, supporting TEXT NOT NULL, limitations TEXT NOT NULL, evidence_provenance TEXT NOT NULL,
+      PRIMARY KEY(review_id, rev));
+    CREATE TABLE outcome_links(review_id TEXT NOT NULL REFERENCES decision_reviews, rev INTEGER NOT NULL, alt_name TEXT NOT NULL, opportunity_id TEXT, scenario_id TEXT, protocol_version TEXT,
+      evidence_class TEXT, net_pnl_usd REAL, status TEXT NOT NULL, reason TEXT, PRIMARY KEY(review_id, rev, alt_name));
+
+    CREATE TABLE patterns(pattern_id TEXT PRIMARY KEY, kind TEXT NOT NULL, engine TEXT NOT NULL, asset TEXT, context TEXT, policy_version TEXT, key TEXT NOT NULL, state TEXT NOT NULL,
+      occurrence_count INTEGER NOT NULL, independent_count INTEGER NOT NULL, impact_usd REAL, risk_impact TEXT, conclusion TEXT NOT NULL, evidence_class TEXT, first_ms INTEGER NOT NULL,
+      last_ms INTEGER NOT NULL, proposed_correction TEXT, experiment_id TEXT, validation_status TEXT, resolution TEXT, body TEXT, UNIQUE(kind, key));
+    CREATE TABLE pattern_events(event_id INTEGER PRIMARY KEY, pattern_id TEXT NOT NULL REFERENCES patterns, at_ms INTEGER NOT NULL, state TEXT NOT NULL, occurrence_count INTEGER NOT NULL,
+      independent_count INTEGER NOT NULL, impact_usd REAL, conclusion TEXT NOT NULL, note TEXT);
+    CREATE TABLE pattern_members(pattern_id TEXT NOT NULL REFERENCES patterns, review_id TEXT NOT NULL REFERENCES decision_reviews, PRIMARY KEY(pattern_id, review_id));
+    CREATE TABLE research_questions(question_id TEXT PRIMARY KEY, pattern_id TEXT NOT NULL REFERENCES patterns, created_ms INTEGER NOT NULL, status TEXT NOT NULL, evidence_digest TEXT NOT NULL,
+      independent_at_creation INTEGER NOT NULL, closed_ms INTEGER, body TEXT NOT NULL);
+    CREATE TABLE correction_proposals(proposal_id TEXT PRIMARY KEY, question_id TEXT NOT NULL REFERENCES research_questions, target_engine TEXT NOT NULL, family TEXT NOT NULL, changes TEXT NOT NULL,
+      within_bounds INTEGER NOT NULL, created_ms INTEGER NOT NULL, status TEXT NOT NULL, experiment_id TEXT, body TEXT NOT NULL);
+    CREATE TABLE improvement_events(event_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, engine TEXT NOT NULL, subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL, event TEXT NOT NULL,
+      provenance TEXT NOT NULL, detail TEXT, source_ref TEXT NOT NULL, UNIQUE(source_ref, event));
+    CREATE TABLE threshold_results(candidate TEXT PRIMARY KEY, computed_ms INTEGER NOT NULL, min_edge REAL NOT NULL, cost_scale REAL NOT NULL, research_only INTEGER NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE evaluation_coverage(at_ms INTEGER NOT NULL, engine TEXT NOT NULL, body_digest TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(at_ms, engine));
+    """
+
+
+MIGRATIONS = {1: m001}
+
+
+def open_db(path, readonly=False):
+    path = Path(path)
+    if readonly:
+        db = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=1.0, isolation_level=None)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(str(path), timeout=5.0, isolation_level=None)
+        db.execute("PRAGMA journal_mode=WAL")
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys=ON")
+    return db
+
+
+def migrate(db, now_ms):
+    have = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'")}
+    done = {r[0] for r in db.execute("SELECT version FROM schema_migrations")} if have else set()
+    for v, fn in sorted(MIGRATIONS.items()):
+        if v in done:
+            continue
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers() + "COMMIT;")
+    return db
+
+
+def _triggers():
+    out = []
+    for t in IMMUTABLE:
+        out.append(f"CREATE TRIGGER {t}_no_update BEFORE UPDATE ON {t} BEGIN SELECT RAISE(ABORT,'{t} is append-only'); END;")
+        out.append(f"CREATE TRIGGER {t}_no_delete BEFORE DELETE ON {t} BEGIN SELECT RAISE(ABORT,'{t} is append-only'); END;")
+    return "".join(out)
+
+
+@contextmanager
+def tx(db):
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        yield db
+        db.execute("COMMIT")
+    except BaseException:
+        db.execute("ROLLBACK")
+        raise
+
+
+def incident(db, now, kind, ref, detail, klass="INFRASTRUCTURE"):
+    db.execute("INSERT OR IGNORE INTO de_incidents(at_ms,kind,ref,detail,klass) VALUES(?,?,?,?,?)", (int(now), kind, str(ref), str(detail)[:500], klass))
+
+
+@contextmanager
+def read_only(path):
+    """Another engine's database, strictly read-only. A WAL database whose directory is not writable cannot always be opened `mode=ro`; in that case a bounded private copy is
+    read instead (never the original) so evidence stays available. A missing file raises sqlite3.OperationalError for the caller to record as an unavailable source."""
+    p = Path(path)
+    if not p.exists():
+        raise sqlite3.OperationalError(f"{p.name} does not exist")
+    try:
+        db = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True, timeout=1.0, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        db.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        try:
+            yield db
+        finally:
+            db.close()
+        return
+    except sqlite3.OperationalError:
+        pass
+    if p.stat().st_size > 512 * 1024 * 1024:
+        raise sqlite3.OperationalError("source database too large to copy")
+    d = Path(tempfile.mkdtemp(prefix="de-ro-", dir=SCRATCH))
+    try:
+        for suffix in ("", "-wal", "-shm"):
+            s = Path(str(p) + suffix)
+            if s.exists():
+                shutil.copy2(s, d / (p.name + suffix))
+        db = sqlite3.connect(str(d / p.name), timeout=1.0, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        try:
+            yield db
+        finally:
+            db.close()
+    finally:
+        shutil.rmtree(d, ignore_errors=True)

@@ -1,0 +1,176 @@
+{
+ "protocol": "decision-evaluation-protocol-v1",
+ "frozen_note": "Changing any value is a new protocol version. The engine records this file's sha256 on first run and refuses to run against a different one. The 16-week prospective requirement of the engines being evaluated is never reduced here.",
+ "hard_limits": {
+  "max_leverage": 20,
+  "read_only_sources": true,
+  "production_activation": false,
+  "real_funds": false,
+  "control_over_primary": false
+ },
+ "bar_ms": 14400000,
+ "horizon_bars": 2,
+ "prospective_eligibility_ms": 1800000,
+ "alternatives": {
+  "primary": "ORIGINAL_1X",
+  "ORIGINAL_1X": {
+   "relation": "ORIGINAL",
+   "leverage": 1,
+   "margin_usd": 500
+  },
+  "ORIGINAL_3X": {
+   "relation": "ORIGINAL",
+   "leverage": 3,
+   "margin_usd": 500
+  },
+  "OPPOSITE_1X": {
+   "relation": "OPPOSITE",
+   "leverage": 1,
+   "margin_usd": 250
+  },
+  "note": "Predeclared comparable alternatives. The hindsight-optimal scenario is reported separately and is never the primary estimate of missed profit."
+ },
+ "maturity": {
+  "settle_grace_ms": 600000,
+  "unresolved_after_ms": 172800000
+ },
+ "outcome": {
+  "neutral_band_fraction_of_margin": 0.002,
+  "reference_equity_usd": 10000
+ },
+ "quality": {
+  "high_uncertainty": 0.5,
+  "excess_shrinkage_factor": 0.25,
+  "near_liquidation_mae_fraction": 0.5,
+  "risk_overrun_multiple": 1.5,
+  "lucky_alt_gap_fraction_of_margin": 0.01
+ },
+ "conditions": {
+  "blocking": [
+   "NEGATIVE_EXPECTED_VALUE",
+   "EDGE_BELOW_MINIMUM",
+   "KNOWLEDGE_VETO",
+   "MARKET_EVIDENCE_MISSING",
+   "NO_RELIABLE_MODEL",
+   "INSUFFICIENT_CAPITAL",
+   "EXISTING_EXPOSURE",
+   "RISK_BUDGET",
+   "DRAWDOWN_PAUSE"
+  ],
+  "first_stop_map": {
+   "EDGE_DOES_NOT_COVER_COSTS": "NEGATIVE_EXPECTED_VALUE",
+   "EDGE_BELOW_MINIMUM": "EDGE_BELOW_MINIMUM",
+   "SCORE_BELOW_HURDLE": "NEGATIVE_EXPECTED_VALUE",
+   "NO_FEASIBLE_POSITIVE_SCORE": "RISK_BUDGET",
+   "KNOWLEDGE_VETO": "KNOWLEDGE_VETO",
+   "INSUFFICIENT_MARKET_EVIDENCE": "MARKET_EVIDENCE_MISSING",
+   "ALL_MODELS_EXCLUDED": "NO_RELIABLE_MODEL",
+   "NO_FORECASTS": "MARKET_EVIDENCE_MISSING",
+   "NO_DIRECTION": "EDGE_BELOW_MINIMUM",
+   "INSUFFICIENT_CAPITAL": "INSUFFICIENT_CAPITAL",
+   "ALREADY_EXPOSED": "EXISTING_EXPOSURE",
+   "DRAWDOWN_PAUSE": "DRAWDOWN_PAUSE"
+  }
+ },
+ "patterns": {
+  "min_recurrence": 5,
+  "min_independent": 5,
+  "weakness_regret_fraction_of_margin": 0.002,
+  "conservatism_run_length": 6,
+  "conservatism_rate": 0.9,
+  "conservatism_min_n": 8
+ },
+ "skill": {
+  "min_matched_collecting": 10,
+  "min_matched_for_conclusion": 100,
+  "min_prospective_weeks_validated": 16,
+  "bootstrap_resamples": 2000,
+  "block": 4,
+  "confidence": 0.95,
+  "alpha": 0.05,
+  "random_benchmark_draws": 2000,
+  "equivalence_margin_usd": 1.0,
+  "deterioration_window": 20
+ },
+ "thresholds": {
+  "min_edge_grid": [
+   0.005,
+   0.01,
+   0.015,
+   0.02,
+   0.025,
+   0.03
+  ],
+  "cost_scale_grid": [
+   0.5,
+   0.75,
+   1.0,
+   1.25
+  ],
+  "incumbent": {
+   "min_edge": 0.02,
+   "cost_scale": 1.0
+  },
+  "operational_bounds": {
+   "min_edge": [
+    0.01,
+    0.06
+   ],
+   "cost_scale": [
+    0.75,
+    1.25
+   ]
+  },
+  "note": "Candidates outside the operational bounds are evaluated as isolated research only and are never proposed as an operational challenger."
+ },
+ "questions": {
+  "max_open": 12,
+  "new_independent_for_reopen": 5,
+  "expire_after_days": 60
+ },
+ "coverage": {
+  "zero_throughput_runs": 3,
+  "stale_source_ms": 21600000,
+  "backlog_degraded_ms": 172800000,
+  "overdue_ms": 7200000,
+  "note": "A matured decision is OVERDUE when it has waited this long past maturity without an outcome or explicit reason; zero-throughput detection counts only overdue decisions, so the normal settlement lag of the engines being read is not reported as a failure."
+ },
+ "learning": {
+  "max_step_fraction": 0.25,
+  "bounds": {
+   "min_edge": [
+    0.01,
+    0.06
+   ],
+   "shrink_k": [
+    0.5,
+    2.0
+   ],
+   "disagreement_penalty": [
+    0.5,
+    3.0
+   ],
+   "hurdle_usd": [
+    0.0,
+    5.0
+   ],
+   "risk_aversion": [
+    0.5,
+    3.0
+   ],
+   "liq_penalty": [
+    0.5,
+    3.0
+   ],
+   "stop_sigma": [
+    1.0,
+    3.0
+   ]
+  },
+  "note": "Bounds mirror Fusion's own approved parameter bounds. A proposal outside them is research-only and is never offered as an operational challenger. No arbitrary code, shell command or leverage-ceiling change can be generated."
+ },
+ "resources": {
+  "max_runtime_s": 200,
+  "max_rows_per_run": 2000
+ }
+}
