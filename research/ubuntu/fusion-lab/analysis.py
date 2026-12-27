@@ -105,24 +105,51 @@ def attribute(eng, market, ledger, now, budget_left):
     return done, sims
 
 
+MISSED_MAX_ATTEMPTS = 6        # a rejection whose 1x replay cannot settle is retried this many times, each attempt visible, then left explicitly unresolved
+
+
 def missed_opportunities(eng, market, now, sims_left):
+    """Replay matured rejections at 1x. Returns (settled_count, diagnostics). A replay that cannot settle (no entry quote, unresolved, an exception) is no longer silent: each attempt is recorded as a
+    NO_TRADE_ALT_UNRESOLVED counterfactual (attempt number in the leverage column) with its reason, so a run that settles nothing says why instead of reporting an unexplained zero."""
     primary = eng.meta("primary_portfolio_id", "fusion-primary")
-    n = 0
-    rows = eng.db.execute("""SELECT d.* FROM fusion_decisions d WHERE d.portfolio_id=? AND d.action='NO_TRADE' AND d.p_fused IS NOT NULL AND d.target_ms + ? + 600000 <= ?
-                             AND NOT EXISTS(SELECT 1 FROM fusion_counterfactuals c WHERE c.decision_id=d.decision_id AND c.kind='NO_TRADE_ALT') ORDER BY d.target_ms LIMIT ?""",
-                          (primary, eng.proto["decision"]["horizon_bars"] * B, now, max(0, sims_left))).fetchall()
+    h = eng.proto["decision"]["horizon_bars"] * B
+    diag = dict(eligible=0, immature=0, simulated=0, settled=0, not_settled={}, errors=0, budget_deferred=0, gave_up=0)
+    diag["immature"] = eng.db.execute("""SELECT count(*) FROM fusion_decisions d WHERE d.portfolio_id=? AND d.action='NO_TRADE' AND d.p_fused IS NOT NULL AND d.target_ms + ? + 600000 > ?""", (primary, h, now)).fetchone()[0]
+    rows = eng.db.execute("""SELECT d.*, (SELECT count(*) FROM fusion_counterfactuals u WHERE u.decision_id=d.decision_id AND u.kind='NO_TRADE_ALT_UNRESOLVED') AS attempts
+                             FROM fusion_decisions d WHERE d.portfolio_id=? AND d.action='NO_TRADE' AND d.p_fused IS NOT NULL AND d.target_ms + ? + 600000 <= ?
+                             AND NOT EXISTS(SELECT 1 FROM fusion_counterfactuals c WHERE c.decision_id=d.decision_id AND c.kind='NO_TRADE_ALT') ORDER BY d.target_ms""", (primary, h, now)).fetchall()
+    todo = []
     for d in rows:
+        if d["attempts"] >= MISSED_MAX_ATTEMPTS:
+            diag["gave_up"] += 1
+        else:
+            todo.append(d)
+    diag["eligible"] = len(todo)
+    limit = max(0, sims_left)
+    diag["budget_deferred"] = max(0, len(todo) - limit)
+
+    def unresolved(d, reason):
+        diag["not_settled"][reason] = diag["not_settled"].get(reason, 0) + 1
+        eng.db.execute("INSERT OR IGNORE INTO fusion_counterfactuals VALUES(?,?,?,?,?,?,?)", (d["decision_id"], "NO_TRADE_ALT_UNRESOLVED", d["attempts"] + 1, None, "UNRESOLVED", now,
+                       dump(dict(reason=reason, attempt=d["attempts"] + 1, no_trade_reason=d["no_trade_reason"]))))
+    n = 0
+    for d in todo[:limit]:
+        diag["simulated"] += 1
         try:
             r = cf_no_trade(eng, market, d, now)
         except Exception as e:
             eng.incident("counterfactual_failed", d["decision_id"], f"{type(e).__name__}: {e}")
+            diag["errors"] += 1
+            unresolved(d, "SIMULATION_ERROR")
             continue
         if r is None or r.status not in ("SETTLED", "LIQUIDATED"):
+            unresolved(d, "NO_RESULT" if r is None else str(r.status))
             continue
         eng.db.execute("INSERT OR IGNORE INTO fusion_counterfactuals VALUES(?,?,?,?,?,?,?)", (d["decision_id"], "NO_TRADE_ALT", 1, r.net_pnl_usd, r.evidence, now,
                        dump(dict(reason=d["no_trade_reason"], side=1 if d["p_fused"] > 0.5 else -1, flags=r.flags))))
         n += 1
-    return n
+    diag["settled"] = n
+    return n, diag
 
 
 # ---- mistake memory -------------------------------------------------------------
@@ -350,7 +377,8 @@ def run(eng, now):
         with D.tx(eng.db):
             n, sims = attribute(eng, market, ledger, now, None)
             out["attributed"] = n
-            out["missed_checked"] = missed_opportunities(eng, market, now, MAX_SIMS_PER_RUN - sims)
+            # abstentions are never starved by attribution: at least a quarter of the budget is reserved for them
+            out["missed_checked"], out["missed_diagnostics"] = missed_opportunities(eng, market, now, max(MAX_SIMS_PER_RUN - sims, MAX_SIMS_PER_RUN // 4))
             out["mistakes_added"] = mistakes(eng, now)
             out["lifecycle"] = lifecycle(eng, now)
     return out
