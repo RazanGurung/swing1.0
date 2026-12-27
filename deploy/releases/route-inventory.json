@@ -3,6 +3,7 @@
     "analytical-registry": 7,
     "execution": 16,
     "fusion": 16,
+    "leverage": 24,
     "regime": 16,
     "rehabilitation": 8,
     "research-lab": 18,
@@ -478,6 +479,246 @@
       "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
       "authorization_policy": "read-only research policy",
       "source_snapshot": "",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/challengers",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/challengers.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/coverage",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/coverage.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/equal-risk",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/equal-risk.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/equity",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/equity.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/evaluation",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/evaluation.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/experiments",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/experiments.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/fixed-notional",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/fixed-notional.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/health",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/health.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/heatmap",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/heatmap.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/learning",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/learning.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/leverage-performance",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/leverage-performance.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/liquidations",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/liquidations.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/margin-performance",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/margin-performance.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/mistakes",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/mistakes.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/opportunities",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/opportunities.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/opportunity/:key",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/(per-item file selected by a validated identifier)",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/portfolio-comparison",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/portfolios.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/portfolios",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/portfolios.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/promotions",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/promotions.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/regimes",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/regimes.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/rollbacks",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/rollbacks.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/summary",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/summary.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/trade-replay/:key",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/(per-item file selected by a validated identifier)",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/leverage/versions",
+      "method": "GET",
+      "feature": "leverage",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "leverage-intelligence/versions.json",
       "schema_version": 1,
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     },
@@ -1112,5 +1353,5 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     }
   ],
-  "total_research_routes": 110
+  "total_research_routes": 134
 }

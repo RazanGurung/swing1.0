@@ -39,6 +39,8 @@ func featureOf(path string) string {
 		return "regime"
 	case strings.HasPrefix(p, "fusion/"):
 		return "fusion"
+	case strings.HasPrefix(p, "leverage/"):
+		return "leverage"
 	case strings.HasPrefix(p, "analytical-models"):
 		return "analytical-registry"
 	}
@@ -59,7 +61,7 @@ func buildInventory(t *testing.T) []RouteInventoryEntry {
 			SchemaVersion: research.SchemaVersion,
 			Availability:  "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value",
 		}
-		if f == "rehabilitation" || f == "weighting" || f == "risk" || f == "execution" || f == "regime" || f == "fusion" {
+		if f == "rehabilitation" || f == "weighting" || f == "risk" || f == "execution" || f == "regime" || f == "fusion" || f == "leverage" {
 			section := strings.TrimPrefix(info.Path, "/api/research/"+f+"/")
 			section = strings.Replace(section, ":asset", "<ASSET>", 1)
 			if src := research.SnapshotSource(f, strings.Replace(section, "<ASSET>", "BTC", 1)); src != "" {
@@ -95,7 +97,7 @@ func TestRouteInventoryMatchesTheRouter(t *testing.T) {
 	for _, e := range inv {
 		counts[e.Feature]++
 	}
-	if counts["rehabilitation"] != 8 || counts["weighting"] != 17 || counts["risk"] != 12 || counts["execution"] != 16 || counts["regime"] != 16 || counts["fusion"] != 16 {
+	if counts["rehabilitation"] != 8 || counts["weighting"] != 17 || counts["risk"] != 12 || counts["execution"] != 16 || counts["regime"] != 16 || counts["fusion"] != 16 || counts["leverage"] != 24 {
 		t.Fatalf("unexpected feature route counts: %v", counts)
 	}
 	doc := map[string]any{"release": "jev-intelligence-dashboard-v1", "total_research_routes": len(inv), "counts": counts, "routes": inv}

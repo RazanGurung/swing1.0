@@ -395,6 +395,7 @@ func runServer() (runErr error) {
 		ExecutionDir:       cfg.ResearchExecutionDir,
 		RegimeDir:          cfg.ResearchRegimeDir,
 		FusionDir:          cfg.ResearchFusionDir,
+		LeverageDir:        cfg.ResearchLeverageDir,
 	})
 	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
@@ -970,6 +971,30 @@ func setupRouter(
 		r.GET("/api/research/fusion/health", researchHandler.FusionSection("health"))
 		r.GET("/api/research/fusion/decision/:key", researchHandler.FusionDecision)
 		r.GET("/api/research/fusion/trade/:key", researchHandler.FusionTrade)
+		r.GET("/api/research/leverage/summary", researchHandler.LeverageSection("summary"))
+		r.GET("/api/research/leverage/coverage", researchHandler.LeverageSection("coverage"))
+		r.GET("/api/research/leverage/opportunities", researchHandler.LeverageSection("opportunities"))
+		r.GET("/api/research/leverage/leverage-performance", researchHandler.LeverageSection("leverage-performance"))
+		r.GET("/api/research/leverage/margin-performance", researchHandler.LeverageSection("margin-performance"))
+		r.GET("/api/research/leverage/heatmap", researchHandler.LeverageSection("heatmap"))
+		r.GET("/api/research/leverage/fixed-notional", researchHandler.LeverageSection("fixed-notional"))
+		r.GET("/api/research/leverage/equal-risk", researchHandler.LeverageSection("equal-risk"))
+		r.GET("/api/research/leverage/liquidations", researchHandler.LeverageSection("liquidations"))
+		r.GET("/api/research/leverage/regimes", researchHandler.LeverageSection("regimes"))
+		r.GET("/api/research/leverage/portfolios", researchHandler.LeverageSection("portfolios"))
+		r.GET("/api/research/leverage/portfolio-comparison", researchHandler.LeverageSection("portfolio-comparison"))
+		r.GET("/api/research/leverage/equity", researchHandler.LeverageSection("equity"))
+		r.GET("/api/research/leverage/learning", researchHandler.LeverageSection("learning"))
+		r.GET("/api/research/leverage/mistakes", researchHandler.LeverageSection("mistakes"))
+		r.GET("/api/research/leverage/challengers", researchHandler.LeverageSection("challengers"))
+		r.GET("/api/research/leverage/experiments", researchHandler.LeverageSection("experiments"))
+		r.GET("/api/research/leverage/promotions", researchHandler.LeverageSection("promotions"))
+		r.GET("/api/research/leverage/rollbacks", researchHandler.LeverageSection("rollbacks"))
+		r.GET("/api/research/leverage/evaluation", researchHandler.LeverageSection("evaluation"))
+		r.GET("/api/research/leverage/versions", researchHandler.LeverageSection("versions"))
+		r.GET("/api/research/leverage/health", researchHandler.LeverageSection("health"))
+		r.GET("/api/research/leverage/opportunity/:key", researchHandler.LeverageOpportunity)
+		r.GET("/api/research/leverage/trade-replay/:key", researchHandler.LeverageReplay)
 		r.GET("/api/research/execution/summary", researchHandler.ExecutionSection("summary"))
 		r.GET("/api/research/execution/status", researchHandler.ExecutionSection("status"))
 		r.GET("/api/research/execution/opportunities", researchHandler.ExecutionSection("opportunities"))

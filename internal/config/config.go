@@ -53,6 +53,8 @@ type Config struct {
 	ResearchRegimeDir string
 	// ResearchFusionDir is where Central Decision Fusion publishes (default: <parent of ResearchDir>/fusion).
 	ResearchFusionDir string
+	// ResearchLeverageDir is where Autonomous Leverage Exploration publishes (default: <parent of ResearchDir>/leverage-intelligence).
+	ResearchLeverageDir string
 }
 
 // ValidateExposure prevents an accidental LAN/public trading endpoint. A
@@ -102,6 +104,7 @@ func Load() *Config {
 		ResearchExecutionDir:         strings.TrimSpace(getEnv("PEZ_RESEARCH_EXECUTION_DIR", "")),
 		ResearchRegimeDir:            strings.TrimSpace(getEnv("PEZ_RESEARCH_REGIME_DIR", "")),
 		ResearchFusionDir:            strings.TrimSpace(getEnv("PEZ_RESEARCH_FUSION_DIR", "")),
+		ResearchLeverageDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_LEVERAGE_DIR", "")),
 		ResearchRegistryStaleSeconds: getEnvInt("PEZ_RESEARCH_REGISTRY_STALE_SECONDS", 1200),
 	}
 }

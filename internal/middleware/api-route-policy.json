@@ -733,5 +733,125 @@
     "method": "GET",
     "route": "/api/research/fusion/trade/:key",
     "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/coverage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/opportunities",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/leverage-performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/margin-performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/heatmap",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/fixed-notional",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/equal-risk",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/liquidations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/regimes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/portfolios",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/portfolio-comparison",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/equity",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/mistakes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/challengers",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/experiments",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/promotions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/rollbacks",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/evaluation",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/versions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/opportunity/:key",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/trade-replay/:key",
+    "auditIntercept": false
   }
 ]

@@ -331,3 +331,35 @@ func (h *ResearchHandler) FusionTrade(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, out)
 }
+
+func (h *ResearchHandler) LeverageSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().LeverageSection(name, c.Request.URL.Query())
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
+func (h *ResearchHandler) LeverageOpportunity(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().LeverageOpportunity(c.Param("key"))
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}
+
+func (h *ResearchHandler) LeverageReplay(c *gin.Context) {
+	noStore(c)
+	out, err := h.service().LeverageReplay(c.Param("key"))
+	if err != nil {
+		writeQueryError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, out)
+}
