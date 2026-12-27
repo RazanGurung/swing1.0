@@ -20,6 +20,7 @@ from candidates import generator, hypotheses, library
 from diagnostics import diagnose as diagnose_mod
 from diagnostics import eligibility
 from evaluation import pairs, review as review_mod
+from evolution import context as ctxmod, failure as failmod, registry as regmod
 from knowledge import memory
 from shadow import shadow as shadow_mod
 from source_adapters.base import SourceError
@@ -41,6 +42,7 @@ class Engine:
         self.now = now_fn or (lambda: time.time_ns() // 1_000_000)
         self.readings = readings_fn or (lambda: resources.sample(paths.root))
         self.proto, self.proto_sha = C.load_protocol(protocol_path)
+        self.policy = json.loads((Path(__file__).resolve().parent / "protocols" / "correction_policy_v1.json").read_text(encoding="utf-8"))
         protected = [paths.ml_models_db, paths.ml_research_db, paths.analytical_db, paths.evaluation_db]
         self.db = D.open_engine_db(paths.db, protected)
         self.streams = {}
@@ -208,15 +210,19 @@ class Engine:
         ev = self.proto["eligibility"]
         cycles = self.db.execute("SELECT stage,status,outcome,completed_ms FROM rehabilitation_cycles WHERE model_id=?", (s.model_id,)).fetchall()
         closed = [c for c in cycles if c["stage"] == "CLOSED"]
-        failed = [c for c in closed if c["outcome"] != C.V_SUCCESS]
-        last = max((c["completed_ms"] or 0 for c in closed), default=0)
+        # Only a genuine scientific failure counts toward the repeated-failure pause and the cooldown. A cycle that ended because no
+        # approved intervention existed, no new information was available, or infrastructure/data problems stopped it tested nothing.
+        failed = [c for c in closed if c["outcome"] != C.V_SUCCESS and failmod.counts_toward_pause(c["outcome"], self.policy)]
+        tested = [c for c in cycles if failmod.classify_outcome(c["outcome"]) in (None, failmod.SCIENTIFIC) or c["stage"] != "CLOSED"]
+        last = max((c["completed_ms"] or 0 for c in failed), default=0)
         src = self.source_status.get(s.source, {})
         stale = False
         if src.get("latest_source_ms"):
             stale = now - src["latest_source_ms"] > ev["stale_source_hours"] * HOUR
         refit = self._refit_status(s)
         strategies = list(C.POST_HOC) + (list(C.REFIT) if refit else [])
-        return dict(open_cycle=any(c["stage"] != "CLOSED" for c in cycles), failed_cycles=len(failed), total_cycles=len(cycles),
+        return dict(open_cycle=any(c["stage"] != "CLOSED" for c in cycles), failed_cycles=len(failed), total_cycles=len(tested),
+                    pause=regmod.active_pause(self.db, s.model_id, s.version, len(s.labeled), now),
                     cooling_until_ms=(last + self.proto["candidate_budget"]["cooldown_days_after_failure"] * C.DAY) if failed and last else None,
                     source_problems=[p for p in src.get("problems", []) if s.asset in p or s.key in p][:3],
                     source_stale=stale, strategies=strategies, replay_available=bool(refit and s.source == "ml"))
@@ -369,8 +375,11 @@ class Engine:
         self._stage_row(cid, done_stage, "COMPLETED", result=result)
         self._cycle_set(cid, stage=stage, status="PENDING", failure_reason=None, next_retry_ms=None)
 
-    def _close(self, cid, outcome, reason):
+    def _close(self, cid, outcome, reason, stream=None, labeled_total=None):
         now = self.now()
+        cls = failmod.classify_outcome(outcome)
+        if cls in (failmod.NO_ALLOWED, failmod.NO_NEW_INFO, failmod.INSUFFICIENT) and stream is not None and outcome != C.V_SUCCESS:
+            regmod.open_pause(self.db, now, stream.model_id, stream.version, cls, reason, labeled_total if labeled_total is not None else len(stream.labeled))
         self._cycle_set(cid, stage="CLOSED", status="COMPLETED", completed_ms=now, outcome=outcome, failure_reason=reason)
         D.audit(self.db, now, "cycle_closed", cid, dict(outcome=outcome, reason=reason))
 
@@ -398,7 +407,8 @@ class Engine:
             self._task("diagnose", "OK", dict(model=stream.model_id, found=len(found)))
             if not found:
                 self._stage_row(cid, "FAILURE_DIAGNOSIS", "COMPLETED", result=dict(found=0, mode=self._mode(cid)))
-                self._close(cid, "NO_SUPPORTED_DIAGNOSIS", "no evidence-supported weakness could be identified from the available observations")
+                self._close(cid, "NO_SUPPORTED_DIAGNOSIS", "no evidence-supported weakness could be identified from the available observations", stream=stream,
+                            labeled_total=len(ev.labeled))
                 return "closed: no supported diagnosis"
             self._advance_to(cid, "IMPROVEMENT_HYPOTHESIS", dict(found=len(found), codes=[d["code"] for d in found]), "FAILURE_DIAGNOSIS")
         return "advanced"
@@ -419,14 +429,21 @@ class Engine:
         created_today = self.db.execute("SELECT count(*) FROM candidates WHERE created_ms>?", (now - C.DAY,)).fetchone()[0]
         existing = {r[0] for r in self.db.execute("SELECT config_hash FROM candidates WHERE model_id=? AND parent_version=?",
                                                   (stream.model_id, stream.version))}
-        chosen, note, blocked = generator.plan(self.db, ev, diags, self.proto, now, now, created_today, existing)
+        # An identical configuration on this parent is a pure duplicate while it is running and after it has already succeeded. Failed or
+        # inconclusive attempts are not blocked here: the research memory decides whether the evidence has changed enough to retest them.
+        settled = set(TERMINAL) - {C.V_SUCCESS}
+        active = {r[0] for r in self.db.execute("SELECT config_hash FROM candidates WHERE model_id=? AND parent_version=? AND verdict NOT IN (%s)"
+                                                % ",".join("?" * len(settled)), (stream.model_id, stream.version, *sorted(settled)))}
+        chosen, note, blocked = generator.plan(self.db, ev, diags, self.proto, now, now, created_today, existing, active_hashes=active,
+                                               labeled_total=len(ev.labeled), followups=self._followups(stream, diags))
         with D.transaction(self.db):
             self._stage_row(cid, "IMPROVEMENT_HYPOTHESIS", "RUNNING")
             for b in blocked:
                 D.audit(self.db, now, "memory_blocked_intervention", cid, b)
             if not chosen:
                 self._stage_row(cid, "IMPROVEMENT_HYPOTHESIS", "COMPLETED", result=dict(planned=0, note=note))
-                self._close(cid, "NO_ALLOWED_INTERVENTION", note)
+                outcome = "NO_NEW_INFORMATION" if note.startswith("no new information") else "NO_ALLOWED_INTERVENTION"
+                self._close(cid, outcome, note, stream=stream, labeled_total=len(ev.labeled))
                 return "closed: " + note
             plan = []
             for opt in chosen:
@@ -437,9 +454,32 @@ class Engine:
                                  h["expected"], h["primary_metric"], C.dump(h["secondary_metrics"]), C.dump(h["invalidation"]),
                                  h["required_n"], h["protocol"], h["max_attempts"], h["criteria_digest"], now, h["provenance"], h["status"]))
                 plan.append(dict(spec=spec, hash=opt["hash"], diagnosis_id=opt["diagnosis"]["diagnosis_id"], code=opt["diagnosis"]["code"],
-                                 regime=opt["diagnosis"].get("affected_regime"), hypothesis_id=h["hypothesis_id"], memory=opt["memory"]))
+                                 regime=opt["diagnosis"].get("affected_regime"), hypothesis_id=h["hypothesis_id"], memory=opt["memory"],
+                                 origin=opt.get("origin", "CATALOGUE"), follow=opt.get("follow"), labeled_total=len(ev.labeled),
+                                 last_slot=ev.labeled[-1].slot if ev.labeled else None))
             self._advance_to(cid, "CANDIDATE_GENERATION", dict(planned=len(plan), plan=plan), "IMPROVEMENT_HYPOTHESIS")
         return "advanced"
+
+    def _followups(self, stream, diags):
+        """Evidence-justified follow-up candidates from this parent's recorded failures: bounded depth, bounded count, never acted on twice."""
+        fu = self.policy["followup"]
+        out, used = [], {r[0] for r in self.db.execute("SELECT follows_candidate_id FROM followup_links")}
+        rows = self.db.execute("""SELECT f.analysis_id,f.candidate_id,f.recommended,f.failure_class FROM failure_analyses f
+                                  WHERE f.model_id=? AND f.parent_version=? AND f.failure_class=? ORDER BY f.created_ms""",
+                               (stream.model_id, stream.version, failmod.SCIENTIFIC)).fetchall()
+        for r in rows:
+            if r["candidate_id"] in used:
+                continue
+            depth = 1 + (self.db.execute("SELECT depth FROM followup_links WHERE candidate_id=?", (r["candidate_id"],)).fetchone() or [0])[0]
+            if depth > fu["max_depth"]:
+                continue
+            cand = self.db.execute("SELECT hypothesis_id FROM candidates WHERE candidate_id=?", (r["candidate_id"],)).fetchone()
+            hyp = self.db.execute("SELECT diagnosis_id FROM improvement_hypotheses WHERE hypothesis_id=?", (cand["hypothesis_id"],)).fetchone()
+            for rec in json.loads(r["recommended"]):
+                if rec["kind"] == "CANDIDATE" and len(out) < fu["max_followups_per_cycle"] and hyp and any(d["diagnosis_id"] == hyp["diagnosis_id"] for d in diags):
+                    out.append(dict(spec=rec["spec"], mechanism=rec["mechanism"], distinguishes=rec.get("distinguishes"), analysis_id=r["analysis_id"],
+                                    follows_candidate_id=r["candidate_id"], diagnosis_id=hyp["diagnosis_id"], depth=depth))
+        return out
 
     def _generate(self, cyc, stream):
         cid, now = cyc["cycle_id"], self.now()
@@ -452,8 +492,11 @@ class Engine:
             for i, p in enumerate(plan):
                 diag = next(d for d in self._diagnoses(stream) if d["diagnosis_id"] == p["diagnosis_id"])
                 opt = dict(spec=p["spec"], hash=p["hash"], diagnosis=diag, memory=p["memory"])
+                opt["origin"], opt["follow"] = p.get("origin", "CATALOGUE"), p.get("follow")
                 c = generator.materialize(stream, opt, self.proto, now, cutoff, i + 1, len(plan), cid)
                 cfg = C.dump(c["config"])
+                prior = self.db.execute("SELECT count(*) FROM candidates WHERE model_id=? AND parent_version=? AND config_hash=?",
+                                        (c["model_id"], c["parent_version"], c["config_hash"])).fetchone()[0]
                 self.db.execute("INSERT OR IGNORE INTO candidates(candidate_id,cycle_id,hypothesis_id,model_id,parent_version,strategy,config,"
                                 "config_hash,training_cutoff_ms,data_dependencies,software,seed,family_size,status,verdict,verdict_reason,"
                                 "created_ms,provenance) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -462,6 +505,15 @@ class Engine:
                                  "GENERATED", C.V_INSUFFICIENT, "awaiting historical validation", now, "AUTONOMOUS"))
                 self.db.execute("INSERT OR IGNORE INTO candidate_lineage VALUES(?,?,?,?)",
                                 (c["candidate_id"], f"{stream.model_id}@v{stream.version}", "MODEL_VERSION", i + 1))
+                regmod.register(self.db, now, candidate_id=c["candidate_id"], model_id=c["model_id"], parent_version=c["parent_version"],
+                                config_hash=c["config_hash"], weakness_code=p["code"], strategy=c["strategy"], regime_key=ctxmod.key(ctxmod.from_diagnosis(diag, None)),
+                                labeled_total=p.get("labeled_total"), last_slot=p.get("last_slot"), training_cutoff_ms=cutoff,
+                                origin=p.get("origin", "CATALOGUE"), epoch=prior)
+                if p.get("follow"):
+                    fo = p["follow"]
+                    self.db.execute("INSERT OR IGNORE INTO followup_links VALUES(?,?,?,?,?,?)",
+                                    (c["candidate_id"], fo["follows_candidate_id"], fo["analysis_id"], fo["mechanism"], fo["depth"], now))
+                    D.audit(self.db, now, "followup_generated", c["candidate_id"], dict(of=fo["follows_candidate_id"], mechanism=fo["mechanism"]))
                 self._artifact(c["candidate_id"], "config", c["config"], now)
                 if p["memory"].get("reconsidered"):
                     memory.mark_reconsidered(self.db, now, stream.family, p["code"], p["spec"]["strategy"], p["memory"]["reconsidered"])
@@ -483,6 +535,16 @@ class Engine:
             raise ValueError(f"artifact {kind} of {candidate_id} failed its integrity fingerprint")
         return json.loads(r["body"])
 
+    def _memory_context(self, c):
+        """Structured, immutable market context and evidence identity for one candidate, from rows written before the candidate existed."""
+        hyp = self.db.execute("SELECT * FROM improvement_hypotheses WHERE hypothesis_id=?", (c["hypothesis_id"],)).fetchone()
+        d = self.db.execute("SELECT * FROM diagnoses WHERE diagnosis_id=?", (hyp["diagnosis_id"],)).fetchone() if hyp else None
+        diag = dict(d, measured=json.loads(d["measured"])) if d else {}
+        ctx = ctxmod.from_diagnosis(diag, None) if diag else dict(scope=ctxmod.MARKET_WIDE, regime_at_decision=ctxmod.MARKET_WIDE)
+        reg = self.db.execute("SELECT labeled_total,evidence_digest FROM experiment_registry WHERE candidate_id=?", (c["candidate_id"],)).fetchone()
+        return dict(context=ctx, config_hash=c["config_hash"], labeled_total=reg["labeled_total"] if reg else None,
+                    evidence_digest=reg["evidence_digest"] if reg else None, legacy_regime=(diag or {}).get("affected_regime")), hyp, diag
+
     def _candidate_end(self, c, verdict, status, reason, stage, numbers=None, weakness=None, regime=None):
         """Terminate a candidate, record its rejection reason and retain what was learned."""
         now = self.now()
@@ -492,9 +554,17 @@ class Engine:
         h = self.db.execute("SELECT weakness FROM improvement_hypotheses WHERE hypothesis_id=?", (c["hypothesis_id"],)).fetchone()
         m = self.db.execute("SELECT family,asset FROM models WHERE model_id=?", (c["model_id"],)).fetchone()
         code = (weakness or h["weakness"].split(":")[0])
+        mc, hyp_row, _ = self._memory_context(c)
         memory.record(self.db, now, candidate_id=c["candidate_id"], model_id=c["model_id"], family=m["family"], asset=m["asset"],
-                      weakness=code, intervention=c["strategy"], regime=regime, outcome=verdict,
-                      evidence_n=(numbers or {}).get("n", 0), numbers=dict(numbers or {}, failed_stage=stage))
+                      weakness=code, intervention=c["strategy"], regime=regime or mc["legacy_regime"], outcome=verdict,
+                      evidence_n=(numbers or {}).get("n", 0), numbers=dict(numbers or {}, failed_stage=stage),
+                      config_hash=mc["config_hash"], labeled_total=mc["labeled_total"], context=mc["context"], evidence_digest=mc["evidence_digest"])
+        refit = bool((self.streams.get(c["model_id"]) or object()).__dict__.get("refit_supported", False)) if self.streams.get(c["model_id"]) else False
+        depth = (self.db.execute("SELECT depth FROM followup_links WHERE candidate_id=?", (c["candidate_id"],)).fetchone() or [0])[0]
+        if stage in failmod.KIND:
+            failmod.analyze(self.db, now, candidate=c, verdict=verdict, stage=stage, reason=reason, hypothesis=dict(hyp_row) if hyp_row else None,
+                            proto=self.proto, policy=self.policy, labeled_total=mc["labeled_total"], context=mc["context"], refit_supported=refit,
+                            followup_depth=depth)
         D.audit(self.db, now, "candidate_ended", c["candidate_id"], dict(verdict=verdict, stage=stage, reason=reason))
 
     # --- stage: historical backtest ----------------------------------------------------------------------------------------
@@ -600,9 +670,11 @@ class Engine:
                                     (now, C.V_SHADOW, "prospective shadow testing started", c["candidate_id"]))
                     m = self.db.execute("SELECT family,asset FROM models WHERE model_id=?", (c["model_id"],)).fetchone()
                     h = self.db.execute("SELECT weakness FROM improvement_hypotheses WHERE hypothesis_id=?", (c["hypothesis_id"],)).fetchone()
+                    mc, _, _ = self._memory_context(c)
                     memory.record(self.db, now, candidate_id=c["candidate_id"], model_id=c["model_id"], family=m["family"], asset=m["asset"],
-                                  weakness=h["weakness"].split(":")[0], intervention=c["strategy"], regime=None, outcome=C.V_SHADOW,
-                                  evidence_n=0, numbers={})
+                                  weakness=h["weakness"].split(":")[0], intervention=c["strategy"], regime=mc["legacy_regime"], outcome=C.V_SHADOW,
+                                  evidence_n=0, numbers={}, config_hash=mc["config_hash"], labeled_total=mc["labeled_total"], context=mc["context"],
+                                  evidence_digest=mc["evidence_digest"])
             self._stage_row(cid, "SHADOW_TEST", "WAITING", result=dict(candidates=[c["candidate_id"] for c in cands]))
             self._cycle_set(cid, status="WAITING")
         due = []
@@ -695,9 +767,11 @@ class Engine:
     def _record_memory(self, c, outcome, numbers):
         m = self.db.execute("SELECT family,asset FROM models WHERE model_id=?", (c["model_id"],)).fetchone()
         h = self.db.execute("SELECT weakness FROM improvement_hypotheses WHERE hypothesis_id=?", (c["hypothesis_id"],)).fetchone()
+        mc, _, _ = self._memory_context(c)
         memory.record(self.db, self.now(), candidate_id=c["candidate_id"], model_id=c["model_id"], family=m["family"], asset=m["asset"],
-                      weakness=h["weakness"].split(":")[0], intervention=c["strategy"], regime=None, outcome=outcome,
-                      evidence_n=numbers.get("n", 0), numbers=numbers)
+                      weakness=h["weakness"].split(":")[0], intervention=c["strategy"], regime=mc["legacy_regime"], outcome=outcome,
+                      evidence_n=numbers.get("n", 0), numbers=numbers, config_hash=mc["config_hash"], labeled_total=mc["labeled_total"],
+                      context=mc["context"], evidence_digest=mc["evidence_digest"])
 
     def reviews(self, force=False):
         if not self._due("review", force):

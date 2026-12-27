@@ -169,7 +169,7 @@ def status_doc(db, paths, now, proto, sources):
         production_activation="disabled by protocol (level 3)")
 
 
-def learning_doc(db):
+def learning_doc(db, now=None):
     mem = [dict(id=r["memory_id"], family=r["family"], asset=r["asset"], weakness=r["weakness"], intervention=r["intervention"],
                 regime=r["regime"], outcome=r["outcome"], evidence_n=r["evidence_n"], conclusion=r["conclusion"], status=r["status"],
                 candidate_id=r["candidate_id"], model_id=r["model_id"], recorded_at=iso(r["created_ms"]),
@@ -177,7 +177,9 @@ def learning_doc(db):
     groups = {}
     for m in mem:
         groups.setdefault(m["status"], []).append(m)
+    from evolution import report as correction_report
     return dict(entries=mem, by_status={k: len(v) for k, v in groups.items()},
+                correction=correction_report.correction_doc(db, now or 0, iso),
                 note="Every conclusion is generated from recorded experiment figures; proposed explanations are not shown as discoveries.")
 
 
@@ -237,7 +239,7 @@ def publish(db, paths, now, proto, sources):
         status = status_doc(db, paths, now, proto, sources)
         models = model_rows(db, now)
         cands = candidate_rows(db, now, proto)
-        learning = learning_doc(db)
+        learning = learning_doc(db, now)
         perf = performance.build(db, now)
         perf["questions"] = [dict(question=q, metric=k) for q, k in performance.QUESTIONS]
         summ = summary(db, now, status, models)

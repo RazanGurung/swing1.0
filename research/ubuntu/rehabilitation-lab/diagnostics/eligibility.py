@@ -50,6 +50,11 @@ def assess(stream, proto, now_ms, ctx):
             return done(REHABILITATION_IN_PROGRESS, "a rehabilitation cycle is open for this model", base)
         if mode == "FORWARD" and n < ev["min_labeled_for_diagnosis"]:
             return done(base, reason + f"; diagnosis needs {ev['min_labeled_for_diagnosis']} labeled opportunities", base)
+        if ctx.get("pause"):
+            pz = ctx["pause"]
+            need = f"{pz['observations_still_needed']} more labeled observations or " if pz.get("observations_still_needed") else ""
+            return done(base, reason + f"; research paused ({pz['reason_class']}): {pz['reason']}. Reconsidered after {need}{pz['days_remaining']:.0f} days "
+                        f"or a comparable change in market condition", base, paused=True, pause=pz)
         if ctx.get("failed_cycles", 0) >= ev["max_failed_cycles_before_pause"] or \
                 ctx.get("total_cycles", 0) >= proto["candidate_budget"]["max_cycles_per_parent"]:
             return done(base, reason + "; rehabilitation paused after repeated unsuccessful cycles", base, paused=True)

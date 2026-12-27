@@ -172,6 +172,40 @@ def m001_initial():
     return sql + "\n".join(triggers)
 
 
+@migration
+def m002_correction_evolution():
+    """Additive: structured failure memory, explicit experiment identity, follow-up lineage and measurable research pauses.
+    Nothing existing is altered; every new table is append-only."""
+    sql = """
+    CREATE TABLE memory_context(
+      memory_id TEXT PRIMARY KEY REFERENCES research_memory(memory_id), config_hash TEXT, labeled_total INTEGER, last_slot INTEGER,
+      evidence_digest TEXT, regime_context TEXT NOT NULL, policy TEXT NOT NULL, recorded_ms INTEGER NOT NULL);
+    CREATE TABLE failure_analyses(
+      analysis_id TEXT PRIMARY KEY, candidate_id TEXT NOT NULL UNIQUE REFERENCES candidates, model_id TEXT NOT NULL,
+      parent_version INTEGER NOT NULL, hypothesis_id TEXT, failure_class TEXT NOT NULL, stage TEXT NOT NULL,
+      evidence_kind TEXT NOT NULL, detail TEXT NOT NULL, recommended TEXT NOT NULL, policy TEXT NOT NULL, created_ms INTEGER NOT NULL);
+    CREATE TABLE experiment_registry(
+      experiment_id TEXT PRIMARY KEY, candidate_id TEXT NOT NULL UNIQUE REFERENCES candidates, model_id TEXT NOT NULL,
+      parent_version INTEGER NOT NULL, config_hash TEXT NOT NULL, hypothesis_key TEXT NOT NULL, regime_key TEXT NOT NULL,
+      epoch INTEGER NOT NULL, evidence_digest TEXT NOT NULL, labeled_total INTEGER, training_cutoff_ms INTEGER NOT NULL,
+      origin TEXT NOT NULL, proposal_id TEXT, created_ms INTEGER NOT NULL,
+      UNIQUE(model_id, parent_version, config_hash, hypothesis_key, regime_key, epoch));
+    CREATE TABLE followup_links(
+      candidate_id TEXT PRIMARY KEY REFERENCES candidates, follows_candidate_id TEXT NOT NULL REFERENCES candidates,
+      analysis_id TEXT NOT NULL REFERENCES failure_analyses, mechanism TEXT NOT NULL, depth INTEGER NOT NULL, created_ms INTEGER NOT NULL);
+    CREATE TABLE research_pauses(
+      pause_id TEXT PRIMARY KEY, model_id TEXT NOT NULL, version INTEGER NOT NULL, reason_class TEXT NOT NULL, reason TEXT NOT NULL,
+      labeled_total INTEGER, reconsideration TEXT NOT NULL, opened_ms INTEGER NOT NULL);
+    CREATE INDEX ix_pause_model ON research_pauses(model_id, version, opened_ms);
+    """
+    triggers = []
+    for table in ("memory_context", "failure_analyses", "experiment_registry", "followup_links", "research_pauses"):
+        for op in ("UPDATE", "DELETE"):
+            triggers.append(f"CREATE TRIGGER {table}_no_{op.lower()} BEFORE {op} ON {table} "
+                            f"BEGIN SELECT RAISE(ABORT, '{table} is append-only'); END;")
+    return sql + "\n".join(triggers)
+
+
 @contextmanager
 def read_only(path, timeout=0.25):
     """Open a protected database strictly read-only with short waits and no long transaction."""
