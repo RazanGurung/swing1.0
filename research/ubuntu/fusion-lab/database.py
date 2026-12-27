@@ -11,6 +11,23 @@ IMMUTABLE = ("fusion_protocols", "fusion_policies", "fusion_portfolios", "fusion
              "fusion_candidate_events", "fusion_policy_events", "fusion_reviews", "fusion_input_snapshots")
 
 
+IMMUTABLE_V2 = ("fusion_proposal_events", "fusion_decision_effects", "fusion_mistakes_v2", "fusion_candidate_origin")
+
+
+def m002():
+    """Additive: proposal receipts/lifecycle, causal decision-path results, versioned (v2) mistakes and candidate origin. Nothing in v1 is altered."""
+    return """
+    CREATE TABLE fusion_proposal_events(event_id INTEGER PRIMARY KEY, proposal_id TEXT NOT NULL, state TEXT NOT NULL, at_ms INTEGER NOT NULL, reason TEXT, body TEXT, source_ref TEXT,
+      UNIQUE(proposal_id, state));
+    CREATE INDEX ix_prop_state ON fusion_proposal_events(proposal_id, event_id);
+    CREATE TABLE fusion_decision_effects(effect_id TEXT PRIMARY KEY, decision_id TEXT NOT NULL REFERENCES fusion_decisions, change_digest TEXT NOT NULL, classification TEXT NOT NULL,
+      effect TEXT, first_blocker TEXT, body TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(decision_id, change_digest));
+    CREATE TABLE fusion_mistakes_v2(decision_id TEXT NOT NULL REFERENCES fusion_decisions, category TEXT NOT NULL, learning_version TEXT NOT NULL, pattern TEXT NOT NULL, measure REAL,
+      detail TEXT, at_ms INTEGER NOT NULL, PRIMARY KEY(decision_id, category, learning_version));
+    CREATE TABLE fusion_candidate_origin(candidate_id TEXT PRIMARY KEY REFERENCES fusion_candidates, origin TEXT NOT NULL CHECK(origin IN ('PATTERN','PROPOSAL')), proposal_id TEXT, at_ms INTEGER NOT NULL);
+    """
+
+
 def m001():
     return """
     CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, applied_ms INTEGER NOT NULL);
@@ -71,7 +88,7 @@ def m001():
     """
 
 
-MIGRATIONS = {1: m001}
+MIGRATIONS = {1: m001, 2: m002}
 
 
 def open_db(path, readonly=False):
@@ -93,13 +110,13 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers() + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2) + "COMMIT;")
     return db
 
 
-def _triggers():
+def _triggers(tables=None):
     out = []
-    for t in IMMUTABLE:
+    for t in (tables or IMMUTABLE):
         out.append(f"CREATE TRIGGER {t}_no_update BEFORE UPDATE ON {t} BEGIN SELECT RAISE(ABORT,'{t} is append-only'); END;")
         out.append(f"CREATE TRIGGER {t}_no_delete BEFORE DELETE ON {t} BEGIN SELECT RAISE(ABORT,'{t} is append-only'); END;")
     return "".join(out)

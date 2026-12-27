@@ -12,6 +12,7 @@ import sqlite3
 from contextlib import closing
 
 import central_view as cv
+import correction as CR
 import database as D
 import evaluator as EV
 import portfolio as PF
@@ -352,9 +353,14 @@ def lifecycle(eng, now):
             n = eng.db.execute("SELECT count(*) FROM fusion_candidates").fetchone()[0] + 1
             cid, pid = f"cand-{n:03d}", f"challenger-{n:03d}@1"
             eng.register_policy(pid, new, parent=eng.db.execute("SELECT policy_id FROM fusion_portfolios WHERE portfolio_id=?", (primary,)).fetchone()[0], note=f"bounded response to {hyp}")
+            eff = CR.universe(eng, changes, now)
             verdict, info = historical_and_walk_forward(eng, new, base)
+            if eff["verdict"] == "INEFFECTIVE":          # a change that alters no recorded decision is never worth a shadow portfolio
+                verdict, info = "FAILED", dict(reason="NO_DECISION_EFFECT", effect=eff)
             eng.db.execute("INSERT INTO fusion_candidates VALUES(?,?,?,?,?,?,?,?,?)", (cid, pid, eng.db.execute("SELECT policy_id FROM fusion_portfolios WHERE portfolio_id=?", (primary,)).fetchone()[0], dump(changes), hyp, now, "HISTORICAL_SCREEN", "ACTIVE", None))
+            eng.db.execute("INSERT OR IGNORE INTO fusion_candidate_origin VALUES(?,?,?,?)", (cid, "PATTERN", None, now))
             eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (cid, now, "HISTORICAL_SCREEN", verdict, "BACKTEST", dump(info)))
+            eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (cid, now, "DECISION_PATH_SCREEN", eff["verdict"], "DECISION_PATH", dump(eff)))
             if verdict == "FAILED":
                 eng.db.execute("UPDATE fusion_candidates SET status='REJECTED' WHERE candidate_id=?", (cid,))
                 eng.db.execute("INSERT INTO fusion_policy_events(policy_id,at_ms,event,detail) VALUES(?,?,?,?)", (pid, now, "REJECTED", "historical screen or walk-forward failed"))
@@ -367,6 +373,8 @@ def lifecycle(eng, now):
                 eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (cid, now, "PROSPECTIVE_SHADOW", "STARTED", "PROSPECTIVE_SHADOW", dump(dict(portfolio=pf))))
                 actions.append((cid, "SHADOW_STARTED"))
             break
+    # 1b. accepted correction proposals become bounded challengers in this same lifecycle
+    start_proposals(eng, now, actions)
     # 2. review running challengers with the INDEPENDENT evaluator's stored comparison (never Fusion's own judgement)
     reports = EV.latest_reports(eng.paths.evaluator_db)
     for c in eng.db.execute("SELECT * FROM fusion_candidates WHERE status='ACTIVE'").fetchall():
@@ -378,6 +386,14 @@ def lifecycle(eng, now):
             continue
         body, concl = rep["body"], rep["conclusion"]
         if concl == "VALIDATED_IMPROVEMENT" and body["matched"] >= lr["promotion_min_matched"] and body["prospective_weeks"] >= lr["promotion_min_weeks"]:
+            origin = eng.db.execute("SELECT origin FROM fusion_candidate_origin WHERE candidate_id=?", (c["candidate_id"],)).fetchone()
+            if origin and origin[0] == "PROPOSAL" and not eng.meta("correction_promotion_authorised"):
+                # Correction-derived challengers stay in the isolated shadow environment until promotion is separately authorised.
+                eng.db.execute("INSERT INTO fusion_reviews(at_ms,subject,versus,window,conclusion,body) VALUES(?,?,?,?,?,?)", (now, pf, primary, "MATCHED_SINCE_START", "PROMOTION_ELIGIBLE_NOT_ENABLED", dump(body)))
+                eng.db.execute("UPDATE fusion_candidates SET status='PROMOTION_ELIGIBLE',stage='AWAITING_AUTHORIZATION' WHERE candidate_id=?", (c["candidate_id"],))
+                eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (c["candidate_id"], now, "PROMOTION_OR_REJECTION", "PROMOTION_ELIGIBLE", "INDEPENDENTLY_VALIDATED", dump(dict(body, note="promotion of correction-derived challengers is not authorised in this release"))))
+                actions.append((c["candidate_id"], "PROMOTION_ELIGIBLE"))
+                continue
             eng.db.execute("INSERT INTO fusion_reviews(at_ms,subject,versus,window,conclusion,body) VALUES(?,?,?,?,?,?)", (now, pf, primary, "MATCHED_SINCE_START", "PROMOTED", dump(body)))
             eng.set_meta("previous_primary_portfolio_id", primary)
             eng.set_meta("primary_portfolio_id", pf)
@@ -407,7 +423,49 @@ def lifecycle(eng, now):
             if cand:
                 eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (cand[0], now, "MONITORING", "ROLLED_BACK", "INDEPENDENTLY_VALIDATED", dump(rep["body"])))
             actions.append((primary, "ROLLED_BACK"))
+    CR.sync_proposals(eng, now, reports)
     return actions
+
+
+def start_proposals(eng, now, actions):
+    """One accepted proposal per run becomes a challenger candidate. Exactly the proposed numeric change, nothing else; screened like any other candidate."""
+    lr = eng.proto["learning"]
+    active = eng.db.execute("SELECT count(*) FROM fusion_candidates WHERE status='ACTIVE'").fetchone()[0]
+    if active >= lr["max_challengers"]:
+        return
+    for prop_id, canon in CR.accepted_unstarted(eng):
+        parent, base = CR.current_params(eng)
+        changes = canon["changes"]
+        if any(base.get(k) is None or abs(base[k] - a) > 1e-9 for k, (a, b) in changes.items()):
+            CR.event(eng.db, now, prop_id, "INCOMPATIBLE", "the parent policy changed between acceptance and the start of the experiment")
+            continue
+        new = dict(base)
+        for k, (a, b) in changes.items():
+            new[k] = round(b, 6)
+        if eng.db.execute("SELECT 1 FROM fusion_policies WHERE params=?", (dump(new),)).fetchone():
+            CR.event(eng.db, now, prop_id, "DUPLICATE", "an identical policy already exists")
+            continue
+        n = eng.db.execute("SELECT count(*) FROM fusion_candidates").fetchone()[0] + 1
+        cid, pid = f"cand-{n:03d}", f"challenger-{n:03d}@1"
+        hyp = f"PROPOSAL:{prop_id}"
+        eng.register_policy(pid, new, parent=parent, note=f"bounded experiment from correction proposal {prop_id}")
+        CR.event(eng.db, now, prop_id, "BACKTESTING", None, dict(candidate_id=cid, change=changes))
+        verdict, info = historical_and_walk_forward(eng, new, base)
+        eng.db.execute("INSERT INTO fusion_candidates VALUES(?,?,?,?,?,?,?,?,?)", (cid, pid, parent, dump(changes), hyp, now, "HISTORICAL_SCREEN", "ACTIVE", None))
+        eng.db.execute("INSERT OR IGNORE INTO fusion_candidate_origin VALUES(?,?,?,?)", (cid, "PROPOSAL", prop_id, now))
+        eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (cid, now, "HISTORICAL_SCREEN", verdict, "BACKTEST", dump(info)))
+        if verdict == "FAILED":
+            eng.db.execute("UPDATE fusion_candidates SET status='REJECTED' WHERE candidate_id=?", (cid,))
+            eng.db.execute("INSERT INTO fusion_policy_events(policy_id,at_ms,event,detail) VALUES(?,?,?,?)", (pid, now, "REJECTED", "historical screen or walk-forward failed"))
+            eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (cid, now, "PROMOTION_OR_REJECTION", "REJECTED", "WALK_FORWARD", dump(dict(reason="HISTORICAL_OR_WALK_FORWARD_FAILED"))))
+            actions.append((cid, "REJECTED_HISTORICAL"))
+        else:
+            eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (cid, now, "WALK_FORWARD", verdict, "WALK_FORWARD", dump(info)))
+            pf = "fusion-challenger-" + cid.split("-")[1]
+            eng.add_portfolio(pf, "CHALLENGER", pid, f"prospective shadow of {cid}")
+            eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (cid, now, "PROSPECTIVE_SHADOW", "STARTED", "PROSPECTIVE_SHADOW", dump(dict(portfolio=pf))))
+            actions.append((cid, "SHADOW_STARTED"))
+        break
 
 
 def run(eng, now):
@@ -423,5 +481,7 @@ def run(eng, now):
             # abstentions are never starved by attribution: at least a quarter of the budget is reserved for them
             out["missed_checked"], out["missed_diagnostics"] = missed_opportunities(eng, market, now, MAX_SIMS_PER_RUN - sims)
             out["mistakes_added"] = mistakes(eng, now)
+            out["mistakes_v2_added"] = CR.mistakes_v2(eng, now)
+            out["proposals"] = CR.consume(eng, now)
             out["lifecycle"] = lifecycle(eng, now)
     return out
