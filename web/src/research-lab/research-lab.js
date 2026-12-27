@@ -155,6 +155,18 @@ export function createResearchLab({
     }
   }
 
+  /** One published opportunity (and its price replay) at a time; the key is validated server-side against a strict pattern. */
+  async function fetchLeverageDetail(key, signal) {
+    const get = async (kind) => {
+      try { return await apiGet(`/api/research/leverage/${kind}/${encodeURIComponent(key)}`, { signal }); } catch (e) {
+        if (signal?.aborted || e?.name === 'AbortError') throw e;
+        return { state: 'unavailable', __error: e?.status === 404 ? 'This record is not in the current snapshot.' : 'The request failed.', data: {} };
+      }
+    };
+    state.api.lvOpp = await get('opportunity');
+    state.api.lvReplay = await get('trade-replay');
+  }
+
   async function fetchTab(signal) {
     const tab = state.tab;
     if (PAGES[tab]) {
@@ -169,6 +181,7 @@ export function createResearchLab({
       }
       if ((tab === 'fu_trades' || tab === 'pt_trades') && state.ui.fuTrade) await fetchFusionDetail('fuTrade', 'trade', state.ui.fuTrade, signal);
       if (tab === 'fu_decisions' && state.ui.fuDecision) await fetchFusionDetail('fuDecision', 'decision', state.ui.fuDecision, signal);
+      if (tab === 'lv_opps' && state.ui.lvOpp && !state.api.lvOpp) await fetchLeverageDetail(state.ui.lvOpp, signal);
       return;
     }
     if (tab === 'activity') {
@@ -469,7 +482,7 @@ export function createResearchLab({
       sortTable(tbl, idx, th.getAttribute('aria-sort') === 'ascending' ? 'desc' : 'asc');
       return;
     }
-    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview]');
+    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview],[data-rl-lvctx],[data-rl-lvmetric],[data-rl-lvcell],[data-rl-lvopp],[data-rl-lvpf],[data-rl-lvasset],[data-rl-lvstep]');
     if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     if (t.dataset.rlMenu !== undefined) { doc.body.classList.toggle('rl-menu-open'); return; }
@@ -484,6 +497,24 @@ export function createResearchLab({
     if (t.dataset.rlFutrade) { state.ui = { ...state.ui, fuTrade: t.dataset.rlFutrade }; state.api.fuTrade = null; lastPanelSig = ''; render(); refresh({ force: true }); return; }
     if (t.dataset.rlFudec) { state.ui = { ...state.ui, fuDecision: t.dataset.rlFudec }; state.api.fuDecision = null; lastPanelSig = ''; render(); refresh({ force: true }); return; }
     if (t.dataset.rlPtview) { state.ui = { ...state.ui, ptView: t.dataset.rlPtview }; lastPanelSig = ''; render(); refresh({ force: true }); return; }
+    if (t.dataset.rlLvctx) { state.ui = { ...state.ui, lvCtx: t.dataset.rlLvctx, lvCell: '' }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlLvmetric) { state.ui = { ...state.ui, lvMetric: t.dataset.rlLvmetric }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlLvcell) { state.ui = { ...state.ui, lvCell: state.ui.lvCell === t.dataset.rlLvcell ? '' : t.dataset.rlLvcell }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlLvasset !== undefined) { state.ui = { ...state.ui, lvAsset: t.dataset.rlLvasset }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlLvpf) { state.ui = { ...state.ui, lvPf: t.dataset.rlLvpf }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlLvstep) {
+      const total = state.api.lvReplay?.data?.marks?.length || 0;
+      const cur = state.ui.lvStep ?? total;
+      const next = t.dataset.rlLvstep === 'end' ? total : Math.max(2, Math.min(total, cur + Number(t.dataset.rlLvstep)));
+      state.ui = { ...state.ui, lvStep: next };
+      lastPanelSig = ''; render(); return;
+    }
+    if (t.dataset.rlLvopp) {
+      state.ui = { ...state.ui, lvOpp: t.dataset.rlLvopp, lvStep: undefined, lvPf: '' };
+      state.api.lvOpp = null; state.api.lvReplay = null;
+      if (state.tab !== 'lv_opps') { setTab('lv_opps'); return; }
+      lastPanelSig = ''; render(); refresh({ force: true }); return;
+    }
     if (t.dataset.rlRange) { state.ui.range = { ...state.ui.range, preset: t.dataset.rlRange }; lastPanelSig = ''; render(); return; }
     if (t.dataset.rlHfilter !== undefined) { state.ui.historyFilter = t.dataset.rlHfilter; lastPanelSig = ''; render(); return; }
     if (t.dataset.rlGo) return goTo(t.dataset.rlGo, t.dataset.rlId);

@@ -377,7 +377,7 @@ export function fuHealth(ctx) {
 
 // ------------------------------------------------------------------ paper trading integration (portfolio selector)
 
-export const PT_VIEWS = [['central', 'Existing Central'], ['fusion', 'Decision Fusion'], ['compare', 'Portfolio Comparison']];
+export const PT_VIEWS = [['central', 'Existing Central'], ['fusion', 'Decision Fusion'], ['compare', 'Portfolio Comparison'], ['leverage', 'Leverage Research'], ['margin', 'Dynamic Margin Research'], ['joint', 'Joint Optimization Research']];
 
 /** Segmented control shown on the Paper Trading pages. "Existing Central" is the unchanged original page. */
 export function ptSelector(view) {

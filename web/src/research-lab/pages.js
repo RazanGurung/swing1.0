@@ -13,14 +13,19 @@ import { mrOverview, mrTimeline, mrTransitions, mrModels, mrIntegration, mrRisk,
 import {
   fuOverview, fuCompare, fuPositions, fuTrades, fuDecisions, fuContrib, fuLeverage, fuMissed, fuMistakes, fuLearning, fuVerify, fuHealth, ptSelector, ptCompare, FUSION_BANNER,
 } from './pages-fusion.js';
+import {
+  lvOverview, lvLeverage, lvHeatmap, lvMargin, lvOpportunities, lvLiquidations, lvPortfolios, lvRegimes, lvMistakes, lvLearning, lvVerify, lvCoverage, lvHealth, lvPaper, LEVERAGE_BANNER,
+} from './pages-leverage.js';
 import { intelOverview } from './pages-intelligence.js';
 import { renderImprovement } from './render-models.js';
 
 const PT_NEEDS = { pt_overview: ['fuOverview', 'fuStatus', 'fuComparison'], pt_positions: ['fuOverview', 'fuPositions', 'fuComparison'], pt_trades: ['fuOverview', 'fuTrades', 'fuComparison'] };
 
 /** Extra endpoints a page needs for the selected view. Only the Paper Trading pages have any, and only when Fusion or the comparison is selected. */
+const LV_VIEWS = new Set(['leverage', 'margin', 'joint']);
 export function extraNeeds(tab, ui) {
   const v = ui?.ptView || 'central';
+  if (LV_VIEWS.has(v)) return PT_NEEDS[tab] ? ['lvPortfolios'] : [];
   return v === 'central' ? [] : (PT_NEEDS[tab] || []);
 }
 
@@ -101,6 +106,19 @@ export const PAGES = {
   fu_learning: { needs: ['fuLearning'], render: fuLearning },
   fu_verify: { needs: ['fuVerify'], render: fuVerify },
   fu_health: { needs: ['fuHealth', 'fuStatus'], render: fuHealth },
+  lv_overview: { needs: ['lvSummary', 'lvCoverage', 'lvEval', 'lvPerf'], render: lvOverview },
+  lv_leverage: { needs: ['lvPerf'], render: lvLeverage },
+  lv_heatmap: { needs: ['lvHeat'], render: lvHeatmap },
+  lv_margin: { needs: ['lvMargin', 'lvNotional', 'lvEqual'], render: lvMargin },
+  lv_opps: { needs: ['lvOpps'], render: lvOpportunities },
+  lv_liq: { needs: ['lvLiq'], render: lvLiquidations },
+  lv_portfolios: { needs: ['lvPortfolios', 'lvEquity'], render: lvPortfolios },
+  lv_regimes: { needs: ['lvRegimes'], render: lvRegimes },
+  lv_mistakes: { needs: ['lvMistakes'], render: lvMistakes },
+  lv_learning: { needs: ['lvLearning', 'lvChallengers', 'lvPromotions', 'lvRollbacks', 'lvExperiments'], render: lvLearning },
+  lv_verify: { needs: ['lvEval'], render: lvVerify },
+  lv_coverage: { needs: ['lvCoverage'], render: lvCoverage },
+  lv_health: { needs: ['lvHealth'], render: lvHealth },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
 
@@ -127,6 +145,16 @@ for (const [id, page] of Object.entries(PAGES)) {
   };
 }
 
+// Every leverage page carries the same isolation statement (the renderers already include it; this guards a page that returns an empty or gated view).
+for (const [id, page] of Object.entries(PAGES)) {
+  if (!id.startsWith('lv_')) continue;
+  const render = page.render;
+  page.render = (ctx) => {
+    const html = render(ctx);
+    return typeof html === 'string' && !html.includes(LEVERAGE_BANNER) ? `<div class="rl-warnbox rl-sealed" role="note"><strong>${LEVERAGE_BANNER}</strong></div>${html}` : html;
+  };
+}
+
 // Paper Trading integration: a portfolio selector on the three account pages. "Existing Central" renders the original, unchanged page.
 const PT_FUSION = { pt_overview: fuOverview, pt_positions: fuPositions, pt_trades: fuTrades };
 for (const [id, fusionRender] of Object.entries(PT_FUSION)) {
@@ -135,7 +163,7 @@ for (const [id, fusionRender] of Object.entries(PT_FUSION)) {
   const view = (ctx) => ctx.ui?.ptView || 'central';
   page.render = (ctx) => {
     const v = view(ctx);
-    const body = v === 'fusion' ? fusionRender(ctx) : v === 'compare' ? ptCompare(ctx) : original(ctx);
+    const body = v === 'fusion' ? fusionRender(ctx) : v === 'compare' ? ptCompare(ctx) : LV_VIEWS.has(v) ? lvPaper(ctx, v) : original(ctx);
     return `${ptSelector(v)}${body}`;
   };
 }

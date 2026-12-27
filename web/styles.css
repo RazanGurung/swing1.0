@@ -6075,6 +6075,16 @@ tr.rl-sel td { background: color-mix(in srgb, var(--blue) 10%, transparent); }
 .rl-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 10px; }
 .rl-chipbtn { background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 2px 11px; font: 11px var(--sans); cursor: pointer; }
 .rl-chipbtn.active { border-color: var(--blue); color: var(--blue); }
+.rl-linkbtn { background: none; border: 0; padding: 0; color: var(--blue); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.rl-linkbtn:hover, .rl-linkbtn:focus-visible { color: var(--text); }
+.rl-ch-neg { fill: var(--red, #da3633); }
+.lv-heat th, .lv-heat td { font-variant-numeric: tabular-nums; white-space: nowrap; padding: 3px 7px; }
+.lv-heat .lv-cell { cursor: pointer; }
+.lv-heat .lv-cell:focus-visible, .lv-heat .lv-cell:hover { outline: 1px solid var(--blue); }
+.lv-heat .lv-sel { outline: 2px solid var(--blue); outline-offset: -2px; font-weight: 600; }
+tr[data-rl-lvopp] { cursor: pointer; }
+tr[data-rl-lvopp]:hover td { background: var(--bg3); }
+
 @media (max-width: 860px) {
   .rl-side { position: absolute; z-index: 5; top: 0; bottom: 0; left: 0; transform: translateX(-100%); transition: transform .15s; width: 82%; max-width: 300px; box-shadow: 4px 0 18px rgba(0,0,0,.5); }
   .rl-body { position: relative; }

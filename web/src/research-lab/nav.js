@@ -47,6 +47,12 @@ export const NAV = [
     { id: 'fu_trades', label: 'Trade History' }, { id: 'fu_decisions', label: 'Decision Intelligence' }, { id: 'fu_contrib', label: 'Five-Engine Contributions' },
     { id: 'fu_leverage', label: 'Leverage and Capital' }, { id: 'fu_missed', label: 'Missed Opportunities' }, { id: 'fu_mistakes', label: 'Mistake Intelligence' },
     { id: 'fu_learning', label: 'Autonomous Learning' }, { id: 'fu_verify', label: 'Independent Verification' }, { id: 'fu_health', label: 'System Health' }] },
+  { group: 'Leverage & Margin Intelligence', items: [
+    { id: 'lv_overview', label: 'Exploration Overview' }, { id: 'lv_leverage', label: 'Leverage Performance' }, { id: 'lv_heatmap', label: 'Leverage and Margin Heatmap' },
+    { id: 'lv_margin', label: 'Dynamic Margin Intelligence' }, { id: 'lv_opps', label: 'Trade Opportunity Explorer' }, { id: 'lv_liq', label: 'Liquidation Intelligence' },
+    { id: 'lv_portfolios', label: 'Portfolio Competition' }, { id: 'lv_regimes', label: 'Market Regime Performance' }, { id: 'lv_mistakes', label: 'Mistake Intelligence' },
+    { id: 'lv_learning', label: 'Autonomous Learning' }, { id: 'lv_verify', label: 'Independent Improvement Verification' }, { id: 'lv_coverage', label: 'Exploration Coverage' },
+    { id: 'lv_health', label: 'System Health' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -96,5 +102,11 @@ export const API = {
   fuPositions: '/api/research/fusion/positions?limit=200', fuTrades: '/api/research/fusion/trades?limit=200', fuDecisions: '/api/research/fusion/decisions?limit=200',
   fuContrib: '/api/research/fusion/contributions', fuLeverage: '/api/research/fusion/leverage', fuMissed: '/api/research/fusion/missed', fuMistakes: '/api/research/fusion/mistakes',
   fuLearning: '/api/research/fusion/learning', fuVerify: '/api/research/fusion/verification', fuHealth: '/api/research/fusion/health',
+  lvSummary: '/api/research/leverage/summary', lvCoverage: '/api/research/leverage/coverage', lvOpps: '/api/research/leverage/opportunities?limit=300',
+  lvPerf: '/api/research/leverage/leverage-performance', lvMargin: '/api/research/leverage/margin-performance', lvHeat: '/api/research/leverage/heatmap',
+  lvNotional: '/api/research/leverage/fixed-notional', lvEqual: '/api/research/leverage/equal-risk', lvLiq: '/api/research/leverage/liquidations', lvRegimes: '/api/research/leverage/regimes',
+  lvPortfolios: '/api/research/leverage/portfolios', lvEquity: '/api/research/leverage/equity', lvLearning: '/api/research/leverage/learning', lvMistakes: '/api/research/leverage/mistakes',
+  lvChallengers: '/api/research/leverage/challengers', lvExperiments: '/api/research/leverage/experiments', lvPromotions: '/api/research/leverage/promotions',
+  lvRollbacks: '/api/research/leverage/rollbacks', lvEval: '/api/research/leverage/evaluation', lvVersions: '/api/research/leverage/versions', lvHealth: '/api/research/leverage/health',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };
