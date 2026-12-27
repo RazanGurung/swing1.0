@@ -1,0 +1,9 @@
+# Integration contract (version 1)
+
+**Reads (read-only, never written):** `fusion-lab/state/fusion.db` (decisions with stages, positions and results, counterfactuals, policies, candidates and events, evaluator reports), `leverage-lab/state/leverage.db` (opportunities, scenario specs and results, settlement queue, promotions, rollbacks), `central-lab/state/ledger.db` (decisions and orders). Sources are opened read-only; if WAL files cannot be opened read-only a bounded private copy is used. A missing source is an incident and a visible health finding, never a silent zero. Registered decisions are digest-checked against their source on every run (mismatch is an INTEGRITY incident and FAILED health).
+
+**Leverage lookup contract:** key `(asset, slot)` from the decision; scenario located by side, leverage and margin; fields used: `scenario_id`, `evidence`, `net_pnl_usd`, `mae_usd`, `status`, protocol. Only CONFIRMED_SIMULATION and POSITION_SPECIFIC_ESTIMATE are learnable. Reasons for missing alternatives are stored verbatim (LEVERAGE_OPPORTUNITY_NOT_REGISTERED, NO_COMPARABLE_SCENARIO_REGISTERED, SCENARIO_NOT_YET_SETTLED).
+
+**Writes:** only its own database and `~/jev-lab/research/runtime/decision-evaluation/` (`summary, decisions, abstentions, thresholds, patterns, questions, evolution, verification, health`, `detail/<review_id>.json` for the latest 120, `research-inbox/`, and `manifest.json` last). Landlock confines the process to these paths.
+
+**Go API (read-only, token-authenticated):** `/api/research/decision-evaluation/{summary,decisions,abstentions,thresholds,patterns,questions,evolution,verification,health}` and `/detail/:key` (`^R-[a-f0-9]{24}$`). `decisions` pages with `limit`, `offset` and `asset`, `provenance`, `engine`, `action`, `status`, `outcome` filters. Directory: `PEZ_RESEARCH_DECISION_EVALUATION_DIR` (default: sibling `decision-evaluation` of the research runtime directory). Stale after 3 hours.

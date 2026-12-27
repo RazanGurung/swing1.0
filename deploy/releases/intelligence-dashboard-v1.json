@@ -1,7 +1,7 @@
 {
   "release": "jev-intelligence-dashboard-v1",
   "manifest_schema": 1,
-  "built_utc": "2026-12-27T16:11:11Z",
+  "built_utc": "2026-12-27T17:10:22Z",
   "integration": {
     "base_revision": "90c722c",
     "ancestry": "linear: master e25fdc9 -> recovery/ubuntu-research-lab 386275e -> rehabilitation ba8d076 -> weighting 5e0f052 -> risk 1de05ec -> entry and exit 90c722c -> (merge of the three-engine dashboard release 81c207f) b5a7302 -> market regime; each branch already contains its predecessors, so no content merge was needed except 81c207f, whose two conflicts (cmd/server/main.go, web/dist/index.html*) were resolved by keeping both sides and rebuilding",
@@ -14,7 +14,8 @@
       "market-regime-intelligence",
       "intelligence-overview (five engines)",
       "central-decision-fusion (twelve pages, Paper Trading portfolio selector, 16 read-only routes)",
-      "leverage-margin-intelligence (thirteen pages, interactive heatmap, opportunity replay, three optional Paper Trading research views, 24 read-only routes)"
+      "leverage-margin-intelligence (thirteen pages, interactive heatmap, opportunity replay, three optional Paper Trading research views, 24 read-only routes)",
+      "decision-evaluation (four pages: outcome matrix with decision drill-down, opportunity and abstention intelligence, autonomous learning and evolution, independent improvement verification; 10 read-only routes)"
     ],
     "source_revisions": {
       "master": "e25fdc9",
@@ -26,12 +27,14 @@
       "feature/market-regime-intelligence": "85defb3",
       "release/jev-intelligence-dashboard-v1 (five-engine dashboard, the fallback release)": "85defb3",
       "feature/central-decision-fusion": "f38e466",
-      "feature/autonomous-leverage-exploration (tip before the release commit)": "0f07d5c"
+      "feature/autonomous-leverage-exploration": "eb72fd8",
+      "feature/autonomous-decision-evaluation (tip before the release commit)": "f5fdb52"
     },
     "intentionally_excluded": [
       "a full Trade Decision Attribution engine does not exist yet and is not shown anywhere",
       "the Fusion engine itself (fusion-lab) is installed separately by deploy/install-fusion-engine.sh; this release only reads what it publishes",
-      "the leverage exploration engine (leverage-lab) is installed separately by deploy/install-leverage-engine.sh; this release only reads what it publishes"
+      "the leverage exploration engine (leverage-lab) is installed separately by deploy/install-leverage-engine.sh; this release only reads what it publishes",
+      "the decision evaluation engine (decision-evaluation) is installed separately by deploy/install-decision-evaluation.sh; this release only reads what it publishes"
     ],
     "release_head_parent_note": "this manifest is part of the release commit and therefore cannot name it; see HANDOFF for the commit id"
   },
@@ -42,9 +45,10 @@
     "package_lock_sha256": "97242eabff3731ddefb0c8b890a4497a6af791eb22c5a968cc27e8a9652d7d22"
   },
   "api": {
-    "total_research_routes": 134,
+    "total_research_routes": 144,
     "counts": {
       "analytical-registry": 7,
+      "decision-evaluation": 10,
       "execution": 16,
       "fusion": 16,
       "leverage": 24,
@@ -55,7 +59,7 @@
       "weighting": 17
     },
     "inventory_file": "deploy/releases/route-inventory.json",
-    "inventory_sha256": "7f7da217700e419dafbd124e1e6d146f0f4b79e1a049fa817fe9533171ac4a4b",
+    "inventory_sha256": "852b1a979bd6c4a98454154713937df5550522f8333c3f42fb8a89c59728a826",
     "write_routes": 0
   },
   "snapshot_schema": {
@@ -99,6 +103,11 @@
       "env": "PEZ_RESEARCH_LEVERAGE_DIR",
       "default": "<parent of PEZ_RESEARCH_DIR>/leverage-intelligence",
       "ubuntu": "/home/rajan/jev-lab/research/runtime/leverage-intelligence"
+    },
+    "decision-evaluation": {
+      "env": "PEZ_RESEARCH_DECISION_EVALUATION_DIR",
+      "default": "<parent of PEZ_RESEARCH_DIR>/decision-evaluation",
+      "ubuntu": "/home/rajan/jev-lab/research/runtime/decision-evaluation"
     }
   },
   "frontend": {
@@ -268,9 +277,9 @@
       "chunks/optional-trading-runtime-DPVS5Y4W.js": "0f20ee6c6bddb8fbf2693e2cbfc908205bd9dfe28d3edb8d8c3dc77b20c5bed5",
       "chunks/optional-trading-runtime-DPVS5Y4W.js.br": "93fb0900fd300c11d6b053415686dbb39736c8a53b95f4be0765492d45f23a2a",
       "chunks/optional-trading-runtime-DPVS5Y4W.js.gz": "39d6798710175b854709995617071d11cf62ecc93f83d08e09f5121d72c07d5d",
-      "chunks/research-lab-LX57C7GI.js": "a0ca72fa4debd530a3a2962aed40026d5580faaf7e5b920c910c3dc3315359f3",
-      "chunks/research-lab-LX57C7GI.js.br": "5a00286af7b07468803eea63cbcdeaa1a9b2a92d11ce8ef5a7ade274f767a515",
-      "chunks/research-lab-LX57C7GI.js.gz": "b3233b429b3aa5ee1b1244682df44c3b843329823b58a4731ab944c1c0d05ec3",
+      "chunks/research-lab-DBXPO3QS.js": "5cc8f3475ef2d1dbe1fec97f0f1d50edc0efab9380c9efa45f0d57f02ed6f288",
+      "chunks/research-lab-DBXPO3QS.js.br": "1122626e83ad727d7a3f494f359d6f2da90ca7daeca60810fd1abe67542f89cd",
+      "chunks/research-lab-DBXPO3QS.js.gz": "9150184a856f23eca28aa773a24c3d2bdda54bc33bd861c43e6ee972f1ad0486",
       "chunks/rvwap-source-service-QM5WGGRX.js": "72d0683a31aa8ca69e3772439c5990281624a2b9aaa2e96dcc8659e592ab54f6",
       "chunks/rvwap-source-service-QM5WGGRX.js.br": "d1d8bd21478cb7b2cb7fa5577464e42d99bff2a880eccf184401fac790c35430",
       "chunks/rvwap-source-service-QM5WGGRX.js.gz": "bb1b973108fadd005aeda995c6f81b33f0e2872a239ceb717a1edbd4eebfa973",
@@ -283,19 +292,19 @@
       "chunks/trades-VAG6CDW4.js": "62a3a031399e9901cd26b3dcf290b65a7758697d138dea46d7f67edfbeac348d",
       "chunks/trades-VAG6CDW4.js.br": "778e08a0424ddfaa64c154bf7095fb63ce3ad98c1cbbf415555e61f8cf6e10ad",
       "chunks/trades-VAG6CDW4.js.gz": "e2e8856b2adb1ec6829dd07ba4279d38d3f9b882df1fc47fc65dfd1eaad6aafd",
-      "index.html": "e4a15b7f60b74be69585fcc6f61acd59339db1a6e2b179bc556bd46f7411835a",
-      "index.html.br": "35eae2ef503772d0742a9f3ca9727c6bda6aa62b01818ffa704405dec51730cc",
-      "index.html.gz": "4286c8b41d49f180329769705efc03e908171e3547429ec39cd662bed0d2eeff",
-      "main-QNQPCDKL.js": "800e0860fef7b76be51e928cea4d4a3cb031f68145f970ffe94b394c85bd771c",
-      "main-QNQPCDKL.js.br": "9e54a8ddcef7bd8e2d506d5e09900dc2528c28e0297084c96f412423e225d8c7",
-      "main-QNQPCDKL.js.gz": "57cac34d860905e9b2233e59906ee570119bfafa36906272e379b2c336351175",
-      "styles-LRFIHXOD.css": "a25c141e4edf78441930b3a1ed648b7d5481033ecdc2b367c17e04e9168034fd",
-      "styles-LRFIHXOD.css.br": "5cb077acc21ccbf47f91a78e6adfbbdcd35f604e3593ba4f66189a8db77bc256",
-      "styles-LRFIHXOD.css.gz": "93ebc855c118ddd34c3ed130abb0e8b5133a9da99ca90a6a907a177cc7eade86"
+      "index.html": "9c1057bf29771df06a07f8f816705f3612c67d9bd832f9df6f99a5ea431fa122",
+      "index.html.br": "5752871e96bce71e9b1b9498fa0e79907e6fab345b4d6bd69c147abf5fb47129",
+      "index.html.gz": "12aa8a4f7b343ae704b4587ea752fb17c6e516257dd62dec4ede54717800abbd",
+      "main-PEL4HNHY.js": "f83356b3dfa84b5ae0f44e4dc6f3eba39f88ab3b0fcf386a2539111271d13c6e",
+      "main-PEL4HNHY.js.br": "4840f845e0dee0336024a43f515d06a34be25a282444c012bf26bd41b20c7185",
+      "main-PEL4HNHY.js.gz": "865c9602983982763d4c067f6f524587add46ac891409392b38e4b40b965e884",
+      "styles-YBJF3X6S.css": "b28a2ee2b4c338716a88b4cc5f8a6190d78ef28d00a44d1c728100102f2b2a58",
+      "styles-YBJF3X6S.css.br": "a016579178eeb6421b40004639ac587f945247cefb760e9c8fe314aafb736bb9",
+      "styles-YBJF3X6S.css.gz": "2e07db8abbdc2290f606d624af2ccacc36a42f4490cbf34fd4d7fce1648d5700"
     },
     "note": "index.html plus the entry bundle, stylesheet and research-lab chunk and their precompressed twins; older hashed assets stay in web/dist so open tabs and a rollback keep working"
   },
-  "existing_environment": "no new environment variable is required; the seven directory variables are optional overrides of the defaults above",
+  "existing_environment": "no new environment variable is required; the eight directory variables are optional overrides of the defaults above",
   "known_limitations": [
     "the Research Lab keeps its page in memory, so there are no per-page URLs or browser-history entries (unchanged from before this release)",
     "engines publish their snapshot during a run; the dashboard interprets that honestly but the publishers are unchanged",

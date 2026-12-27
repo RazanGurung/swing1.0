@@ -52,7 +52,8 @@ def main():
         "feature/dynamic-model-weighting": "5e0f052", "feature/autonomous-risk-intelligence": "1de05ec",
         "feature/autonomous-execution-intelligence": "90c722c", "feature/market-regime-intelligence": "85defb3", "release/jev-intelligence-dashboard-v1 (five-engine dashboard, the fallback release)": "85defb3",
         "feature/central-decision-fusion": "f38e466",
-        "feature/autonomous-leverage-exploration (tip before the release commit)": git("rev-parse", "--short", "HEAD"),
+        "feature/autonomous-leverage-exploration": "eb72fd8",
+        "feature/autonomous-decision-evaluation (tip before the release commit)": git("rev-parse", "--short", "HEAD"),
     }
     manifest = {
         "release": "jev-intelligence-dashboard-v1",
@@ -61,9 +62,9 @@ def main():
         "integration": {
             "base_revision": "90c722c",
             "ancestry": "linear: master e25fdc9 -> recovery/ubuntu-research-lab 386275e -> rehabilitation ba8d076 -> weighting 5e0f052 -> risk 1de05ec -> entry and exit 90c722c -> (merge of the three-engine dashboard release 81c207f) b5a7302 -> market regime; each branch already contains its predecessors, so no content merge was needed except 81c207f, whose two conflicts (cmd/server/main.go, web/dist/index.html*) were resolved by keeping both sides and rebuilding",
-            "included_features": ["analytical-registry and Research Lab recovery", "model-rehabilitation", "dynamic-model-weighting", "risk-capital-intelligence", "entry-exit-intelligence (with the canonical position simulator and foundational attribution)", "market-regime-intelligence", "intelligence-overview (five engines)", "central-decision-fusion (twelve pages, Paper Trading portfolio selector, 16 read-only routes)", "leverage-margin-intelligence (thirteen pages, interactive heatmap, opportunity replay, three optional Paper Trading research views, 24 read-only routes)"],
+            "included_features": ["analytical-registry and Research Lab recovery", "model-rehabilitation", "dynamic-model-weighting", "risk-capital-intelligence", "entry-exit-intelligence (with the canonical position simulator and foundational attribution)", "market-regime-intelligence", "intelligence-overview (five engines)", "central-decision-fusion (twelve pages, Paper Trading portfolio selector, 16 read-only routes)", "leverage-margin-intelligence (thirteen pages, interactive heatmap, opportunity replay, three optional Paper Trading research views, 24 read-only routes)", "decision-evaluation (four pages: outcome matrix with decision drill-down, opportunity and abstention intelligence, autonomous learning and evolution, independent improvement verification; 10 read-only routes)"],
             "source_revisions": parents,
-            "intentionally_excluded": ["a full Trade Decision Attribution engine does not exist yet and is not shown anywhere", "the Fusion engine itself (fusion-lab) is installed separately by deploy/install-fusion-engine.sh; this release only reads what it publishes", "the leverage exploration engine (leverage-lab) is installed separately by deploy/install-leverage-engine.sh; this release only reads what it publishes"],
+            "intentionally_excluded": ["a full Trade Decision Attribution engine does not exist yet and is not shown anywhere", "the Fusion engine itself (fusion-lab) is installed separately by deploy/install-fusion-engine.sh; this release only reads what it publishes", "the leverage exploration engine (leverage-lab) is installed separately by deploy/install-leverage-engine.sh; this release only reads what it publishes", "the decision evaluation engine (decision-evaluation) is installed separately by deploy/install-decision-evaluation.sh; this release only reads what it publishes"],
             "release_head_parent_note": "this manifest is part of the release commit and therefore cannot name it; see HANDOFF for the commit id",
         },
         "requirements": {"go": go_ver, "node": "see web/package.json engines / CI; only needed to rebuild web/dist, never on the server", "go_mod_sha256": sha(os.path.join(ROOT, "go.sum")),
@@ -79,9 +80,10 @@ def main():
             "regime": {"env": "PEZ_RESEARCH_REGIME_DIR", "default": "<parent of PEZ_RESEARCH_DIR>/regime", "ubuntu": "/home/rajan/jev-lab/research/runtime/regime"},
             "fusion": {"env": "PEZ_RESEARCH_FUSION_DIR", "default": "<parent of PEZ_RESEARCH_DIR>/fusion", "ubuntu": "/home/rajan/jev-lab/research/runtime/fusion"},
             "leverage": {"env": "PEZ_RESEARCH_LEVERAGE_DIR", "default": "<parent of PEZ_RESEARCH_DIR>/leverage-intelligence", "ubuntu": "/home/rajan/jev-lab/research/runtime/leverage-intelligence"},
+            "decision-evaluation": {"env": "PEZ_RESEARCH_DECISION_EVALUATION_DIR", "default": "<parent of PEZ_RESEARCH_DIR>/decision-evaluation", "ubuntu": "/home/rajan/jev-lab/research/runtime/decision-evaluation"},
         },
         "frontend": {"assets": dist_assets(), "note": "index.html plus the entry bundle, stylesheet and research-lab chunk and their precompressed twins; older hashed assets stay in web/dist so open tabs and a rollback keep working"},
-        "existing_environment": "no new environment variable is required; the seven directory variables are optional overrides of the defaults above",
+        "existing_environment": "no new environment variable is required; the eight directory variables are optional overrides of the defaults above",
         "known_limitations": ["the Research Lab keeps its page in memory, so there are no per-page URLs or browser-history entries (unchanged from before this release)",
                                "engines publish their snapshot during a run; the dashboard interprets that honestly but the publishers are unchanged",
                                "the Go race detector and the six internal/handlers/websocket tests could not run on the Windows build host (see HANDOFF)"],
