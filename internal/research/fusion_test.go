@@ -159,3 +159,20 @@ func TestFusionStaleMissingAndMixedGenerationsAreVisible(t *testing.T) {
 		t.Fatalf("mixed generation must be degraded with no data: %+v", got)
 	}
 }
+
+func TestFusionCorrectionsSectionIsServedFromItsOwnSnapshot(t *testing.T) {
+	s := fusionFixture(t, time.Minute, true)
+	at := time.Now().UTC().Add(-time.Minute).Format(time.RFC3339)
+	body := `{"schema_version":1,"generated_at":"` + at + `","data":{"proposals":[{"proposal_id":"C-0000000000000001","state":"REJECTED_WITH_REASON"}],"promotion_authorised":false}}`
+	if err := os.WriteFile(filepath.Join(s.fusionDir(), "corrections.json"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.FusionSection("corrections", nil)
+	if err != nil || got.State != StateOK || got.Data["promotion_authorised"] != false {
+		t.Fatalf("corrections must be served read-only from corrections.json: %+v %v", got, err)
+	}
+	missing, _ := fusionFixture(t, time.Minute, true).FusionSection("corrections", nil)
+	if missing.State != StateUnavailable || len(missing.Data) != 0 {
+		t.Fatalf("a missing corrections document is unavailable, never invented: %+v", missing)
+	}
+}

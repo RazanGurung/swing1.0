@@ -970,6 +970,7 @@ func setupRouter(
 		r.GET("/api/research/fusion/learning", researchHandler.FusionSection("learning"))
 		r.GET("/api/research/fusion/verification", researchHandler.FusionSection("verification"))
 		r.GET("/api/research/fusion/health", researchHandler.FusionSection("health"))
+		r.GET("/api/research/fusion/corrections", researchHandler.FusionSection("corrections"))
 		r.GET("/api/research/fusion/decision/:key", researchHandler.FusionDecision)
 		r.GET("/api/research/fusion/trade/:key", researchHandler.FusionTrade)
 		r.GET("/api/research/leverage/summary", researchHandler.LeverageSection("summary"))

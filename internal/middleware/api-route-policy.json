@@ -726,6 +726,11 @@
   },
   {
     "method": "GET",
+    "route": "/api/research/fusion/corrections",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
     "route": "/api/research/fusion/decision/:key",
     "auditIntercept": false
   },

@@ -38,7 +38,7 @@ class Published(WorldCase):
         cls.docs = {p.relative_to(cls.dir).as_posix(): json.loads(p.read_text()) for p in cls.dir.rglob("*.json")}
 
     def test_every_page_has_a_file_with_the_envelope(self):
-        for name in ("status", "overview", "portfolios", "comparison", "positions", "trades", "decisions", "contributions", "leverage", "missed", "mistakes", "learning", "verification", "health", "manifest"):
+        for name in ("status", "overview", "portfolios", "comparison", "positions", "trades", "decisions", "contributions", "leverage", "missed", "mistakes", "learning", "verification", "health", "corrections", "manifest"):
             self.assertIn(name + ".json", self.docs, name)
         for name, d in self.docs.items():
             self.assertEqual(d["schema_version"], 1, name)
@@ -47,6 +47,12 @@ class Published(WorldCase):
             self.assertEqual(d["banner"], BANNER, name)
             self.assertIn("generated_at", d)
             self.assertIn("expires_at", d)
+
+    def test_corrections_document_is_read_only_and_never_authorises_promotion(self):
+        c = self.docs["corrections.json"]["data"]
+        self.assertFalse(c["promotion_authorised"])
+        self.assertEqual(c["learning_v2"]["version"], "fusion-learning-v2")
+        self.assertIn("proposals", c)
 
     def test_one_generation_and_manifest_lists_every_file(self):
         sids = {d["snapshot_id"] for d in self.docs.values()}

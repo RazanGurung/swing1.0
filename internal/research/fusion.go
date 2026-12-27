@@ -17,7 +17,7 @@ var fusionSections = map[string]string{
 	"status": "status.json", "overview": "overview.json", "portfolios": "portfolios.json", "comparison": "comparison.json",
 	"positions": "positions.json", "trades": "trades.json", "decisions": "decisions.json", "contributions": "contributions.json",
 	"leverage": "leverage.json", "missed": "missed.json", "mistakes": "mistakes.json", "learning": "learning.json",
-	"verification": "verification.json", "health": "health.json",
+	"verification": "verification.json", "health": "health.json", "corrections": "corrections.json",
 }
 
 // Sections whose "items" are paged and may be filtered.

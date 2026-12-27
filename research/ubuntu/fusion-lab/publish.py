@@ -201,10 +201,12 @@ def run(eng, now, light=False):
                comparisons=(mrep or {}).get("body", {}).get("comparisons", []), windows={w: (reports.get((w, "ALL", "ALL")) or {}).get("conclusion", "INSUFFICIENT_EVIDENCE") for w in comparison["windows"]},
                conclusions=ev["conclusions"], independence="The evaluator is a separate read-only process with its own database; Fusion's learning loop only reads its published conclusions.")
 
+    # ---- correction integration: proposal lifecycle, per-decision effects, v2 learning, lineage origin ----------------------
+    corr = _corrections(eng, db)
     docs = {"status.json": env(**status), "overview.json": env(portfolios=[{k: v for k, v in p.items() if k not in ("curve", "params")} for p in pf_rows], central=central_row, conclusion=ver["conclusion"], primary=primary, counts=counts,
                                                               latest_decisions=decisions[:12], open_positions=len(positions), epoch=iso(epoch)),
             "portfolios.json": env(portfolios=pf_rows), "comparison.json": env(**comparison), "positions.json": env(items=positions), "trades.json": env(items=trades), "decisions.json": env(items=decisions),
-            "contributions.json": env(**contrib), "leverage.json": env(**leverage), "missed.json": env(**missed_doc), "mistakes.json": env(**mk), "learning.json": env(**learning), "verification.json": env(**ver), "health.json": env(**health)}
+            "contributions.json": env(**contrib), "leverage.json": env(**leverage), "missed.json": env(**missed_doc), "mistakes.json": env(**mk), "learning.json": env(**learning), "verification.json": env(**ver), "health.json": env(**health), "corrections.json": env(**corr)}
     docs.update(detail)
     docs.update(tdetail)
     out.mkdir(parents=True, exist_ok=True)
@@ -236,3 +238,18 @@ def _central_curve(eng):
         return downsample([p for p in pts if p[1] is not None])
     except Exception:
         return []
+
+
+def _corrections(eng, db):
+    """Append-only correction records, read-only: proposals and their states, what each change would do to recorded decisions, learning-v2 patterns and challenger origins."""
+    import correction as CR
+    props = {}
+    for r in db.execute("SELECT proposal_id,state,at_ms,reason,source_ref FROM fusion_proposal_events ORDER BY event_id"):
+        p = props.setdefault(r["proposal_id"], dict(proposal_id=r["proposal_id"], history=[], source_ref=r["source_ref"]))
+        p["history"].append(dict(state=r["state"], at=iso(r["at_ms"]), reason=r["reason"]))
+        p["state"], p["reason"] = r["state"], r["reason"]
+    effects = [dict(r) for r in db.execute("SELECT change_digest,classification,count(*) n FROM fusion_decision_effects GROUP BY change_digest,classification")]
+    origins = [dict(candidate_id=r["candidate_id"], origin=r["origin"], proposal_id=r["proposal_id"]) for r in db.execute("SELECT * FROM fusion_candidate_origin")]
+    v2 = [CR.route(p) for p in CR.patterns_v2(eng)]
+    return dict(proposals=list(props.values()), decision_effects=effects, origins=origins, learning_v2=dict(version=CR.load_policy()["learning_v2"]["version"], patterns=v2),
+                promotion_authorised=bool(eng.meta("correction_promotion_authorised")), note="Proposals are data. Nothing here changes an active policy; accepted proposals become bounded shadow challengers that cannot self-promote.")
