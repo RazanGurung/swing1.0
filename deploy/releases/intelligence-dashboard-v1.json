@@ -1,7 +1,7 @@
 {
   "release": "jev-intelligence-dashboard-v1",
   "manifest_schema": 1,
-  "built_utc": "2026-12-26T21:12:25Z",
+  "built_utc": "2026-12-27T16:11:11Z",
   "integration": {
     "base_revision": "90c722c",
     "ancestry": "linear: master e25fdc9 -> recovery/ubuntu-research-lab 386275e -> rehabilitation ba8d076 -> weighting 5e0f052 -> risk 1de05ec -> entry and exit 90c722c -> (merge of the three-engine dashboard release 81c207f) b5a7302 -> market regime; each branch already contains its predecessors, so no content merge was needed except 81c207f, whose two conflicts (cmd/server/main.go, web/dist/index.html*) were resolved by keeping both sides and rebuilding",
@@ -13,7 +13,8 @@
       "entry-exit-intelligence (with the canonical position simulator and foundational attribution)",
       "market-regime-intelligence",
       "intelligence-overview (five engines)",
-      "central-decision-fusion (twelve pages, Paper Trading portfolio selector, 16 read-only routes)"
+      "central-decision-fusion (twelve pages, Paper Trading portfolio selector, 16 read-only routes)",
+      "leverage-margin-intelligence (thirteen pages, interactive heatmap, opportunity replay, three optional Paper Trading research views, 24 read-only routes)"
     ],
     "source_revisions": {
       "master": "e25fdc9",
@@ -24,11 +25,13 @@
       "feature/autonomous-execution-intelligence": "90c722c",
       "feature/market-regime-intelligence": "85defb3",
       "release/jev-intelligence-dashboard-v1 (five-engine dashboard, the fallback release)": "85defb3",
-      "feature/central-decision-fusion (tip before the release commit)": "22abd28"
+      "feature/central-decision-fusion": "f38e466",
+      "feature/autonomous-leverage-exploration (tip before the release commit)": "0f07d5c"
     },
     "intentionally_excluded": [
       "a full Trade Decision Attribution engine does not exist yet and is not shown anywhere",
-      "the Fusion engine itself (fusion-lab) is installed separately by deploy/install-fusion-engine.sh; this release only reads what it publishes"
+      "the Fusion engine itself (fusion-lab) is installed separately by deploy/install-fusion-engine.sh; this release only reads what it publishes",
+      "the leverage exploration engine (leverage-lab) is installed separately by deploy/install-leverage-engine.sh; this release only reads what it publishes"
     ],
     "release_head_parent_note": "this manifest is part of the release commit and therefore cannot name it; see HANDOFF for the commit id"
   },
@@ -39,11 +42,12 @@
     "package_lock_sha256": "97242eabff3731ddefb0c8b890a4497a6af791eb22c5a968cc27e8a9652d7d22"
   },
   "api": {
-    "total_research_routes": 110,
+    "total_research_routes": 134,
     "counts": {
       "analytical-registry": 7,
       "execution": 16,
       "fusion": 16,
+      "leverage": 24,
       "regime": 16,
       "rehabilitation": 8,
       "research-lab": 18,
@@ -51,7 +55,7 @@
       "weighting": 17
     },
     "inventory_file": "deploy/releases/route-inventory.json",
-    "inventory_sha256": "5384590191d8ad03bc787315be2461ee980d958edec238c7c29ac12fb9e1a43d",
+    "inventory_sha256": "7f7da217700e419dafbd124e1e6d146f0f4b79e1a049fa817fe9533171ac4a4b",
     "write_routes": 0
   },
   "snapshot_schema": {
@@ -90,6 +94,11 @@
       "env": "PEZ_RESEARCH_FUSION_DIR",
       "default": "<parent of PEZ_RESEARCH_DIR>/fusion",
       "ubuntu": "/home/rajan/jev-lab/research/runtime/fusion"
+    },
+    "leverage": {
+      "env": "PEZ_RESEARCH_LEVERAGE_DIR",
+      "default": "<parent of PEZ_RESEARCH_DIR>/leverage-intelligence",
+      "ubuntu": "/home/rajan/jev-lab/research/runtime/leverage-intelligence"
     }
   },
   "frontend": {
@@ -259,9 +268,9 @@
       "chunks/optional-trading-runtime-DPVS5Y4W.js": "0f20ee6c6bddb8fbf2693e2cbfc908205bd9dfe28d3edb8d8c3dc77b20c5bed5",
       "chunks/optional-trading-runtime-DPVS5Y4W.js.br": "93fb0900fd300c11d6b053415686dbb39736c8a53b95f4be0765492d45f23a2a",
       "chunks/optional-trading-runtime-DPVS5Y4W.js.gz": "39d6798710175b854709995617071d11cf62ecc93f83d08e09f5121d72c07d5d",
-      "chunks/research-lab-EYKPYVRS.js": "b59097fcdde56035b54210bc12ccf9ee6c52dee30fe3032fcf2e185a7e4cf6a3",
-      "chunks/research-lab-EYKPYVRS.js.br": "805c34c2156844242fb45c8c0f77761c6cecc70e734b192d24d04778a98dda21",
-      "chunks/research-lab-EYKPYVRS.js.gz": "77864e20eb7274ed9373c3554abff70c45e699858366dbc6181ee24147d4f88b",
+      "chunks/research-lab-LX57C7GI.js": "a0ca72fa4debd530a3a2962aed40026d5580faaf7e5b920c910c3dc3315359f3",
+      "chunks/research-lab-LX57C7GI.js.br": "5a00286af7b07468803eea63cbcdeaa1a9b2a92d11ce8ef5a7ade274f767a515",
+      "chunks/research-lab-LX57C7GI.js.gz": "b3233b429b3aa5ee1b1244682df44c3b843329823b58a4731ab944c1c0d05ec3",
       "chunks/rvwap-source-service-QM5WGGRX.js": "72d0683a31aa8ca69e3772439c5990281624a2b9aaa2e96dcc8659e592ab54f6",
       "chunks/rvwap-source-service-QM5WGGRX.js.br": "d1d8bd21478cb7b2cb7fa5577464e42d99bff2a880eccf184401fac790c35430",
       "chunks/rvwap-source-service-QM5WGGRX.js.gz": "bb1b973108fadd005aeda995c6f81b33f0e2872a239ceb717a1edbd4eebfa973",
@@ -274,19 +283,19 @@
       "chunks/trades-VAG6CDW4.js": "62a3a031399e9901cd26b3dcf290b65a7758697d138dea46d7f67edfbeac348d",
       "chunks/trades-VAG6CDW4.js.br": "778e08a0424ddfaa64c154bf7095fb63ce3ad98c1cbbf415555e61f8cf6e10ad",
       "chunks/trades-VAG6CDW4.js.gz": "e2e8856b2adb1ec6829dd07ba4279d38d3f9b882df1fc47fc65dfd1eaad6aafd",
-      "index.html": "c60382823fc6d29fac863db0c8cfe71a72bcf971f9282b37bc20ce6205804c3c",
-      "index.html.br": "7ca4f6035b1c797aa313a909b07303680cdedbb3ef98f8f16880aa39b3b2908a",
-      "index.html.gz": "51a0d74fd19cb7be6c7f639fb8194cf88dab9fd747c3424301f718acb90541fe",
-      "main-6FEFZQFZ.js": "5edfe5170f453a28930235e23cec72bceb77ed3e3cb85f1e807537f103ad464c",
-      "main-6FEFZQFZ.js.br": "19908c63e3f664f3bb920ba289225d6441429dea35409069715554012ebb684e",
-      "main-6FEFZQFZ.js.gz": "5396c8a65130e855ce7d570a703a527c9bd5639229cdfa00401d421f552669a8",
-      "styles-SJGZF3IO.css": "f796cb41a7312760adcaf3faa3d0c93a8fdc7dc77c0d4ff2f433fce225cea073",
-      "styles-SJGZF3IO.css.br": "c703f91598e756e717b29110e9f9f77a0bf948355bf7165897d629406397106b",
-      "styles-SJGZF3IO.css.gz": "203ef0f9a35bc49670339e3385ea3caef7e9e26ff14f5f9141f8e60ba9d4743a"
+      "index.html": "e4a15b7f60b74be69585fcc6f61acd59339db1a6e2b179bc556bd46f7411835a",
+      "index.html.br": "35eae2ef503772d0742a9f3ca9727c6bda6aa62b01818ffa704405dec51730cc",
+      "index.html.gz": "4286c8b41d49f180329769705efc03e908171e3547429ec39cd662bed0d2eeff",
+      "main-QNQPCDKL.js": "800e0860fef7b76be51e928cea4d4a3cb031f68145f970ffe94b394c85bd771c",
+      "main-QNQPCDKL.js.br": "9e54a8ddcef7bd8e2d506d5e09900dc2528c28e0297084c96f412423e225d8c7",
+      "main-QNQPCDKL.js.gz": "57cac34d860905e9b2233e59906ee570119bfafa36906272e379b2c336351175",
+      "styles-LRFIHXOD.css": "a25c141e4edf78441930b3a1ed648b7d5481033ecdc2b367c17e04e9168034fd",
+      "styles-LRFIHXOD.css.br": "5cb077acc21ccbf47f91a78e6adfbbdcd35f604e3593ba4f66189a8db77bc256",
+      "styles-LRFIHXOD.css.gz": "93ebc855c118ddd34c3ed130abb0e8b5133a9da99ca90a6a907a177cc7eade86"
     },
     "note": "index.html plus the entry bundle, stylesheet and research-lab chunk and their precompressed twins; older hashed assets stay in web/dist so open tabs and a rollback keep working"
   },
-  "existing_environment": "no new environment variable is required; the six directory variables are optional overrides of the defaults above",
+  "existing_environment": "no new environment variable is required; the seven directory variables are optional overrides of the defaults above",
   "known_limitations": [
     "the Research Lab keeps its page in memory, so there are no per-page URLs or browser-history entries (unchanged from before this release)",
     "engines publish their snapshot during a run; the dashboard interprets that honestly but the publishers are unchanged",
