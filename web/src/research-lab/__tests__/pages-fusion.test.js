@@ -10,7 +10,7 @@ const env = (n) => ({ state: 'ok', freshness: { stale: false }, data: snap(n).da
 const api = () => ({
   fuStatus: env('status'), fuOverview: env('overview'), fuPortfolios: env('portfolios'), fuComparison: env('comparison'), fuPositions: env('positions'), fuTrades: env('trades'),
   fuDecisions: env('decisions'), fuContrib: env('contributions'), fuLeverage: env('leverage'), fuMissed: env('missed'), fuMistakes: env('mistakes'),
-  fuLearning: env('learning'), fuVerify: env('verification'), fuHealth: env('health'),
+  fuLearning: env('learning'), fuCorrections: env('corrections'), fuVerify: env('verification'), fuHealth: env('health'),
 });
 const ctx = (over = {}, ui = {}) => ({ api: { ...api(), ...over }, now: Date.now(), ui });
 const IDS = ['fu_overview', 'fu_compare', 'fu_positions', 'fu_trades', 'fu_decisions', 'fu_contrib', 'fu_leverage', 'fu_missed', 'fu_mistakes', 'fu_learning', 'fu_verify', 'fu_health'];
@@ -117,5 +117,17 @@ describe('paper trading portfolio selector', () => {
     const cmp = PAGES.pt_trades.render({ ...ctx(base), ui: { ptView: 'compare' } });
     expect(cmp).toContain('Central versus Fusion');
     expect(cmp).toContain('Existing');
+  });
+  it('lists received correction proposals with the consumer’s own reason and says promotion is not enabled', () => {
+    const html = PAGES.fu_learning.render(ctx({ fuCorrections: { state: 'ok', freshness: { stale: false }, data: { proposals: [{ proposal_id: 'C-76d7e23f35626886', state: 'REJECTED_WITH_REASON',
+      reason: 'the change would not alter any recorded decision', history: [{ state: 'DISCOVERED' }, { state: 'REJECTED_WITH_REASON' }] }], promotion_authorised: false, learning_v2: { version: 'fusion-learning-v2', patterns: [] } } } }));
+    expect(html).toContain('Correction proposals received');
+    expect(html).toContain('C-76d7e23f35626886');
+    expect(html).toContain('would not alter any recorded decision');
+    expect(html).toContain('not enabled');
+    expect(html).not.toMatch(/\[object Object\]|undefined|NaN/);
+  });
+  it('states that nothing is assumed consumed when no corrections document exists', () => {
+    expect(PAGES.fu_learning.render(ctx({ fuCorrections: undefined }))).toContain('Not published yet');
   });
 });

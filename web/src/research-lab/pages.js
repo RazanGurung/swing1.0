@@ -104,7 +104,7 @@ export const PAGES = {
   fu_leverage: { needs: ['fuLeverage'], render: fuLeverage },
   fu_missed: { needs: ['fuMissed'], render: fuMissed },
   fu_mistakes: { needs: ['fuMistakes'], render: fuMistakes },
-  fu_learning: { needs: ['fuLearning'], render: fuLearning },
+  fu_learning: { needs: ['fuLearning', 'fuCorrections'], render: fuLearning },
   fu_verify: { needs: ['fuVerify'], render: fuVerify },
   fu_health: { needs: ['fuHealth', 'fuStatus'], render: fuHealth },
   lv_overview: { needs: ['lvSummary', 'lvCoverage', 'lvEval', 'lvPerf'], render: lvOverview },
@@ -122,7 +122,7 @@ export const PAGES = {
   lv_health: { needs: ['lvHealth'], render: lvHealth },
   de_overview: { needs: ['deSummary', 'deDecisions'], render: deOverview },
   de_abstention: { needs: ['deAbstentions', 'deThresholds'], render: deAbstention },
-  de_learning: { needs: ['dePatterns', 'deQuestions', 'deEvolution'], render: deLearning },
+  de_learning: { needs: ['dePatterns', 'deQuestions', 'deEvolution', 'deLineage'], render: deLearning },
   de_verify: { needs: ['deVerification', 'deHealth'], render: deVerify },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };

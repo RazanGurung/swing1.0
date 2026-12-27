@@ -104,7 +104,7 @@ export const API = {
   fuStatus: '/api/research/fusion/status', fuOverview: '/api/research/fusion/overview', fuPortfolios: '/api/research/fusion/portfolios', fuComparison: '/api/research/fusion/comparison',
   fuPositions: '/api/research/fusion/positions?limit=200', fuTrades: '/api/research/fusion/trades?limit=200', fuDecisions: '/api/research/fusion/decisions?limit=200',
   fuContrib: '/api/research/fusion/contributions', fuLeverage: '/api/research/fusion/leverage', fuMissed: '/api/research/fusion/missed', fuMistakes: '/api/research/fusion/mistakes',
-  fuLearning: '/api/research/fusion/learning', fuVerify: '/api/research/fusion/verification', fuHealth: '/api/research/fusion/health',
+  fuLearning: '/api/research/fusion/learning', fuCorrections: '/api/research/fusion/corrections', fuVerify: '/api/research/fusion/verification', fuHealth: '/api/research/fusion/health',
   lvSummary: '/api/research/leverage/summary', lvCoverage: '/api/research/leverage/coverage', lvOpps: '/api/research/leverage/opportunities?limit=300',
   lvPerf: '/api/research/leverage/leverage-performance', lvMargin: '/api/research/leverage/margin-performance', lvHeat: '/api/research/leverage/heatmap',
   lvNotional: '/api/research/leverage/fixed-notional', lvEqual: '/api/research/leverage/equal-risk', lvLiq: '/api/research/leverage/liquidations', lvRegimes: '/api/research/leverage/regimes',
@@ -113,6 +113,6 @@ export const API = {
   lvRollbacks: '/api/research/leverage/rollbacks', lvEval: '/api/research/leverage/evaluation', lvVersions: '/api/research/leverage/versions', lvHealth: '/api/research/leverage/health',
   deSummary: '/api/research/decision-evaluation/summary', deDecisions: '/api/research/decision-evaluation/decisions?limit=300', deAbstentions: '/api/research/decision-evaluation/abstentions',
   deThresholds: '/api/research/decision-evaluation/thresholds', dePatterns: '/api/research/decision-evaluation/patterns', deQuestions: '/api/research/decision-evaluation/questions',
-  deEvolution: '/api/research/decision-evaluation/evolution', deVerification: '/api/research/decision-evaluation/verification', deHealth: '/api/research/decision-evaluation/health',
+  deEvolution: '/api/research/decision-evaluation/evolution', deVerification: '/api/research/decision-evaluation/verification', deHealth: '/api/research/decision-evaluation/health', deLineage: '/api/research/decision-evaluation/lineage',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

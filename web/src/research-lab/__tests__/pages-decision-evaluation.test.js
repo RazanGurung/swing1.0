@@ -12,7 +12,7 @@ const details = readdirSync(new URL('detail/', dir)).map((f) => f.replace('.json
 const detailOf = (id) => ({ state: 'ok', freshness: { stale: false }, data: JSON.parse(readFileSync(new URL(`detail/${id}.json`, dir), 'utf8')).data });
 const api = (review) => ({
   deSummary: env('summary'), deDecisions: env('decisions'), deAbstentions: env('abstentions'), deThresholds: env('thresholds'), dePatterns: env('patterns'), deQuestions: env('questions'),
-  deEvolution: env('evolution'), deVerification: env('verification'), deHealth: env('health'), ...(review ? { deDetail: detailOf(review) } : {}),
+  deEvolution: env('evolution'), deVerification: env('verification'), deHealth: env('health'), deLineage: env('lineage'), ...(review ? { deDetail: detailOf(review) } : {}),
 });
 const ctx = (over = {}, ui = {}, review) => ({ api: { ...api(review), ...over }, now: Date.now(), ui });
 const IDS = ['de_overview', 'de_abstention', 'de_learning', 'de_verify'];
@@ -94,5 +94,23 @@ describe('decision evaluation pages', () => {
     const evil = { state: 'ok', freshness: { stale: false }, data: { ...snap('abstentions').data, rejection_reasons: [{ reason: '<img src=x onerror=alert(1)>', n: 3 }] } };
     const html = PAGES.de_abstention.render(ctx({ deAbstentions: evil }));
     expect(html).not.toContain('<img src=x');
+  });
+  it('shows the correction lifecycle with explicit and inferred links kept apart, and never presents a waiting proposal as accepted', () => {
+    const lin = snap('lineage').data;
+    expect(lin.items.length).toBeGreaterThan(0);
+    const first = lin.items[0].proposal_id;
+    const html = PAGES.de_learning.render(ctx({}, { deProposal: first }));
+    expect(html).toContain('Correction lifecycle');
+    expect(html).toContain(first);
+    expect(html).toMatch(/proposal only/i);
+    expect(html).toMatch(/explicit/i);
+    expect(html).not.toMatch(/promoted isolated|independently validated not promoted/i);
+    expect(html).not.toMatch(/\[object Object\]|undefined|NaN|Infinity/);
+    expect(html).toContain('competing explanations');
+  });
+  it('degrades honestly when the lineage document is not published (older engine)', () => {
+    const html = PAGES.de_learning.render(ctx({ deLineage: { state: 'unavailable', message: 'x', data: {} } }));
+    expect(html).toContain('Correction lifecycle');
+    expect(html).toContain('Not published yet');
   });
 });

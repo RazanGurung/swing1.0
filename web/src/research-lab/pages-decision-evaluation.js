@@ -140,6 +140,38 @@ export function deAbstention(ctx) {
 const STAGE_LABEL = { OBSERVATION: 'Observation', DECISION_REVIEW: 'Decision review', RECURRING_PATTERN: 'Recurring pattern', RESEARCH_QUESTION: 'Research question', IMPROVEMENT_HYPOTHESIS: 'Improvement proposal', CANDIDATE_POLICY: 'Candidate policy',
   HISTORICAL_SCREENING: 'Historical screening', WALK_FORWARD_VALIDATION: 'Walk-forward validation', PROSPECTIVE_SHADOW_TEST: 'Prospective shadow test', INDEPENDENT_REVIEW: 'Independent review', RETAIN_OR_REJECT: 'Retain or reject' };
 
+const STANDING_TONE = { PROPOSAL_ONLY: 'neutral', UNDER_EXPERIMENT: 'active', SHADOW_TESTING: 'active', INDEPENDENTLY_VALIDATED_NOT_PROMOTED: 'good', PROMOTED_ISOLATED: 'good', ROLLED_BACK: 'bad', CLOSED_WITHOUT_IMPROVEMENT: 'neutral' };
+const BASIS_TONE = { EXPLICIT: 'good', INFERRED_ASSOCIATION: 'warn' };
+
+// How far each proposal has travelled, who said so, and which links are recorded identifiers rather than guesses.
+function correctionLoop(ctx) {
+  const resp = ctx.api.deLineage;
+  if (!resp || resp.state === 'unavailable' || !resp.data) {
+    return sec('Correction lifecycle', empty('Not published yet', 'This engine publishes the lifecycle of every correction proposal once it has run its learning task.'));
+  }
+  const lin = resp.data;
+  const items = lin.items || [];
+  const sel = items.find((x) => x.proposal_id === ctx.ui?.deProposal);
+  const counts = Object.entries(lin.standing_counts || {});
+  return `${sec('Correction lifecycle', `${counts.length ? `<div class="rl-chips">${counts.map(([k, n]) => `${tag(k, STANDING_TONE)} <span class="rl-dim">× ${esc(fmtInt(n))}</span>`).join(' ')}</div>` : ''}
+    ${table({ id: 'de-lineage', rows: items, emptyText: 'No correction proposal has been published yet.', rowAttrs: (r) => `data-rl-deproposal="${esc(r.proposal_id)}" tabindex="0"`, cols: [
+    { key: 'proposal_id', label: 'Proposal', fmt: (r) => esc(r.proposal_id) }, { key: 'target', label: 'Target', fmt: (r) => lbl(r.target_engine) },
+    { key: 'changes', label: 'Bounded change', fmt: (r) => esc(Object.entries(r.changes || {}).map(([k, v]) => `${k} ${v[0]} → ${v[1]}`).join('; ') || NA) },
+    { key: 'state', label: 'State', fmt: (r) => lbl(r.state) }, { key: 'standing', label: 'Standing', fmt: (r) => tag(r.standing, STANDING_TONE) },
+    { key: 'explicit_links', label: 'Recorded links', num: true, fmt: (r) => cnt(r.explicit_links) }, { key: 'inferred_links', label: 'Inferred only', num: true, fmt: (r) => cnt(r.inferred_links) }] })}`,
+  `${lin.note || ''} A proposal that no engine has recorded yet is shown as proposal only: nothing is assumed to be accepted, tested or promoted. ${(lin.verified_autonomous_corrections || []).length} correction(s) have reached independent validation through recorded identifiers.`)}
+    ${sel ? sec(`Ledger for ${esc(sel.proposal_id)}`, `${table({ id: 'de-ledger-states', rows: sel.states || [], emptyText: 'No state recorded.', cols: [{ key: 'at_ms', label: 'When (UTC)', fmt: (r) => esc(utc(r.at_ms)), sort: (r) => r.at_ms },
+      { key: 'state', label: 'State', fmt: (r) => lbl(r.state) }, { key: 'reason', label: 'Reason given by the engine that decided', fmt: (r) => esc(r.reason || '') }, { key: 'source_ref', label: 'Source', fmt: (r) => esc(r.source_ref) }] })}
+      ${table({ id: 'de-ledger-links', rows: sel.links || [], emptyText: 'No link recorded.', cols: [{ key: 'stage', label: 'Stage', fmt: (r) => lbl(r.stage) }, { key: 'ref', label: 'Record', fmt: (r) => esc(`${r.ref_kind} ${r.ref_id}`) },
+      { key: 'basis', label: 'Basis', fmt: (r) => tag(r.basis, BASIS_TONE) }, { key: 'source_ref', label: 'Source', fmt: (r) => esc(r.source_ref) }] })}`,
+    'EXPLICIT means both engines store the same identifier. An inferred association only shares a parameter and a direction and is never counted as a verified correction.') : ''}
+    ${sec('Why did the weakness occur — competing explanations', (lin.root_causes || []).length ? (lin.root_causes || []).slice(0, 6).map((rc) => `<div class="rl-subsec"><strong>${esc(rc.question_id)}</strong> ${tag(rc.analysis?.leading_explanation || 'UNRESOLVED', { UNRESOLVED: 'neutral' })}
+      <span class="rl-dim">${esc(fmtInt(rc.analysis?.reviews ?? 0))} reviews, ${esc(fmtInt(rc.analysis?.settled_alternatives ?? 0))} with a settled alternative</span>
+      ${table({ id: `de-rc-${rc.question_id}`, rows: rc.analysis?.explanations || [], emptyText: '', cols: [{ key: 'id', label: 'Explanation', fmt: (r) => lbl(r.id) }, { key: 'statement', label: 'Statement', fmt: (r) => esc(r.statement) },
+      { key: 'status', label: 'Testable now', fmt: (r) => esc(r.status === 'NOT_TESTABLE_WITH_STORED_EVIDENCE' ? 'No: evidence not stored' : 'Yes') }, { key: 'test', label: 'What would separate it', fmt: (r) => esc(r.test) }] })}</div>`).join('')
+      : empty('No analysis yet', 'A root-cause analysis needs enough reviewed decisions behind a recurring abstention or weakness question.'), 'A leading explanation is a working hypothesis for the next experiment, never a finding.')}`;
+}
+
 export function deLearning(ctx) {
   const resp = ctx.api.dePatterns;
   const g = gate(resp, 'autonomous learning');
@@ -164,6 +196,7 @@ export function deLearning(ctx) {
       <div><span class="rl-dim">Interval</span> ${pat.body?.assessment?.ci ? esc(pat.body.assessment.ci.map(money).join(' to ')) : esc(NA)}</div><div><span class="rl-dim">Reading</span> ${esc(pat.body?.interpretation || NA)}</div></div>
       <div class="rl-note">${esc(pat.body?.assessment?.reason || '')}</div>
       ${table({ id: 'de-pat-events', rows: pat.events || [], emptyText: 'No history.', cols: [{ key: 'at_ms', label: 'When (UTC)', fmt: (r) => esc(utc(r.at_ms)), sort: (r) => r.at_ms }, { key: 'state', label: 'State', fmt: (r) => lbl(r.state) }, { key: 'independent_count', label: 'Independent', num: true, fmt: (r) => cnt(r.independent_count) }, { key: 'note', label: 'Note', fmt: (r) => esc(r.note || '') }] })}`) : ''}
+    ${correctionLoop(ctx)}
     ${sec('Research questions', table({ id: 'de-questions', rows: q?.items || [], emptyText: 'No research question has been raised yet.', cols: [{ key: 'created_ms', label: 'Raised (UTC)', fmt: (r) => esc(utc(r.created_ms)), sort: (r) => r.created_ms },
     { key: 'kind', label: 'Question', fmt: (r) => lbl(r.body?.kind) }, { key: 'observation', label: 'Observation', fmt: (r) => esc(r.body?.observation || '') }, { key: 'proposed', label: 'Candidate correction', fmt: (r) => esc((r.body?.candidate_correction || []).map((c) => `${c.parameter} ${c.from_value} → ${c.to_value}${c.within_bounds ? '' : ' (outside bounds: research only)'}`).join('; ') || NA) },
     { key: 'status', label: 'Status', fmt: (r) => lbl(r.status) }] }), 'Generated from fixed templates; nothing is submitted to another engine. A proposal waits for that engine\'s own authorised validation lifecycle.')}`;

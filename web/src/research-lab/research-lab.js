@@ -491,7 +491,7 @@ export function createResearchLab({
       sortTable(tbl, idx, th.getAttribute('aria-sort') === 'ascending' ? 'desc' : 'asc');
       return;
     }
-    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview],[data-rl-lvctx],[data-rl-lvmetric],[data-rl-lvcell],[data-rl-lvopp],[data-rl-lvpf],[data-rl-lvasset],[data-rl-lvstep],[data-rl-dematrix],[data-rl-dereview],[data-rl-depattern]');
+    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview],[data-rl-lvctx],[data-rl-lvmetric],[data-rl-lvcell],[data-rl-lvopp],[data-rl-lvpf],[data-rl-lvasset],[data-rl-lvstep],[data-rl-dematrix],[data-rl-dereview],[data-rl-depattern],[data-rl-deproposal]');
     if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     if (t.dataset.rlMenu !== undefined) { doc.body.classList.toggle('rl-menu-open'); return; }
@@ -525,6 +525,7 @@ export function createResearchLab({
       lastPanelSig = ''; render(); refresh({ force: true }); return;
     }
     if (t.dataset.rlDematrix !== undefined) { state.ui = { ...state.ui, deCell: state.ui.deCell === t.dataset.rlDematrix ? '' : t.dataset.rlDematrix }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlDeproposal) { state.ui = { ...state.ui, deProposal: state.ui.deProposal === t.dataset.rlDeproposal ? '' : t.dataset.rlDeproposal }; lastPanelSig = ''; render(); return; }
     if (t.dataset.rlDepattern) { state.ui = { ...state.ui, dePattern: state.ui.dePattern === t.dataset.rlDepattern ? '' : t.dataset.rlDepattern }; lastPanelSig = ''; render(); return; }
     if (t.dataset.rlDereview) {
       state.ui = { ...state.ui, deReview: t.dataset.rlDereview };

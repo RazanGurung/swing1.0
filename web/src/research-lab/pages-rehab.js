@@ -161,6 +161,24 @@ export function rehabComparison(ctx) {
 
 // ------------------------------------------------------------------ learning / research memory
 
+function correctionBlock(c) {
+  if (!c) return '';
+  const fails = c.failures || [];
+  const pauses = c.pauses || [];
+  const links = c.followups || [];
+  const byClass = Object.entries(c.failures_by_class || {});
+  return `${sec('Why corrections failed, and what happened next', `${byClass.length ? `<div class="rl-chips">${byClass.map(([k, n]) => `${pill(humanize(String(k).toLowerCase().replace(/_/g, ' ')), k === 'SCIENTIFIC_FAILURE' ? 'bad' : 'neutral')} <span class="rl-dim">× ${esc(fmtInt(n))}</span>`).join(' ')}</div>` : ''}
+    ${table({ id: 'rehab-failures', rows: fails.slice(0, 60), emptyText: 'No failed correction has been analysed yet.', cols: [{ key: 'recorded_at', label: 'Recorded (UTC)', fmt: (r) => when(r.recorded_at) }, { key: 'model_id', label: 'Model' },
+    { key: 'failure_class', label: 'Failure class', fmt: (r) => esc(humanize(String(r.failure_class).toLowerCase().replace(/_/g, ' '))) }, { key: 'stage', label: 'Stage', fmt: (r) => esc(humanize(String(r.stage || '').toLowerCase().replace(/_/g, ' '))) },
+    { key: 'recommended', label: 'Recommended next step', fmt: (r) => esc(r.recommended?.action ? `${humanize(String(r.recommended.action).toLowerCase().replace(/_/g, ' '))}${r.recommended.reason ? `: ${r.recommended.reason}` : ''}` : NA) }] })}`,
+  c.note || 'Only a scientific failure counts toward a repeated-failure pause; a lack of new information or of an allowed intervention does not.')}
+    ${sec('Follow-up experiments', table({ id: 'rehab-followups', rows: links, emptyText: 'No follow-up has been generated. A follow-up needs a stored failure analysis that justifies one.', cols: [{ key: 'candidate_id', label: 'Follow-up candidate' },
+    { key: 'follows', label: 'Follows' }, { key: 'mechanism', label: 'Mechanism', fmt: (r) => esc(humanize(String(r.mechanism || '').toLowerCase().replace(/_/g, ' '))) }, { key: 'depth', label: 'Depth', num: true }] }), 'Follow-ups are bounded in depth and never repeat an equivalent configuration.')}
+    ${sec('Research paused until new evidence', table({ id: 'rehab-pauses', rows: pauses, emptyText: 'No model is paused.', cols: [{ key: 'opened_at', label: 'Opened (UTC)', fmt: (r) => when(r.opened_at) }, { key: 'model_id', label: 'Model' },
+    { key: 'reason_class', label: 'Reason', fmt: (r) => esc(humanize(String(r.reason_class || '').toLowerCase().replace(/_/g, ' '))) },
+    { key: 'condition', label: 'Resumes when', fmt: (r) => esc(r.condition?.basis || r.reason || NA) }] }), 'A pause states a measurable reconsideration condition; it is never an indefinite stop.')}`;
+}
+
 export function rehabLearning(ctx) {
   const resp = ctx.api.rehabLearning;
   const g = gate(resp, 'rehabilitation research memory');
@@ -175,6 +193,7 @@ export function rehabLearning(ctx) {
     { key: 'outcome', label: 'Outcome', fmt: (r) => esc(humanize(String(r.outcome || '').toLowerCase())) }, { key: 'evidence_n', label: 'Observations', num: true },
     { key: 'conclusion', label: 'Conclusion' }, { key: 'status', label: 'Status', fmt: (r) => esc(humanize(String(r.status || '').toLowerCase())) }] })
     : empty('No lessons recorded yet', 'Research memory is written only from completed experiments. Nothing is invented to fill it.')}
+    ${correctionBlock(d.correction)}
     ${note(d.note || 'Failed approaches are remembered and not repeated unless evidence has materially grown.')}`;
 }
 

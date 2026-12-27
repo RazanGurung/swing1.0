@@ -57,4 +57,17 @@ describe('model rehabilitation pages', () => {
     expect(render('rehab_overview', base({ rehabSummary: { ...summary, freshness: { stale: true, generated_at: '2026-12-25T10:00:00Z' } } }))).toContain('stale');
     expect(render('rehab_overview', base({ rehabSummary: undefined }))).toContain('Loading');
   });
+  it('explains why corrections failed and what happened next, from stored analyses only', () => {
+    const correction = { failures_by_class: { SCIENTIFIC_FAILURE: 2, NO_NEW_INFORMATION: 1 }, note: 'n',
+      failures: [{ recorded_at: '2026-12-26T10:00:00Z', model_id: 'ml-direction-btc:combined_adjusted', failure_class: 'SCIENTIFIC_FAILURE', stage: 'HISTORICAL_SCREEN', recommended: { action: 'STOP', reason: 'economically insignificant' } }],
+      followups: [{ candidate_id: 'R-2', follows: 'R-1', mechanism: 'STRONGER_REGULARISATION', depth: 1 }],
+      pauses: [{ opened_at: '2026-12-26T11:00:00Z', model_id: 'ml-direction-eth:price', reason_class: 'NO_ALLOWED_INTERVENTION', condition: { basis: 'evidence growth x1.5 or 90 days' } }] };
+    const html = render('rehab_learning', base({ rehabLearning: ok({ entries: [], by_status: {}, note: 'n', correction }) }));
+    expect(html).toContain('Why corrections failed');
+    expect(html).toContain('economically insignificant');
+    expect(html).toContain('Follow-up experiments');
+    expect(html).toContain('evidence growth x1.5');
+    expect(html).not.toMatch(/\[object Object\]|undefined|NaN/);
+    expect(render('rehab_learning')).not.toContain('Why corrections failed'.replace('Why', 'WHY'));
+  });
 });

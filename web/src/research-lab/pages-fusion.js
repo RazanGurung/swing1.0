@@ -303,6 +303,21 @@ export function fuMistakes(ctx) {
 
 // ------------------------------------------------------------------ 10. autonomous learning
 
+function correctionSection(ctx) {
+  const resp = ctx.api.fuCorrections;
+  if (!resp || !resp.data) return sec('Correction proposals received', empty('Not published yet', 'A Fusion release without the proposal consumer publishes nothing here; proposals then wait unread.'));
+  const c = resp.data;
+  const props = c.proposals || [];
+  const tone = (s) => (s === 'ACCEPTED_FOR_EXPERIMENT' || s === 'PROMOTED' || s === 'PROMOTION_ELIGIBLE' ? 'good' : /REJECT|INCOMPATIBLE|DUPLICATE|EXPIRED|ROLLED/.test(String(s)) ? 'bad' : 'neutral');
+  return `${sec('Correction proposals received', table({ id: 'fu-proposals', rows: props, emptyText: 'No correction proposal has been received. Nothing is assumed to have been consumed.', cols: [
+    { key: 'proposal_id', label: 'Proposal', fmt: (r) => esc(r.proposal_id) }, { key: 'state', label: 'Latest state', fmt: (r) => pill(humanize(String(r.state || '').toLowerCase().replace(/_/g, ' ')), tone(r.state)) },
+    { key: 'reason', label: 'Reason recorded by Fusion', fmt: (r) => esc(r.reason || '') }, { key: 'steps', label: 'Steps', num: true, fmt: (r) => cnt((r.history || []).length) }] }),
+  `Proposals are data: only numeric changes to approved parameters, inside the protocol bounds, are ever read. Correction-derived challengers stay in shadow and promotion is ${c.promotion_authorised ? 'authorised separately' : 'not enabled'} in this release.`)}
+    ${(c.learning_v2?.patterns || []).length ? sec(`Recurring patterns (${esc(c.learning_v2.version)})`, table({ id: 'fu-v2', rows: c.learning_v2.patterns, emptyText: '', cols: [{ key: 'category', label: 'Category', fmt: (r) => lbl(r.category) },
+    { key: 'pattern', label: 'Pattern', fmt: (r) => esc(r.pattern) }, { key: 'n', label: 'Observations', num: true, fmt: (r) => cnt(r.n) }, { key: 'route', label: 'Routed to', fmt: (r) => lbl(r.route) }, { key: 'rationale', label: 'Why', fmt: (r) => esc(r.rationale) }] }),
+    'A rejected opportunity that later profited is not automatically a mistake: when the stored expectation was negative, the abstention was correct at the time.') : ''}`;
+}
+
 export function fuLearning(ctx) {
   const resp = ctx.api.fuLearning;
   const g = gate(resp, 'autonomous learning');
@@ -323,6 +338,7 @@ export function fuLearning(ctx) {
     { key: 'events', label: 'Events', num: true, fmt: (r) => cnt((r.events || []).length) }] }))}
     ${sec('Independent reviews', table({ id: 'fu-rev', rows: d.reviews || [], emptyText: 'No review has been recorded yet.', cols: [
     { key: 'at', label: 'At (UTC)', fmt: (r) => esc(utc(r.at)), sort: (r) => r.at }, { key: 'subject', label: 'Subject' }, { key: 'versus', label: 'Versus' }, { key: 'conclusion', label: 'Conclusion', fmt: (r) => concl(r.conclusion) }] }))}
+    ${correctionSection(ctx)}
     ${note('Backtest and walk-forward screens only select candidates to test prospectively; they never count as confirmation. Promotion and rollback happen only inside the Fusion paper portfolio.')}`;
 }
 
