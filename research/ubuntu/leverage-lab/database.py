@@ -1,0 +1,159 @@
+"""The exploration engine's own database. WAL, versioned migration, immutability triggers and leverage CHECK constraints at the database level.
+
+A scenario is registered once, before its outcome exists, under a deterministic identifier; its specification, its frozen decision-time context and every
+settled result are append-only. Learning examples, mistakes, evaluations and policy versions are append-only as well; only a challenger's status row can change."""
+import shutil
+import sqlite3
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+IMMUTABLE = ("leverage_protocols", "leverage_opportunities", "leverage_context", "leverage_scenario_specs", "leverage_scenario_results", "leverage_liquidations",
+             "leverage_funding_events", "leverage_portfolios", "leverage_positions", "leverage_ledger", "leverage_equity_history", "leverage_learning_examples",
+             "leverage_policy_versions", "leverage_mistakes", "leverage_evaluations", "leverage_promotions", "leverage_rollbacks", "leverage_experiments")
+
+
+def m001():
+    return """
+    CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, applied_ms INTEGER NOT NULL);
+    CREATE TABLE leverage_engine_runs(run_id INTEGER PRIMARY KEY, started_ms INTEGER NOT NULL, finished_ms INTEGER, status TEXT NOT NULL, error TEXT, trigger_source TEXT NOT NULL DEFAULT 'timer',
+      software TEXT NOT NULL, protocol_sha TEXT NOT NULL, summary TEXT, mode TEXT);
+    CREATE TABLE task_state(task TEXT PRIMARY KEY, last_started_ms INTEGER, last_finished_ms INTEGER, last_status TEXT, detail TEXT, last_success_ms INTEGER, completed_runs INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE leverage_source_health(source TEXT PRIMARY KEY, at_ms INTEGER NOT NULL, status TEXT NOT NULL, latest_source_ms INTEGER, detail TEXT);
+    CREATE TABLE leverage_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE leverage_incidents(incident_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, kind TEXT NOT NULL, ref TEXT, detail TEXT, klass TEXT NOT NULL DEFAULT 'INFRASTRUCTURE', UNIQUE(kind, ref, detail));
+    CREATE TABLE leverage_protocols(version TEXT PRIMARY KEY, sha256 TEXT NOT NULL, body TEXT NOT NULL, frozen_ms INTEGER NOT NULL);
+
+    CREATE TABLE leverage_opportunities(opportunity_id TEXT PRIMARY KEY, asset TEXT NOT NULL CHECK(asset IN ('BTC','ETH')), slot INTEGER NOT NULL, target_ms INTEGER NOT NULL, decided_ms INTEGER NOT NULL,
+      registered_ms INTEGER NOT NULL, provenance TEXT NOT NULL CHECK(provenance IN ('PROSPECTIVE_SHADOW','HISTORICAL_RECONSTRUCTION')), original_side INTEGER CHECK(original_side IN (-1,1)),
+      original_action TEXT, original_leverage INTEGER CHECK(original_leverage IS NULL OR original_leverage BETWEEN 0 AND 20), original_margin_usd REAL, source_refs TEXT NOT NULL, protocol TEXT NOT NULL,
+      entry_plan TEXT NOT NULL, exit_policy TEXT NOT NULL, horizon_ms INTEGER NOT NULL, UNIQUE(asset, slot, protocol));
+    CREATE INDEX ix_opp_target ON leverage_opportunities(target_ms);
+    CREATE TABLE leverage_exclusions(exclusion_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, asset TEXT, slot INTEGER, source TEXT NOT NULL, reason TEXT NOT NULL, UNIQUE(asset, slot, source, reason));
+    CREATE TABLE leverage_context(opportunity_id TEXT PRIMARY KEY REFERENCES leverage_opportunities, frozen_ms INTEGER NOT NULL, features TEXT NOT NULL, vol_bucket TEXT NOT NULL, regime_bucket TEXT NOT NULL, direction_known INTEGER NOT NULL);
+
+    CREATE TABLE leverage_scenario_specs(scenario_id TEXT PRIMARY KEY, opportunity_id TEXT NOT NULL REFERENCES leverage_opportunities, side INTEGER NOT NULL CHECK(side IN (-1,1)),
+      relation TEXT NOT NULL CHECK(relation IN ('ORIGINAL','OPPOSITE','SIGNAL_FREE')), leverage INTEGER NOT NULL CHECK(leverage BETWEEN 1 AND 20), margin_usd REAL NOT NULL CHECK(margin_usd > 0),
+      notional_usd REAL NOT NULL, families TEXT NOT NULL, category TEXT NOT NULL, risk_budget_usd REAL, feasible INTEGER NOT NULL CHECK(feasible IN (0,1)), infeasible_reason TEXT,
+      registered_ms INTEGER NOT NULL, spec TEXT NOT NULL);
+    CREATE INDEX ix_scn_opp ON leverage_scenario_specs(opportunity_id, leverage);
+    CREATE TABLE leverage_scenario_results(scenario_id TEXT PRIMARY KEY REFERENCES leverage_scenario_specs, status TEXT NOT NULL, evidence TEXT NOT NULL, net_pnl_usd REAL, gross_pnl_usd REAL,
+      fees_usd REAL, funding_usd REAL, slippage_usd REAL, entry_px REAL, exit_px REAL, entry_ms INTEGER, exit_ms INTEGER, exit_reason TEXT, mfe_usd REAL, mae_usd REAL,
+      liquidated INTEGER NOT NULL DEFAULT 0, flags TEXT NOT NULL, settled_ms INTEGER NOT NULL, final INTEGER NOT NULL DEFAULT 1, detail TEXT);
+    CREATE TABLE leverage_settlement_queue(scenario_id TEXT PRIMARY KEY REFERENCES leverage_scenario_specs, due_ms INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, last_attempt_ms INTEGER,
+      state TEXT NOT NULL DEFAULT 'PENDING' CHECK(state IN ('PENDING','DONE','GAVE_UP')), reason TEXT);
+    CREATE INDEX ix_queue ON leverage_settlement_queue(state, due_ms);
+    CREATE TABLE leverage_liquidations(scenario_id TEXT PRIMARY KEY REFERENCES leverage_scenario_specs, at_ms INTEGER, exit_px REAL, loss_usd REAL, detail TEXT);
+    CREATE TABLE leverage_funding_events(scenario_id TEXT PRIMARY KEY REFERENCES leverage_scenario_specs, funding_usd REAL, detail TEXT);
+
+    CREATE TABLE leverage_policy_versions(policy_id TEXT PRIMARY KEY, params TEXT NOT NULL, params_hash TEXT NOT NULL UNIQUE, parent TEXT, created_ms INTEGER NOT NULL, reason TEXT, expected_improvement TEXT,
+      validation TEXT, promotion_criteria TEXT, rollback_criteria TEXT);
+    CREATE TABLE leverage_portfolios(portfolio_id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('FIXED','DYNAMIC_LEVERAGE','DYNAMIC_MARGIN','JOINT','EQUAL_RISK','CONSERVATIVE','NO_TRADE','FROZEN_CHAMPION','ADAPTIVE_CHAMPION','CHALLENGER')),
+      policy_id TEXT NOT NULL, spec TEXT NOT NULL, started_ms INTEGER NOT NULL, initial_equity_usd REAL NOT NULL CHECK(initial_equity_usd > 0), note TEXT);
+    CREATE TABLE leverage_positions(portfolio_id TEXT NOT NULL REFERENCES leverage_portfolios, opportunity_id TEXT NOT NULL REFERENCES leverage_opportunities, scenario_id TEXT REFERENCES leverage_scenario_specs,
+      action TEXT NOT NULL CHECK(action IN ('TRADE','NO_TRADE','CAPITAL_UNAVAILABLE','INSOLVENT','NOT_ELIGIBLE')), leverage INTEGER CHECK(leverage IS NULL OR leverage BETWEEN 1 AND 20), margin_usd REAL,
+      opened_ms INTEGER, closed_ms INTEGER, net_pnl_usd REAL, status TEXT, reason TEXT, decided_ms INTEGER NOT NULL, detail TEXT, PRIMARY KEY(portfolio_id, opportunity_id));
+    CREATE TABLE leverage_ledger(event_id INTEGER PRIMARY KEY, portfolio_id TEXT NOT NULL REFERENCES leverage_portfolios, opportunity_id TEXT, at_ms INTEGER NOT NULL,
+      kind TEXT NOT NULL CHECK(kind IN ('RESERVE_MARGIN','RELEASE_MARGIN','BOOK_PNL')), amount_usd REAL NOT NULL, detail TEXT, UNIQUE(portfolio_id, opportunity_id, kind));
+    CREATE TABLE leverage_equity_history(portfolio_id TEXT NOT NULL REFERENCES leverage_portfolios, at_ms INTEGER NOT NULL, equity_usd REAL NOT NULL, cash_usd REAL NOT NULL, reserved_usd REAL NOT NULL, PRIMARY KEY(portfolio_id, at_ms));
+
+    CREATE TABLE leverage_learning_examples(opportunity_id TEXT PRIMARY KEY REFERENCES leverage_opportunities, known_ms INTEGER NOT NULL, context_key TEXT NOT NULL, cells TEXT NOT NULL, independent INTEGER NOT NULL DEFAULT 1);
+    CREATE TABLE leverage_model_predictions(prediction_id INTEGER PRIMARY KEY, opportunity_id TEXT NOT NULL REFERENCES leverage_opportunities, policy_id TEXT NOT NULL, made_ms INTEGER NOT NULL,
+      leverage INTEGER, margin_usd REAL, predicted_utility REAL, predicted_p_liq REAL, uncertainty REAL, n_effective REAL, level TEXT, detail TEXT, UNIQUE(opportunity_id, policy_id));
+    CREATE TABLE leverage_mistakes(mistake_id INTEGER PRIMARY KEY, opportunity_id TEXT NOT NULL REFERENCES leverage_opportunities, kind TEXT NOT NULL, original_leverage INTEGER, original_margin_usd REAL,
+      original_exposure_usd REAL, original_expected_value REAL, realized_net_pnl REAL, alternative_leverage INTEGER, alternative_margin_usd REAL, alternative_net_pnl REAL, estimated_regret REAL,
+      risk_difference REAL, evidence_quality TEXT, market_context TEXT, pattern TEXT NOT NULL, recurrence_count INTEGER NOT NULL DEFAULT 1, proposed_correction TEXT, validation_status TEXT NOT NULL,
+      at_ms INTEGER NOT NULL, UNIQUE(opportunity_id, kind));
+    CREATE TABLE leverage_experiments(experiment_id TEXT PRIMARY KEY, kind TEXT NOT NULL, hypothesis TEXT, config TEXT NOT NULL, created_ms INTEGER NOT NULL);
+    CREATE TABLE leverage_challengers(candidate_id TEXT PRIMARY KEY, policy_id TEXT NOT NULL REFERENCES leverage_policy_versions, parent_policy TEXT NOT NULL, mutation TEXT NOT NULL, hypothesis TEXT,
+      created_ms INTEGER NOT NULL, stage TEXT NOT NULL, status TEXT NOT NULL, portfolio_id TEXT);
+    CREATE TABLE leverage_challenger_events(event_id INTEGER PRIMARY KEY, candidate_id TEXT NOT NULL REFERENCES leverage_challengers, at_ms INTEGER NOT NULL, stage TEXT NOT NULL, verdict TEXT NOT NULL,
+      evidence_class TEXT NOT NULL, body TEXT);
+    CREATE TABLE leverage_evaluations(evaluation_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, window TEXT NOT NULL, subject TEXT NOT NULL, versus TEXT NOT NULL, question TEXT, conclusion TEXT NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE leverage_promotions(promotion_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, candidate_id TEXT NOT NULL, from_policy TEXT NOT NULL, to_policy TEXT NOT NULL, evidence TEXT NOT NULL);
+    CREATE TABLE leverage_rollbacks(rollback_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, from_policy TEXT NOT NULL, to_policy TEXT NOT NULL, reason TEXT NOT NULL, evidence TEXT NOT NULL);
+    CREATE TABLE leverage_coverage(computed_ms INTEGER NOT NULL, dimension TEXT NOT NULL, key TEXT NOT NULL, registered INTEGER, feasible INTEGER, simulated INTEGER, settled INTEGER, unresolved INTEGER, liquidated INTEGER,
+      eligible INTEGER, PRIMARY KEY(computed_ms, dimension, key));
+    """
+
+
+MIGRATIONS = {1: m001}
+
+
+def _triggers():
+    out = []
+    for t in IMMUTABLE:
+        out.append(f"CREATE TRIGGER {t}_no_update BEFORE UPDATE ON {t} BEGIN SELECT RAISE(ABORT, '{t} is append-only'); END;")
+        out.append(f"CREATE TRIGGER {t}_no_delete BEFORE DELETE ON {t} BEGIN SELECT RAISE(ABORT, '{t} is append-only'); END;")
+    out.append("CREATE TRIGGER leverage_challenger_events_no_update BEFORE UPDATE ON leverage_challenger_events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;")
+    out.append("CREATE TRIGGER leverage_challenger_events_no_delete BEFORE DELETE ON leverage_challenger_events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;")
+    return "".join(out)
+
+
+def open_db(path, readonly=False):
+    path = Path(path)
+    if readonly:
+        db = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=1.0, isolation_level=None)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(str(path), timeout=5.0, isolation_level=None)
+        db.execute("PRAGMA journal_mode=WAL")
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys=ON")
+    return db
+
+
+def migrate(db, now_ms):
+    have = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'")}
+    done = {r[0] for r in db.execute("SELECT version FROM schema_migrations")} if have else set()
+    for v, fn in sorted(MIGRATIONS.items()):
+        if v in done:
+            continue
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers() + "COMMIT;")
+    return db
+
+
+@contextmanager
+def tx(db):
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        yield db
+        db.execute("COMMIT")
+    except BaseException:
+        db.execute("ROLLBACK")
+        raise
+
+
+def incident(db, now, kind, ref, detail, klass="INFRASTRUCTURE"):
+    db.execute("INSERT OR IGNORE INTO leverage_incidents(at_ms,kind,ref,detail,klass) VALUES(?,?,?,?,?)", (int(now), kind, str(ref), str(detail)[:400], klass))
+
+
+@contextmanager
+def read_only(path, scratch=None, max_copy=512 * 1024 * 1024):
+    """A sibling database, read-only. `mode=ro` never `immutable` (the file is live WAL). When the directory is not writable and no shared-memory sidecar exists,
+    SQLite cannot open a WAL database read-only: fall back to a private, bounded copy of the database and its WAL, which is read and then deleted."""
+    path = Path(path)
+    tmp = None
+    try:
+        try:
+            con = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.5)
+            con.execute("select count(*) from sqlite_master").fetchone()
+        except sqlite3.OperationalError:
+            if not path.exists() or path.stat().st_size > max_copy:
+                raise
+            tmp = Path(tempfile.mkdtemp(prefix="lev-ro-", dir=scratch))
+            shutil.copy2(path, tmp / path.name)
+            wal = Path(str(path) + "-wal")
+            if wal.exists():
+                shutil.copy2(wal, tmp / (path.name + "-wal"))
+            con = sqlite3.connect((tmp / path.name).as_uri() + "?mode=ro", uri=True, timeout=0.5)
+        con.row_factory = sqlite3.Row
+        try:
+            con.execute("PRAGMA query_only=ON")
+            yield con
+            con.rollback()
+        finally:
+            con.close()
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
