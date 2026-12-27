@@ -1,0 +1,16 @@
+[Unit]
+Description=Decision evaluation learning (heavy, READ-ONLY EVALUATION): recurring patterns, threshold replay over the whole eligible set, research questions and improvement verification under the shared heavy lock
+
+[Service]
+Type=oneshot
+Slice=jevlabs.slice
+ExecStart=%h/jev-capacity/guard heavy /bin/sh %h/decision-evaluation/current/launch.sh timer learn
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=256M
+TasksMax=8
+TimeoutStartSec=300
+TimeoutStopSec=10
+NoNewPrivileges=yes
+UMask=0077

@@ -173,3 +173,23 @@ func TestDecisionEvaluationDirDefaultsBesideTheResearchDirectory(t *testing.T) {
 		t.Fatal("an unconfigured service has no decision evaluation dir")
 	}
 }
+
+// The documents the real engine publishes (generated from synthetic data) must pass the same consistency checks the service applies in production.
+func TestDecisionEvaluationServesTheRealEnginePublication(t *testing.T) {
+	dir := filepath.Join("..", "..", "web", "src", "research-lab", "__tests__", "fixtures", "decision-evaluation")
+	s := NewService(Config{Enabled: true, Dir: t.TempDir(), DecisionEvaluationDir: dir})
+	for name := range decisionEvaluationSections {
+		out, err := s.DecisionEvaluationSection(name, nil)
+		if err != nil || out.State != StateOK || len(out.Data) == 0 {
+			t.Fatalf("%s: err=%v state=%v message=%q", name, err, out.State, out.Message)
+		}
+	}
+	entries, err := os.ReadDir(filepath.Join(dir, "detail"))
+	if err != nil || len(entries) == 0 {
+		t.Fatalf("no detail fixtures: %v", err)
+	}
+	key := strings.TrimSuffix(entries[0].Name(), ".json")
+	if out, err := s.DecisionEvaluationDetail(key); err != nil || out.State != StateOK || out.Data["decision"] == nil {
+		t.Fatalf("detail %s: %v %+v", key, err, out)
+	}
+}
