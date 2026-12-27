@@ -101,6 +101,7 @@ class Engine:
     def learn(self, now):
         import patterns
         import publish
+        import lineage
         import questions
         import thresholds
         import verification
@@ -108,6 +109,8 @@ class Engine:
         res["patterns"] = patterns.run(self, now)
         res["thresholds"] = thresholds.run(self, now)
         res["questions"] = questions.run(self, now)
+        res["lineage"] = lineage.sync(self, now)
+        res["root_causes"] = lineage.root_causes(self, now)
         ver = verification.run(self, now)
         self.set_meta("verification", json.dumps(ver, default=str))
         res["verification"] = dict(conclusion=ver["answer"]["conclusion"], new_events=ver["new_events"])

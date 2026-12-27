@@ -99,7 +99,7 @@ func TestRouteInventoryMatchesTheRouter(t *testing.T) {
 	for _, e := range inv {
 		counts[e.Feature]++
 	}
-	if counts["rehabilitation"] != 8 || counts["weighting"] != 17 || counts["risk"] != 12 || counts["execution"] != 16 || counts["regime"] != 16 || counts["fusion"] != 17 || counts["leverage"] != 24 || counts["decision-evaluation"] != 10 {
+	if counts["rehabilitation"] != 8 || counts["weighting"] != 17 || counts["risk"] != 12 || counts["execution"] != 16 || counts["regime"] != 16 || counts["fusion"] != 17 || counts["leverage"] != 24 || counts["decision-evaluation"] != 11 {
 		t.Fatalf("unexpected feature route counts: %v", counts)
 	}
 	doc := map[string]any{"release": "jev-intelligence-dashboard-v1", "total_research_routes": len(inv), "counts": counts, "routes": inv}

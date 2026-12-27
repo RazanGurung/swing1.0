@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 IMMUTABLE = ("de_protocols", "decision_reviews", "abstention_conditions", "decision_evaluations", "outcome_links", "pattern_events", "pattern_members", "improvement_events")
+IMMUTABLE_V2 = ("proposal_events", "lineage_links", "root_cause_analyses", "improvement_classifications")
 SCRATCH = None
 
 
@@ -57,7 +58,22 @@ def m001():
     """
 
 
-MIGRATIONS = {1: m001}
+def m002():
+    """Correction integration (additive): the proposal lifecycle, explicit lineage links, competing root-cause analyses and improvement classifications. All append-only."""
+    return """
+    CREATE TABLE proposal_events(event_id INTEGER PRIMARY KEY, proposal_id TEXT NOT NULL REFERENCES correction_proposals, state TEXT NOT NULL, at_ms INTEGER NOT NULL, reason TEXT,
+      source_ref TEXT NOT NULL, UNIQUE(proposal_id, state));
+    CREATE TABLE lineage_links(link_id INTEGER PRIMARY KEY, proposal_id TEXT NOT NULL REFERENCES correction_proposals, stage TEXT NOT NULL, ref_kind TEXT NOT NULL, ref_id TEXT NOT NULL,
+      basis TEXT NOT NULL CHECK(basis IN ('EXPLICIT','INFERRED_ASSOCIATION')), source_ref TEXT NOT NULL, at_ms INTEGER NOT NULL, body TEXT, UNIQUE(proposal_id, stage, ref_kind, ref_id, basis));
+    CREATE TABLE root_cause_analyses(analysis_id INTEGER PRIMARY KEY, question_id TEXT NOT NULL REFERENCES research_questions, evidence_digest TEXT NOT NULL, at_ms INTEGER NOT NULL, body TEXT NOT NULL,
+      UNIQUE(question_id, evidence_digest));
+    CREATE TABLE improvement_classifications(class_id INTEGER PRIMARY KEY, subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL, classification TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      basis TEXT NOT NULL, body TEXT, UNIQUE(subject_kind, subject_id, classification));
+    """
+
+
+MIGRATIONS = {1: m001, 2: m002}
+TABLES_OF = {1: IMMUTABLE, 2: IMMUTABLE_V2}
 
 
 def open_db(path, readonly=False):
@@ -79,13 +95,13 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers() + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(TABLES_OF[v]) + "COMMIT;")
     return db
 
 
-def _triggers():
+def _triggers(tables=None):
     out = []
-    for t in IMMUTABLE:
+    for t in (IMMUTABLE if tables is None else tables):
         out.append(f"CREATE TRIGGER {t}_no_update BEFORE UPDATE ON {t} BEGIN SELECT RAISE(ABORT,'{t} is append-only'); END;")
         out.append(f"CREATE TRIGGER {t}_no_delete BEFORE DELETE ON {t} BEGIN SELECT RAISE(ABORT,'{t} is append-only'); END;")
     return "".join(out)
@@ -113,17 +129,20 @@ def read_only(path):
     p = Path(path)
     if not p.exists():
         raise sqlite3.OperationalError(f"{p.name} does not exist")
+    opened = False
     try:
         db = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True, timeout=1.0, isolation_level=None)
         db.row_factory = sqlite3.Row
         db.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        opened = True
+    except sqlite3.OperationalError:
+        pass
+    if opened:                       # an error raised by the caller's own query must propagate, never trigger the copy fallback and a second yield
         try:
             yield db
         finally:
             db.close()
         return
-    except sqlite3.OperationalError:
-        pass
     if p.stat().st_size > 512 * 1024 * 1024:
         raise sqlite3.OperationalError("source database too large to copy")
     d = Path(tempfile.mkdtemp(prefix="de-ro-", dir=SCRATCH))

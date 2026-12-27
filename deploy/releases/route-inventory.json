@@ -1,7 +1,7 @@
 {
   "counts": {
     "analytical-registry": 7,
-    "decision-evaluation": 10,
+    "decision-evaluation": 11,
     "execution": 16,
     "fusion": 17,
     "leverage": 24,
@@ -160,6 +160,16 @@
       "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
       "authorization_policy": "read-only research policy",
       "source_snapshot": "decision-evaluation/health.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/decision-evaluation/lineage",
+      "method": "GET",
+      "feature": "decision-evaluation",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "decision-evaluation/lineage.json",
       "schema_version": 1,
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     },
@@ -1464,5 +1474,5 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     }
   ],
-  "total_research_routes": 145
+  "total_research_routes": 146
 }

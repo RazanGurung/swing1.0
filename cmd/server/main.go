@@ -1006,6 +1006,7 @@ func setupRouter(
 		r.GET("/api/research/decision-evaluation/evolution", researchHandler.DecisionEvaluationSection("evolution"))
 		r.GET("/api/research/decision-evaluation/verification", researchHandler.DecisionEvaluationSection("verification"))
 		r.GET("/api/research/decision-evaluation/health", researchHandler.DecisionEvaluationSection("health"))
+		r.GET("/api/research/decision-evaluation/lineage", researchHandler.DecisionEvaluationSection("lineage"))
 		r.GET("/api/research/decision-evaluation/detail/:key", researchHandler.DecisionEvaluationDetail)
 		r.GET("/api/research/execution/summary", researchHandler.ExecutionSection("summary"))
 		r.GET("/api/research/execution/status", researchHandler.ExecutionSection("status"))

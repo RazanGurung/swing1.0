@@ -15,7 +15,7 @@ import (
 
 var decisionEvaluationSections = map[string]string{
 	"summary": "summary.json", "decisions": "decisions.json", "abstentions": "abstentions.json", "thresholds": "thresholds.json", "patterns": "patterns.json",
-	"questions": "questions.json", "evolution": "evolution.json", "verification": "verification.json", "health": "health.json",
+	"questions": "questions.json", "evolution": "evolution.json", "verification": "verification.json", "health": "health.json", "lineage": "lineage.json",
 }
 
 // The only section whose "items" are paged and may be filtered.

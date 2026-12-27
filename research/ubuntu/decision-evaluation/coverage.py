@@ -123,6 +123,11 @@ def health(eng, now, cov):
     inc = eng.db.execute("SELECT count(*) FROM de_incidents WHERE klass='INTEGRITY'").fetchone()[0]
     if inc:
         findings.append(dict(code="INTEGRITY_INCIDENT", severity="FAILED", detail=f"{inc} integrity incident(s): a registered decision no longer matches its source"))
+    try:
+        import lineage
+        findings.extend(lineage.findings(eng, now))
+    except Exception as e:                                    # a lineage fault must never hide the coverage health
+        findings.append(dict(code="LINEAGE_UNAVAILABLE", severity="WATCH", detail=f"{type(e).__name__}: {e}"[:200]))
     sev = [f["severity"] for f in findings]
     if "FAILED" in sev:
         state = "FAILED"

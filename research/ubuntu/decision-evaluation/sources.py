@@ -112,6 +112,27 @@ def fusion_learning(path):
     return out
 
 
+def fusion_correction(path):
+    """Fusion's correction records (proposal events, challenger origins, per-decision effect counts), read-only. Older Fusion databases without these tables report `supported: False`."""
+    out = dict(available=True, supported=False, proposal_events=[], origins=[], effects=[], candidates={}, candidate_events={})
+    try:
+        with read_only(path) as db:
+            have = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if "fusion_proposal_events" not in have:
+                return out
+            out["supported"] = True
+            out["proposal_events"] = [dict(r) for r in db.execute("SELECT event_id,proposal_id,state,at_ms,reason,source_ref FROM fusion_proposal_events ORDER BY event_id")]
+            out["origins"] = [dict(r) for r in db.execute("SELECT candidate_id,origin,proposal_id,at_ms FROM fusion_candidate_origin")]
+            out["effects"] = [dict(r) for r in db.execute("SELECT change_digest,classification,count(*) n FROM fusion_decision_effects GROUP BY change_digest,classification")]
+            for r in db.execute("SELECT candidate_id,status,stage,mutation FROM fusion_candidates"):
+                out["candidates"][r["candidate_id"]] = dict(r)
+            for r in db.execute("SELECT event_id,candidate_id,at_ms,stage,verdict,evidence_class FROM fusion_candidate_events ORDER BY event_id"):
+                out["candidate_events"].setdefault(r["candidate_id"], []).append(dict(r))
+    except (sqlite3.Error, OSError):
+        out["available"] = False
+    return out
+
+
 def fusion_task(path, task):
     try:
         with read_only(path) as db:

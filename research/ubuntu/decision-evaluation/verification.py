@@ -89,16 +89,15 @@ def chains(eng, now, proto):
             mut = json.loads(c["mutation"])
         except ValueError:
             mut = {}
-        qs = []
-        for q in eng.db.execute("SELECT q.question_id,q.pattern_id,q.status FROM research_questions q JOIN correction_proposals cp ON cp.question_id=q.question_id").fetchall():
-            for cp in eng.db.execute("SELECT changes FROM correction_proposals WHERE question_id=?", (q["question_id"],)):
-                ch = json.loads(cp["changes"])
-                if any(k in mut and (ch[k][1] > ch[k][0]) == (mut[k][1] > mut[k][0]) for k in ch):
-                    qs.append(q["question_id"])
+        # Explicit lineage: the proposal identifier is stored by Fusion on the candidate it created. A same-parameter-and-direction match is only an association.
+        explicit = [r[0] for r in eng.db.execute("SELECT DISTINCT l.proposal_id FROM lineage_links l WHERE l.basis='EXPLICIT' AND l.ref_kind='fusion_candidate' AND l.ref_id=?", (c["candidate_id"],))]
+        qs = [r[0] for pid in explicit for r in eng.db.execute("SELECT question_id FROM correction_proposals WHERE proposal_id=?", (pid,))]
+        inferred = [r[0] for r in eng.db.execute("SELECT DISTINCT proposal_id FROM lineage_links WHERE basis='INFERRED_ASSOCIATION' AND ref_kind='fusion_candidate' AND ref_id=?", (c["candidate_id"],))]
         events = ev_by.get(c["candidate_id"], [])
         promoted = [e for e in events if e["verdict"].upper().startswith("PROMOT")]
         status = str(c["status"]).upper()
-        links = dict(weakness=[dict(question=q) for q in sorted(set(qs))] or "no matching evaluation-engine question (the weakness came from Fusion's own mistake memory)",
+        links = dict(weakness=[dict(question=q, basis="EXPLICIT") for q in sorted(set(qs))] or "no explicitly linked evaluation-engine question (the weakness came from Fusion's own mistake memory)",
+                     proposals=dict(explicit=explicit, inferred_associations=inferred, note="inferred associations share a parameter and direction with this candidate but no recorded identifier, so they are not causal evidence"),
                      hypothesis=c["hypothesis"], correction=mut, validation=[dict(stage=e["stage"], verdict=e["verdict"], evidence_class=e["evidence_class"], at_ms=e["at_ms"]) for e in events],
                      verdict=status, provenance="AUTONOMOUS_LEARNING")
         if promoted or status == "PROMOTED":

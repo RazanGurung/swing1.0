@@ -171,6 +171,22 @@ def questions_doc(eng):
                 inbox=dict(folder="research-inbox", note="proposals wait here for the existing authorised challenger lifecycle; nothing was submitted to any other engine"))
 
 
+def lineage_doc(eng):
+    import lineage
+    items = []
+    for r in eng.db.execute("SELECT proposal_id,question_id,target_engine,family,changes,within_bounds,created_ms FROM correction_proposals ORDER BY created_ms DESC LIMIT ?", (MAX_ITEMS,)):
+        led = lineage.ledger(eng, r["proposal_id"])
+        st = lineage.current_state(eng.db, r["proposal_id"])
+        items.append(dict(proposal_id=r["proposal_id"], question_id=r["question_id"], target_engine=r["target_engine"], family=r["family"], changes=_j(r["changes"], {}), within_bounds=bool(r["within_bounds"]),
+                          created_ms=r["created_ms"], state=st, standing=lineage.standing(st) if st else None, states=led["states"], links=led["links"],
+                          explicit_links=sum(1 for l in led["links"] if l["basis"] == "EXPLICIT"), inferred_links=sum(1 for l in led["links"] if l["basis"] == "INFERRED_ASSOCIATION")))
+    rcs = [dict(question_id=r["question_id"], at_ms=r["at_ms"], analysis=_j(r["body"], {})) for r in eng.db.execute("SELECT question_id,at_ms,body FROM root_cause_analyses ORDER BY analysis_id DESC LIMIT 30")]
+    counts = {r[0]: r[1] for r in eng.db.execute("SELECT classification,count(*) FROM (SELECT subject_id,classification FROM improvement_classifications WHERE class_id IN (SELECT max(class_id) FROM improvement_classifications GROUP BY subject_id)) GROUP BY classification")}
+    return dict(items=items, states=lineage.STATES, transitions={k: sorted(v) for k, v in lineage.TRANSITIONS.items()}, standing_counts=counts, root_causes=rcs,
+                verified_autonomous_corrections=lineage.verified_autonomous_corrections(eng), policy=lineage.POLICY,
+                note="A link is EXPLICIT when both engines store the same identifier. INFERRED_ASSOCIATION is a plausibility match, is shown for transparency and is never counted as a verified autonomous correction.")
+
+
 def evolution_doc(eng):
     stages = ["OBSERVATION", "DECISION_REVIEW", "RECURRING_PATTERN", "RESEARCH_QUESTION", "IMPROVEMENT_HYPOTHESIS", "CANDIDATE_POLICY", "HISTORICAL_SCREENING", "WALK_FORWARD_VALIDATION",
               "PROSPECTIVE_SHADOW_TEST", "INDEPENDENT_REVIEW", "RETAIN_OR_REJECT", "MONITOR_OR_ROLLBACK"]
@@ -211,9 +227,21 @@ def health_doc(eng, now, cov, hl):
 def inbox(eng, now, out):
     n = 0
     for p in eng.db.execute("SELECT cp.*,q.body qbody FROM correction_proposals cp JOIN research_questions q ON q.question_id=cp.question_id WHERE cp.status IN ('PROPOSED','RESEARCH_ONLY') ORDER BY cp.created_ms"):
-        doc = dict(inbox_version=1, proposal_id=p["proposal_id"], created_ms=p["created_ms"], target_engine=p["target_engine"], family=p["family"], changes=_j(p["changes"], {}), within_authorised_bounds=bool(p["within_bounds"]),
-                   status="RESEARCH_ONLY_OUTSIDE_BOUNDS" if p["status"] == "RESEARCH_ONLY" else "PROPOSED", question=_j(p["qbody"], {}), authority="none: a proposal only; promotion belongs to the target engine's own validated lifecycle",
-                   max_leverage=20)
+        qb = _j(p["qbody"], {})
+        pat = qb.get("recurring_pattern") or {}
+        key = str(pat.get("key") or "")
+        created = p["created_ms"]
+        doc = dict(inbox_version=2, proposal_id=p["proposal_id"], created_ms=created, expires_ms=created + int(qb.get("expires_after_days", 60)) * 86_400_000, target_engine=p["target_engine"], family=p["family"],
+                   changes=_j(p["changes"], {}), within_authorised_bounds=bool(p["within_bounds"]),
+                   status="RESEARCH_ONLY_OUTSIDE_BOUNDS" if p["status"] == "RESEARCH_ONLY" else "PROPOSED", question=qb, authority="none: a proposal only; promotion belongs to the target engine's own validated lifecycle",
+                   max_leverage=20,
+                   # version 2: everything a consumer needs to judge transferability and to build its own acceptance test
+                   source_engine=(key.split("|")[-1] if "|" in key else "UNKNOWN").upper(), diagnosis=str(qb.get("kind") or ""), question_id=p["question_id"],
+                   hypothesis=qb.get("proposed_explanation"), expected_mechanism=qb.get("proposed_explanation"), independent_opportunities=pat.get("independent"),
+                   evidence_digest=eng.db.execute("SELECT evidence_digest FROM research_questions WHERE question_id=?", (p["question_id"],)).fetchone()[0],
+                   acceptance_criteria=qb.get("required_evidence"), validation_protocol=qb.get("validation_protocol"),
+                   invalidation_criteria="the consumer's own decision-path analysis shows the change alters none of its recorded decisions, or the independent evaluation reports no improvement",
+                   risk_constraints=dict(max_leverage=20, bounded_step=True, shadow_only=True), protocol=eng.proto["protocol"], protocol_sha=eng.proto["_sha256"][:16], provenance="AUTONOMOUS_LEARNING")
         _write(out / "research-inbox" / f"{p['proposal_id']}.json", doc)
         n += 1
     return n
@@ -228,7 +256,7 @@ def run(eng, now):
     fresh = {r["source"]: dict(status=r["status"], latest=iso(r["latest_source_ms"])) for r in eng.db.execute("SELECT * FROM de_source_health")}
     env = lambda **data: dict(schema_version=SCHEMA, snapshot_id=sid, generated_at=iso(now), expires_at=iso(now + FRESH_MS), mode=MODE, production_activation=False, banner=BANNER, source_freshness=fresh,
                               note=NOTE, data=_clean(data))
-    files = dict(summary=summary(eng, now, cov, hl), decisions=dict(items=decisions(eng), limit=MAX_ITEMS), abstentions=abstentions(eng, now), thresholds=dict(items=TH.latest(eng), incumbent=eng.proto["thresholds"]["incumbent"],
+    files = dict(lineage=lineage_doc(eng), summary=summary(eng, now, cov, hl), decisions=dict(items=decisions(eng), limit=MAX_ITEMS), abstentions=abstentions(eng, now), thresholds=dict(items=TH.latest(eng), incumbent=eng.proto["thresholds"]["incumbent"],
                  grid=dict(min_edge=eng.proto["thresholds"]["min_edge_grid"], cost_scale=eng.proto["thresholds"]["cost_scale_grid"]), operational_bounds=eng.proto["thresholds"]["operational_bounds"],
                  note="every candidate replays the whole eligible opportunity set, never only executed trades; candidates outside the operational bounds are isolated research only"),
                  patterns=patterns_doc(eng), questions=questions_doc(eng), evolution=evolution_doc(eng),

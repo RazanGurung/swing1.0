@@ -72,8 +72,8 @@ func TestDecisionEvaluationSectionsAreAllowlisted(t *testing.T) {
 			t.Fatalf("%s: %v %v", name, err, r.State)
 		}
 	}
-	if len(decisionEvaluationSections) != 9 {
-		t.Fatalf("9 section routes expected, got %d", len(decisionEvaluationSections))
+	if len(decisionEvaluationSections) != 10 {
+		t.Fatalf("10 section routes expected, got %d", len(decisionEvaluationSections))
 	}
 }
 
