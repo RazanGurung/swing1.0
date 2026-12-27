@@ -53,6 +53,9 @@ export const NAV = [
     { id: 'lv_portfolios', label: 'Portfolio Competition' }, { id: 'lv_regimes', label: 'Market Regime Performance' }, { id: 'lv_mistakes', label: 'Mistake Intelligence' },
     { id: 'lv_learning', label: 'Autonomous Learning' }, { id: 'lv_verify', label: 'Independent Improvement Verification' }, { id: 'lv_coverage', label: 'Exploration Coverage' },
     { id: 'lv_health', label: 'System Health' }] },
+  { group: 'Decision Evaluation', items: [
+    { id: 'de_overview', label: 'Decision Evaluation' }, { id: 'de_abstention', label: 'Opportunity & Abstention Intelligence' },
+    { id: 'de_learning', label: 'Autonomous Learning & Evolution' }, { id: 'de_verify', label: 'Independent Improvement Verification' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -108,5 +111,8 @@ export const API = {
   lvPortfolios: '/api/research/leverage/portfolios', lvEquity: '/api/research/leverage/equity', lvLearning: '/api/research/leverage/learning', lvMistakes: '/api/research/leverage/mistakes',
   lvChallengers: '/api/research/leverage/challengers', lvExperiments: '/api/research/leverage/experiments', lvPromotions: '/api/research/leverage/promotions',
   lvRollbacks: '/api/research/leverage/rollbacks', lvEval: '/api/research/leverage/evaluation', lvVersions: '/api/research/leverage/versions', lvHealth: '/api/research/leverage/health',
+  deSummary: '/api/research/decision-evaluation/summary', deDecisions: '/api/research/decision-evaluation/decisions?limit=300', deAbstentions: '/api/research/decision-evaluation/abstentions',
+  deThresholds: '/api/research/decision-evaluation/thresholds', dePatterns: '/api/research/decision-evaluation/patterns', deQuestions: '/api/research/decision-evaluation/questions',
+  deEvolution: '/api/research/decision-evaluation/evolution', deVerification: '/api/research/decision-evaluation/verification', deHealth: '/api/research/decision-evaluation/health',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

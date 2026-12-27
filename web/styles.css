@@ -6149,3 +6149,8 @@ tr[data-rl-lvopp]:hover td { background: var(--bg3); }
 .rl-detail { border: 1px solid var(--border, #2a2f3a); border-radius: 4px; margin: 6px 0; padding: 6px 10px; }
 .rl-detail > summary { cursor: pointer; font-size: 12px; font-weight: 600; }
 .rl-detail[open] > summary { margin-bottom: 6px; }
+
+/* Decision Evaluation */
+.rl-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+.rl-stage { border: 1px solid var(--rl-line, rgba(255,255,255,.12)); border-radius: 6px; padding: 8px 10px; }
+.rl-stage-n { font-size: 18px; font-variant-numeric: tabular-nums; }

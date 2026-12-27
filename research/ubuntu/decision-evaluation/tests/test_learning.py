@@ -83,3 +83,20 @@ class Learning(Base):
 if __name__ == "__main__":
     import unittest
     unittest.main()
+
+
+class Consistency(Base):
+    def test_published_abstention_totals_agree_between_documents(self):
+        w = self.w
+        for i, net in enumerate([6.0, -4.0, 0.3, 9.0, -2.5, 0.0]):
+            w.fusion_decision("BTC", C.SLOT + i, p=0.52)
+            w.leverage_opportunity("BTC", C.SLOT + i, side=1, nets={1: net})
+        now = C.matured(C.SLOT + 5) + 6 * 3600_000
+        self.tick(now)
+        self.tick(now + 600_000, "learn")
+        pub = self.w.home / "jev-lab" / "research" / "runtime" / "decision-evaluation"
+        ab = json.loads((pub / "abstentions.json").read_text())["data"]
+        ver = json.loads((pub / "verification.json").read_text())["data"]["abstention"]
+        self.assertEqual(ab["evaluated"], ver["n"])
+        self.assertAlmostEqual(ab["net_value_of_abstention_usd"], ver["net_value_usd"], places=3)
+        self.assertAlmostEqual(ab["net_value_of_abstention_usd"], ab["avoided_losses_usd"] - ab["missed_profits_usd"], places=3)

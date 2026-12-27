@@ -167,6 +167,14 @@ export function createResearchLab({
     state.api.lvReplay = await get('trade-replay');
   }
 
+  /** One published decision review at a time; the key is validated server-side against a strict pattern. */
+  async function fetchDecisionDetail(key, signal) {
+    try { state.api.deDetail = await apiGet(`/api/research/decision-evaluation/detail/${encodeURIComponent(key)}`, { signal }); } catch (e) {
+      if (signal?.aborted || e?.name === 'AbortError') throw e;
+      state.api.deDetail = { state: 'unavailable', __error: e?.status === 404 ? 'This record is not in the current snapshot.' : 'The request failed.', data: {} };
+    }
+  }
+
   async function fetchTab(signal) {
     const tab = state.tab;
     if (PAGES[tab]) {
@@ -182,6 +190,7 @@ export function createResearchLab({
       if ((tab === 'fu_trades' || tab === 'pt_trades') && state.ui.fuTrade) await fetchFusionDetail('fuTrade', 'trade', state.ui.fuTrade, signal);
       if (tab === 'fu_decisions' && state.ui.fuDecision) await fetchFusionDetail('fuDecision', 'decision', state.ui.fuDecision, signal);
       if (tab === 'lv_opps' && state.ui.lvOpp && !state.api.lvOpp) await fetchLeverageDetail(state.ui.lvOpp, signal);
+      if (tab === 'de_overview' && state.ui.deReview && !state.api.deDetail) await fetchDecisionDetail(state.ui.deReview, signal);
       return;
     }
     if (tab === 'activity') {
@@ -482,7 +491,7 @@ export function createResearchLab({
       sortTable(tbl, idx, th.getAttribute('aria-sort') === 'ascending' ? 'desc' : 'asc');
       return;
     }
-    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview],[data-rl-lvctx],[data-rl-lvmetric],[data-rl-lvcell],[data-rl-lvopp],[data-rl-lvpf],[data-rl-lvasset],[data-rl-lvstep]');
+    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview],[data-rl-lvctx],[data-rl-lvmetric],[data-rl-lvcell],[data-rl-lvopp],[data-rl-lvpf],[data-rl-lvasset],[data-rl-lvstep],[data-rl-dematrix],[data-rl-dereview],[data-rl-depattern]');
     if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     if (t.dataset.rlMenu !== undefined) { doc.body.classList.toggle('rl-menu-open'); return; }
@@ -513,6 +522,13 @@ export function createResearchLab({
       state.ui = { ...state.ui, lvOpp: t.dataset.rlLvopp, lvStep: undefined, lvPf: '' };
       state.api.lvOpp = null; state.api.lvReplay = null;
       if (state.tab !== 'lv_opps') { setTab('lv_opps'); return; }
+      lastPanelSig = ''; render(); refresh({ force: true }); return;
+    }
+    if (t.dataset.rlDematrix !== undefined) { state.ui = { ...state.ui, deCell: state.ui.deCell === t.dataset.rlDematrix ? '' : t.dataset.rlDematrix }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlDepattern) { state.ui = { ...state.ui, dePattern: state.ui.dePattern === t.dataset.rlDepattern ? '' : t.dataset.rlDepattern }; lastPanelSig = ''; render(); return; }
+    if (t.dataset.rlDereview) {
+      state.ui = { ...state.ui, deReview: t.dataset.rlDereview };
+      state.api.deDetail = null;
       lastPanelSig = ''; render(); refresh({ force: true }); return;
     }
     if (t.dataset.rlRange) { state.ui.range = { ...state.ui.range, preset: t.dataset.rlRange }; lastPanelSig = ''; render(); return; }

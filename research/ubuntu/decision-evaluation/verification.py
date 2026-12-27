@@ -125,7 +125,7 @@ def run(eng, now):
     ab = eng.db.execute("""SELECT count(*) n, sum(CASE WHEN e.financial_outcome='AVOIDED_LOSS' THEN 1 ELSE 0 END) avoided, sum(CASE WHEN e.financial_outcome='MISSED_PROFIT' THEN 1 ELSE 0 END) missed,
                                   sum(CASE WHEN e.financial_outcome='AVOIDED_LOSS' THEN -e.alt_net_usd ELSE 0 END) avoided_usd, sum(CASE WHEN e.financial_outcome='MISSED_PROFIT' THEN e.alt_net_usd ELSE 0 END) missed_usd
                            FROM decision_reviews r JOIN decision_evaluations e ON e.review_id=r.review_id JOIN (SELECT review_id,max(rev) m FROM decision_evaluations GROUP BY review_id) x ON x.review_id=e.review_id AND x.m=e.rev
-                           WHERE r.action='NO_TRADE' AND r.portfolio_id IN ('fusion-primary','central')""").fetchone()
+                           WHERE r.action='NO_TRADE' AND r.portfolio_id IN ('fusion-primary','central') AND e.alt_net_usd IS NOT NULL""").fetchone()
     by_q = {r["quality"]: r["n"] for r in eng.db.execute("""SELECT e.quality,count(*) n FROM decision_evaluations e JOIN (SELECT review_id,max(rev) m FROM decision_evaluations GROUP BY review_id) x ON x.review_id=e.review_id AND x.m=e.rev GROUP BY e.quality""")}
     weak = eng.db.execute("SELECT count(*) FROM patterns WHERE kind='WEAKNESS' AND state IN ('RECURRING','CANDIDATE_EXPLANATION')").fetchone()[0]
     props = {r["status"]: r["n"] for r in eng.db.execute("SELECT status,count(*) n FROM correction_proposals GROUP BY status")}

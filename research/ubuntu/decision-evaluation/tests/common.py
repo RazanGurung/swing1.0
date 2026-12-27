@@ -152,7 +152,7 @@ class World:
         k = 0
         for relation, sd, margin, table in (("ORIGINAL", side, 500.0, nets), ("OPPOSITE", -side, 250.0, opposite_nets or {})):
             for lev, net in table.items():
-                sid = f"S-{oid}-{relation[0]}{lev}"
+                sid = f"S-{oid}-{relation[:3]}{lev}"
                 k += 1
                 self.l.execute("INSERT INTO leverage_scenario_specs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (sid, oid, sd, relation, lev, margin, margin * lev, '["GRID"]', "A", None, 1, None, decided(slot), "{}"))
                 if net is None or not settle:

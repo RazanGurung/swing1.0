@@ -108,7 +108,7 @@ def abstentions(eng, now):
     th = TH.latest(eng)
     return dict(abstention_rate=None if not allr else round(total / allr, 4), abstentions=total, evaluated=len(ev), pct_would_have_profited=None if not ev else round(len(miss) / len(ev), 4),
                 pct_would_have_lost=None if not ev else round(len(av) / len(ev), 4), avoided_losses_usd=round(sum(-a["alt_net_usd"] for a in av), 4), missed_profits_usd=round(sum(a["alt_net_usd"] for a in miss), 4),
-                net_value_of_abstention_usd=round(sum(-a["alt_net_usd"] for a in ev), 4), capital_preserved_usd=round(sum(-a["alt_net_usd"] for a in av), 4),
+                net_value_of_abstention_usd=round(sum(-a["alt_net_usd"] for a in av) - sum(a["alt_net_usd"] for a in miss), 4), capital_preserved_usd=round(sum(-a["alt_net_usd"] for a in av), 4),
                 capital_idle_unnecessarily_usd=round(sum(a["alt_net_usd"] for a in miss), 4), missed_due_to_capital=len(cap_short),
                 hindsight_optimal=dict(total_usd=round(sum(a["hindsight_net_usd"] for a in ab if a["hindsight_net_usd"] is not None and a["hindsight_net_usd"] > 0), 4), note="HINDSIGHT ONLY: the best settled scenario of each opportunity; not an achievable policy and not the estimate of missed profit"),
                 primary_estimate=dict(alternative=eng.proto["alternatives"]["primary"], note="every figure above uses the predeclared original-direction 1x alternative"),

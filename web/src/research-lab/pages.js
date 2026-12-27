@@ -16,6 +16,7 @@ import {
 import {
   lvOverview, lvLeverage, lvHeatmap, lvMargin, lvOpportunities, lvLiquidations, lvPortfolios, lvRegimes, lvMistakes, lvLearning, lvVerify, lvCoverage, lvHealth, lvPaper, LEVERAGE_BANNER,
 } from './pages-leverage.js';
+import { deOverview, deAbstention, deLearning, deVerify, EVALUATION_BANNER } from './pages-decision-evaluation.js';
 import { intelOverview } from './pages-intelligence.js';
 import { renderImprovement } from './render-models.js';
 
@@ -119,6 +120,10 @@ export const PAGES = {
   lv_verify: { needs: ['lvEval'], render: lvVerify },
   lv_coverage: { needs: ['lvCoverage'], render: lvCoverage },
   lv_health: { needs: ['lvHealth'], render: lvHealth },
+  de_overview: { needs: ['deSummary', 'deDecisions'], render: deOverview },
+  de_abstention: { needs: ['deAbstentions', 'deThresholds'], render: deAbstention },
+  de_learning: { needs: ['dePatterns', 'deQuestions', 'deEvolution'], render: deLearning },
+  de_verify: { needs: ['deVerification', 'deHealth'], render: deVerify },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
 
@@ -152,6 +157,16 @@ for (const [id, page] of Object.entries(PAGES)) {
   page.render = (ctx) => {
     const html = render(ctx);
     return typeof html === 'string' && !html.includes(LEVERAGE_BANNER) ? `<div class="rl-warnbox rl-sealed" role="note"><strong>${LEVERAGE_BANNER}</strong></div>${html}` : html;
+  };
+}
+
+// Every decision-evaluation page states, in the same words, that it is read-only and changes nothing.
+for (const [id, page] of Object.entries(PAGES)) {
+  if (!id.startsWith('de_')) continue;
+  const render = page.render;
+  page.render = (ctx) => {
+    const html = render(ctx);
+    return typeof html === 'string' && !html.includes(EVALUATION_BANNER) ? `<div class="rl-warnbox rl-sealed" role="note"><strong>${EVALUATION_BANNER}</strong></div>${html}` : html;
   };
 }
 
