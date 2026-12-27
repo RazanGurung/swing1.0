@@ -126,7 +126,7 @@ class Engine:
             elif mode == "observer":
                 res["observe"] = self.observe()
             elif mode == "settlement":
-                res["settle"] = self.settle()
+                res["settle"] = self.settle(max_seconds=min(100, self.proto["simulation"]["max_seconds_per_run"]))
                 res["portfolios"] = self.advance_portfolios()
             elif mode == "learning":
                 import analysis

@@ -12,7 +12,7 @@
 # (Fusion observer 00/4:40,46,56:30, positions *:02/10:52, analysis 02/4:11:30, evaluator 01/2:12:30; regime :52; weighting :17; execution :21; risk :25;
 #  Track A worker :00/:30 and verification :08/:38; Track B :47:10). Verify them against the live timers before activating.
 #   leverage-engine-observer    (guard light,  UTC 00/4:58:40)   register the new 4h slot's opportunities and their full scenario universe (read-only on Fusion and Central)
-#   leverage-engine-settlement  (guard light,  UTC *:09,29,49:50) settle due scenarios through the shared simulator in bounded checkpointed batches; advance the isolated portfolios
+#   leverage-engine-settlement  (guard light,  UTC *:09,26,49:50) settle due scenarios through the shared simulator in bounded checkpointed batches; advance the isolated portfolios
 #   leverage-engine-learning    (guard heavy,  UTC 03/4:44:20)   learning examples, mistake memory, bounded challenger lifecycle
 #   leverage-engine-evaluator   (guard heavy,  UTC 01/4:44:20)   independent matched evaluation, coverage and the full snapshot publication
 # Light jobs never wait on heavy work; heavy jobs take the shared heavy lock like every other research job.
@@ -145,7 +145,7 @@ case "$ACTIVATE" in
   transient)
     start_transient(){  # name calendar guard-mode launch-mode timeout
       if systemctl --user is-active --quiet "$1.timer"; then say "$1 timer already active"; else
-        case "$4" in observer) delay=6;; settlement) delay=20;; learning) delay=35;; evaluator) delay=55;; esac
+        case "$4" in observer) delay=30;; settlement) delay=50;; learning) delay=112;; evaluator) delay=135;; esac
         /usr/bin/systemd-run --user --on-active="${delay}s" --unit="$1" --slice=jevlabs.slice --on-calendar="$2" \
           --timer-property=AccuracySec=2s --timer-property=RandomizedDelaySec=2s \
           -p Nice=19 -p IOSchedulingClass=idle -p CPUQuota=20% -p MemoryMax=256M -p TasksMax=8 -p TimeoutStartSec="$5" -p NoNewPrivileges=yes -p UMask=0077 \
@@ -153,7 +153,7 @@ case "$ACTIVATE" in
         say "transient $1 timer started ($2, guard $3)"
       fi; }
     start_transient leverage-engine-observer '*-*-* 00/4:58:40 UTC' light observer 200
-    start_transient leverage-engine-settlement '*-*-* *:09,29,49:50 UTC' light settlement 200
+    start_transient leverage-engine-settlement '*-*-* *:09,26,49:50 UTC' light settlement 200
     start_transient leverage-engine-learning '*-*-* 03/4:44:20 UTC' heavy learning 300
     start_transient leverage-engine-evaluator '*-*-* 01/4:44:20 UTC' heavy evaluator 300
     say "transient timers do not survive a reboot; install the persistent units after $WINDOW_END.";;

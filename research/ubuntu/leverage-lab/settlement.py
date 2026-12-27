@@ -50,10 +50,12 @@ def settle_due(eng, now, max_n=None, max_seconds=None):
     done = retry = gave_up = 0
     rows = db.execute("""SELECT q.scenario_id,q.attempts,s.spec,s.margin_usd,o.opportunity_id,o.asset,o.entry_plan,o.exit_policy,o.horizon_ms,o.provenance
                          FROM leverage_settlement_queue q JOIN leverage_scenario_specs s ON s.scenario_id=q.scenario_id JOIN leverage_opportunities o ON o.opportunity_id=s.opportunity_id
-                         WHERE q.state='PENDING' AND q.due_ms<=? ORDER BY q.due_ms, o.opportunity_id, q.scenario_id LIMIT ?""", (now, max_n)).fetchall()
+                         WHERE q.state='PENDING' AND q.due_ms<=? ORDER BY q.attempts, q.due_ms, o.opportunity_id, q.scenario_id LIMIT ?""", (now, max_n)).fetchall()
     if not rows:
         return dict(settled=0, retried=0, gave_up=0, backlog=_backlog(db, now))
     with sim.feeds(eng.paths.feed_db, eng.paths.books_db) as (feed, books):
+        from supplemental_marks import supplement
+        added = supplement(feed, eng.paths.home, now)
         market = sim.market(feed, books, cached=True)
         for row in rows:
             if time.monotonic() - t0 > max_seconds:
@@ -91,7 +93,7 @@ def settle_due(eng, now, max_n=None, max_seconds=None):
                            ("DONE" if final else "GAVE_UP", now, None if final else ev, row["scenario_id"]))
             done += 1
             gave_up += 0 if final else 1
-    return dict(settled=done, retried=retry, gave_up=gave_up, backlog=_backlog(db, now))
+    return dict(supplemental_snapshot_marks=added, settled=done, retried=retry, gave_up=gave_up, backlog=_backlog(db, now))
 
 
 def _backlog(db, now):

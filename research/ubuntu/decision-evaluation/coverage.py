@@ -72,12 +72,12 @@ def fusion_replay_backlog(eng, now):
     n = 0
     try:
         with S.read_only(eng.paths.fusion_db) as db:
-            n = db.execute("""SELECT count(*) FROM fusion_decisions d WHERE d.portfolio_id='fusion-primary' AND d.action='NO_TRADE' AND d.p_fused IS NOT NULL AND d.target_ms + ? <= ?
-                              AND NOT EXISTS(SELECT 1 FROM fusion_counterfactuals c WHERE c.decision_id=d.decision_id AND c.kind='NO_TRADE_ALT')""", (2 * B + 600000, now)).fetchone()[0]
+            attempts = [row[0] for row in db.execute("""SELECT (SELECT count(*) FROM fusion_counterfactuals u WHERE u.decision_id=d.decision_id AND u.kind='NO_TRADE_ALT_UNRESOLVED') FROM fusion_decisions d WHERE d.portfolio_id='fusion-primary' AND d.action='NO_TRADE' AND d.p_fused IS NOT NULL AND d.target_ms + ? <= ?
+                              AND NOT EXISTS(SELECT 1 FROM fusion_counterfactuals c WHERE c.decision_id=d.decision_id AND c.kind='NO_TRADE_ALT')""", (2 * B + 600000, now))]
     except Exception:
         return None
     task = S.fusion_task(eng.paths.fusion_db, "analysis")
-    return dict(pending=n, last_analysis=task)
+    return dict(pending=attempts.count(0), retrying=sum(0<x<6 for x in attempts), exhausted=sum(x>=6 for x in attempts), last_analysis=task)
 
 
 def health(eng, now, cov):
@@ -108,6 +108,9 @@ def health(eng, now, cov):
     if fl is not None and now - fl > p["stale_source_ms"] and eng.meta("fusion_seen_decisions", "0") != "0":
         findings.append(dict(code="STALE_SOURCE_SNAPSHOT", severity="WATCH", detail=f"Fusion registered its last decision {(now - fl) // 3_600_000} h ago"))
     fr = fusion_replay_backlog(eng, now)
+    if fr and (fr["retrying"] or fr["exhausted"]):
+        findings.append(dict(code="FUSION_ABSTENTION_REPLAY_UNRESOLVED", severity="DEGRADED" if fr["exhausted"] else "WATCH",
+                             detail=f"Fusion attempted replays without a settled outcome. Awaiting retry {fr['retrying']}, retry limit reached {fr['exhausted']}."))
     if fr and fr["pending"] > 0:
         t = fr["last_analysis"] or {}
         ran = t.get("last_status") == "COMPLETED"

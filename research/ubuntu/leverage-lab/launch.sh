@@ -25,6 +25,7 @@ extra=""
 # Fusion's own database (the opportunity source) and Central's ledger, the public marks/funding feed and the archived books Central settles on. Always read-only.
 [ -d "$home/fusion-lab/state" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/fusion-lab/state"
 [ -d "$home/central-lab" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/central-lab"
+[ -d "$home/mark-recovery/state" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/mark-recovery/state"
 [ -d "$home/paper-feed/state" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/paper-feed/state"
 [ -d "$home/market-archive/state" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/market-archive/state"
 # The shared, hash-pinned simulation library (execution-lab/simulation and exits), loaded unmodified.

@@ -5,7 +5,9 @@ every alternative is settled by `simulation.settlement.simulate`. If the library
 `CachedMarket` only memoises read-only market look-ups for one engine run (many scenarios of one opportunity share one price path); it adds no financial logic."""
 import json
 import os
+import sqlite3
 import sys
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 
@@ -79,8 +81,18 @@ class Sim:
     def rule(self, cfg):
         return self.exit_policies.make(cfg, self.exec_proto)
 
+    @contextmanager
     def feeds(self, feed_db, books_db):
-        return self.mechanics.feeds(feed_db, books_db)
+        # Release the rollback-journal read lock before simulation.
+        with closing(sqlite3.connect(":memory:")) as snapshot:
+            with self.mechanics.feeds(feed_db, books_db) as (live, books):
+                if Path(feed_db).stat().st_size > 64*1024*1024:
+                    raise RuntimeError("feed exceeds in-memory snapshot budget")
+                live.backup(snapshot)
+                live.rollback()
+                live.close()
+                snapshot.execute("PRAGMA query_only=ON")
+                yield snapshot, books
 
     def market(self, feed, books, cached=True):
         m = self.market_mod.MarketData(feed, books, self.mech)

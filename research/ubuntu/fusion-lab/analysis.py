@@ -37,6 +37,42 @@ def cf_position(eng, market, row, leverage, now, kind):
     return r
 
 
+class _ReplayEntry:
+    """Entry only. Central validates the last book observable by the cutoff.
+    Never search past a visible thin, stale or invalid book for a better price.
+    Exits, funding and liquidation use the original market unchanged.
+    """
+    def __init__(self, market, entry_market, coin, cutoff):
+        self.base, self.entry = market, entry_market
+        self.key = coin, cutoff
+
+    def __getattr__(self, name):
+        return getattr(self.base, name)
+
+    def quote(self, asset, n):
+        return (self.entry if (asset, n) == self.key else self.base).quote(asset, n)
+
+    def execute(self, asset, n, *args, **kwargs):
+        return (self.entry if (asset, n) == self.key else self.base).execute(asset, n, *args, **kwargs)
+
+
+def _entry_view(sim, market, asset, n, private):
+    rows = market.books.execute("""SELECT coin,bucket,t,seen,bid,ask,depth FROM books
+        WHERE coin=? AND bucket BETWEEN ? AND ? ORDER BY bucket DESC""",
+        (asset, (n-90000)//5000, n//5000)).fetchall()
+    row = next((r for r in rows if r[3] <= n), None)
+    if row is None:
+        return market, "ENTRY_NO_OBSERVED_BOOK"
+    if row is rows[0]:
+        return market, None
+    # Same immutable row for Central's quote and depth walk. Never backdate receipt.
+    private.execute("CREATE TABLE books(coin,bucket,t,seen,bid,ask,depth)")
+    private.execute("INSERT INTO books VALUES(?,?,?,?,?,?,?)", tuple(row))
+    private.commit()
+    private.execute("PRAGMA query_only=ON")
+    return _ReplayEntry(market, sim.market(market.feed, private), asset, n), "ENTRY_ASOF_BOOK"
+
+
 def cf_no_trade(eng, market, d, now):
     """What a 1x position in the direction of the fused probability would have earned for a NO_TRADE decision (missed or avoided opportunity)."""
     if d["p_fused"] is None or d["p_fused"] == 0.5:
@@ -46,7 +82,14 @@ def cf_no_trade(eng, market, d, now):
     sp = eng.sim.spec(portfolio_id=d["portfolio_id"], policy_id="counterfactual", policy_version="1", opportunity_id=d["decision_id"] + ":NO_TRADE_ALT", asset=d["asset"], side=side, leverage=1,
                       margin_usd=eng.proto["account"]["base_margin_usd"], decision_ms=d["decided_ms"], entry_ms=entry, risk_budget_usd=None, evidence_cutoff_ms=d["decided_ms"], protocol=eng.proto["protocol"], config={"extras": {}})
     rule = eng.sim.rule({"kind": "central"})
-    return eng.sim.settlement.simulate(sp, market, [dict(t_ms=entry, fraction=1.0)], rule, d["target_ms"] + eng.proto["decision"]["horizon_bars"] * B, now, provenance="HISTORICAL_RECONSTRUCTION")
+    with closing(sqlite3.connect(":memory:")) as private:
+        view, note = _entry_view(eng.sim, market, d["asset"], entry, private)
+        result = eng.sim.settlement.simulate(sp, view, [dict(t_ms=entry, fraction=1.0)], rule, d["target_ms"] + eng.proto["decision"]["horizon_bars"] * B, now, provenance="HISTORICAL_RECONSTRUCTION")
+        if note:
+            result.flags.append(note)
+        if "ENTRY_QUOTE_UNAVAILABLE" in result.flags and note != "ENTRY_NO_OBSERVED_BOOK":
+            result.flags.append("ENTRY_BOOK_FAILED_VALIDATION" if view.quote(d["asset"], entry) is None else "ENTRY_BEFORE_DECISION")
+        return result
 
 
 # ---- attribution -------------------------------------------------------------
@@ -58,7 +101,7 @@ def attribute(eng, market, ledger, now, budget_left):
                              WHERE p.portfolio_id IN (?, 'fusion-frozen-baseline') AND x.status IN ('SETTLED','LIQUIDATED')
                              AND NOT EXISTS(SELECT 1 FROM fusion_attributions a WHERE a.position_id=p.position_id) ORDER BY p.entry_ms LIMIT 30""", (primary,)).fetchall()
     for r in rows:
-        if sims + 2 > MAX_SIMS_PER_RUN:
+        if sims + 2 > (MAX_SIMS_PER_RUN if budget_left is None else budget_left):
             break
         d = eng.db.execute("SELECT * FROM fusion_decisions WHERE decision_id=?", (r["decision_id"],)).fetchone()
         ins = [dict(x) for x in eng.db.execute("SELECT member,p_original,eligible,rehab_level,weight,exclusion_reason FROM fusion_decision_inputs WHERE decision_id=?", (r["decision_id"],))]
@@ -128,10 +171,10 @@ def missed_opportunities(eng, market, now, sims_left):
     limit = max(0, sims_left)
     diag["budget_deferred"] = max(0, len(todo) - limit)
 
-    def unresolved(d, reason):
+    def unresolved(d, reason, flags=()):
         diag["not_settled"][reason] = diag["not_settled"].get(reason, 0) + 1
         eng.db.execute("INSERT OR IGNORE INTO fusion_counterfactuals VALUES(?,?,?,?,?,?,?)", (d["decision_id"], "NO_TRADE_ALT_UNRESOLVED", d["attempts"] + 1, None, "UNRESOLVED", now,
-                       dump(dict(reason=reason, attempt=d["attempts"] + 1, no_trade_reason=d["no_trade_reason"]))))
+                       dump(dict(reason=reason, flags=list(flags or ()), attempt=d["attempts"] + 1, no_trade_reason=d["no_trade_reason"]))))
     n = 0
     for d in todo[:limit]:
         diag["simulated"] += 1
@@ -143,7 +186,7 @@ def missed_opportunities(eng, market, now, sims_left):
             unresolved(d, "SIMULATION_ERROR")
             continue
         if r is None or r.status not in ("SETTLED", "LIQUIDATED"):
-            unresolved(d, "NO_RESULT" if r is None else str(r.status))
+            unresolved(d, "NO_RESULT" if r is None else str(r.status), getattr(r, "flags", ()))
             continue
         eng.db.execute("INSERT OR IGNORE INTO fusion_counterfactuals VALUES(?,?,?,?,?,?,?)", (d["decision_id"], "NO_TRADE_ALT", 1, r.net_pnl_usd, r.evidence, now,
                        dump(dict(reason=d["no_trade_reason"], side=1 if d["p_fused"] > 0.5 else -1, flags=r.flags))))
@@ -375,10 +418,10 @@ def run(eng, now):
     with closing(cv.ro(eng.paths.central_ledger)) as ledger, eng.sim.feeds(eng.paths.feed_db, eng.paths.books_db) as (feed, books):
         market = eng.sim.market(feed, books)
         with D.tx(eng.db):
-            n, sims = attribute(eng, market, ledger, now, None)
+            n, sims = attribute(eng, market, ledger, now, MAX_SIMS_PER_RUN - MAX_SIMS_PER_RUN // 4)
             out["attributed"] = n
             # abstentions are never starved by attribution: at least a quarter of the budget is reserved for them
-            out["missed_checked"], out["missed_diagnostics"] = missed_opportunities(eng, market, now, max(MAX_SIMS_PER_RUN - sims, MAX_SIMS_PER_RUN // 4))
+            out["missed_checked"], out["missed_diagnostics"] = missed_opportunities(eng, market, now, MAX_SIMS_PER_RUN - sims)
             out["mistakes_added"] = mistakes(eng, now)
             out["lifecycle"] = lifecycle(eng, now)
     return out
