@@ -8,6 +8,7 @@ import math
 
 from adapters import AVAILABLE, UNKNOWN_REGIME
 from configuration import APPROVED_EXITS, MAX_LEVERAGE, check_leverage, dump
+import economics_core as EC
 
 STAGES = ("DECISION_IDENTITY", "CAUSALITY_AND_ELIGIBILITY", "CENTRAL_CONTEXT", "MODEL_FORECASTS", "REHABILITATION_ELIGIBILITY", "REGIME_CONTEXT", "CORRELATION_ADJUSTMENT",
           "WEIGHTING", "FORECAST_FUSION", "DISAGREEMENT_AND_UNCERTAINTY", "KNOWLEDGE_CHECK", "MARKET_EVIDENCE", "EXPECTED_VALUE", "NO_TRADE_ASSESSMENT", "RISK_ENGINE_CONTEXT",
@@ -227,9 +228,14 @@ def decide(ctx, policy_id, params, proto, portfolio_id):
     funding_cost = side * fr * 8 if fr is not None else UNKNOWN_FUNDING_PER_8H
     cost = 2 * FEE + 2 * SLIP + spread + max(funding_cost, 0.0)      # received funding is never counted as income
     ev_unit = edge_win * d["move_per_sigma"] * sig8 - cost
+    econ = None
+    if EC.is_economics_params(params):               # additive and default-off: a policy without economics parameters takes the incumbent formula above, byte for byte
+        econ = EC.economics_ev_unit(p_adj, side, sig8, cost, d["move_per_sigma"], params)
+        ev_unit = econ["ev_unit"]
     rec["side"] = side
     S.add("EXPECTED_VALUE", "OK", f"expected net return per unit notional {ev_unit:+.5f} for a {'long' if side == 1 else 'short'}",
-          p_adjusted=p_adj, edge_win=edge_win, sigma_8h=sig8, cost=cost, spread=spread, funding_known=fr is not None, ev_unit=ev_unit)
+          p_adjusted=p_adj, edge_win=edge_win, sigma_8h=sig8, cost=cost, spread=spread, funding_known=fr is not None, ev_unit=ev_unit,
+          **({"economics_version": EC.VERSION, "economics": econ} if econ else {}))
     # 14 --------------------------------------------------------------------
     edge = abs(p_adj - 0.5)
     if edge < params["min_edge"] or ev_unit <= 0:

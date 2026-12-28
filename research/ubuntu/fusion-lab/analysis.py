@@ -438,7 +438,7 @@ def start_proposals(eng, now, actions):
     for prop_id, canon in CR.accepted_unstarted(eng):
         parent, base = CR.current_params(eng)
         changes = canon["changes"]
-        if any(base.get(k) is None or abs(base[k] - a) > 1e-9 for k, (a, b) in changes.items()):
+        if any(CR.current_value(base, k) is None or abs(CR.current_value(base, k) - a) > 1e-9 for k, (a, b) in changes.items()):
             CR.event(eng.db, now, prop_id, "INCOMPATIBLE", "the parent policy changed between acceptance and the start of the experiment")
             continue
         new = dict(base)

@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 import database as D
+import economics_core as EC
 from configuration import MAX_LEVERAGE, dump
 from pipeline import STAGES
 
@@ -63,12 +64,24 @@ def _approx_of(raw):
     return bool(isinstance(v, dict) and v.get("approximate"))
 
 
+def tunable_bounds(proto):
+    """Fusion's frozen learning bounds PLUS the economics@1 bounds, which live in the shared economics core and not in the frozen protocol file (editing that file would change its recorded hash)."""
+    b = {k: list(v) for k, v in proto["learning"]["bounds"].items()}
+    b.update({k: list(v) for k, v in EC.BOUNDS.items()})
+    return b
+
+
+def current_value(base, k):
+    """A policy's current value of a tunable. An absent economics key means its incumbent default, never 'unknown'."""
+    return base.get(k, EC.DEFAULTS.get(k))
+
+
 def load_policy():
     return json.loads(POLICY_PATH.read_text(encoding="utf-8"))
 
 
 # ---- causal decision-path analysis (Finding G) -------------------------------------------------------------------------------
-PARAM_STAGE = {"min_edge": "NO_TRADE_ASSESSMENT", "shrink_k": "DISAGREEMENT_AND_UNCERTAINTY", "disagreement_penalty": "DISAGREEMENT_AND_UNCERTAINTY",
+PARAM_STAGE = {**{k: "EXPECTED_VALUE" for k in EC.DEFAULTS}, "min_edge": "NO_TRADE_ASSESSMENT", "shrink_k": "DISAGREEMENT_AND_UNCERTAINTY", "disagreement_penalty": "DISAGREEMENT_AND_UNCERTAINTY",
                "hurdle_usd": "LEVERAGE_SELECTION", "risk_aversion": "LEVERAGE_ALTERNATIVES", "liq_penalty": "LEVERAGE_ALTERNATIVES",
                "stop_sigma": "LEVERAGE_ALTERNATIVES", "risk_budget_frac": "LEVERAGE_ALTERNATIVES", "portfolio_risk_frac": "PORTFOLIO_EXPOSURE"}
 
@@ -147,6 +160,30 @@ def decision_path(d, changes, proto):
             return res(CONFIRMED, REMOVES, "the executed trade's score is below the new hurdle") if d["score_usd"] < new["hurdle_usd"] * mult else res(NO_EFFECT, None, "the executed trade already cleared the new hurdle")
         return res(INSUFFICIENT, None, "a trade's response to this parameter needs a full replay of the leverage selection")
 
+    econ_keys = [k for k in new if k in EC.DEFAULTS]
+    if econ_keys:
+        # an economics change acts at EXPECTED_VALUE: recompute that one stage from the stored inputs; nothing is guessed
+        p_adj, sig8, cost = ev.get("p_adjusted"), ev.get("sigma_8h"), ev.get("cost")
+        if None in (p_adj, sig8, cost):
+            return res(INSUFFICIENT, None, "the stored expected-value inputs are missing, so the economics change cannot be replayed")
+        side = d.get("side") or (1 if p_adj > 0.5 else -1)
+        cur = {k: float(v[0]) for k, v in changes.items()}
+        before = EC.economics_ev_unit(p_adj, side, sig8, cost, mps, cur)        # economics keys this change does not name stay at their defaults on both sides
+        after = EC.economics_ev_unit(p_adj, side, sig8, cost, mps, new)
+        out["original"] = [_cond("EXPECTED_VALUE_POSITIVE", before["ev_unit"], ">", 0.0)]
+        out["after"] = [_cond("EXPECTED_VALUE_POSITIVE", after["ev_unit"], ">", 0.0)]
+        if d.get("action") == "TRADE":
+            return res(CONFIRMED, REMOVES, "the changed economics remove the positive expectation that justified this trade") if after["ev_unit"] <= 0 else res(INSUFFICIENT, None, "the trade survives, but changed economics alter its expected value and therefore the leverage it would have been given; that needs a full replay")
+        if reason not in ("EDGE_BELOW_MINIMUM", "EDGE_DOES_NOT_COVER_COSTS"):
+            return res(NO_EFFECT, None, f"the decision stopped at {reason or 'an earlier stage'}, before the expected-value stage these parameters act on")
+        edge0, min_edge = asm.get("edge"), asm.get("min_edge")
+        out["after"].append(_cond("EDGE_AT_LEAST_MINIMUM", edge0, ">=", min_edge))
+        cls = _classify(out["original"] + [_cond("EDGE_AT_LEAST_MINIMUM", edge0, ">=", min_edge)], out["after"], downstream_evaluated=False)
+        if cls in (NO_EFFECT, PARTIAL):
+            return res(cls, None, "the changed economics leave the expected net return per unit notional at %+.6f, which stays non-positive" % after["ev_unit"] if after["ev_unit"] <= 0 else "the expected value becomes positive, but the minimum-edge condition still fails")
+        if cls == INSUFFICIENT:
+            return res(INSUFFICIENT, None, "the stored inputs needed to replay this change are missing")
+        return res(UNKNOWN_DOWNSTREAM, ADDS, "every condition at the stopping stage would pass, but risk, capital, exposure and leverage selection were never evaluated for this decision")
     # ---- a NO_TRADE record ----
     if reason in ("EDGE_BELOW_MINIMUM", "EDGE_DOES_NOT_COVER_COSTS"):
         shrink = new.get("shrink_k")
@@ -312,7 +349,7 @@ def normalise(doc, proto, now, policy=None):
         errs.append("the proposal does not target fusion")
     if doc.get("max_leverage", MAX_LEVERAGE) != MAX_LEVERAGE:
         errs.append("a proposal may never carry a leverage ceiling other than 20")
-    bounds, step = proto["learning"]["bounds"], proto["learning"]["max_step_fraction"]
+    bounds, step = tunable_bounds(proto), proto["learning"]["max_step_fraction"]
     changes = {}
     raw = doc.get("changes")
     if not isinstance(raw, dict) or not raw or len(raw) > pol["max_changes"]:
@@ -365,7 +402,7 @@ def review(eng, canon, now):
     if canon["expires_ms"] is not None and now > canon["expires_ms"]:
         return "EXPIRED", "the proposal's validity window ended before it was reviewed", {}
     pid, base = current_params(eng)
-    stale = {k: (v[0], base.get(k)) for k, v in canon["changes"].items() if base.get(k) is None or abs(base[k] - v[0]) > 1e-9}
+    stale = {k: (v[0], current_value(base, k)) for k, v in canon["changes"].items() if current_value(base, k) is None or abs(current_value(base, k) - v[0]) > 1e-9}
     if stale:
         return "INCOMPATIBLE", "the proposal was made against a different parent policy: " + "; ".join(f"{k} is {b!r} now, not {a!r}" for k, (a, b) in stale.items()), dict(stale=stale)
     fp = dump(canon["changes"])
