@@ -147,6 +147,7 @@ class Paths:
         self.feed_db = self.home / "paper-feed" / "state" / "feed.db"
         self.central_dir = self.home / "central-lab"
         self.central_ledger = self.central_dir / "state" / "ledger.db"
+        self.trackb_ml_dir, self.trackb_structure_dir = self.home / "trackb-ml", self.home / "trackb-structure"
         self.ml_db = self.home / "trackb-ml" / "state" / "research.sqlite"
         self.structure_db = self.home / "trackb-structure" / "state" / "structure.sqlite"
         self.fusion_db = self.home / "fusion-lab" / "state" / "fusion.db"
