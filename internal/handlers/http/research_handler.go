@@ -410,3 +410,16 @@ func (h *ResearchHandler) PromotionSection(name string) gin.HandlerFunc {
 		c.JSON(http.StatusOK, out)
 	}
 }
+
+// EconomicsSection serves one allowlisted snapshot of the economics engine. Read-only: there is no handler that edits a policy, changes a mode or overrides the engine.
+func (h *ResearchHandler) EconomicsSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().EconomicsSection(name)
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}

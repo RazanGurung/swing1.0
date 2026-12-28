@@ -891,6 +891,56 @@
   },
   {
     "method": "GET",
+    "route": "/api/research/economics/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/decisions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/expected-value",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/calibration",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/abstentions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/mistakes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/challengers",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/integration",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/provenance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
     "route": "/api/research/promotion/summary",
     "auditIntercept": false
   },

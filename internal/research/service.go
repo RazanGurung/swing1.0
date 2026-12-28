@@ -101,6 +101,9 @@ type Config struct {
 	// PromotionDir holds the promotion-controller snapshots. Empty means "<parent of Dir>/promotion". The controller ticks hourly, so it is stale after 12 hours.
 	PromotionDir        string
 	PromotionStaleAfter time.Duration
+	// EconomicsDir holds the Trade Economics snapshots. Empty means "<parent of Dir>/economics". Stale after 12 hours.
+	EconomicsDir        string
+	EconomicsStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -148,6 +151,9 @@ func NewService(cfg Config) *Service {
 	}
 	if cfg.ReplayStaleAfter <= 0 {
 		cfg.ReplayStaleAfter = 48 * time.Hour
+	}
+	if cfg.EconomicsStaleAfter <= 0 {
+		cfg.EconomicsStaleAfter = 12 * time.Hour
 	}
 	if cfg.PromotionStaleAfter <= 0 {
 		cfg.PromotionStaleAfter = 12 * time.Hour

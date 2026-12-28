@@ -399,6 +399,7 @@ func runServer() (runErr error) {
 		DecisionEvaluationDir: cfg.ResearchDecisionEvaluationDir,
 		ReplayDir:             cfg.ResearchReplayDir,
 		PromotionDir:          cfg.ResearchPromotionDir,
+		EconomicsDir:          cfg.ResearchEconomicsDir,
 	})
 	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
@@ -982,6 +983,10 @@ func setupRouter(
 		// Autonomous Evolution & Promotion (read-only snapshots from the isolated promotion controller; paper research only; no write or override endpoint exists).
 		for _, name := range []string{"summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit"} {
 			r.GET("/api/research/promotion/"+name, researchHandler.PromotionSection(name))
+		}
+		// Trade Economics Intelligence (read-only snapshots from the isolated economics engine; paper research only; no write, mode or override endpoint exists).
+		for _, name := range []string{"summary", "health", "decisions", "expected-value", "calibration", "abstentions", "mistakes", "challengers", "integration", "provenance"} {
+			r.GET("/api/research/economics/"+name, researchHandler.EconomicsSection(name))
 		}
 		r.GET("/api/research/leverage/summary", researchHandler.LeverageSection("summary"))
 		r.GET("/api/research/leverage/coverage", researchHandler.LeverageSection("coverage"))

@@ -46,23 +46,33 @@ def sections(eng):
     summary = dict(mode=eng.mode(), opportunities=len(opps), matured=n_out[0], complete=int(n_out[1] or 0), calibration=(cal[0] if cal else None), patterns=len(patterns), challengers=len(cands),
                    floors=dict(promotion_min_matched=eng.proto["evaluation"]["promotion_min_matched"], promotion_min_weeks=eng.proto["evaluation"]["promotion_min_weeks"]),
                    claims=dict(profitability_claimed=False, self_improvement_claimed=False, note="No profitability or improvement claim is made from observation, tests or backtests; only validated prospective evidence can support one."))
+    est_rows = [dict(opp_id=d["opp_id"], asset=d["asset"], target_ms=d["target_ms"], incumbent=d["estimates"].get("incumbent"), economics=d["estimates"].get("economics_calibrated"),
+                     realised_r_dir=(d["outcome"] or {}).get("r_dir")) for d in decisions if d["estimates"]]
+    abst = [dict(opp_id=d["opp_id"], asset=d["asset"], target_ms=d["target_ms"], estimate=d["estimates"].get("incumbent"), outcome=d["outcome"]) for d in decisions if (d["estimates"].get("incumbent") or {}).get("ev_unit", 1) <= 0]
+    integration = dict(consumers=[dict(engine="fusion-lab", state="ECONOMICS_PARAMETERS_SUPPORTED_DEFAULT_OFF", note="economics@1 parameters exist in the Fusion EV stage; absent parameters reproduce the incumbent exactly"),
+                                  dict(engine="promotion-lab", state="NO_ECONOMICS_RECEIVER", note="promotion protocol v1 refuses new rules; a v2 bundle schema is required before any canary or promotion"),
+                                  dict(engine="paper-portfolios", state="NOT_ACTIVATED", note="the primary Fusion portfolio is never changed by this engine")],
+                       modes=eng.proto["modes"], current_mode=eng.mode(), real_trading=False, max_leverage=20)
     return {"summary": summary, "health": dict(runs=runs, incidents=inc, mode_log=_rows(db, "SELECT * FROM eco_mode_log ORDER BY at_ms DESC LIMIT 20")),
-            "decisions": decisions, "calibration": cal, "mistakes": dict(patterns=patterns), "challengers": cands,
+            "decisions": dict(decisions=decisions), "expected_value": dict(rows=est_rows), "calibration": dict(models=cal), "abstentions": dict(rows=abst), "mistakes": dict(patterns=patterns),
+            "challengers": dict(challengers=cands), "integration": integration,
             "provenance": dict(protocol_version=eng.proto["version"], protocol_sha256=eng.proto_sha, ev_version="economics@1", generated_ms=now)}
 
 
 def publish(eng):
+    from datetime import datetime, timezone
     out = eng.paths.publish
     out.mkdir(parents=True, exist_ok=True)
-    secs, digests = sections(eng), {}
+    secs, files = sections(eng), {}
+    at = datetime.fromtimestamp(eng.clock() / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for name, body in secs.items():
-        data = json.dumps(dict(section=name, generated_ms=eng.clock(), body=body), sort_keys=True, indent=1, default=str).encode()
+        data = (json.dumps(dict(schema_version=1, generated_at=at, data=body), sort_keys=True, indent=1, default=str) + "\n").encode()
         tmp = out / f".{name}.tmp"
         tmp.write_bytes(data)
         os.replace(tmp, out / f"{name}.json")
-        digests[name] = hashlib.sha256(data).hexdigest()
-    man = json.dumps(dict(version=1, generated_ms=eng.clock(), mode=eng.mode(), sections=digests), sort_keys=True, indent=1).encode()
+        files[f"{name}.json"] = hashlib.sha256(data).hexdigest()
+    man = (json.dumps(dict(schema_version=1, generated_at=at, data=dict(files=files, protocol_sha=eng.proto_sha, mode=eng.mode())), sort_keys=True) + "\n").encode()
     tmp = out / ".manifest.tmp"
     tmp.write_bytes(man)
     os.replace(tmp, out / "manifest.json")
-    return digests
+    return files
