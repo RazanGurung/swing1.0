@@ -13,6 +13,9 @@ class _Candles:
         self.inner, self.cutoff, self.delay, self.factor = inner, cutoff, delay, factor
         self.venue, self.market_type = inner.venue, inner.market_type
 
+    def __getattr__(self, name):                       # pin(), check_generation(), generation ... belong to the wrapped source
+        return getattr(self.inner, name)
+
     def available(self):
         return self.inner.available()
 

@@ -121,5 +121,27 @@ class Runner(unittest.TestCase):
         self.assertFalse((self.home / "fusion-lab" / "state").exists(), "the experiment's Fusion database lives under the experiment's own root, not the home's fusion-lab")
 
 
+class NoLookahead(unittest.TestCase):
+    def test_poisoning_every_candle_after_the_last_decision_changes_no_decision(self):
+        from replaylab import leakage as L
+        home = build()
+        first, last = FIRST + 150, FIRST + 159
+        cutoff = (last + 1) * B + RN.DECIDE_OFFSET_MS
+        digests = []
+        for poisoned in (False, True):
+            paths = synth.paths_for(home)
+            sources = S.Sources(paths)
+            sources.candles.pin()
+            if poisoned:
+                sources = L.PoisonedSources(sources, cutoff, PROTO)
+            root = Path(tempfile.mkdtemp(prefix="replay-poison-"))
+            rdb = DB.open_db(root / "replay.db")
+            DB.migrate(rdb, 1)
+            exp = RN.Experiment(paths, sources, PROTO, SHA, KIT, rdb, "EXP-P", root / "exp", Strong())
+            exp.run(first, last, budget_events=10 ** 9)
+            digests.append(C.digest([[r["decision_id"], r["stages"], r["body"]] for r in exp.eng.db.execute("select decision_id,stages,body from fusion_decisions where decided_ms<=? order by decision_id", (cutoff,))]))
+        self.assertEqual(digests[0], digests[1], "a decision made before the cutoff changed when only later candles were poisoned: look-ahead")
+
+
 if __name__ == "__main__":
     unittest.main()
