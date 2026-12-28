@@ -21,6 +21,7 @@ import adapters  # noqa: E402
 import central_view as cv  # noqa: E402
 import database as D  # noqa: E402
 import portfolio as PF  # noqa: E402
+import receiver as RC  # noqa: E402
 import resources  # noqa: E402
 from configuration import ASSETS, B, MODE, SOFTWARE_VERSION, Paths, dump, load_protocol, sha  # noqa: E402
 from pipeline import decide, pair_key  # noqa: E402
@@ -190,6 +191,8 @@ class Engine:
             order = sorted(ASSETS, key=lambda a: -max([abs(v - 0.5) for v in (ctxs[a]["forecasts"] or {"x": 0.5}).values()]))
             corr, skill = self.learned_context(ledger)
             for p in self.active_portfolios():
+                if RC.entries_paused(self, p["portfolio_id"]):
+                    continue                      # fail closed: a safety rollback with nothing safe to restore stops NEW entries of that portfolio only
                 params = self.params(p["policy_id"])
                 for asset in order:
                     if self.db.execute("SELECT 1 FROM fusion_decisions WHERE portfolio_id=? AND asset=? AND slot=?", (p["portfolio_id"], asset, slot)).fetchone():

@@ -84,6 +84,7 @@ class Paths:
         self.knowledge_policy = self.home / "knowledge-lab" / "state" / "public" / "policy.json"
         self.engine_dirs = dict(regime=rt / "regime", rehabilitation=rt / "rehabilitation", weighting=rt / "weighting", risk=rt / "risk-intelligence", execution=rt / "execution-intelligence")
         self.registry_dir = rt / "registry"
+        self.promotion_requests_dir = rt / "promotion" / "requests"        # written only by the promotion controller; validated by receiver.py
         self.inbox_dir = rt / "decision-evaluation" / "research-inbox"      # read-only proposals published by the Decision Evaluation engine
 
     def ensure(self):

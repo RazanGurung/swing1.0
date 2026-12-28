@@ -11,6 +11,7 @@ IMMUTABLE = ("fusion_protocols", "fusion_policies", "fusion_portfolios", "fusion
              "fusion_candidate_events", "fusion_policy_events", "fusion_reviews", "fusion_input_snapshots")
 
 
+IMMUTABLE_V3 = ("fusion_promotion_requests",)
 IMMUTABLE_V2 = ("fusion_proposal_events", "fusion_decision_effects", "fusion_mistakes_v2", "fusion_candidate_origin")
 
 
@@ -88,7 +89,16 @@ def m001():
     """
 
 
-MIGRATIONS = {1: m001, 2: m002}
+def m003():
+    """Additive: the receiver's append-only request ledger (authorisations and safety rollbacks written by the external promotion controller)."""
+    return """
+    CREATE TABLE fusion_promotion_requests(event_id INTEGER PRIMARY KEY, request_id TEXT NOT NULL, kind TEXT NOT NULL, state TEXT NOT NULL, at_ms INTEGER NOT NULL, reason TEXT, body TEXT,
+      UNIQUE(request_id, state));
+    CREATE INDEX ix_promo_req ON fusion_promotion_requests(request_id, event_id);
+    """
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003}
 
 
 def open_db(path, readonly=False):
@@ -110,7 +120,7 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2) + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3) + "COMMIT;")
     return db
 
 

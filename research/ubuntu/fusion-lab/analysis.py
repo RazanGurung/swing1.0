@@ -16,6 +16,7 @@ import correction as CR
 import database as D
 import evaluator as EV
 import portfolio as PF
+import receiver as RC
 from configuration import B, dump
 
 MAX_SIMS_PER_RUN = 40
@@ -387,7 +388,7 @@ def lifecycle(eng, now):
         body, concl = rep["body"], rep["conclusion"]
         if concl == "VALIDATED_IMPROVEMENT" and body["matched"] >= lr["promotion_min_matched"] and body["prospective_weeks"] >= lr["promotion_min_weeks"]:
             origin = eng.db.execute("SELECT origin FROM fusion_candidate_origin WHERE candidate_id=?", (c["candidate_id"],)).fetchone()
-            if origin and origin[0] == "PROPOSAL" and not eng.meta("correction_promotion_authorised"):
+            if origin and origin[0] == "PROPOSAL" and not (eng.meta("correction_promotion_authorised") or RC.authorised(eng, c["candidate_id"], now)):
                 # Correction-derived challengers stay in the isolated shadow environment until promotion is separately authorised.
                 eng.db.execute("INSERT INTO fusion_reviews(at_ms,subject,versus,window,conclusion,body) VALUES(?,?,?,?,?,?)", (now, pf, primary, "MATCHED_SINCE_START", "PROMOTION_ELIGIBLE_NOT_ENABLED", dump(body)))
                 eng.db.execute("UPDATE fusion_candidates SET status='PROMOTION_ELIGIBLE',stage='AWAITING_AUTHORIZATION' WHERE candidate_id=?", (c["candidate_id"],))
@@ -401,6 +402,7 @@ def lifecycle(eng, now):
             eng.db.execute("INSERT INTO fusion_policy_events(policy_id,at_ms,event,detail) VALUES(?,?,?,?)", (c["policy_id"], now, "PROMOTED", pf))
             eng.db.execute("UPDATE fusion_candidates SET status='PROMOTED',stage='MONITORING' WHERE candidate_id=?", (c["candidate_id"],))
             eng.db.execute("INSERT INTO fusion_candidate_events(candidate_id,at_ms,stage,verdict,evidence_class,body) VALUES(?,?,?,?,?,?)", (c["candidate_id"], now, "PROMOTION_OR_REJECTION", "PROMOTED", "INDEPENDENTLY_VALIDATED", dump(body)))
+            RC.mark_used(eng, c["candidate_id"], now)
             actions.append((c["candidate_id"], "PROMOTED"))
         elif concl in ("FUSION_UNDERPERFORMING", "COMPARABLE") and body["matched"] >= lr["shadow_min_matched"] and body["matched"] >= eng.proto["evaluation"]["min_matched_for_conclusion"]:
             eng.db.execute("INSERT INTO fusion_reviews(at_ms,subject,versus,window,conclusion,body) VALUES(?,?,?,?,?,?)", (now, pf, primary, "MATCHED_SINCE_START", "REJECTED", dump(body)))
@@ -483,5 +485,7 @@ def run(eng, now):
             out["mistakes_added"] = mistakes(eng, now)
             out["mistakes_v2_added"] = CR.mistakes_v2(eng, now)
             out["proposals"] = CR.consume(eng, now)
+            out["requests"] = RC.consume(eng, now)
+            out["safety_rollbacks"] = RC.apply_rollbacks(eng, now)
             out["lifecycle"] = lifecycle(eng, now)
     return out
