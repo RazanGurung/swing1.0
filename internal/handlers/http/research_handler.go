@@ -397,3 +397,16 @@ func (h *ResearchHandler) DecisionEvaluationDetail(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, out)
 }
+
+// PromotionSection serves one allowlisted snapshot of the promotion controller. Read-only: there is no handler that issues, edits or overrides a promotion.
+func (h *ResearchHandler) PromotionSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().PromotionSection(name)
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}

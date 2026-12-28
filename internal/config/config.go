@@ -59,6 +59,8 @@ type Config struct {
 	ResearchDecisionEvaluationDir string
 	// ResearchReplayDir is where the Historical Replay engine publishes (default: <parent of ResearchDir>/replay).
 	ResearchReplayDir string
+	// ResearchPromotionDir is where the promotion controller publishes (default: <parent of ResearchDir>/promotion).
+	ResearchPromotionDir string
 }
 
 // ValidateExposure prevents an accidental LAN/public trading endpoint. A
@@ -111,6 +113,7 @@ func Load() *Config {
 		ResearchLeverageDir:           strings.TrimSpace(getEnv("PEZ_RESEARCH_LEVERAGE_DIR", "")),
 		ResearchDecisionEvaluationDir: strings.TrimSpace(getEnv("PEZ_RESEARCH_DECISION_EVALUATION_DIR", "")),
 		ResearchReplayDir:             strings.TrimSpace(getEnv("PEZ_RESEARCH_REPLAY_DIR", "")),
+		ResearchPromotionDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_PROMOTION_DIR", "")),
 		ResearchRegistryStaleSeconds:  getEnvInt("PEZ_RESEARCH_REGISTRY_STALE_SECONDS", 1200),
 	}
 }

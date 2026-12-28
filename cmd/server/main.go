@@ -398,6 +398,7 @@ func runServer() (runErr error) {
 		LeverageDir:           cfg.ResearchLeverageDir,
 		DecisionEvaluationDir: cfg.ResearchDecisionEvaluationDir,
 		ReplayDir:             cfg.ResearchReplayDir,
+		PromotionDir:          cfg.ResearchPromotionDir,
 	})
 	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
@@ -977,6 +978,10 @@ func setupRouter(
 		// Historical Replay & Learning (read-only snapshots from the isolated replay engine; historical research only).
 		for _, name := range []string{"summary", "coverage", "experiments", "parity", "verification", "incidents"} {
 			r.GET("/api/research/replay/"+name, researchHandler.ReplaySection(name))
+		}
+		// Autonomous Evolution & Promotion (read-only snapshots from the isolated promotion controller; paper research only; no write or override endpoint exists).
+		for _, name := range []string{"summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit"} {
+			r.GET("/api/research/promotion/"+name, researchHandler.PromotionSection(name))
 		}
 		r.GET("/api/research/leverage/summary", researchHandler.LeverageSection("summary"))
 		r.GET("/api/research/leverage/coverage", researchHandler.LeverageSection("coverage"))

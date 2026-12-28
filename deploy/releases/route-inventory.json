@@ -5,6 +5,7 @@
     "execution": 16,
     "fusion": 17,
     "leverage": 24,
+    "promotion": 10,
     "regime": 16,
     "rehabilitation": 8,
     "replay": 6,
@@ -925,6 +926,106 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     },
     {
+      "route": "/api/research/promotion/audit",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/audit.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/promotion/candidates",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/candidates.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/promotion/champions",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/champions.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/promotion/evidence",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/evidence.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/promotion/health",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/health.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/promotion/improvement",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/improvement.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/promotion/knowledge",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/knowledge.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/promotion/lineage",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/lineage.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/promotion/rollbacks",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/rollbacks.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/promotion/summary",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/summary.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
       "route": "/api/research/regime/current",
       "method": "GET",
       "feature": "regime",
@@ -1535,5 +1636,5 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     }
   ],
-  "total_research_routes": 152
+  "total_research_routes": 162
 }

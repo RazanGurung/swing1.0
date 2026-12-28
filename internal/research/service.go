@@ -98,6 +98,9 @@ type Config struct {
 	// ReplayDir holds the Historical Replay snapshots. Empty means "<parent of Dir>/replay". The replay engine publishes after each bounded run, so staleness is measured in days, not minutes.
 	ReplayDir        string
 	ReplayStaleAfter time.Duration
+	// PromotionDir holds the promotion-controller snapshots. Empty means "<parent of Dir>/promotion". The controller ticks hourly, so it is stale after 12 hours.
+	PromotionDir        string
+	PromotionStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -145,6 +148,9 @@ func NewService(cfg Config) *Service {
 	}
 	if cfg.ReplayStaleAfter <= 0 {
 		cfg.ReplayStaleAfter = 48 * time.Hour
+	}
+	if cfg.PromotionStaleAfter <= 0 {
+		cfg.PromotionStaleAfter = 12 * time.Hour
 	}
 	if cfg.DecisionEvaluationStaleAfter <= 0 {
 		cfg.DecisionEvaluationStaleAfter = 3 * time.Hour

@@ -891,6 +891,56 @@
   },
   {
     "method": "GET",
+    "route": "/api/research/promotion/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/knowledge",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/candidates",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/evidence",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/champions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/rollbacks",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/lineage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/improvement",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/audit",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
     "route": "/api/research/decision-evaluation/summary",
     "auditIntercept": false
   },
