@@ -121,6 +121,47 @@ class Runner(unittest.TestCase):
         self.assertFalse((self.home / "fusion-lab" / "state").exists(), "the experiment's Fusion database lives under the experiment's own root, not the home's fusion-lab")
 
 
+class Level3(unittest.TestCase):
+    """The same runner on a home with marks, order books and Central's mechanics (Fusion's own synthetic world, imported from its tests): the real position-specific simulator settles."""
+
+    @classmethod
+    def setUpClass(cls):
+        import sys
+        sys.path.insert(0, str(UBUNTU / "fusion-lab" / "tests"))
+        import fixtures as F
+        cls.tmp = Path(tempfile.mkdtemp(prefix="replay-l3-"))
+        cls.home = cls.tmp / "home"
+        F.World(cls.home, hist_ms=30 * F.H, future_ms=12 * F.H, vol=0.0030, ramp=(F.T0, F.T0 + 6 * F.H, 0.03))
+        slot = 398
+        rows = {("BTC", "4h"): synth.candles("BTC", "4h", (slot - 80) * B, 82, vol=0.02), ("ETH", "4h"): synth.candles("ETH", "4h", (slot - 80) * B, 82, seed=11, vol=0.02)}
+        synth.build_home(root=cls.home, hot=rows)
+        cls.exp, cls.rdb = experiment(cls.home, "EXP-L3")
+        cls.exp.run(slot, slot)
+
+    def test_decisions_are_execution_grade_and_settle_with_the_shared_simulator(self):
+        self.assertEqual({r[0] for r in self.rdb.execute("select evidence_level from rp_decisions")}, {"LEVEL_3_EXECUTION"})
+        rows = self.rdb.execute("select outcome_class,pnl_confirmed,pnl_conservative,pnl_optimistic,financial_outcome from rp_outcomes").fetchall()
+        self.assertTrue(rows)
+        self.assertTrue(all(r[0] in ("SETTLED", "LIQUIDATED") and r[1] is not None and r[1] == r[2] == r[3] for r in rows))
+
+    def test_a_replayed_position_is_never_labelled_a_prospective_shadow_execution(self):
+        ev = {r["evidence"] for r in self.exp.eng.db.execute("select evidence from fusion_position_results")}
+        self.assertEqual(ev, {"POSITION_SPECIFIC_SIMULATION"})
+        self.assertNotIn("PROSPECTIVE_SHADOW_EXECUTION", {r[0] for r in self.rdb.execute("select financial_outcome from rp_outcomes")})
+        self.assertEqual({r["provenance"] for r in self.exp.eng.db.execute("select provenance from fusion_decisions")}, {"HISTORICAL_RECONSTRUCTION"})
+
+    def test_ledgers_reconcile_and_equity_moved_only_by_booked_pnl(self):
+        for p in self.exp.eng.active_portfolios():
+            rec = KIT.PF.reconcile(self.exp.sim, self.exp.eng.db, p["portfolio_id"], p["initial_equity_usd"])
+            self.assertTrue(rec["ok"], rec)
+        s = self.exp.summary()["fusion-primary"]
+        booked = self.rdb.execute("select sum(pnl_confirmed) from rp_outcomes where portfolio_id='fusion-primary'").fetchone()[0]
+        self.assertAlmostEqual(s["equity_conservative_usd"], 10_000 + booked, places=4)
+
+    def test_the_20x_ceiling_holds_with_real_market_limits(self):
+        self.assertLessEqual(max(r[0] for r in self.rdb.execute("select leverage from rp_decisions")), 20)
+
+
 class NoLookahead(unittest.TestCase):
     def test_poisoning_every_candle_after_the_last_decision_changes_no_decision(self):
         from replaylab import leakage as L

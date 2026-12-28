@@ -9,6 +9,7 @@ recommendations that have no point-in-time record for a historical slot are repo
 Frozen Central's historical decisions are not reproducible without Central's own state: they are UNAVAILABLE unless recorded inputs exist (Mode B parity), never approximated."""
 import json
 import math
+import sqlite3
 from contextlib import closing
 from pathlib import Path
 
@@ -22,6 +23,8 @@ B = C.BAR_MS
 DECIDE_OFFSET_MS = 40 * 60_000                 # Fusion's observer runs inside the 30 minute window that opens when the forecasts are issued (close + 30 min)
 ENGINES = ("regime", "weighting", "risk", "execution", "rehabilitation")
 L1, L3 = "LEVEL_1_CANDLE", "LEVEL_3_EXECUTION"
+CONFIRMABLE = ("ACTUAL_CENTRAL_EXECUTION", "HISTORICAL_POSITION_REPLAY", "POSITION_SPECIFIC_SIMULATION")      # never PROSPECTIVE_SHADOW_EXECUTION: a replay is not prospective
+BLOCKING = ("GAP", "MISSING", "STALE", "UNAVAILABLE", "AMBIGUOUS", "APPROXIMATE", "BOUNDED", "PENDING", "UNRESOLVED", "INCOMPLETE", "UNKNOWN", "UNVERIFIED")
 
 
 class ReplayError(Exception):
@@ -80,9 +83,9 @@ class Experiment:
         mk = None
         if self.paths.feed_db.is_file() and self.paths.events_db.is_file():
             try:
-                with self.sim.feeds(self.paths.feed_db, self.paths.books_db) as (feed, books):
+                with self.sim.feeds(self.paths.feed_db, self.paths.events_db) as (feed, books):
                     mk = self.kit.cv.market(feed, books, self.sim.mech, asset, now, self.eng.proto)
-            except Exception:
+            except (sqlite3.Error, OSError):                # a store that is missing or unreadable means no execution-grade evidence, which is a legitimate LEVEL_1 state
                 mk = None
         if mk and mk.get("sigma_1h") and mk.get("bid") and mk.get("ask") and mk.get("maximum"):
             return mk, L3
@@ -155,15 +158,41 @@ class Experiment:
         self._settle_level1(asset, slot, now)
         if self.level.get((asset, slot)) == L3 or any(l == L3 for l in self.level.values()):
             try:
-                with self.sim.feeds(self.paths.feed_db, self.paths.books_db) as (feed, books):
+                with self.sim.feeds(self.paths.feed_db, self.paths.events_db) as (feed, books):
                     market = self.sim.market(feed, books)
                     for p in self.eng.active_portfolios():
                         with self.kit.database.tx(self.eng.db):
-                            r = self.kit.PF.manage(self.sim, self.eng.db, p["portfolio_id"], now, market, 86_400_000)
-                            self.kit.PF.equity_point(self.sim, self.eng.db, p["portfolio_id"], p["initial_equity_usd"], now, r["unrealized"])
+                            unreal = self._manage_level3(p["portfolio_id"], now, market)
+                            self.kit.PF.equity_point(self.sim, self.eng.db, p["portfolio_id"], p["initial_equity_usd"], now, unreal)
                         self._record_level3_outcomes(p["portfolio_id"], now)
             except Exception as ex:
                 DB.incident(self.rdb, now, "LEVEL3_SETTLEMENT_FAULT", f"{asset}:{slot}", f"{type(ex).__name__}: {ex}", self.exp_id)
+
+    def _manage_level3(self, portfolio_id, now, market):
+        """Fusion's position manager (`portfolio.manage`) with ONE difference: the simulator is called with a HISTORICAL provenance, so a replayed position can never be labelled a
+        prospective shadow execution. Everything else (re-simulate from the frozen spec, settle exactly once, keep unresolved positions open through the grace period) is the same
+        logic, and Level-1 positions are left to the bounded settlement."""
+        PF = self.kit.PF
+        unreal, have = 0.0, True
+        for row in PF.open_positions(self.eng.db, portfolio_id):
+            if now < row["opened_ms"] or self.level.get((row["asset"], int(row["decision_id"].rsplit("-", 1)[1]))) != L3:
+                continue
+            try:
+                r = PF.simulate_position(self.sim, row, market, now, provenance="HISTORICAL_RECONSTRUCTION")
+            except Exception as ex:                                              # an infrastructure fault is an incident, never a settlement
+                DB.incident(self.rdb, now, "POSITION_SIMULATION_FAULT", row["position_id"], f"{type(ex).__name__}: {ex}", self.exp_id)
+                continue
+            if r.status == "OPEN":
+                if r.unrealized_gross_usd is None:
+                    have = have and "ENTRY_PENDING" in r.flags
+                else:
+                    unreal += r.unrealized_gross_usd
+            elif r.status == "UNRESOLVED":
+                if now > row["horizon_ms"] + 86_400_000:
+                    PF.settle(self.sim, self.eng.db, row, r, now)
+            else:
+                PF.settle(self.sim, self.eng.db, row, r, now)
+        return unreal if have else None
 
     def _settle_level1(self, asset, slot, now):
         PF = self.kit.PF
@@ -194,7 +223,10 @@ class Experiment:
             if not lv or lv[0] != L3:
                 continue
             ok = r["status"] in ("SETTLED", "LIQUIDATED", "NOT_FILLED")
-            self._outcome(portfolio_id, r["decision_id"], now, r["status"], L3, r["net_pnl_usd"] if ok else None, r["net_pnl_usd"], r["net_pnl_usd"], r["evidence"] or "POSITION_SPECIFIC_SIMULATION", json.loads(r["flags"] or "[]"))
+            flags = json.loads(r["flags"] or "[]")
+            confirmed = ok and r["evidence"] in CONFIRMABLE and not any(any(w in f for w in BLOCKING) for f in flags)
+            self._outcome(portfolio_id, r["decision_id"], now, r["status"], L3, r["net_pnl_usd"] if confirmed else None, r["net_pnl_usd"] if ok else None, r["net_pnl_usd"] if ok else None,
+                          r["evidence"] or "UNCLASSIFIED", flags)
             self.stats["settled"] += ok
 
     def _outcome(self, portfolio_id, decision_id, now, klass, level, confirmed, cons, opt, financial, flags):
