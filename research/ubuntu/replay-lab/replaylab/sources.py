@@ -41,13 +41,18 @@ def ro(path, timeout=1.0):
     p = Path(path)
     if not p.is_file():
         raise FileNotFoundError(str(p))
-    db = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True, timeout=timeout)
+    # as_uri() percent-encodes and writes an absolute Windows path as file:///C:/..., which `file:C:/...?mode=ro` (the older spelling) is not; both resolve identically on POSIX
+    db = sqlite3.connect(f"{p.resolve().as_uri()}?mode=ro", uri=True, timeout=timeout)
     db.execute("PRAGMA query_only=ON")
     return db
 
 
 class SourceUnavailable(Exception):
     pass
+
+
+class GenerationChanged(SourceUnavailable):
+    """The canonical store no longer matches the input generation a replay was pinned to. The replay stops; it never silently reads a mixed generation."""
 
 
 def content_digest(rows):
@@ -74,6 +79,8 @@ class CandleSource:
         self.h = history_module(lab_dir)
         self._hot = None
         self._saved = None
+        self._active = None
+        self.generation = None                   # the input generation this reader is pinned to (see pin)
 
     def available(self):
         return self.db_path.is_file()
@@ -93,16 +100,58 @@ class CandleSource:
             if saved != act[1]:
                 raise SourceUnavailable("the active snapshot changed while reading")
             self._hot[key] = rows
-        self._saved = act[1]
+        self._saved, self._active = act[1], act[0]
+
+    # ---- input generation ---------------------------------------------------------------------------------------------------------
+    def _db_state(self):
+        """(active snapshot name, its save time, number of cold rows first stored at or before the pinned `seen` limit) as the store holds them now."""
+        with closing(ro(self.db_path)) as db:
+            act = (db.execute("select name,saved from active where id=1").fetchone() if db.execute("select 1 from sqlite_master where name='active'").fetchone() else None) or (None, None)
+            limit = self.generation["cold_max_seen"] if self.generation else db.execute("select coalesce(max(seen),0) from cold").fetchone()[0]
+            count = db.execute("select count(*) from cold where coalesce(seen,0)<=?", (limit,)).fetchone()[0]
+        return act[0], act[1], limit, count
+
+    def pin(self):
+        """Pin ONE consistent input generation: the active hot snapshot (name and save time) plus the cold archive as it stands now. Cold rows stored after this point (the live collector keeps
+        appending) are filtered out by their `seen` stamp, so a long replay never combines an old hot snapshot with a newer cold generation; a snapshot swap, or a cold row that was replaced or
+        removed, is detected by `check_generation` and fails safely. The generation id goes into every manifest and checkpoint."""
+        self._hot = None
+        self.generation = None
+        self._load_hot()
+        name, saved, limit, count = self._db_state()
+        self.generation = dict(active=name, saved=saved, cold_max_seen=limit, cold_rows=count)
+        self.generation["id"] = hashlib.sha256(dump(self.generation).encode()).hexdigest()[:16]
+        return dict(self.generation)
+
+    def check_generation(self):
+        """Raises GenerationChanged if the pinned generation is no longer exactly what the store holds. Cheap checks run on every read; this full check runs at checkpoints and on resume."""
+        if self.generation is None:
+            return self.pin()
+        name, saved, limit, count = self._db_state()
+        g = self.generation
+        if (name, saved) != (g["active"], g["saved"]):
+            raise GenerationChanged(f"the active hot snapshot changed from {g['active']} to {name}; the replay is pinned to generation {g['id']}")
+        if count != g["cold_rows"]:
+            raise GenerationChanged(f"the cold archive no longer holds the {g['cold_rows']} rows of generation {g['id']} (now {count}): a pinned row was replaced or removed")
+        return dict(g)
+
+    def _quick_check(self):
+        if self.generation is None:
+            self.pin()
+            return
+        with closing(ro(self.db_path)) as db:
+            act = (db.execute("select name,saved from active where id=1").fetchone() if db.execute("select 1 from sqlite_master where name='active'").fetchone() else None) or (None, None)
+        if tuple(act) != (self.generation["active"], self.generation["saved"]):
+            raise GenerationChanged(f"the active hot snapshot changed from {self.generation['active']} to {act[0]} during the replay")
 
     def keys(self):
-        self._load_hot()
+        self._quick_check()
         with closing(ro(self.db_path)) as db:
-            cold = {r[0] for r in db.execute("select distinct k from cold")}
+            cold = {r[0] for r in db.execute("select distinct k from cold where coalesce(seen,0)<=?", (self.generation["cold_max_seen"],))}
         return sorted(cold | set(self._hot))
 
     def _cold(self, key, lo=None, hi=None):
-        sql, args = "select t,row,source,seen from cold where k=?", [key]
+        sql, args = "select t,row,source,seen from cold where k=? and coalesce(seen,0)<=?", [key, self.generation["cold_max_seen"]]
         if lo is not None:
             sql, args = sql + " and t>=?", args + [lo]
         if hi is not None:
@@ -114,7 +163,7 @@ class CandleSource:
     def rows(self, asset, interval, start_ms=None, end_ms=None):
         """Candles with open time in [start_ms, end_ms], oldest first, streamed (constant memory beyond the already loaded hot index). A timestamp present in both stores is
         yielded once from each (hot first), so duplicates and conflicts stay visible to the caller."""
-        self._load_hot()
+        self._quick_check()
         key = f"{asset}:{interval}"
         hot = ((t, r, "hot", self._saved) for t, r in sorted(self._hot.get(key, {}).items()) if (start_ms is None or t >= start_ms) and (end_ms is None or t <= end_ms))
         cold = ((t, r, src or "archive", seen) for t, r, src, seen in self._cold(key, start_ms, end_ms))

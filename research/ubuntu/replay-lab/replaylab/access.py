@@ -62,8 +62,9 @@ class PointInTime:
         if end_ms is not None and self.candle_available(interval, C.grid_start(interval, end_ms)) > self.cutoff:
             self._violate("FUTURE_CANDLE_REQUEST", f"{asset} {interval} candle opening {C.iso(C.grid_start(interval, end_ms))} is not available until "
                           f"{C.iso(self.candle_available(interval, C.grid_start(interval, end_ms)))}, after the cutoff {C.iso(self.cutoff)}")
-        hi = self.latest_open(interval) if end_ms is None else C.grid_start(interval, end_ms)
-        rows = list(self.sources.candles.rows(asset, interval, start_ms, hi))
+        hi = (None if interval == "1M" else self.latest_open(interval)) if end_ms is None else C.grid_start(interval, end_ms)
+        # availability is the candle's OWN close (a native monthly candle is not a calendar month), plus the protocol delay
+        rows = [r for r in self.sources.candles.rows(asset, interval, start_ms, hi) if r["close_ms"] + 1 + self.delay <= self.cutoff]
         self._note("candles", asset, interval, [[r["open_ms"], r["close_ms"], r["o"], r["h"], r["l"], r["c"], r["v"], r["n"]] for r in rows], rows[0]["open_ms"] if rows else None, rows[-1]["open_ms"] if rows else None)
         return rows
 

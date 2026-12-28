@@ -56,11 +56,13 @@ class Config(unittest.TestCase):
         self.assertLess(C.EVENT_RANK["FUNDING"], C.EVENT_RANK["LIQUIDATION_CHECK"])
         self.assertLess(C.EVENT_RANK["OUTCOME_MATURITY"], C.EVENT_RANK["MODEL_LEARNING"])
 
-    def test_weekly_candles_open_on_monday_and_monthly_candles_on_the_first(self):
+    def test_native_weekly_candles_open_on_thursday_and_calendar_months_on_the_first(self):
         jan1_2024 = 1_704_067_200_000                      # Monday 2024-01-01 00:00 UTC
-        self.assertEqual(C.grid_start("1w", jan1_2024 + 3 * 86_400_000), jan1_2024)
-        self.assertTrue(C.on_grid("1w", jan1_2024))
-        self.assertFalse(C.on_grid("1w", jan1_2024 + 86_400_000))
+        thu = jan1_2024 + 3 * 86_400_000                   # Thursday 2024-01-04
+        self.assertEqual(C.grid_start("1w", thu + 2 * 86_400_000), thu)
+        self.assertTrue(C.on_grid("1w", thu))
+        self.assertTrue(C.on_grid("1w", 1_735_776_000_000), "2025-01-02 is the Thursday the deployed canonical weekly series starts on")
+        self.assertFalse(C.on_grid("1w", jan1_2024), "a Monday open is not a native weekly candle")
         feb = C.next_month(jan1_2024)
         self.assertEqual(C.iso(feb), "2024-02-01T00:00:00Z")
         self.assertEqual(C.iso(C.next_month(feb)), "2024-03-01T00:00:00Z")
@@ -158,18 +160,20 @@ class Coverage(unittest.TestCase):
         self.assertEqual(sum(rep["invalid_reasons"].values()), 2)
         self.assertEqual(rep["actual"], 4)
 
-    def test_monthly_and_weekly_series_use_the_calendar(self):
+    def test_weekly_series_are_native_thursday_and_monthly_series_are_not_reinterpreted(self):
         months = synth.candles("BTC", "1M", 1_704_067_200_000, 14)               # 2024-01 .. 2025-02
         weeks = synth.candles("BTC", "1w", 1_704_067_200_000, 60)
         src, _ = self.audit(cold={("BTC", "1M"): months, ("BTC", "1w"): weeks})
         m = COV.candle_series(src.candles, "BTC", "1M", months[-1][1] + 1)
-        self.assertEqual((m["expected"], m["actual"], m["missing"], m["invalid"], m["gaps"]), (14, 14, 0, 0, 0), "a fixed 30 day step would have invented gaps")
+        self.assertEqual((m["actual"], m["invalid"], m["missing"]), (14, 0, 0))
+        self.assertIsNone(m["completeness"], "native monthly timestamps are not calendar months: no completeness may be claimed")
+        self.assertEqual(m["grid"], "NATIVE_SOURCE_TIMESTAMPS")
+        self.assertIn("NOT_ASSESSED", m["grid_assessment"])
+        self.assertEqual(COV.fidelity_of("1M", m["completeness"]), "NATIVE_GRID_NOT_ASSESSED")
+        self.assertGreater(m["discontinuities_total"], 0, "calendar months are not 30 days apart and the report must show it")
         w = COV.candle_series(src.candles, "BTC", "1w", weeks[-1][1] + 1)
         self.assertEqual((w["expected"], w["actual"], w["missing"], w["invalid"]), (60, 60, 0, 0))
-        skipped = months[:5] + months[7:]
-        src2, _ = self.audit(cold={("BTC", "1M"): skipped})
-        m2 = COV.candle_series(src2.candles, "BTC", "1M", months[-1][1] + 1)
-        self.assertEqual((m2["missing"], m2["gaps"]), (2, 1))
+        self.assertEqual({r[0] % (7 * 86_400_000) for r in weeks}, {0}, "native weeks open on Thursday, the epoch's weekday, and are never shifted")
 
     def test_stream_reports_find_gaps_and_late_books(self):
         t0 = synth.EPOCH_4H

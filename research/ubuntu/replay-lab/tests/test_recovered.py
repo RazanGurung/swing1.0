@@ -189,3 +189,150 @@ class Recovered(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NativeGrids(unittest.TestCase):
+    def test_native_thursday_weeklies_are_merged_unshifted_and_a_monday_week_is_quarantined(self):
+        home = make(with_recovered=False)
+        rec = Path(home) / "hl-history-20261228"
+        rec.mkdir()
+        db = sqlite3.connect(rec / "history.sqlite")
+        db.execute("create table bars(k TEXT,t INTEGER,row TEXT NOT NULL,retrieved_ms INTEGER,prospective INTEGER DEFAULT 0 CHECK(prospective=0),primary key(k,t)) without rowid")
+        week = 7 * 86_400_000
+        thursday = (1_677_110_400_000 // week) * week              # 2023-02-23 is a Thursday: the recovered weeklies' own first open
+        self.assertEqual(C.iso(1_677_110_400_000), "2023-02-23T00:00:00Z")
+        for i in range(4):
+            t = thursday + i * week
+            db.execute("insert into bars values(?,?,?,?,0)", ("BTC:1w", t, json.dumps([t, t + week - 1, 100, 110, 95, 105, 10, 5]), 1))
+        monday = thursday + 4 * week + 4 * 86_400_000 - week      # a Monday-based week: not native
+        db.execute("insert into bars values(?,?,?,?,0)", ("BTC:1w", monday, json.dumps([monday, monday + week - 1, 1, 2, 1, 2, 1, 1]), 1))
+        db.commit()
+        db.close()
+        s = sources(home)
+        rows = list(s.candles.rows("BTC", "1w"))
+        self.assertEqual([r["open_ms"] for r in rows], [thursday + i * week for i in range(4)])
+        self.assertEqual({C.iso(r["open_ms"])[:10] for r in rows[:1]}, {"2023-02-23"})
+        self.assertEqual([r for _, r in s.candles.report[("BTC", "1w")]["quarantined"]], ["OFF_GRID_OPEN"])
+
+    def test_monday_weeks_are_derived_only_from_complete_daily_history_and_labelled(self):
+        from replaylab import derived as D
+        day = 86_400_000
+        monday = (1_704_067_200_000 // day) * day                  # 2024-01-01, a Monday
+        rows = []
+        for i in range(7 * 3):
+            t = monday + i * day
+            if i == 9:
+                continue                                           # a missing day inside the second week
+            rows.append(dict(asset="BTC", interval="1d", open_ms=t, close_ms=t + day - 1, o=100 + i, h=110 + i, l=90 + i, c=101 + i, v=1.0, n=2, venue="HYPERLIQUID", market_type="PERPETUAL", first_seen_ms=5, flags=[]))
+        weeks = list(D.monday_weeks(rows))
+        self.assertEqual([w["open_ms"] for w in weeks], [monday, monday + 14 * day], "the week with a missing day is omitted, not completed")
+        w = weeks[0]
+        self.assertTrue(w["derived"] and w["origin"] == "derived_from_1d" and w["interval"] == "1w_monday")
+        self.assertEqual((w["o"], w["c"], w["h"], w["l"], w["v"], w["n"]), (100, 107, 116, 90, 7.0, 14))
+        self.assertIn("DERIVED_NOT_NATIVE", w["flags"])
+        mixed = [dict(r, venue="OTHER" if i == 3 else r["venue"]) for i, r in enumerate(rows)]
+        self.assertEqual([x["open_ms"] for x in D.monday_weeks(mixed)], [monday + 14 * day], "a week mixing venues is not derived")
+
+
+class WindowsPaths(unittest.TestCase):
+    def test_a_read_only_open_works_for_absolute_paths_with_spaces_and_url_characters(self):
+        with tempfile.TemporaryDirectory(prefix="replay dir #1 %41 ") as d:
+            p = Path(d).resolve() / "a b" / "x#y%z.sqlite"
+            p.parent.mkdir()
+            db = sqlite3.connect(p)
+            db.execute("create table t(a)")
+            db.execute("insert into t values(7)")
+            db.commit()
+            db.close()
+            from contextlib import closing
+            for form in (p, str(p), Path(str(p).replace("\\", "/"))):
+                with closing(S.ro(form)) as c:
+                    self.assertEqual(c.execute("select a from t").fetchone(), (7,))
+            with closing(S.ro(p)) as c:
+                with self.assertRaises(sqlite3.OperationalError):
+                    c.execute("insert into t values(8)")
+
+    def test_a_missing_file_is_reported_not_created(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(FileNotFoundError):
+                S.ro(Path(d) / "nope.sqlite")
+            self.assertFalse((Path(d) / "nope.sqlite").exists())
+
+
+class FundingFrequency(unittest.TestCase):
+    def test_actual_spacing_is_preserved_and_documented_source_gaps_are_not_invented_or_zero_filled(self):
+        home = make()
+        rec = Path(home) / "hl-history-20261228" / "history.sqlite"
+        db = sqlite3.connect(rec)
+        db.execute("delete from funding")
+        eight, hour = 8 * H, H
+        for i in range(5):                                          # eight-hour era
+            t = T0 + i * eight
+            db.execute("insert into funding values(?,?,?,?,?,?,0,0)", ("BTC", t + 3, t, "0.0001", "0.0", 1))
+        base = T0 + 5 * eight
+        for i in range(10):
+            if i == 4:
+                continue                                            # a source-confirmed missing hour
+            if i == 7:
+                continue                                            # an unexplained missing hour
+            t = base + i * hour
+            db.execute("insert into funding values(?,?,?,?,?,?,0,0)", ("BTC", t + 1, t, "0.0001", "0.0", 1))
+        db.commit()
+        db.close()
+        s = sources(home)
+        rep = s.funding.spacing("BTC", known_unavailable_ms=[base + 4 * hour], below_ms=T0 + 90 * hour)
+        self.assertEqual(rep["spacing_hours"]["8.0"], 5, "four eight-hour steps plus the step into the hourly era")
+        self.assertEqual(rep["known_unavailable_at_source"], [base + 4 * hour])
+        self.assertEqual(rep["unexplained_gaps"], [[base + 7 * hour, base + 7 * hour]])
+        self.assertEqual(rep["synthesised_rows"], 0)
+        self.assertIn("EVENT_TIME_ASSUMED", rep["availability_basis"])
+        self.assertTrue(rep["availability_verified"] is False)
+        rates = [r for r in s.funding.rates("BTC") if r["recovered"]]
+        self.assertTrue(all(r["rate"] == 0.0001 for r in rates))
+        self.assertEqual(len(rates), 5 + 8)
+
+
+class Generation(unittest.TestCase):
+    def setUp(self):
+        self.rows = synth.candles("BTC", "4h", T0, 30)
+        self.home = synth.build_home(hot={("BTC", "4h"): self.rows[:20]}, cold={("BTC", "4h"): self.rows[20:]}, saved_ms=10_000)
+        self.store = Path(self.home) / "jev-lab" / "history" / "state" / "history.sqlite"
+        self.src = sources(self.home)
+
+    def cold_insert(self, row, seen):
+        db = sqlite3.connect(self.store)
+        db.execute("insert or replace into cold values(?,?,?,?,?)", ("BTC:4h", row[0], json.dumps(row), "archive", seen))
+        db.commit()
+        db.close()
+
+    def test_rows_stored_after_the_pin_never_appear_and_the_digest_is_stable(self):
+        before = self.src.candles.digest("BTC", "4h")
+        gen = self.src.candles.generation
+        self.cold_insert(synth.candles("BTC", "4h", T0 + 30 * B, 1)[0], seen=99_999)      # the live collector keeps appending
+        self.assertEqual(self.src.candles.digest("BTC", "4h"), before)
+        self.assertEqual(self.src.candles.check_generation()["id"], gen["id"])
+        fresh = sources(self.home)
+        self.assertNotEqual(fresh.candles.digest("BTC", "4h")[0], before[0], "a new reader pins the newer generation")
+        self.assertNotEqual(fresh.candles.generation["id"], gen["id"])
+
+    def test_a_replaced_or_removed_pinned_row_is_detected_and_fails_safely(self):
+        self.src.candles.pin()
+        self.cold_insert(self.rows[25], seen=99_999)                                       # same key, newer receipt: the pinned row no longer exists as pinned
+        with self.assertRaises(S.GenerationChanged):
+            self.src.candles.check_generation()
+
+    def test_a_new_hot_snapshot_is_detected_on_the_next_read(self):
+        self.src.candles.pin()
+        synth.write_snapshot(self.store.parent / "pin-2-2.gz", 20_000, {("BTC", "4h"): self.rows[:25]})        # the history lab pins a newer snapshot
+        db = sqlite3.connect(self.store)
+        db.execute("update active set name='pin-2-2.gz', saved=20000 where id=1")
+        db.commit()
+        db.close()
+        with self.assertRaises(S.GenerationChanged):
+            list(self.src.candles.rows("BTC", "4h"))
+        self.assertTrue(issubclass(S.GenerationChanged, S.SourceUnavailable))
+        self.assertNotEqual(self.src.candles.pin()["id"], None)                            # an explicit re-pin is a deliberate new generation
+
+    def test_the_generation_id_is_deterministic_for_identical_stores(self):
+        other = synth.build_home(hot={("BTC", "4h"): self.rows[:20]}, cold={("BTC", "4h"): self.rows[20:]}, saved_ms=10_000)
+        self.assertEqual(sources(other).candles.pin()["id"], self.src.candles.pin()["id"])

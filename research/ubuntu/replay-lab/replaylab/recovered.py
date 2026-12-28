@@ -106,6 +106,16 @@ class MergedCandles:
     def available(self):
         return self.canonical.available() or self.recovered.available()
 
+    @property
+    def generation(self):
+        return self.canonical.generation
+
+    def pin(self):
+        return self.canonical.pin()
+
+    def check_generation(self):
+        return self.canonical.check_generation()
+
     def keys(self):
         return sorted(set(self.canonical.keys()) | set(self.recovered.keys()))
 
@@ -149,6 +159,28 @@ class RecoveredFunding:
 
     def __init__(self, recovered, feed):
         self.recovered, self.feed = recovered, feed
+
+    #: hours the exchange itself returned no event for, after independent direct re-checks (both assets), as reported with the recovery. They are reported as source gaps, never filled.
+    KNOWN_UNAVAILABLE_AT_SOURCE_MS = (1_688_330_400_000, 1_692_820_800_000, 1_723_726_800_000)       # 2023-07-02T20Z, 2023-08-23T20Z, 2024-08-15T13Z
+
+    def spacing(self, asset, known_unavailable_ms=None, below_ms=None):
+        """What the recovered funding actually looks like: the observed spacing (early settlements are eight hours apart, later ones hourly), the hours the source confirmed it never published,
+        and every other gap, which stays unexplained. Nothing is interpolated and no zero is synthesised; availability is the ASSUMED exchange timestamp, which no check has verified."""
+        known = set(self.KNOWN_UNAVAILABLE_AT_SOURCE_MS if known_unavailable_ms is None else known_unavailable_ms)
+        ts = sorted(r["hour"] for r in self.rates(asset, end_ms=below_ms) if r["recovered"])
+        spacing, unexplained, hour = {}, [], 3_600_000
+        for a, b in zip(ts, ts[1:]):
+            d = b - a
+            spacing[str(d / hour)] = spacing.get(str(d / hour), 0) + 1
+            if d in (hour, 8 * hour):
+                continue                                      # the two cadences the source has used; anything else is a gap
+            missing = [t for t in range(a + hour, b, hour) if t not in known]
+            if missing:
+                unexplained.append([missing[0], missing[-1]])
+        confirmed = sorted(t for t in known if ts and ts[0] < t < ts[-1])
+        return dict(asset=asset, events=len(ts), first_ms=ts[0] if ts else None, last_ms=ts[-1] if ts else None, spacing_hours=spacing, known_unavailable_at_source=confirmed,
+                    unexplained_gaps=unexplained, synthesised_rows=0, availability_basis="EVENT_TIME_ASSUMED: the original receipt time is unknown and retrieved_ms is the backfill time",
+                    availability_verified=False)
 
     def live_min_hour(self, asset):
         return min((r["hour"] for r in self.feed.rates(asset)), default=None) if self.feed.available() else None

@@ -6,7 +6,6 @@ callable both ways. The same harness is applied to forecasts, training, regime c
 
 A detected look-ahead is recorded as an incident that INVALIDATES the experiment: its results may not be used as evidence."""
 from . import config as C
-from .sources import candle_available_ms
 
 
 class _Candles:
@@ -19,7 +18,7 @@ class _Candles:
 
     def rows(self, asset, interval, start_ms=None, end_ms=None):
         for r in self.inner.rows(asset, interval, start_ms, end_ms):
-            if candle_available_ms(interval, r["open_ms"], self.delay) > self.cutoff:
+            if r["close_ms"] + 1 + self.delay > self.cutoff:
                 r = dict(r, o=r["o"] * self.factor, h=r["h"] * self.factor, l=r["l"] * self.factor, c=r["c"] * self.factor, v=r["v"] * self.factor + 1.0, n=r["n"] + 7, poisoned=True)
             yield r
 

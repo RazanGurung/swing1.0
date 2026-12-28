@@ -23,7 +23,8 @@ INTERVAL_MS = {"1m": MIN_MS, "5m": 5 * MIN_MS, "15m": 15 * MIN_MS, "30m": 30 * M
                "8h": 480 * MIN_MS, "1d": 1440 * MIN_MS, "1w": 10080 * MIN_MS}
 CALENDAR_INTERVALS = ("1M",)                       # month length varies, so open times are calendar dates, never a fixed step
 ALL_INTERVALS = tuple(INTERVAL_MS) + CALENDAR_INTERVALS
-WEEK_ANCHOR_MS = 4 * 86_400_000                    # 1970-01-05 is a Monday: weekly candles open on Monday 00:00 UTC (epoch + 4 days)
+WEEK_ANCHOR_MS = 0                                    # NATIVE weekly candles (the exchange, and the deployed archive) open on Thursday 00:00 UTC: 1970-01-01 is a Thursday. Never shifted.
+MONDAY_WEEK_ANCHOR_MS = 4 * 86_400_000                # Monday calendar weeks exist only as DERIVED candles built from complete daily history (replaylab.derived), always labelled as such
 
 
 class LeverageError(ValueError):

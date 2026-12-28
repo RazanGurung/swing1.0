@@ -26,9 +26,13 @@ CANDLE_USES = {
 def validate_candle(interval, r):
     """None when the candle is internally valid on JEV's calendar grid, otherwise the reason."""
     try:
-        if not C.on_grid(interval, r["open_ms"]):
+        if interval == "1M":
+            # the deployed archive stamps monthly candles with its own 30 day source timestamps, which are not calendar months: only day-aligned opens and a later close are required
+            if r["open_ms"] % 86_400_000 or r["close_ms"] <= r["open_ms"]:
+                return "OFF_GRID_OPEN" if r["open_ms"] % 86_400_000 else "WRONG_CLOSE"
+        elif not C.on_grid(interval, r["open_ms"]):
             return "OFF_GRID_OPEN"
-        if r["close_ms"] != C.close_ms(interval, r["open_ms"]):
+        elif r["close_ms"] != C.close_ms(interval, r["open_ms"]):
             return "WRONG_CLOSE"
         vals = (r["o"], r["h"], r["l"], r["c"], r["v"])
         if not all(math.isfinite(x) for x in vals):
@@ -58,6 +62,8 @@ def _fingerprint(r):
 
 def candle_series(source, asset, interval, as_of_ms):
     """One streaming pass. Returns the report dict (no candle values)."""
+    if interval == "1M":
+        return _native_monthly(source, asset, as_of_ms)
     first = last = None
     dup = conflict = invalid = 0
     gaps = []                                    # (first_missing_open, last_missing_open)
@@ -117,6 +123,44 @@ def candle_series(source, asset, interval, as_of_ms):
                 completeness=(actual / expected) if expected else 0.0)
 
 
+def _native_monthly(source, asset, as_of_ms):
+    """Monthly candles carry the SOURCE's own timestamps (the archive steps them by 30 days, which drifts from the calendar and is discontinuous at known points). They are not reinterpreted
+    as calendar months, so no completeness is claimed: the report lists the spacing actually observed and every discontinuity, and says the grid is not assessed."""
+    from datetime import datetime, timezone
+    first = last = prev = None
+    invalid = dup = conflict = n = aligned = 0
+    reasons, spacing, breaks = defaultdict(int), defaultdict(int), []
+    h = hashlib.sha256()
+    for r in source.rows(asset, "1M"):
+        bad = validate_candle("1M", r)
+        if bad:
+            invalid += 1
+            reasons[bad] += 1
+            continue
+        if prev is not None and r["open_ms"] == prev["open_ms"]:
+            dup += _fingerprint(r) == _fingerprint(prev)
+            conflict += _fingerprint(r) != _fingerprint(prev)
+            continue
+        if prev is not None:
+            d = (r["open_ms"] - prev["open_ms"]) / 86_400_000
+            spacing[d] += 1
+            if d != 30:
+                breaks.append([prev["open_ms"], r["open_ms"], d])
+        d0 = datetime.fromtimestamp(r["open_ms"] / 1000, timezone.utc)
+        aligned += d0.day == 1
+        first = r["open_ms"] if first is None else first
+        last = r["open_ms"]
+        h.update(C.dump([r["open_ms"], *_fingerprint(r)]).encode())
+        h.update(b"\n")
+        n += 1
+        prev = r
+    return dict(asset=asset, interval="1M", first_ms=first, last_ms=last, expected=n, actual=n, missing=0, duplicates=dup, conflicts=conflict, late=0, invalid=invalid,
+                invalid_reasons=dict(reasons), gaps=0, recoverable_gaps=0, unrecoverable_gaps=0, trailing_missing=0, gap_ranges=[], gap_ranges_truncated=False, digest=h.hexdigest(),
+                lateness="NOT_ASSESSABLE: the store records one save time per snapshot, not a per-candle receipt time", completeness=None,
+                grid="NATIVE_SOURCE_TIMESTAMPS", grid_assessment="NOT_ASSESSED: native monthly timestamps are not calendar months, so missing months cannot be counted",
+                spacing_days={str(k): v for k, v in sorted(spacing.items())}, discontinuities=breaks[:50], discontinuities_total=len(breaks), calendar_month_start_opens=int(aligned))
+
+
 def _before(interval, open_ms):
     """Open time of the candle immediately before `open_ms` on the calendar grid."""
     if interval == "1M":
@@ -126,6 +170,8 @@ def _before(interval, open_ms):
 
 
 def fidelity_of(interval, completeness):
+    if completeness is None:
+        return "NATIVE_GRID_NOT_ASSESSED"
     if completeness == 0:
         return "NONE"
     return "LEVEL_1_CANDLE" if completeness >= 0.99 else "LEVEL_1_CANDLE_WITH_GAPS"
@@ -245,7 +291,7 @@ def run(sources, db, now, as_of_ms=None, intervals=None, protocol=None):
     matrix = capability_matrix(sources, as_of) if sources.candles.available() else {}
     summary = dict(as_of_ms=as_of, as_of=C.iso(as_of), stores=sources.status(), series=len(series), venue=sources.candles.venue, market_type=sources.candles.market_type,
                    venue_note=None if sources.candles.venue != "UNRECORDED" else "the canonical store does not record the venue; confirm before treating series as one market",
-                   monthly_candle_step_note="history.py steps monthly candles by a fixed 30 days; this audit uses calendar months, so its own continuity logic is not reused for 1M",
+                   monthly_candle_note="monthly candles keep the archive's native 30 day source timestamps and are NOT reinterpreted as calendar months; their grid is reported (spacing, discontinuities) but not assessed for completeness",
                    totals=dict(missing=sum(s["missing"] for s in series), duplicates=sum(s["duplicates"] for s in series), conflicts=sum(s["conflicts"] for s in series),
                                invalid=sum(s["invalid"] for s in series), recoverable_gaps=sum(s["recoverable_gaps"] for s in series),
                                unrecoverable_gaps=sum(s["unrecoverable_gaps"] for s in series)))
