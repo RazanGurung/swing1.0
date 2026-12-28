@@ -11,7 +11,7 @@ import { exOverview, exEntry, exExit, exReplay, exLeverage, exPolicies, exMissed
 import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare, rkTrades, rkLearning, rkEngine } from './pages-risk.js';
 import { mrOverview, mrTimeline, mrTransitions, mrModels, mrIntegration, mrRisk, mrTrades, mrLearning, mrEvaluation, mrHealth } from './pages-regime.js';
 import {
-  fuOverview, fuCompare, fuPositions, fuTrades, fuDecisions, fuContrib, fuLeverage, fuMissed, fuMistakes, fuLearning, fuVerify, fuHealth, ptSelector, ptCompare, FUSION_BANNER,
+  fuOverview, fuCompare, fuPositions, fuTrades, fuDecisions, fuContrib, fuLeverage, fuMissed, fuMistakes, fuLearning, fuVerify, fuHealth, ptSelector, ptCompare, ptChampions, ptPolicyStrip, FUSION_BANNER,
 } from './pages-fusion.js';
 import {
   lvOverview, lvLeverage, lvHeatmap, lvMargin, lvOpportunities, lvLiquidations, lvPortfolios, lvRegimes, lvMistakes, lvLearning, lvVerify, lvCoverage, lvHealth, lvPaper, LEVERAGE_BANNER,
@@ -29,6 +29,7 @@ const LV_VIEWS = new Set(['leverage', 'margin', 'joint']);
 export function extraNeeds(tab, ui) {
   const v = ui?.ptView || 'central';
   if (LV_VIEWS.has(v)) return PT_NEEDS[tab] ? ['lvPortfolios'] : [];
+  if (v === 'champions') return PT_NEEDS[tab] ? [...PT_NEEDS[tab], 'pmChampions'] : [];
   return v === 'central' ? [] : (PT_NEEDS[tab] || []);
 }
 
@@ -215,7 +216,7 @@ for (const [id, fusionRender] of Object.entries(PT_FUSION)) {
   const view = (ctx) => ctx.ui?.ptView || 'central';
   page.render = (ctx) => {
     const v = view(ctx);
-    const body = v === 'fusion' ? fusionRender(ctx) : v === 'compare' ? ptCompare(ctx) : LV_VIEWS.has(v) ? lvPaper(ctx, v) : original(ctx);
+    const body = v === 'champions' ? (id === 'pt_overview' ? ptChampions(ctx) : `${ptPolicyStrip(ctx)}${fusionRender(ctx)}`) : v === 'fusion' ? fusionRender(ctx) : v === 'compare' ? ptCompare(ctx) : LV_VIEWS.has(v) ? lvPaper(ctx, v) : original(ctx);
     return `${ptSelector(v)}${body}`;
   };
 }

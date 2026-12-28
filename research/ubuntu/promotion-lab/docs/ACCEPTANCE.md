@@ -25,8 +25,9 @@ Vocabulary: COMPLETE_AND_TESTED, IMPLEMENTED_AWAITING_REAL_EVIDENCE, IMPLEMENTED
 | Automatic paper promotion | IMPLEMENTED_NOT_PRODUCTION_VERIFIED | disabled by default; cannot be enabled before 2026-12-31T17:24Z |
 | Automatic paper CANARY | PARTIALLY_IMPLEMENTED | no separate virtual-capital portfolio; treated like promotion in the receiver |
 | Publication + Go read-only API (10 routes) | COMPLETE_AND_TESTED | 162 research route tests; route inventory regenerated |
-| Research Lab group "Autonomous Evolution & Promotion" (9 pages) | COMPLETE_AND_TESTED | 2397 frontend tests pass; NOT checked in a live browser against real data |
-| Paper Trading dashboard selector (champion / previous / challenger / frozen) | NOT_IMPLEMENTED | the main Paper Trading view hosts only Central's portfolio; the same information is on the Champions page |
+| Research Lab group "Autonomous Evolution & Promotion" (9 pages) | COMPLETE_AND_TESTED | frontend tests pass; checked in a real browser against synthetic-lab publications (see Browser verification), not against production data |
+| Paper Trading selector "Champion & Challengers" (current / previous / frozen / challengers, policy version, parameter change vs previous champion) | COMPLETE_AND_TESTED | added to the existing selector on Portfolio Overview, Open Positions and Trade History; falls back to Fusion's own roles when the promotion publication is missing. Trade-level before/after-promotion flags are NOT published, so none are shown |
+| Browser verification | IMPLEMENTED_NOT_PRODUCTION_VERIFIED | real Chrome (headless, DevTools protocol) against the built UI; the data was the REAL Fusion and promotion publishers' output from a synthetic test lab (one promoted challenger with a verified receipt), served by a local stub that wraps files like the Go service. The real Go server was not used (it waits for live exchange history) and no production data was shown |
 | Deployment scripts (install / verify / rollback) | IMPLEMENTED_NOT_PRODUCTION_VERIFIED | rehearsed under WSL with a temporary home |
 | Production-shaped Experiment C (ineffective correction) and D (full lifecycle) | COMPLETE_AND_TESTED | synthetic evidence, labelled as such |
 | Evidence that JEV improves itself | IMPLEMENTED_AWAITING_REAL_EVIDENCE | not established, and not claimed |

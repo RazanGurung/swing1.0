@@ -393,7 +393,7 @@ export function fuHealth(ctx) {
 
 // ------------------------------------------------------------------ paper trading integration (portfolio selector)
 
-export const PT_VIEWS = [['central', 'Existing Central'], ['fusion', 'Decision Fusion'], ['compare', 'Portfolio Comparison'], ['leverage', 'Leverage Research'], ['margin', 'Dynamic Margin Research'], ['joint', 'Joint Optimization Research']];
+export const PT_VIEWS = [['central', 'Existing Central'], ['fusion', 'Decision Fusion'], ['champions', 'Champion & Challengers'], ['compare', 'Portfolio Comparison'], ['leverage', 'Leverage Research'], ['margin', 'Dynamic Margin Research'], ['joint', 'Joint Optimization Research']];
 
 /** Segmented control shown on the Paper Trading pages. "Existing Central" is the unchanged original page. */
 export function ptSelector(view) {
@@ -415,4 +415,69 @@ export function ptCompare(ctx) {
     { key: 'max_drawdown', label: 'Max drawdown', num: true, fmt: (r) => pc(r.max_drawdown) }, { key: 'liquidations', label: 'Liquidations', num: true, fmt: (r) => cnt(r.liquidations) }] }),
     'Each account is separate and never summed. Central is the unchanged incumbent benchmark.')}
     ${w ? sec('Independent conclusion', `${concl(w.conclusion)}${cmpTable((w.comparisons || []).filter((x) => x.versus === 'Central'))}`) : ''}`;
+}
+
+// ------------------------------------------------------------------ paper trading: champion / previous champion / frozen / challengers
+
+const ROLE_ORDER = { 'Current champion': 0, 'Previous champion': 1, 'Frozen Fusion (permanent benchmark)': 2, Challenger: 3, Ablation: 4 };
+
+/** Which role each Fusion paper portfolio plays right now. Roles come from Fusion's own records (primary pointer, kind) and the promotion controller's champion history. Nothing is inferred. */
+export function championRoles(ctx) {
+  const ov = ctx.api.fuOverview?.data || {};
+  const pm = ctx.api.pmChampions;
+  const pmOk = pm && pm.state === 'ok' && pm.data && !pm.data.note;
+  const previous = (pmOk && pm.data.previous?.portfolio) || ov.previous_primary || null;
+  return (ov.portfolios || []).map((p) => {
+    let label = 'Challenger';
+    let tone = 'neutral';
+    if (p.portfolio_id === ov.primary) { label = 'Current champion'; tone = 'good'; }
+    else if (p.role === 'FROZEN') { label = 'Frozen Fusion (permanent benchmark)'; tone = 'active'; }
+    else if (previous && p.portfolio_id === previous) { label = 'Previous champion'; tone = 'warn'; }
+    else if (p.role === 'ABLATION') { label = 'Ablation'; tone = 'neutral'; }
+    return { ...p, selection: label, tone };
+  }).sort((x, y) => (ROLE_ORDER[x.selection] ?? 9) - (ROLE_ORDER[y.selection] ?? 9));
+}
+
+export function ptChampions(ctx) {
+  const ov = ctx.api.fuOverview;
+  const g = gate(ov, 'Fusion champions and challengers');
+  if (g) return g;
+  const pm = ctx.api.pmChampions;
+  const pmOk = pm && pm.state === 'ok' && pm.data && !pm.data.note;
+  const rows = championRoles(ctx);
+  const c = ov.data.central || {};
+  const cur = pmOk ? pm.data.current?.policy : null;
+  const prev = pmOk ? pm.data.previous?.policy : null;
+  const diff = cur && prev ? Object.keys({ ...(cur.params || {}), ...(prev.params || {}) }).filter((k) => JSON.stringify(cur.params?.[k]) !== JSON.stringify(prev.params?.[k]))
+    .map((k) => ({ k, was: prev.params?.[k], now: cur.params?.[k] })) : [];
+  const sorted = rows;
+  const table1 = table({ id: 'fu-ptch', rows: sorted, emptyText: 'No Fusion portfolio exists yet.', cols: [
+    { key: 'portfolio_id', label: 'Portfolio', fmt: (r) => esc(r.portfolio_id) },
+    { key: 'selection', label: 'Role now', fmt: (r) => pill(r.selection, r.tone), sort: (r) => ROLE_ORDER[r.selection] ?? 9 },
+    { key: 'policy_id', label: 'Policy version', fmt: (r) => esc(String(r.policy_id || NA)) },
+    { key: 'roi', label: 'ROI', num: true, fmt: (r) => roiPct(r.roi), sort: (r) => r.roi },
+    { key: 'realized_usd', label: 'Net P&L', num: true, fmt: (r) => pnlSpan(r.realized_usd), sort: (r) => r.realized_usd },
+    { key: 'trades', label: 'Trades', num: true, fmt: (r) => cnt(r.metrics?.trades) },
+    { key: 'max_drawdown', label: 'Max drawdown', num: true, fmt: (r) => pc(r.metrics?.max_drawdown) },
+    { key: 'liquidations', label: 'Liquidations', num: true, fmt: (r) => cnt(r.metrics?.liquidations) }] });
+  return `${crumb(ov)}${banner()}
+    ${pmOk ? '' : info('The promotion controller is not publishing yet, so previous-champion labels and policy changes cannot be shown. Fusion\u2019s own roles are displayed.')}
+    ${sec('Fusion portfolios by current role', table1, 'Each account is separate and never summed. The frozen portfolio is never overwritten and is the permanent comparison for Fusion\u2019s own learning.')}
+    ${sec('Existing Central (unchanged benchmark)', tiles([tile('ROI', roiPct(c.roi), 'Central is not affected by any Fusion promotion'), tile('Trades', cnt(c.trades), 'Central paper trades'), tile('Max drawdown', pc(c.max_drawdown), 'Central')]))}
+    ${prev && cur ? sec('What changed from the previous champion', table({ id: 'fu-ptd', rows: diff, emptyText: 'The two policies are identical.', cols: [{ key: 'k', label: 'Parameter', fmt: (r) => lbl(r.k) },
+      { key: 'was', label: String(prev.policy_id), fmt: (r) => esc(String(r.was ?? NA)) }, { key: 'now', label: String(cur.policy_id), fmt: (r) => esc(String(r.now ?? NA)) }] }), 'Only bounded numeric parameters can change; the 20\u00d7 leverage ceiling cannot.')
+      : sec('What changed from the previous champion', !pmOk ? empty('Parameter comparison unavailable', 'It needs the promotion controller\u2019s publication, which is not available right now.')
+        : empty('No promotion has happened', 'Only one policy has been champion, so there is nothing to compare.'))}
+    ${note('Every trade belongs to one portfolio and was made under that portfolio\u2019s policy version shown above. Trade-level before/after-promotion flags are not published yet, so none are shown.')}`;
+}
+
+/** Short strip shown above the positions and trades lists in the champions view so each portfolio's role and policy version are visible. */
+export function ptPolicyStrip(ctx) {
+  const ov = ctx.api.fuOverview;
+  if (!ov || ov.state !== 'ok') return '';
+  const rows = championRoles(ctx);
+  if (!rows.length) return '';
+  return sec('Policy version and role of each portfolio', table({ id: 'fu-ptps', rows, emptyText: '', cols: [
+    { key: 'portfolio_id', label: 'Portfolio', fmt: (r) => esc(r.portfolio_id) }, { key: 'selection', label: 'Role now', fmt: (r) => pill(r.selection, r.tone) },
+    { key: 'policy_id', label: 'Policy version', fmt: (r) => esc(String(r.policy_id || NA)) }] }));
 }

@@ -6,7 +6,7 @@ Branch `feature/autonomous-knowledge-promotion` (based on `feature/autonomous-hi
 2. Confirm Fusion's real database accepts migration 3 on a COPY before deploying. This branch now includes Codex's deployed pre-decision integration byte-for-byte (see FUSION_INTEGRATION.md); diff the release you build against `~/fusion-lab/current` and expect only the additive receiver/correction files to differ.
 3. Fusion tests: 143 pass (Windows 3.13 and Linux 3.10). Promotion tests: 50 pass (both). Replay lab: 124 pass.
 4. Go: `go build ./...`; tests pass for `./cmd/server ./internal/middleware ./internal/research ./internal/config ./internal/handlers/http`. 10 new GET routes under `/api/research/promotion/`; `deploy/releases/route-inventory.json` was regenerated.
-5. Frontend: 228 files / 2397 tests pass; `web/dist` rebuilt and committed.
+5. Frontend: research-lab tests 380 pass (full suite 2397 passed before the Paper Trading view was added); `web/dist` rebuilt and committed. Browser-checked in headless Chrome against a synthetic lab (not production).
 6. Set `PEZ_RESEARCH_PROMOTION_DIR` if the publish directory is not `<research dir parent>/promotion`.
 7. The controller writes only: its own `state/locks/logs/reports`, `runtime/promotion/` sections and `runtime/promotion/requests/`.
 8. Fusion must read `runtime/promotion/requests/` (receiver) — it is created by the controller; Fusion's config points at it.
@@ -30,7 +30,7 @@ Branch `feature/autonomous-knowledge-promotion` (based on `feature/autonomous-hi
 26. Known limitation: follow-up research after a failure is recorded, not generated.
 27. Known limitation: AUTOMATIC_PAPER_CANARY has no separate virtual-capital portfolio.
 28. Known limitation: Fusion's native PATTERN-origin promotions are recorded but cannot be blocked by the controller.
-29. Known limitation: no Paper Trading page selector for Fusion portfolios; see the Champions page.
+29. Paper Trading: a new "Champion & Challengers" selector option shows each Fusion portfolio's current role and policy version. Not shown: trade-level before/after-promotion flags (the publisher does not provide them).
 30. Rollback of the deployment: `rollback-promotion-engine.sh --apply` (own units and link only). A policy change is reversed by the controller or Fusion's lifecycle, not by deleting files.
 
 The still-unanswered question from earlier: `feature/autonomous-historical-replay` (fefabc6) is committed locally and not pushed.
