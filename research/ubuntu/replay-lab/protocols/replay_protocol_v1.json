@@ -1,0 +1,72 @@
+{
+  "protocol": "replay-protocol-v1",
+  "frozen_note": "Changing any value in this file is a new protocol version. The engine records this file's sha256 on first run and refuses to run against a different one. Nothing here lowers a validation minimum of the engines being replayed: historical evidence can never satisfy the prospective requirements below.",
+  "hard_limits": {"max_leverage": 20, "historical_research_only": true, "production_activation": false, "real_funds": false, "writes_to_production_databases": false, "control_over_live_decisions": false},
+  "assets": ["BTC", "ETH"],
+  "intervals": ["1m", "5m", "15m", "30m", "1h", "4h", "1d", "1w", "1M"],
+  "bar_ms": 14400000,
+  "availability": {
+    "candle_available_delay_ms": 1800000,
+    "note": "A candle closed at T+interval is treated as known to a decision no earlier than the close plus this delay (the same 30 minute delay the Track B and ML engines use for their own origins). The time JEV first stored a historical candle is NOT its availability: it is recorded separately as first_seen_ms and only ever used to measure observation delay in parity checks."
+  },
+  "event_order": [
+    "MARKET_PUBLICATION", "OBSERVATION_AVAILABLE", "FORECAST", "DECISION_CUTOFF", "ORDER_SUBMISSION", "FILL_ELIGIBILITY",
+    "FUNDING", "LIQUIDATION_CHECK", "POSITION_EXIT", "OUTCOME_MATURITY", "MODEL_LEARNING", "CORRECTION_EVALUATION"
+  ],
+  "event_order_note": "Events with the same timestamp are processed in this fixed order, then by (kind, asset, sequence). A learning step can therefore never see an outcome that matures at the same instant as the decision it follows, and a funding payment is applied before a liquidation check at the same instant.",
+  "evidence_levels": {
+    "LEVEL_1_CANDLE": {"suitable": ["technical indicators", "directional forecasting", "market structure", "regime analysis", "model accuracy", "preliminary hypotheses"], "never": ["confirmed leveraged P&L", "exact liquidation", "execution realism"], "outcome_class": "CONSERVATIVE_BOUNDED_ESTIMATE"},
+    "LEVEL_2_ENHANCED": {"requires_any": ["marks", "index", "funding", "spread"], "suitable": ["risk and execution experiments where the needed fields exist"], "outcome_class": "CONSERVATIVE_BOUNDED_ESTIMATE"},
+    "LEVEL_3_EXECUTION": {"requires_all": ["timestamped book depth", "mark path without gaps", "funding settlements", "instrument rules", "fees"], "outcome_class": "POSITION_SPECIFIC_SIMULATION"}
+  },
+  "outcome_classes": ["CONFIRMED_SIMULATION", "PARTIAL_EVIDENCE", "MISSING_MARKET_DATA", "INFEASIBLE", "UNRESOLVED", "APPROXIMATE"],
+  "candle_outcome": {
+    "fee": 0.0005, "slippage": 0.0001, "maintenance_fraction_of_initial": 0.5,
+    "note": "Fee and slippage equal Central's pinned FEE and SLIP (a test asserts it). Maintenance is half the initial margin fraction, the same convention the paper settlement documents for the first tier. A candle that touches both the stop and the target is not resolved in anyone's favour: both bounds are reported and the outcome stays APPROXIMATE. A candle that reaches the liquidation price at any point counts as liquidated in the conservative bound and not in the optimistic bound."
+  },
+  "parity": {
+    "market_data_exact_fields": ["open_time", "close_time", "trade_count", "interval", "asset"],
+    "market_data_tolerances": {"open": 0.0, "high": 0.0, "low": 0.0, "close": 0.0, "volume": 1e-9, "funding_rate": 0.0, "mark_price_relative": 1e-6},
+    "tolerance_note": "Prices and counts must match exactly. Volume allows float serialisation noise only. A tolerance may only be widened by a new protocol version; the learning engines cannot change it.",
+    "gates": {
+      "MARKET_DATA_RESEARCH": {"requires": ["market_data"]},
+      "MODEL_FORECASTING_RESEARCH": {"requires": ["market_data", "forecast"]},
+      "DECISION_RESEARCH": {"requires": ["market_data", "forecast", "decision"]},
+      "LEVERAGE_RESEARCH": {"requires": ["market_data", "forecast", "decision", "leverage"]},
+      "EXECUTION_RESEARCH": {"requires": ["market_data", "decision", "execution"]},
+      "PORTFOLIO_PERFORMANCE_RESEARCH": {"requires": ["market_data", "forecast", "decision", "leverage", "execution", "portfolio"]},
+      "AUTONOMOUS_CORRECTION_RESEARCH": {"requires": ["market_data", "forecast", "decision", "leverage", "execution", "portfolio"]}
+    },
+    "min_comparisons_for_eligibility": 20,
+    "critical_classes": ["DECISION_MISMATCH", "LEVERAGE_MISMATCH", "EXECUTION_MISMATCH", "PORTFOLIO_MISMATCH", "MARKET_DATA_MISMATCH"],
+    "critical_quarantines": true,
+    "note": "A gate is ELIGIBLE only if every stage it requires has at least min_comparisons_for_eligibility comparable observations and none of them is a critical mismatch. Candle parity never grants execution eligibility. UNVERIFIABLE comparisons never count as agreement."
+  },
+  "leakage": {
+    "poison_factor": 1.37, "poison_offset_ms": 1,
+    "note": "Poisoning replaces every observation made available after the cutoff with a value that cannot be produced by chance. A decision that changes has used future information."
+  },
+  "protocol_windows": {
+    "sealed_holdout_fraction": 0.2, "embargo_bars": 12, "purge_by_outcome_horizon": true, "min_warmup_bars": 224,
+    "note": "The final fraction of the audited, usable history is sealed. Training and challenger selection can never read it. The first read is recorded permanently and the period is then described as exposed, not untouched."
+  },
+  "improvement": {
+    "min_independent_opportunities": 100, "min_prospective_weeks_validated": 16,
+    "bootstrap_resamples": 2000, "block": 6, "confidence": 0.95,
+    "equivalence_margin_usd": 1.0,
+    "classes": ["INSUFFICIENT_EVIDENCE", "NO_MEASURABLE_IMPROVEMENT", "HISTORICAL_IMPROVEMENT", "WALK_FORWARD_IMPROVEMENT", "HISTORICAL_REGRESSION", "AWAITING_PROSPECTIVE_VALIDATION", "PROSPECTIVE_IMPROVEMENT", "VALIDATED_IMPROVEMENT"],
+    "note": "Mirrors the Fusion and Decision Evaluation protocols (100 matched independent opportunities, 16 prospective weeks). Historical results can reach AWAITING_PROSPECTIVE_VALIDATION at best. Only the prospective evaluators can assign PROSPECTIVE_IMPROVEMENT or VALIDATED_IMPROVEMENT."
+  },
+  "portfolios": {"initial_equity_usd": 10000, "base_margin_usd": 500},
+  "knowledge_transfer": {
+    "states": ["HISTORICAL_DISCOVERY", "HISTORICAL_SCREENED", "WALK_FORWARD_PASSED", "HISTORICAL_HOLDOUT_PASSED", "PROSPECTIVE_SHADOW_PROPOSED", "PROSPECTIVE_SHADOW_RUNNING", "PROSPECTIVE_REJECTED", "PROSPECTIVE_VALIDATED", "ELIGIBLE_FOR_REVIEW"],
+    "replay_may_set": ["HISTORICAL_DISCOVERY", "HISTORICAL_SCREENED", "WALK_FORWARD_PASSED", "HISTORICAL_HOLDOUT_PASSED", "PROSPECTIVE_SHADOW_PROPOSED"],
+    "adapter_enabled_by_default": false
+  },
+  "resources": {
+    "cpu_quota_pct": 20, "max_concurrent_heavy_runs": 1, "memory_target_mib": 384, "tick_budget_s": 90,
+    "min_free_disk_mb": 4096, "min_free_mem_mb": 600, "max_loadavg_per_cpu": 0.6,
+    "max_checkpoint_bytes": 8388608, "max_log_bytes": 1048576, "max_temporary_mb": 256,
+    "note": "Starting points to be replaced by measured values (docs/BENCHMARKS.md). The shared guard and jevlabs.slice remain the enforcement point."
+  }
+}
