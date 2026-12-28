@@ -4,7 +4,7 @@ Nothing here has been deployed. Engines and the web application deploy independe
 
 ## Order
 1. Confirm Track A is untouched and its window is respected. No `daemon-reload` before 2026-12-31T17:24Z.
-2. Diff the deployed `current` releases of `leverage-lab`, `fusion-lab`, `decision-evaluation`, `rehabilitation-lab` against this branch (see COMPATIBILITY_REPORT).
+2. Diff the deployed `current` releases of `execution-lab`, `leverage-lab`, `fusion-lab`, `decision-evaluation`, `rehabilitation-lab` against this branch (see COMPATIBILITY_REPORT). `execution-lab` and `leverage-lab` must include the as-of quote patch.
 3. Install Rehabilitation, Fusion, Decision Evaluation with their existing scripts (`deploy/install-*.sh --dry-run`, then real). Each copies the whole lab tree and runs its self-tests before switching the `current` link. Migrations `m002` apply additively on first run; existing rows are untouched.
 4. Run `sh deploy/verify-correction-integration.sh` (read-only).
 5. Web application: deploy the Go server and `web/dist` separately.

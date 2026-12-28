@@ -25,7 +25,7 @@ from evaluation import performance as perf  # noqa: E402
 from exits import policies as ex  # noqa: E402
 from policies import catalog, decide as dec  # noqa: E402
 from simulation import PositionSpec, evidence as EV, lifecycle, mechanics, simulate  # noqa: E402
-from simulation.market import MarketData  # noqa: E402
+from simulation.market import AsOfMarket as MarketData  # noqa: E402
 
 MIN = 60_000
 INTERVALS = dict(ingest=0, decide=0, simulate=0, reconcile=0, attribute=0, monitor=0, evaluate=5 * MIN, review=15 * MIN, learn=30 * MIN, generate=24 * 60 * MIN)
@@ -344,17 +344,26 @@ class Engine:
         due = self.db.execute("SELECT * FROM opportunities WHERE horizon_ms + ? <= ? ORDER BY entry_at_ms", (x["settle_after_horizon_ms"], now)).fetchall()
         try:
             with self._feeds_fn() as (feed, books):
-                market = MarketData(feed, books, mech)
-                for o in due:
-                    o = dict(o)
-                    for p in pols:                               # stage order: selectors run after the policies they select among
-                        if done_n >= cap or (budget and budget.exhausted(5)):
-                            break
-                        if self.db.execute("SELECT 1 FROM simulations WHERE policy_id=? AND asset=? AND start_ms=?", (p["policy_id"], o["asset"], o["start_ms"])).fetchone():
-                            continue
-                        r = self._simulate_one(market, p, o, forecasts, now)
-                        done_n += 1 if r else 0
-                        unresolved += 1 if r == "unresolved" else 0
+                # Simulate against a private copy and release the primary feed lock.
+                import sqlite3
+                from contextlib import closing
+                with closing(sqlite3.connect(":memory:")) as snap:
+                    if feed.execute("pragma page_count").fetchone()[0]*feed.execute("pragma page_size").fetchone()[0] > 64*1024*1024:
+                        raise RuntimeError("feed snapshot exceeds budget")
+                    feed.backup(snap)
+                    feed.rollback()
+                    snap.execute("pragma query_only=on")
+                    market = MarketData(snap, books, mech)
+                    for o in due:
+                        o = dict(o)
+                        for p in pols:                               # stage order: selectors run after the policies they select among
+                            if done_n >= cap or (budget and budget.exhausted(5)):
+                                break
+                            if self.db.execute("SELECT 1 FROM simulations WHERE policy_id=? AND asset=? AND start_ms=?", (p["policy_id"], o["asset"], o["start_ms"])).fetchone():
+                                continue
+                            r = self._simulate_one(market, p, o, forecasts, now)
+                            done_n += 1 if r else 0
+                            unresolved += 1 if r == "unresolved" else 0
         except Exception as err:
             if "unable to open" in str(err) or "no such table" in str(err):
                 self._task("simulate", "BLOCKED", f"market data unavailable: {err}"[:200], started)

@@ -46,3 +46,40 @@ class MarketData:
             fill = dict(qty=got, px=self.mech["execution"].fill(q, taking_side), partial=got < qty * (1 - 1e-9), basis="TOP_OF_BOOK")
         fill.update(source=q["source"], mid=mid, spread=q["ask"] - q["bid"])
         return fill
+
+# Opt-in only. Existing consumers (including Fusion) keep MarketData unchanged.
+class _OneBook:
+    """Expose only one timestamp-qualified snapshot to pinned Central.quote."""
+    def __init__(self, row):
+        self.row = row
+
+    def execute(self, sql, args):
+        if not sql.lower().startswith("select t,seen,bid,ask,depth from books "):
+            raise RuntimeError("unexpected Central quote contract")
+        return self
+
+    def fetchone(self):
+        return self.row
+
+
+class AsOfMarket(MarketData):
+    def _observed(self, asset, n):
+        key = (asset, n)
+        if getattr(self, "_book_key", None) != key:
+            # Filter by receipt before LIMIT. Never skip a visible thin/invalid
+            # book to find a more favorable historical price.
+            row = self.books.execute(
+                "select t,seen,bid,ask,depth from books where coin=? and bucket between ? and ? "
+                "and seen<=? order by bucket desc limit 1",
+                (asset, (n - STALE_MS)//5000, n//5000, n)).fetchone()
+            self._book_row = row
+            self._book_key = key
+        return self._book_row
+
+    def quote(self, asset, n):
+        row = self._observed(asset, n)
+        return self.mech["execution"].quote(_OneBook(row), asset, n)
+
+    def _depth(self, asset, n):
+        row = self._observed(asset, n)
+        return liquidity.decode_depth(row[4]) if row and self.quote(asset, n) else None

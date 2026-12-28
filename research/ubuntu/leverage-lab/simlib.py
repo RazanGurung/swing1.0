@@ -95,7 +95,7 @@ class Sim:
                 yield snapshot, books
 
     def market(self, feed, books, cached=True):
-        m = self.market_mod.MarketData(feed, books, self.mech)
+        m = self.market_mod.AsOfMarket(feed, books, self.mech)
         return CachedMarket(m) if cached else m
 
     def spec(self, **kw):
