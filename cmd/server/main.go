@@ -397,6 +397,7 @@ func runServer() (runErr error) {
 		FusionDir:             cfg.ResearchFusionDir,
 		LeverageDir:           cfg.ResearchLeverageDir,
 		DecisionEvaluationDir: cfg.ResearchDecisionEvaluationDir,
+		ReplayDir:             cfg.ResearchReplayDir,
 	})
 	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
@@ -973,6 +974,10 @@ func setupRouter(
 		r.GET("/api/research/fusion/corrections", researchHandler.FusionSection("corrections"))
 		r.GET("/api/research/fusion/decision/:key", researchHandler.FusionDecision)
 		r.GET("/api/research/fusion/trade/:key", researchHandler.FusionTrade)
+		// Historical Replay & Learning (read-only snapshots from the isolated replay engine; historical research only).
+		for _, name := range []string{"summary", "coverage", "experiments", "parity", "verification", "incidents"} {
+			r.GET("/api/research/replay/"+name, researchHandler.ReplaySection(name))
+		}
 		r.GET("/api/research/leverage/summary", researchHandler.LeverageSection("summary"))
 		r.GET("/api/research/leverage/coverage", researchHandler.LeverageSection("coverage"))
 		r.GET("/api/research/leverage/opportunities", researchHandler.LeverageSection("opportunities"))

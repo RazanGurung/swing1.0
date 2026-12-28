@@ -332,6 +332,18 @@ func (h *ResearchHandler) FusionTrade(c *gin.Context) {
 	c.JSON(http.StatusOK, out)
 }
 
+func (h *ResearchHandler) ReplaySection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().ReplaySection(name)
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
 func (h *ResearchHandler) LeverageSection(name string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		noStore(c)

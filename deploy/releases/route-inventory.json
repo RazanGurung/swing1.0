@@ -7,6 +7,7 @@
     "leverage": 24,
     "regime": 16,
     "rehabilitation": 8,
+    "replay": 6,
     "research-lab": 18,
     "risk": 12,
     "weighting": 17
@@ -1164,6 +1165,66 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     },
     {
+      "route": "/api/research/replay/coverage",
+      "method": "GET",
+      "feature": "replay",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "replay/coverage.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/replay/experiments",
+      "method": "GET",
+      "feature": "replay",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "replay/experiments.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/replay/incidents",
+      "method": "GET",
+      "feature": "replay",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "replay/incidents.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/replay/parity",
+      "method": "GET",
+      "feature": "replay",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "replay/parity.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/replay/summary",
+      "method": "GET",
+      "feature": "replay",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "replay/summary.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/replay/verification",
+      "method": "GET",
+      "feature": "replay",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "replay/verification.json",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
       "route": "/api/research/resources",
       "method": "GET",
       "feature": "research-lab",
@@ -1474,5 +1535,5 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     }
   ],
-  "total_research_routes": 146
+  "total_research_routes": 152
 }

@@ -861,6 +861,36 @@
   },
   {
     "method": "GET",
+    "route": "/api/research/replay/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/coverage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/experiments",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/parity",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/verification",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/incidents",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
     "route": "/api/research/decision-evaluation/summary",
     "auditIntercept": false
   },

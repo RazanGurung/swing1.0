@@ -166,9 +166,13 @@ class Publication(unittest.TestCase):
         self.assertTrue(all("SIMULATED" in doc["labels"]["experiments"] or "HISTORICAL" in doc["labels"]["experiments"] for _ in [0]))
         out = Path(tempfile.mkdtemp())
         man = PUB.write(doc, out)
-        body = (out / "summary.json").read_bytes()
-        self.assertEqual(C.sha(body), man["sha256"])
-        self.assertEqual(json.loads(body)["schema"], "replay-summary-v1")
+        for name in PUB.SECTIONS:
+            body = (out / f"{name}.json").read_bytes()
+            self.assertEqual(C.sha(body), man["files"][f"{name}.json"])
+            env = json.loads(body)
+            self.assertEqual((env["schema_version"], env["generated_at"]), (1, man["generated_at"]))
+        self.assertEqual(json.loads((out / "summary.json").read_bytes())["data"]["schema"], "replay-summary-v1")
+        self.assertEqual(json.loads((out / "manifest.json").read_bytes())["generated_at"], man["generated_at"])
         self.assertEqual([p.name for p in out.iterdir() if p.name.endswith(".tmp")], [])
 
 
@@ -189,10 +193,10 @@ class Cli(unittest.TestCase):
         added = sorted(set(after) - set(before))
         self.assertEqual(set(before) - set(after), set(), "an existing file disappeared")
         pub = "jev-lab\\research\\runtime\\replay\\" if "\\" in added[0] else "jev-lab/research/runtime/replay/"
-        self.assertEqual(added, [pub + "manifest.json", pub + "summary.json"], "the only additions are the engine's own atomic publication files")
-        doc = json.loads((home / "jev-lab" / "research" / "runtime" / "replay" / "summary.json").read_text())
-        self.assertEqual(doc["schema"], "replay-summary-v1")
-        self.assertEqual(doc["coverage"]["totals"]["duplicates"], 0)
+        self.assertEqual(added, sorted(pub + n for n in [s + ".json" for s in ("summary", "coverage", "experiments", "parity", "verification", "incidents")] + ["manifest.json"]),
+                         "the only additions are the engine's own atomic publication files")
+        cov = json.loads((home / "jev-lab" / "research" / "runtime" / "replay" / "coverage.json").read_text())
+        self.assertEqual(cov["data"]["totals"]["duplicates"], 0)
 
 if __name__ == "__main__":
     unittest.main()

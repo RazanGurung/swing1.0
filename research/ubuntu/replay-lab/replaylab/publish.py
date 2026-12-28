@@ -40,22 +40,38 @@ def build(db, protocol, proto_sha, now_ms, sources_status=None):
     return doc
 
 
-def write(doc, directory):
-    """Atomic: temp file in the same directory, fsync, replace; plus a sha256 manifest so a reader can reject a torn or edited file."""
-    d = Path(directory)
-    d.mkdir(parents=True, exist_ok=True)
-    body = (json.dumps(doc, sort_keys=True, indent=1, default=str) + "\n").encode()
-    fd, tmp = tempfile.mkstemp(dir=d, prefix=".summary-", suffix=".tmp")
+SECTIONS = ("summary", "coverage", "experiments", "parity", "verification", "incidents")
+
+
+def sections(doc):
+    """Split the summary into the files the read-only API serves (a fixed allowlist, one document each)."""
+    return dict(
+        summary={k: doc[k] for k in ("schema", "protocol", "protocol_sha", "mode", "hard_limits", "labels", "stores", "state", "generated_ms")},
+        coverage=doc["coverage"] or {"state": "NO_DATA"}, experiments={"items_note": "one entry per immutable experiment", "experiments": doc["experiments"]},
+        parity=doc["parity"], verification=doc["verification"], incidents={"incidents": doc["incidents"]})
+
+
+def _atomic(path, body):
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".pub-", suffix=".tmp")
     with os.fdopen(fd, "wb") as f:
         f.write(body)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, d / "summary.json")
-    manifest = dict(file="summary.json", sha256=C.sha(body), bytes=len(body), generated_ms=doc["generated_ms"], protocol_sha=doc["protocol_sha"])
-    fd, tmp = tempfile.mkstemp(dir=d, prefix=".manifest-", suffix=".tmp")
-    with os.fdopen(fd, "w") as f:
-        json.dump(manifest, f, sort_keys=True)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, d / "manifest.json")
-    return manifest
+    os.replace(tmp, path)
+
+
+def write(doc, directory):
+    """Every section is written first, atomically, in the research service's envelope {schema_version, generated_at, data}; the manifest is written LAST with the same generated_at and the
+    sha256 of each section, so a reader that sees a manifest newer than a section knows it is looking at a half-finished publication and refuses to mix generations."""
+    from datetime import datetime, timezone
+    d = Path(directory)
+    d.mkdir(parents=True, exist_ok=True)
+    at = datetime.fromtimestamp(doc["generated_ms"] / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    shas = {}
+    for name, data in sections(doc).items():
+        body = (json.dumps(dict(schema_version=1, generated_at=at, data=data), sort_keys=True, indent=1, default=str) + "\n").encode()
+        _atomic(d / f"{name}.json", body)
+        shas[f"{name}.json"] = C.sha(body)
+    manifest = (json.dumps(dict(schema_version=1, generated_at=at, data=dict(files=shas, protocol_sha=doc["protocol_sha"], mode=doc["mode"])), sort_keys=True) + "\n").encode()
+    _atomic(d / "manifest.json", manifest)
+    return dict(generated_at=at, files=shas, manifest_sha256=C.sha(manifest))

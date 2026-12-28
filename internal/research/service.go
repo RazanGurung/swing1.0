@@ -95,6 +95,9 @@ type Config struct {
 	// DecisionEvaluationDir holds the Decision Evaluation snapshots. Empty means "<parent of Dir>/decision-evaluation". The evaluate task refreshes them every thirty minutes.
 	DecisionEvaluationDir        string
 	DecisionEvaluationStaleAfter time.Duration
+	// ReplayDir holds the Historical Replay snapshots. Empty means "<parent of Dir>/replay". The replay engine publishes after each bounded run, so staleness is measured in days, not minutes.
+	ReplayDir        string
+	ReplayStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -139,6 +142,9 @@ func NewService(cfg Config) *Service {
 	}
 	if cfg.LeverageStaleAfter <= 0 {
 		cfg.LeverageStaleAfter = 90 * time.Minute
+	}
+	if cfg.ReplayStaleAfter <= 0 {
+		cfg.ReplayStaleAfter = 48 * time.Hour
 	}
 	if cfg.DecisionEvaluationStaleAfter <= 0 {
 		cfg.DecisionEvaluationStaleAfter = 3 * time.Hour
