@@ -1,0 +1,5 @@
+# Rollback protocol
+
+Immediate safety rollbacks (no waiting for statistical evidence), with the exact reason codes the receiver accepts: LEVERAGE_LIMIT_VIOLATION, UNAUTHORIZED_POLICY_CHANGE, INVALID_POLICY_DIGEST, INVALID_MARGIN_ALLOCATION, UNSUPPORTED_EXECUTION_POLICY, CORRUPTED_POLICY_BUNDLE, CRITICAL_INPUT_INTEGRITY_FAILURE, ACTIVATION_RECEIPT_MISMATCH. PERFORMANCE_DETERIORATION is the same request type but is only issued on independent evidence: at least 30 post-promotion matched decisions and an evaluator verdict of underperformance versus the previous champion.
+
+Execution: the controller writes `R-*.json`; Fusion's receiver restores the previous champion (the previous primary portfolio id is preserved by Fusion) or, when none exists, pauses NEW entries of that portfolio only. A corrupted pause record fails closed. Positions already open are never touched; only NEW entries are affected. The rolled-back policy stays recoverable; a 168-hour cooldown and a retry budget of 2 per mutation family follow. Central and the permanent Frozen Fusion benchmark are never touched.

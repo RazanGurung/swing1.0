@@ -1,0 +1,5 @@
+# Candidate lifecycle (24 states)
+
+DISCOVERED, EVIDENCE_SCREENING, INELIGIBLE*, DUPLICATE*, RESEARCH_ONLY, CANDIDATE_CREATED, HISTORICAL_SCREENING, HISTORICAL_REJECTED*, WALK_FORWARD_TESTING, WALK_FORWARD_REJECTED*, HOLDOUT_TESTING, HOLDOUT_REJECTED*, AWAITING_PROSPECTIVE_SHADOW, PROSPECTIVE_SHADOW_RUNNING, INSUFFICIENT_EVIDENCE, INDEPENDENT_REVIEW, REVIEW_REJECTED*, PROMOTION_ELIGIBLE, PAPER_CANARY, PAPER_ACTIVE, MONITORING, DETERIORATION_DETECTED, ROLLED_BACK, RETIRED*  (* terminal)
+
+`lifecycle.ALLOWED` is the only legal transition map; every transition is appended to `pm_transitions` with a reason and an idempotency key. Fusion's own challenger status (ACTIVE / PROMOTION_ELIGIBLE / PROMOTED / REJECTED / ROLLED_BACK) is followed, not overridden. Holdout and walk-forward states exist but nothing in this release drives them (see HANDOFF limitations).
