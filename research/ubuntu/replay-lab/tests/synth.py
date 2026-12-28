@@ -106,3 +106,14 @@ def build_home(root=None, hot=None, cold=None, saved_ms=None, books=None, marks=
 
 def paths_for(home):
     return C.Paths(Path(home) / "replay-lab", home)
+
+
+def add_central(home):
+    """Central's pinned mechanics, byte-identical, so Fusion's shared simulator loads (the same copy Fusion's own tests use). Not market data."""
+    import shutil
+    src = LAB.parent / "central-lab"
+    dst = Path(home) / "central-lab"
+    dst.mkdir(parents=True, exist_ok=True)
+    for f in ("margin.py", "execution.py", "bridge.py"):
+        shutil.copyfile(src / f, dst / f)
+    return home

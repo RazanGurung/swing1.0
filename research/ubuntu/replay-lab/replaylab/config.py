@@ -15,6 +15,7 @@ SOFTWARE_VERSION = "replay-engine-0.1.0"
 PROTOCOL_FILE = LAB / "protocols" / "replay_protocol_v1.json"
 MODE = "HISTORICAL_RESEARCH_ONLY"
 MAX_LEVERAGE = 20
+BAR_MS = 14_400_000                              # the 4h decision bar
 ASSETS = ("BTC", "ETH")
 BANNER = "HISTORICAL RESEARCH / SIMULATED PORTFOLIOS / NOT LIVE PAPER TRADING / NO CONTROL OVER LIVE DECISIONS"
 
