@@ -17,6 +17,7 @@ import {
   lvOverview, lvLeverage, lvHeatmap, lvMargin, lvOpportunities, lvLiquidations, lvPortfolios, lvRegimes, lvMistakes, lvLearning, lvVerify, lvCoverage, lvHealth, lvPaper, LEVERAGE_BANNER,
 } from './pages-leverage.js';
 import { deOverview, deAbstention, deLearning, deVerify, EVALUATION_BANNER } from './pages-decision-evaluation.js';
+import { pmOverview, pmKnowledge, pmPipeline, pmChampions, pmEvidence, pmLineage, pmRollback, pmImprovement, pmHealth, PROMOTION_BANNER } from './pages-promotion.js';
 import { rpOverview, rpCoverage, rpExperiments, rpParity, rpVerify, rpHealth, REPLAY_BANNER } from './pages-replay.js';
 import { intelOverview } from './pages-intelligence.js';
 import { renderImprovement } from './render-models.js';
@@ -131,6 +132,15 @@ export const PAGES = {
   rp_parity: { needs: ['rpParity'], render: rpParity },
   rp_verify: { needs: ['rpVerification'], render: rpVerify },
   rp_health: { needs: ['rpIncidents'], render: rpHealth },
+  pm_overview: { needs: ['pmSummary'], render: pmOverview },
+  pm_knowledge: { needs: ['pmKnowledge'], render: pmKnowledge },
+  pm_pipeline: { needs: ['pmCandidates'], render: pmPipeline },
+  pm_champions: { needs: ['pmChampions'], render: pmChampions },
+  pm_evidence: { needs: ['pmCandidates', 'pmEvidence'], render: pmEvidence },
+  pm_lineage: { needs: ['pmLineage'], render: pmLineage },
+  pm_rollback: { needs: ['pmRollbacks', 'pmHealth'], render: pmRollback },
+  pm_improvement: { needs: ['pmImprovement'], render: pmImprovement },
+  pm_health: { needs: ['pmHealth', 'pmAudit'], render: pmHealth },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
 
@@ -184,6 +194,16 @@ for (const [id, page] of Object.entries(PAGES)) {
   page.render = (ctx) => {
     const html = render(ctx);
     return typeof html === 'string' && !html.includes(REPLAY_BANNER) ? `<div class="rl-warnbox rl-sealed" role="note"><strong>${REPLAY_BANNER}</strong></div>${html}` : html;
+  };
+}
+
+// Every promotion page states, in the same words, that it is read-only paper research with no controls.
+for (const [id, page] of Object.entries(PAGES)) {
+  if (!id.startsWith('pm_')) continue;
+  const render = page.render;
+  page.render = (ctx) => {
+    const html = render(ctx);
+    return typeof html === 'string' && !html.includes(PROMOTION_BANNER) ? `<div class="rl-warnbox rl-sealed" role="note"><strong>${PROMOTION_BANNER}</strong></div>${html}` : html;
   };
 }
 

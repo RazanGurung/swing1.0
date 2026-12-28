@@ -59,6 +59,10 @@ export const NAV = [
   { group: 'Historical Replay & Learning', items: [
     { id: 'rp_overview', label: 'Replay Overview' }, { id: 'rp_coverage', label: 'Historical Coverage & Evidence' }, { id: 'rp_experiments', label: 'Experiments & Portfolios' },
     { id: 'rp_parity', label: 'Historical-to-Live Parity' }, { id: 'rp_verify', label: 'Independent Improvement Verification' }, { id: 'rp_health', label: 'Replay Health & Incidents' }] },
+  { group: 'Autonomous Evolution & Promotion', items: [
+    { id: 'pm_overview', label: 'Autonomous Intelligence Overview' }, { id: 'pm_knowledge', label: 'Knowledge Transfer Center' }, { id: 'pm_pipeline', label: 'Candidate Pipeline' },
+    { id: 'pm_champions', label: 'Fusion Champion History' }, { id: 'pm_evidence', label: 'Promotion Evidence' }, { id: 'pm_lineage', label: 'Learning & Correction Lineage' },
+    { id: 'pm_rollback', label: 'Automatic Rollback Monitor' }, { id: 'pm_improvement', label: 'Autonomous Improvement Verification' }, { id: 'pm_health', label: 'Controller Health & Audit' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -119,5 +123,8 @@ export const API = {
   deEvolution: '/api/research/decision-evaluation/evolution', deVerification: '/api/research/decision-evaluation/verification', deHealth: '/api/research/decision-evaluation/health', deLineage: '/api/research/decision-evaluation/lineage',
   rpSummary: '/api/research/replay/summary', rpCoverage: '/api/research/replay/coverage', rpExperiments: '/api/research/replay/experiments', rpParity: '/api/research/replay/parity',
   rpVerification: '/api/research/replay/verification', rpIncidents: '/api/research/replay/incidents',
+  pmSummary: '/api/research/promotion/summary', pmHealth: '/api/research/promotion/health', pmKnowledge: '/api/research/promotion/knowledge', pmCandidates: '/api/research/promotion/candidates',
+  pmEvidence: '/api/research/promotion/evidence', pmChampions: '/api/research/promotion/champions', pmRollbacks: '/api/research/promotion/rollbacks', pmLineage: '/api/research/promotion/lineage',
+  pmImprovement: '/api/research/promotion/improvement', pmAudit: '/api/research/promotion/audit',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };
