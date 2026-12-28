@@ -1,0 +1,79 @@
+{
+  "version": "execution-protocol-1",
+  "note": "Frozen before any execution policy is evaluated. A policy may choose LESS risk than these limits permit; nothing in the engine can raise them. Changing this file changes its sha256, which the engine records and refuses to replace.",
+  "hard_limits": {
+    "max_leverage": 20,
+    "shadow_only": true,
+    "no_averaging_down": true,
+    "no_martingale": true,
+    "stops_never_widen": true
+  },
+  "mechanics_sha256": {
+    "margin.py": "b9120e4bffe218d287058a4800488bd4d0fb18894f99ffff1e6f7dc009fa6a75",
+    "execution.py": "d8d61130106bfa7085c6c561f728f1e1f2271084fbf00e6ba939c3e62af85c5b",
+    "bridge.py": "b4d4ebfdd4f39279f28e60d6a3b78a348d1ca6e49dcc6362566dd8a1afa46ae6"
+  },
+  "account": {"initial_equity_usd": 10000, "central_margin_usd": 500},
+  "execution": {
+    "latency_ms": 5000,
+    "exit_retry_ms": 120000,
+    "min_fill_fraction": 0.5,
+    "prospective_grace_ms": 900000,
+    "settle_after_horizon_ms": 600000,
+    "max_entry_wait_ms": 3600000,
+    "max_simulations_per_run": 60
+  },
+  "entry_library": {
+    "delays_ms": [60000, 300000, 900000, 1800000, 3600000],
+    "confirm_bps": 15,
+    "confirm_window_ms": 1800000,
+    "pullback_bps": 15,
+    "pullback_window_ms": 1800000,
+    "breakout_lookback_ms": 3600000,
+    "breakout_window_ms": 1800000,
+    "retest_bps": 10,
+    "stabilize_lookback_ms": 600000,
+    "stabilize_range_bps": 25,
+    "stabilize_window_ms": 1800000,
+    "liquidity_spread_bps": 2.0,
+    "liquidity_window_ms": 1800000,
+    "reduced_fraction": 0.5,
+    "staged_first_fraction": 0.5,
+    "staged_second_delay_ms": 1800000,
+    "late_entry_max_move_bps": 60
+  },
+  "exit_library": {
+    "fixed_hold_ms": [3600000, 7200000, 14400000, 21600000],
+    "stop_bps": [50, 100, 150],
+    "take_bps": [60, 120, 240],
+    "vol_stop_k": 3.0,
+    "vol_target_k": 4.0,
+    "vol_lookback_ms": 3600000,
+    "vol_floor_bps": 30,
+    "trail_bps": [50, 100],
+    "structure_lookback_ms": 3600000,
+    "time_decay_after_fraction": 0.6,
+    "time_decay_min_progress_bps": 10,
+    "partial_take_bps": 60,
+    "partial_fraction": 0.5,
+    "risk_budget_liq_buffer": 0.004
+  },
+  "review": {
+    "min_complete_prospective_weeks": 12,
+    "min_trades_per_week": 1,
+    "alpha": 0.05,
+    "multiplicity": "bonferroni",
+    "min_effect_usd_per_opportunity": 0.5,
+    "max_extra_drawdown_fraction": 0.01,
+    "max_extra_liquidations": 0,
+    "versus": ["central_original@1", "immediate_entry@1"]
+  },
+  "learning": {
+    "min_pooled_opportunities": 12,
+    "lower_bound_z": 1.645,
+    "mistake_min_occurrences": 3,
+    "mistake_learned_min_eligible": 12
+  },
+  "challengers": {"max_per_cycle": 3, "max_total": 30},
+  "windows_hours": {"24h": 24, "7d": 168, "30d": 720, "60d": 1440, "90d": 2160}
+}

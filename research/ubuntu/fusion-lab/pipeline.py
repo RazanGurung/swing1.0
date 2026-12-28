@@ -239,6 +239,11 @@ def decide(ctx, policy_id, params, proto, portfolio_id):
     S.add("NO_TRADE_ASSESSMENT", "TRADE_CANDIDATE", "positive net expectation; evaluating the full action space", edge=edge)
     # 15 --------------------------------------------------------------------
     kinp = inputs.get("risk")
+    eligible_external = None
+    if kinp and kinp.ok and "plans" in kinp.data:
+        from dataclasses import replace
+        kinp = replace(kinp, data=kinp.data["plans"][str(side)])
+        eligible_external = kinp.data["eligible"]
     hurdle = params["hurdle_usd"]
     cap = MAX_LEVERAGE
     rbudget_ext = None
@@ -250,7 +255,7 @@ def decide(ctx, policy_id, params, proto, portfolio_id):
         if kinp.data["decision"] == "NO_TRADE":
             hurdle *= params["risk_notrade_hurdle_mult"]
         usage["risk"] = dict(status="AVAILABLE", used=1, fallback=None, influence=f"feasible cap {cap}x" + (", higher hurdle (risk engine says no trade)" if kinp.data["decision"] == "NO_TRADE" else ""),
-                             detail=dump(dict(recommended=kinp.data["recommended_leverage"], decision=kinp.data["decision"])))
+                             detail=dump(dict(snapshot=kinp.snapshot_id,recommended=kinp.data["recommended_leverage"], decision=kinp.data["decision"])))
     else:
         fallbacks.append("RISK_" + (kinp.status if kinp else "MISSING"))
         usage["risk"] = dict(status=(kinp.status if kinp else "MISSING"), used=0, fallback="OWN_RISK_MODEL", influence="Fusion's own volatility/liquidation model only", detail=(kinp.reason if kinp else "no snapshot"))
@@ -301,7 +306,7 @@ def decide(ctx, policy_id, params, proto, portfolio_id):
         same = any(o["side"] == side for o in others)
         agg = math.sqrt(stop_risk ** 2 + R ** 2 + (2 * (1 if same else -1) * rho_ba * stop_risk * R if others else 0.0))
         why = None
-        if L > cap:
+        if L > cap or (params["use_risk_engine"] and eligible_external is not None and L not in eligible_external):
             why = f"RISK_ENGINE_CAP_{cap}"
         elif L > maxv:
             why = f"VENUE_MAXIMUM_{maxv}"
@@ -357,7 +362,7 @@ def decide(ctx, policy_id, params, proto, portfolio_id):
         xk = str(einp.data.get("exit_policy") or "")
         if xk in APPROVED_EXITS:
             exit_cfg, exit_src = {"kind": xk, **({"trail_bps": 100} if xk == "hybrid" else {})}, "EXECUTION_ENGINE"
-        usage["execution"] = dict(status="AVAILABLE", used=1, fallback=None, influence=f"entry {entry['kind']}, exit {exit_cfg['kind']}", detail=dump(dict(entry=ek, exit=xk)))
+        usage["execution"] = dict(status="AVAILABLE", used=1, fallback=None, influence=f"entry {entry['kind']}, exit {exit_cfg['kind']}", detail=dump(dict(snapshot=einp.snapshot_id,entry=ek, exit=xk)))
     else:
         fallbacks.append("EXECUTION_" + (einp.status if einp else "MISSING"))
         usage["execution"] = dict(status=(einp.status if einp else "MISSING"), used=0, fallback="IMMEDIATE_ENTRY_CENTRAL_EXIT", influence="default entry and exit", detail=(einp.reason if einp else "no snapshot"))

@@ -3,7 +3,7 @@
 Branch `feature/autonomous-knowledge-promotion` (based on `feature/autonomous-historical-replay` fefabc6). Local only: not pushed, not merged, nothing deployed.
 
 1. Review `research/ubuntu/fusion-lab` changes first (migration 3, `receiver.py`, three hooks). They are the only edits to an existing engine.
-2. Confirm Fusion's real database accepts migration 3 on a COPY before deploying.
+2. Confirm Fusion's real database accepts migration 3 on a COPY before deploying. This branch now includes Codex's deployed pre-decision integration byte-for-byte (see FUSION_INTEGRATION.md); diff the release you build against `~/fusion-lab/current` and expect only the additive receiver/correction files to differ.
 3. Fusion tests: 143 pass (Windows 3.13 and Linux 3.10). Promotion tests: 50 pass (both). Replay lab: 124 pass.
 4. Go: `go build ./...`; tests pass for `./cmd/server ./internal/middleware ./internal/research ./internal/config ./internal/handlers/http`. 10 new GET routes under `/api/research/promotion/`; `deploy/releases/route-inventory.json` was regenerated.
 5. Frontend: 228 files / 2397 tests pass; `web/dist` rebuilt and committed.

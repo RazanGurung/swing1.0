@@ -26,6 +26,9 @@ extra=""
 for d in regime rehabilitation weighting risk-intelligence execution-intelligence decision-evaluation; do
   [ -d "$home/jev-lab/research/runtime/$d" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/jev-lab/research/runtime/$d"
 done
+if [ "$mode" = observer ] && [ -d "$home/execution-lab/state" ]; then
+  extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/execution-lab/state"
+fi
 # The shared, hash-pinned simulation library (execution-lab/simulation and exits) and Central's own pinned mechanics and ledger. Loaded unmodified, always read-only.
 [ -d "$home/execution-lab/releases" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/execution-lab/releases"
 [ -d "$home/central-lab" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/central-lab"

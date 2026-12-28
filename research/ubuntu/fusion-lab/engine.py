@@ -179,11 +179,16 @@ class Engine:
         made = []
         with closing(cv.ro(self.paths.ml_db)) as ml, closing(cv.ro(self.paths.structure_db)) as st, closing(cv.ro(self.paths.central_ledger)) as ledger, \
                 self.sim.feeds(self.paths.feed_db, self.paths.books_db) as (feed, books):
+            import fusion_predecision as bridge
+            cache = {}
+            live = self.clock is now_ms and now == self.now
             ctxs = {}
             for asset in ASSETS:
                 fc = cv.forecasts(ml, st, asset, slot, now)
                 inputs = adapters.gather(self.paths, self.proto, asset, slot, target, now)
                 for name, inp in inputs.items():
+                    if live and name in ("risk","execution"):
+                        continue  # per-portfolio snapshots below
                     self.db.execute("INSERT INTO fusion_input_snapshots(engine,asof_ms,status,snapshot_id,generated_ms,detail) VALUES(?,?,?,?,?,?)", (name, now, inp.status, inp.snapshot_id, inp.generated_ms, (inp.reason or "")[:300]))
                 ctxs[asset] = dict(asset=asset, slot=slot, target_ms=target, now=now, issued_ms=fc["issued_ms"] if fc else None, forecasts=fc["p"] if fc else None,
                                    central=cv.central_decision(ledger, asset, slot), inputs=inputs, market=cv.market(feed, books, self.sim.mech, asset, now, self.proto),
@@ -204,13 +209,26 @@ class Engine:
                     with D.tx(self.db):
                         ctx = dict(ctxs[asset], portfolio=PF.portfolio_state(self.sim, self.db, p["portfolio_id"], p["initial_equity_usd"], self.proto["account"]["base_margin_usd"]),
                                    correlation=corr, regime_skill=skill)
+                        stamp = now
+                        if live and p["kind"] != "FROZEN":
+                            items = bridge.prepare(ctx, params, p["portfolio_id"], self.paths.home/"execution-lab/state/execution.db", self.clock, cache)
+                            stamp = self.clock()
+                            if not now <= stamp < target or stamp-now > 5000 or stamp-ctx["issued_ms"] > self.proto["decision"]["prospective_eligibility_ms"]:
+                                continue
+                            ctx["now"] = stamp
+                            ctx["inputs"] = dict(ctx["inputs"])
+                            for name,(inp,body) in items.items():
+                                if not now <= inp.generated_ms <= stamp:
+                                    raise ValueError("pre-decision clock discontinuity")
+                                ctx["inputs"][name] = inp
+                                self.db.execute("INSERT INTO fusion_input_snapshots(engine,asof_ms,status,snapshot_id,generated_ms,detail) VALUES(?,?,?,?,?,?)", (name,stamp,inp.status,inp.snapshot_id,inp.generated_ms,body))
                         rec = decide(ctx, p["policy_id"], params, self.proto, p["portfolio_id"])
                         c = ctx.get("central")
                         if c and c.get("decision") in ("long", "short"):
                             rec["central_leverage"] = None
-                        self.record(rec, now)
+                        self.record(rec, stamp)
                         if rec["action"] == "TRADE":
-                            pid = PF.open_position(self.sim, self.db, rec, dict(initial=p["initial_equity_usd"]), now, self.proto)
+                            pid = PF.open_position(self.sim, self.db, rec, dict(initial=p["initial_equity_usd"]), stamp, self.proto)
                             if pid is None:
                                 self.incident("position_not_opened", rec["decision_id"], "insufficient available capital at registration")
                         made.append((p["portfolio_id"], asset, rec["action"], rec["leverage"]))
