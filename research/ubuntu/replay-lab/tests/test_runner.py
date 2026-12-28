@@ -143,5 +143,56 @@ class NoLookahead(unittest.TestCase):
         self.assertEqual(digests[0], digests[1], "a decision made before the cutoff changed when only later candles were poisoned: look-ahead")
 
 
+class Publication(unittest.TestCase):
+    def test_an_empty_database_publishes_no_data_and_a_run_publishes_only_recorded_numbers(self):
+        import json
+        from replaylab import publish as PUB
+        root = Path(tempfile.mkdtemp())
+        rdb = DB.open_db(root / "r.db")
+        DB.migrate(rdb, 1)
+        empty = PUB.build(rdb, PROTO, SHA, 5, {"candles": True})
+        self.assertEqual(empty["state"], "NO_DATA")
+        self.assertEqual(empty["experiments"], [])
+        self.assertEqual(empty["mode"], "HISTORICAL_RESEARCH_ONLY")
+        self.assertIs(empty["hard_limits"]["production_activation"], False)
+        home = build()
+        exp, rdb2 = experiment(home, "EXP-PUB")
+        exp.run(FIRST + 100, FIRST + 105)
+        doc = PUB.build(rdb2, PROTO, SHA, 9, {"candles": True})
+        self.assertEqual(doc["state"], "OK")
+        e = doc["experiments"][0]
+        self.assertEqual(e["decisions"], rdb2.execute("select count(*) from rp_decisions").fetchone()[0])
+        self.assertTrue(all(o["pnl_confirmed"] is None for o in e["outcomes"] if o["evidence_level"] == "LEVEL_1_CANDLE"))
+        self.assertTrue(all("SIMULATED" in doc["labels"]["experiments"] or "HISTORICAL" in doc["labels"]["experiments"] for _ in [0]))
+        out = Path(tempfile.mkdtemp())
+        man = PUB.write(doc, out)
+        body = (out / "summary.json").read_bytes()
+        self.assertEqual(C.sha(body), man["sha256"])
+        self.assertEqual(json.loads(body)["schema"], "replay-summary-v1")
+        self.assertEqual([p.name for p in out.iterdir() if p.name.endswith(".tmp")], [])
+
+
+class Cli(unittest.TestCase):
+    def test_inventory_and_publish_run_against_a_synthetic_home_without_writing_to_it(self):
+        import json
+        from replaylab import cli
+        home = build(60)
+        root = Path(tempfile.mkdtemp(prefix="replay-cli-"))
+        before = sorted(str(p.relative_to(home)) for p in home.rglob("*") if p.is_file())
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(cli.main(["inventory", "--root", str(root), "--home", str(home)]), 0)
+            self.assertEqual(cli.main(["publish", "--root", str(root), "--home", str(home)]), 0)
+        after = sorted(str(p.relative_to(home)) for p in home.rglob("*") if p.is_file())
+        added = sorted(set(after) - set(before))
+        self.assertEqual(set(before) - set(after), set(), "an existing file disappeared")
+        pub = "jev-lab\\research\\runtime\\replay\\" if "\\" in added[0] else "jev-lab/research/runtime/replay/"
+        self.assertEqual(added, [pub + "manifest.json", pub + "summary.json"], "the only additions are the engine's own atomic publication files")
+        doc = json.loads((home / "jev-lab" / "research" / "runtime" / "replay" / "summary.json").read_text())
+        self.assertEqual(doc["schema"], "replay-summary-v1")
+        self.assertEqual(doc["coverage"]["totals"]["duplicates"], 0)
+
 if __name__ == "__main__":
     unittest.main()
