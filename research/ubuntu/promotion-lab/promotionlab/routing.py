@@ -16,11 +16,13 @@ ROUTES = {
     "LEVERAGE_SELECTION": ("leverage-lab", False, "Fusion chooses leverage from its own expected-value search; the 20x ceiling is fixed and no leverage rule is changeable"),
     "LIQUIDITY_EXECUTION": ("depth-paper-v1", False, "the depth challenger is an isolated Ubuntu experiment with no Fusion receiver"),
     "TRADE_REJECTION": ("decision-evaluation", True, "expressed through min_edge and hurdle_usd"),
+    "ECONOMIC_CALIBRATION": ("economics-lab", False, "economics@1 parameters (calib_slope, calib_intercept, win_scale, loss_scale, cost_scale) need promotion protocol v2 and a bundle schema that may add them; the frozen v1 bundle refuses new rules"),
     "KNOWLEDGE": ("knowledge-lab", False, "knowledge integration keeps its own shadow lifecycle"),
 }
 # Fusion parameter -> category (what an accepted parameter change is routed as)
 PARAMETER_CATEGORY = {"min_edge": "MINIMUM_EDGE", "hurdle_usd": "TRANSACTION_COST", "shrink_k": "UNCERTAINTY", "disagreement_penalty": "UNCERTAINTY", "risk_aversion": "RISK_AVERSION",
-                      "liq_penalty": "RISK_AVERSION", "risk_budget_frac": "CAPITAL_ALLOCATION", "portfolio_risk_frac": "CAPITAL_ALLOCATION", "stop_sigma": "CAPITAL_ALLOCATION"}
+                      "liq_penalty": "RISK_AVERSION", "calib_slope": "ECONOMIC_CALIBRATION", "calib_intercept": "ECONOMIC_CALIBRATION", "win_scale": "ECONOMIC_CALIBRATION",
+                      "loss_scale": "ECONOMIC_CALIBRATION", "cost_scale": "ECONOMIC_CALIBRATION", "risk_budget_frac": "CAPITAL_ALLOCATION", "portfolio_risk_frac": "CAPITAL_ALLOCATION", "stop_sigma": "CAPITAL_ALLOCATION"}
 
 
 def route(category):

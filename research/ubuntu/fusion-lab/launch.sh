@@ -23,7 +23,7 @@ mkdir -p "$root/state" "$root/locks" "$root/logs" "$root/artifacts" "$root/repor
 # Landlock rules on paths that do not exist make setpriv fail, so every optional rule is added only when its path exists.
 extra=""
 # The five sibling engines' published, atomic, read-only snapshots (decision-time evidence), plus the Decision Evaluation research-inbox (proposals only, read-only).
-for d in regime rehabilitation weighting risk-intelligence execution-intelligence decision-evaluation; do
+for d in regime rehabilitation weighting risk-intelligence execution-intelligence decision-evaluation economics; do
   [ -d "$home/jev-lab/research/runtime/$d" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/jev-lab/research/runtime/$d"
 done
 if [ "$mode" = observer ] && [ -d "$home/execution-lab/state" ]; then

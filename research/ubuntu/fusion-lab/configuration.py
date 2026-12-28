@@ -86,6 +86,7 @@ class Paths:
         self.registry_dir = rt / "registry"
         self.promotion_requests_dir = rt / "promotion" / "requests"        # written only by the promotion controller; validated by receiver.py
         self.inbox_dir = rt / "decision-evaluation" / "research-inbox"      # read-only proposals published by the Decision Evaluation engine
+        self.economics_inbox_dir = rt / "economics" / "research-inbox"      # read-only proposals published by the Economics engine (same contract, same review)
 
     def ensure(self):
         for p in (self.state, self.locks, self.logs, self.artifacts, self.reports, self.publish):

@@ -425,11 +425,12 @@ def review(eng, canon, now):
 def consume(eng, now):
     """Discover inbox proposals, validate, review and (when accepted) hand the change to the existing challenger lifecycle. Idempotent and crash-safe:
     every transition is an append-only event keyed by (proposal, state), so a repeated run records nothing twice."""
-    inbox = getattr(eng.paths, "inbox_dir", None)
+    dirs = [Path(d) for d in (getattr(eng.paths, "inbox_dir", None), getattr(eng.paths, "economics_inbox_dir", None)) if d is not None and Path(d).is_dir()]
     out = dict(seen=0, new=0, accepted=0, rejected=0, invalid=0)
-    if inbox is None or not Path(inbox).is_dir():
+    if not dirs:
         return dict(out, inbox="absent")
-    for f in sorted(Path(inbox).glob("C-*.json"))[:200]:
+    files = sorted((f for d in dirs for f in d.glob("C-*.json")), key=lambda f: f.name)[:200]
+    for f in files:
         try:
             doc = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
