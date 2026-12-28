@@ -56,6 +56,9 @@ export const NAV = [
   { group: 'Decision Evaluation', items: [
     { id: 'de_overview', label: 'Decision Evaluation' }, { id: 'de_abstention', label: 'Opportunity & Abstention Intelligence' },
     { id: 'de_learning', label: 'Autonomous Learning & Evolution' }, { id: 'de_verify', label: 'Independent Improvement Verification' }] },
+  { group: 'Historical Replay & Learning', items: [
+    { id: 'rp_overview', label: 'Replay Overview' }, { id: 'rp_coverage', label: 'Historical Coverage & Evidence' }, { id: 'rp_experiments', label: 'Experiments & Portfolios' },
+    { id: 'rp_parity', label: 'Historical-to-Live Parity' }, { id: 'rp_verify', label: 'Independent Improvement Verification' }, { id: 'rp_health', label: 'Replay Health & Incidents' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -114,5 +117,7 @@ export const API = {
   deSummary: '/api/research/decision-evaluation/summary', deDecisions: '/api/research/decision-evaluation/decisions?limit=300', deAbstentions: '/api/research/decision-evaluation/abstentions',
   deThresholds: '/api/research/decision-evaluation/thresholds', dePatterns: '/api/research/decision-evaluation/patterns', deQuestions: '/api/research/decision-evaluation/questions',
   deEvolution: '/api/research/decision-evaluation/evolution', deVerification: '/api/research/decision-evaluation/verification', deHealth: '/api/research/decision-evaluation/health', deLineage: '/api/research/decision-evaluation/lineage',
+  rpSummary: '/api/research/replay/summary', rpCoverage: '/api/research/replay/coverage', rpExperiments: '/api/research/replay/experiments', rpParity: '/api/research/replay/parity',
+  rpVerification: '/api/research/replay/verification', rpIncidents: '/api/research/replay/incidents',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };
