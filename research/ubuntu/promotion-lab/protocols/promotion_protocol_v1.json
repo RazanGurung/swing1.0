@@ -1,0 +1,49 @@
+{
+  "protocol": "promotion-protocol-v1",
+  "frozen_note": "Changing any value is a new protocol version. The controller records this file's sha256 on first run and refuses to run against a different one. It can never be edited by the controller or by a candidate.",
+  "hard_limits": {"max_leverage": 20, "real_trading": false, "track_a_protected": true, "default_mode": "OBSERVE_ONLY"},
+  "modes": ["OBSERVE_ONLY", "RECOMMEND_ONLY", "SHADOW_ONLY", "AUTOMATIC_PAPER_CANARY", "AUTOMATIC_PAPER_PROMOTION", "ROLLBACK_ONLY", "PAUSED"],
+  "mode_permissions": {
+    "OBSERVE_ONLY": {"intake": true, "candidates": false, "authorise": false, "rollback": false},
+    "RECOMMEND_ONLY": {"intake": true, "candidates": true, "authorise": false, "rollback": false},
+    "SHADOW_ONLY": {"intake": true, "candidates": true, "authorise": false, "rollback": false},
+    "AUTOMATIC_PAPER_CANARY": {"intake": true, "candidates": true, "authorise": true, "rollback": true},
+    "AUTOMATIC_PAPER_PROMOTION": {"intake": true, "candidates": true, "authorise": true, "rollback": true},
+    "ROLLBACK_ONLY": {"intake": true, "candidates": false, "authorise": false, "rollback": true},
+    "PAUSED": {"intake": false, "candidates": false, "authorise": false, "rollback": false}
+  },
+  "promotion": {
+    "required_conclusion": "VALIDATED_IMPROVEMENT",
+    "min_matched": 100,
+    "min_prospective_weeks": 16,
+    "request_validity_hours": 12,
+    "one_material_change_per_scope": true,
+    "cooldown_hours_after_rollback": 168,
+    "max_attempts_per_mutation_family": 2
+  },
+  "monitoring": {
+    "min_post_promotion_matched": 30,
+    "rollback_conclusion": "FUSION_UNDERPERFORMING",
+    "improvement_conclusion": "VALIDATED_IMPROVEMENT",
+    "min_post_promotion_matched_for_verified": 100,
+    "max_checks_per_day": 24
+  },
+  "bundle": {
+    "scope": "FUSION_PAPER_ONLY",
+    "allowed_parameters": {
+      "min_edge": [0.01, 0.06], "shrink_k": [0.5, 2.0], "disagreement_penalty": [0.5, 3.0], "risk_aversion": [0.5, 3.0], "liq_penalty": [0.5, 3.0], "hurdle_usd": [0.0, 5.0],
+      "risk_budget_frac": [0.003, 0.02], "stop_sigma": [1.0, 3.0], "portfolio_risk_frac": [0.01, 0.05]
+    },
+    "max_step_fraction": 0.25,
+    "never_changeable": ["fixed_leverage", "exit", "use_regime", "use_weighting", "use_rehab", "use_risk_engine", "use_exec_engine", "dd_scale_at", "dd_pause_at", "risk_notrade_hurdle_mult", "regime_shrink_min_n"]
+  },
+  "evidence": {
+    "blocking_flags": ["PATH_COVERAGE_GAP", "INCOMPLETE_EVIDENCE", "DOWNSTREAM_CONSTRAINT_UNKNOWN", "ENTRY_QUOTE_UNAVAILABLE", "MISSING_MARKET_DATA", "UNRESOLVED", "UNKNOWN_MARGIN_AVAILABILITY",
+                       "UNKNOWN_PORTFOLIO_EXPOSURE", "INCOMPLETE_LIQUIDATION_PATH", "UNVERIFIED_EXECUTION"],
+    "classes": ["SYNTHETIC", "HISTORICAL_ESTIMATE", "HISTORICAL_RECONSTRUCTION", "HISTORICAL_EXECUTION_SIMULATION", "HISTORICAL_WALK_FORWARD", "HISTORICAL_HOLDOUT", "PROSPECTIVE_SHADOW", "PROSPECTIVE_PAPER", "INDEPENDENTLY_VALIDATED"],
+    "min_independent_for_correction_screening": 5
+  },
+  "safety_reasons": ["LEVERAGE_LIMIT_VIOLATION", "UNAUTHORIZED_POLICY_CHANGE", "INVALID_POLICY_DIGEST", "INVALID_MARGIN_ALLOCATION", "UNSUPPORTED_EXECUTION_POLICY", "CORRUPTED_POLICY_BUNDLE",
+                     "CRITICAL_INPUT_INTEGRITY_FAILURE", "ACTIVATION_RECEIPT_MISMATCH", "PERFORMANCE_DETERIORATION"],
+  "resources": {"max_runtime_s": 90}
+}
