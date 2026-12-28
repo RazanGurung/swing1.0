@@ -23,13 +23,14 @@ def engine(home, now):
     return E.Engine(home / "decision-evaluation", home, clock=lambda: int(now))
 
 
-def do_publish(home, now, pid, qid, param, a, b):
+def do_publish(home, now, pid, qid, param, a, b, source="CENTRAL"):
     eng = engine(home, now)
-    key = "conservatism|CENTRAL"
+    source = str(source).upper()
+    key = f"conservatism|{source}"
     pat = "P-" + hashlib.sha256(key.encode()).hexdigest()[:16]
     with D.tx(eng.db):
         eng.db.execute("INSERT OR IGNORE INTO patterns(pattern_id,kind,engine,asset,context,policy_version,key,state,occurrence_count,independent_count,impact_usd,conclusion,first_ms,last_ms,body) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                       (pat, "CONSERVATISM", "CENTRAL", None, None, None, key, "CANDIDATE_EXPLANATION", 26, 26, None, "INSUFFICIENT_EVIDENCE", int(now), int(now), "{}"))
+                       (pat, "CONSERVATISM", source, None, None, None, key, "CANDIDATE_EXPLANATION", 26, 26, None, "INSUFFICIENT_EVIDENCE", int(now), int(now), "{}"))
         body = dict(question_id=qid, kind="CONSERVATISM_SIGNAL", recurring_pattern=dict(pattern_id=pat, key=key, independent=26), proposed_explanation="rejected opportunities were profitable",
                     expires_after_days=60, required_evidence="matched independent opportunities and prospective weeks", validation_protocol="existing lifecycle")
         eng.db.execute("INSERT OR IGNORE INTO research_questions VALUES(?,?,?,?,?,?,?,?)", (qid, pat, int(now), "OPEN", "dig-" + qid, 26, None, canonical(body)))
@@ -49,6 +50,6 @@ def do_sync(home, now):
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "publish":
-        do_publish(*sys.argv[2:9])
+        do_publish(*sys.argv[2:10])
     elif cmd == "sync":
         do_sync(*sys.argv[2:4])

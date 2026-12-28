@@ -50,8 +50,9 @@ class Lifecycle(WorldCase):
     def report(self, subject, versus, conclusion, matched, weeks):
         return {("MATCHED_SINCE_START", subject, versus): dict(at_ms=NOW, conclusion=conclusion, body=dict(matched=matched, prospective_weeks=weeks, mean_difference=5.0, interval=[1.0, 9.0]))}
 
-    def reviewed(self, pid, t, param_to, qid):
-        bridge("publish", self.home, t, pid, qid, "min_edge", 0.02, param_to)
+    def reviewed(self, pid, t, param_to, qid, source="FUSION"):
+        # Fusion's own decisions are the evidence, so the lifecycle proposals are Fusion-sourced; the transfer rule for other engines has its own test
+        bridge("publish", self.home, t, pid, qid, "min_edge", 0.02, param_to, source)
         with D.tx(self.eng.db):
             CR.consume(self.eng, t + 1)
 

@@ -18,6 +18,51 @@ ADDS, REMOVES = "ADDS_EXPOSURE", "REMOVES_EXPOSURE"
 PROPOSAL_ID = re.compile(r"^C-[0-9a-f]{16}$")
 
 
+# ---- evidence gate (audit finding, commit 7f340b7) ------------------------------------------------------------------------
+# A simulated P&L may support a confirmed statement only if its evidence class is confirmable AND it carries no flag that says part of the evidence is
+# missing, stale, ambiguous or approximate. The same gate applies to profits and losses, to added and to removed exposure. Anything that fails it is kept
+# as DIAGNOSTIC evidence with the explicit reasons, never discarded and never counted as confirmed. Mirrors execution-lab simulation.evidence.CONFIRMABLE
+# (a test asserts the two stay equal) plus the Decision Evaluation ledger label CONFIRMED_SIMULATION.
+CONFIRMABLE_EVIDENCE = frozenset({"ACTUAL_CENTRAL_EXECUTION", "PROSPECTIVE_SHADOW_EXECUTION", "HISTORICAL_POSITION_REPLAY", "POSITION_SPECIFIC_SIMULATION", "CONFIRMED_SIMULATION"})
+_BLOCKING_FLAG = re.compile(r"(GAP|MISSING|STALE|UNAVAILABLE|AMBIGUOUS|APPROXIMATE|BOUNDED|PENDING|UNRESOLVED|INCOMPLETE|UNKNOWN|UNVERIFIED)")
+
+
+def evidence_gate(pnl, evidence_class, flags=None, approximate=False):
+    """Returns (confirmed, reasons). `reasons` is empty exactly when confirmed. Pure and sign-blind: profit and loss are treated identically."""
+    reasons = []
+    if pnl is None or isinstance(pnl, bool) or not isinstance(pnl, (int, float)) or not math.isfinite(pnl):
+        reasons.append("NO_FINITE_RESULT")
+    if evidence_class not in CONFIRMABLE_EVIDENCE:
+        reasons.append("EVIDENCE_CLASS_" + str(evidence_class or "MISSING"))
+    for f in sorted({str(x) for x in (flags or [])}):
+        if _BLOCKING_FLAG.search(f):
+            reasons.append("FLAG_" + f)
+    if approximate:
+        reasons.append("APPROXIMATE_RESULT")
+    return (not reasons), reasons
+
+
+def _flags_of(raw):
+    """Flags live in a JSON list (counterfactual body or position result)."""
+    if isinstance(raw, (list, tuple)):
+        return list(raw)
+    if isinstance(raw, str) and raw:
+        try:
+            v = json.loads(raw)
+        except ValueError:
+            return ["UNPARSEABLE_FLAGS"]
+        return list(v.get("flags") or []) if isinstance(v, dict) else list(v or [])
+    return []
+
+
+def _approx_of(raw):
+    try:
+        v = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        return False
+    return bool(isinstance(v, dict) and v.get("approximate"))
+
+
 def load_policy():
     return json.loads(POLICY_PATH.read_text(encoding="utf-8"))
 
@@ -177,13 +222,24 @@ def universe(eng, changes, now, record=True):
     pol = load_policy()["universe"]
     primary = eng.meta("primary_portfolio_id", "fusion-primary")
     cd = change_digest(changes)
-    rows = eng.db.execute("""SELECT d.*, x.net_pnl_usd AS exec_pnl, x.status AS exec_status FROM fusion_decisions d LEFT JOIN fusion_positions p ON p.decision_id=d.decision_id
-                             LEFT JOIN fusion_position_results x ON x.position_id=p.position_id WHERE d.portfolio_id=? ORDER BY d.target_ms LIMIT ?""", (primary, pol["max_decisions"])).fetchall()
+    has_flags = any(c[1] == "flags" for c in eng.db.execute("PRAGMA table_info(fusion_position_results)"))     # older or synthetic schemas may lack it
+    rows = eng.db.execute("""SELECT d.*, x.net_pnl_usd AS exec_pnl, x.status AS exec_status, x.evidence AS exec_evidence, %s AS exec_flags FROM fusion_decisions d LEFT JOIN fusion_positions p ON p.decision_id=d.decision_id
+                             LEFT JOIN fusion_position_results x ON x.position_id=p.position_id WHERE d.portfolio_id=? ORDER BY d.target_ms LIMIT ?""" % ("x.flags" if has_flags else "NULL"), (primary, pol["max_decisions"])).fetchall()
     cf = {}
-    for c in eng.db.execute("SELECT decision_id,kind,net_pnl_usd,body FROM fusion_counterfactuals WHERE kind IN ('NO_TRADE_ALT','NO_TRADE_ALT_UNRESOLVED')"):
+    for c in eng.db.execute("SELECT decision_id,kind,net_pnl_usd,evidence,body FROM fusion_counterfactuals WHERE kind IN ('NO_TRADE_ALT','NO_TRADE_ALT_UNRESOLVED')"):
         cf.setdefault(c["decision_id"], {})[c["kind"]] = c
     summary = dict(decisions=len(rows), by_classification={}, no_effect=0, partial=0, adds_confirmed_settled=0, adds_pending_replay=0, adds_unfilled_or_unresolved=0, removes=0,
-                   downstream_unknown=0, insufficient_replay=0, gain_usd_from_settled_evidence=0.0, change=changes, change_digest=cd)
+                   removes_confirmed=0, downstream_unknown=0, insufficient_replay=0, gain_usd_from_settled_evidence=0.0, confirmed_effective_decisions=0,
+                   diagnostic_only=dict(adds_downstream_unknown=0, adds_incomplete_evidence=0, removes_incomplete_evidence=0, gain_usd_not_confirmed=0.0, reasons={}),
+                   change=changes, change_digest=cd)
+    diag = summary["diagnostic_only"]
+
+    def diagnose(kind, pnl, reasons):
+        diag[kind] += 1
+        if isinstance(pnl, (int, float)) and not isinstance(pnl, bool) and math.isfinite(pnl):
+            diag["gain_usd_not_confirmed"] += pnl if kind.startswith("adds") else -pnl
+        for why in reasons:
+            diag["reasons"][why] = diag["reasons"].get(why, 0) + 1
     examples = []
     for r in rows:
         d = dict(r)
@@ -193,12 +249,25 @@ def universe(eng, changes, now, record=True):
         if e["effect"] == REMOVES:
             summary["removes"] += 1
             if d["exec_status"] in ("SETTLED", "LIQUIDATED") and d["exec_pnl"] is not None:
-                summary["gain_usd_from_settled_evidence"] -= d["exec_pnl"]
+                ok, why = evidence_gate(d["exec_pnl"], d["exec_evidence"], _flags_of(d["exec_flags"]), _approx_of(d["exec_flags"]))
+                if ok and c == CONFIRMED:
+                    summary["removes_confirmed"] += 1
+                    summary["gain_usd_from_settled_evidence"] -= d["exec_pnl"]
+                else:
+                    diagnose("removes_incomplete_evidence", d["exec_pnl"], why or ["DOWNSTREAM_NOT_EVALUATED"])
         elif e["effect"] == ADDS:
             alt = cf.get(d["decision_id"], {})
             if "NO_TRADE_ALT" in alt and alt["NO_TRADE_ALT"]["net_pnl_usd"] is not None:
-                summary["adds_confirmed_settled"] += 1
-                summary["gain_usd_from_settled_evidence"] += alt["NO_TRADE_ALT"]["net_pnl_usd"]
+                a = alt["NO_TRADE_ALT"]
+                ok, why = evidence_gate(a["net_pnl_usd"], a["evidence"], _flags_of(a["body"]), _approx_of(a["body"]))
+                if c != CONFIRMED:
+                    # downstream risk, margin, exposure and execution feasibility were never evaluated: the settled P&L is real but the trade is not known to be takeable
+                    diagnose("adds_downstream_unknown", a["net_pnl_usd"], ["DOWNSTREAM_CONSTRAINT_UNKNOWN"] + why)
+                elif not ok:
+                    diagnose("adds_incomplete_evidence", a["net_pnl_usd"], why)
+                else:
+                    summary["adds_confirmed_settled"] += 1
+                    summary["gain_usd_from_settled_evidence"] += a["net_pnl_usd"]
             elif "NO_TRADE_ALT_UNRESOLVED" in alt:
                 summary["adds_unfilled_or_unresolved"] += 1
             else:
@@ -209,12 +278,15 @@ def universe(eng, changes, now, record=True):
             eng.db.execute("INSERT OR IGNORE INTO fusion_decision_effects VALUES(?,?,?,?,?,?,?,?)", ("E-" + hashlib_digest([d["decision_id"], cd]), d["decision_id"], cd, c, e["effect"],
                            e["first_blocker"], dump(dict(original=e["original"], after=e["after"], unreached=e["unreached_stages"], explanation=e["explanation"])), now))
     bc = summary["by_classification"]
-    summary.update(no_effect=bc.get(NO_EFFECT, 0), partial=bc.get(PARTIAL, 0), downstream_unknown=bc.get(UNKNOWN_DOWNSTREAM, 0), insufficient_replay=bc.get(INSUFFICIENT, 0))
+    summary.update(no_effect=bc.get(NO_EFFECT, 0), partial=bc.get(PARTIAL, 0), downstream_unknown=bc.get(UNKNOWN_DOWNSTREAM, 0), insufficient_replay=bc.get(INSUFFICIENT, 0),
+                   confirmed_effective_decisions=bc.get(CONFIRMED, 0))
     eligible_for_effect = sum(v for k, v in bc.items() if k in (CONFIRMED, UNKNOWN_DOWNSTREAM))
     summary["alters_any_decision"] = eligible_for_effect > 0
     summary["verdict"] = ("INEFFECTIVE" if rows and not eligible_for_effect and not summary["insufficient_replay"] else
                           "UNTESTABLE" if rows and not eligible_for_effect else "EFFECTIVE_OR_UNRESOLVED")
     summary["examples"] = examples
+    summary["evidence_rule"] = ("a P&L counts as confirmed only with a confirmable evidence class, no missing/stale/ambiguous/approximate flag and a fully evaluated downstream "
+                                "(risk, margin, exposure, execution) path; everything else is listed under diagnostic_only with its reasons")
     summary["portfolio_realism"] = ("not applied by this screen: added exposures are valued independently. The prospective shadow portfolio is what decides with real margin, "
                                     "concurrent positions and BTC/ETH correlation, and it is the only evidence that can confirm the change")
     return summary
@@ -305,10 +377,11 @@ def review(eng, canon, now):
     if eff["verdict"] == "INEFFECTIVE":
         return "REJECTED_WITH_REASON", ("the change would not alter any of Fusion's %d recorded decisions: %s" % (eff["decisions"], "; ".join(
             f"{x['classification']} ({x['explanation']})" for x in eff["examples"][:2]))), evidence
-    effective = eff["by_classification"].get(CONFIRMED, 0) + eff["by_classification"].get(UNKNOWN_DOWNSTREAM, 0)
+    effective = eff["by_classification"].get(CONFIRMED, 0)          # unknown-downstream decisions are reported, never counted as effective sample
+    unverified = eff["by_classification"].get(UNKNOWN_DOWNSTREAM, 0)
     if canon["source_engine"] not in ("FUSION",) and effective < pol["transfer"]["min_effective_decisions"]:
         return "INCOMPATIBLE", (f"the diagnosis was observed on {canon['source_engine']}. On Fusion's own record only {effective} decision(s) would change "
-                                f"(needs {pol['transfer']['min_effective_decisions']}); partial effects: {eff['by_classification'].get(PARTIAL, 0)}, no effect: {eff['by_classification'].get(NO_EFFECT, 0)}"), evidence
+                                f"(needs {pol['transfer']['min_effective_decisions']}; {unverified} more would change only if downstream risk, margin and execution checks, which were never evaluated, also pass); partial effects: {eff['by_classification'].get(PARTIAL, 0)}, no effect: {eff['by_classification'].get(NO_EFFECT, 0)}"), evidence
     return "ACCEPTED_FOR_EXPERIMENT", f"{effective} of Fusion's own decisions would change; the experiment starts as a bounded challenger", evidence
 
 
@@ -390,11 +463,16 @@ def mistakes_v2(eng, now):
         nonlocal n
         c = eng.db.execute("INSERT OR IGNORE INTO fusion_mistakes_v2 VALUES(?,?,?,?,?,?,?)", (did, cat, ver, pattern, measure, dump(detail), now))
         n += c.rowcount
-    for r in eng.db.execute("""SELECT d.decision_id,d.asset,d.no_trade_reason,d.margin_usd,d.stages,c.net_pnl_usd FROM fusion_decisions d
+    for r in eng.db.execute("""SELECT d.decision_id,d.asset,d.no_trade_reason,d.margin_usd,d.stages,c.net_pnl_usd,c.evidence,c.body FROM fusion_decisions d
                                JOIN fusion_counterfactuals c ON c.decision_id=d.decision_id AND c.kind='NO_TRADE_ALT' WHERE d.portfolio_id=?""", (primary,)):
         margin = eng.proto["account"]["base_margin_usd"]
         ret = (r["net_pnl_usd"] or 0.0) / margin
         if ret < lv["opportunity_min_return_on_margin"]:
+            continue
+        ok, why = evidence_gate(r["net_pnl_usd"], r["evidence"], _flags_of(r["body"]), _approx_of(r["body"]))
+        if not ok:      # same rule for every sign of P&L: an incomplete replay is a diagnostic observation, not a confirmed missed opportunity
+            add(r["decision_id"], "UNCONFIRMED_OPPORTUNITY", f"asset={r['asset']}|reason={r['no_trade_reason']}", ret, dict(return_on_margin=ret, reasons=why,
+                note="the counterfactual lacks complete evidence; kept as a diagnostic and excluded from missed-opportunity patterns"))
             continue
         ev = ((_stage(r["stages"], "EXPECTED_VALUE").get("data") or {}).get("ev_unit"))
         negative_ev = ev is not None and ev <= 0
@@ -427,7 +505,8 @@ def patterns_v2(eng):
     return [dict(r) for r in rows]
 
 
-ROUTES = {"MISSED_THRESHOLD_CONSTRAINED": ("FUSION_PARAMETER", "a bounded threshold change, accepted only if the decision-path analysis shows it alters recorded decisions"),
+ROUTES = {"UNCONFIRMED_OPPORTUNITY": ("COMPLETE_EVIDENCE", "recover or re-simulate the missing market evidence before drawing any conclusion; excluded from threshold experiments"),
+          "MISSED_THRESHOLD_CONSTRAINED": ("FUSION_PARAMETER", "a bounded threshold change, accepted only if the decision-path analysis shows it alters recorded decisions"),
           "MISSED_NEGATIVE_EV": ("PRESERVE_ABSTENTION", "keep the positive expected-value requirement; investigate forecast calibration or the movement estimate only if a systematic bias is shown"),
           "PROFITABLE_NEAR_LIQUIDATION": ("RISK_REVIEW", "compare the realised return with a lower-leverage alternative from the leverage engine"),
           "PROFITABLE_GIVEBACK": ("EXIT_REVIEW", "compare against alternative exits from the execution engine")}

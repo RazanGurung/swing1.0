@@ -21,3 +21,17 @@ All touched files were normalised to LF (`git ls-files --eol`). Commit `1a53643`
 **Not verified.** The deployed release directories on Ubuntu were not compared byte for byte (read-only access was not needed for the local reconciliation). Codex should diff the deployed `current` releases against this branch for the four lab directories before upgrading and report any production-only difference.
 
 A defect found during this work and fixed: `decision-evaluation/database.py::read_only` swallowed a caller's own `OperationalError` and then yielded a second time (`generator didn't stop after throw`); the error now propagates unchanged. Regression test included.
+
+## Evidence-validation defect in correction screening (found by Codex on `7f340b7`, fixed on `feature/autonomous-historical-replay`)
+
+`fusion-lab/correction.py::universe()` counted any non-null `NO_TRADE_ALT` P&L as confirmed settled evidence, including a counterfactual stored as `INCOMPLETE_EVIDENCE` with `PATH_COVERAGE_GAP`, and including decisions whose risk, margin, exposure and execution stages were never evaluated (`DOWNSTREAM_CONSTRAINT_UNKNOWN`). Codex's `audit_screen.py` reproduced it (a synthetic $10 counted as `adds_confirmed_settled`). It had not been fixed by any later commit.
+
+Fix: one sign-blind gate, `evidence_gate()`, used by the universe screen (added and removed exposure), transfer screening and `mistakes_v2`.
+* A P&L is confirmed only with a confirmable evidence class (`CONFIRMABLE_EVIDENCE`, equal to the simulator's `CONFIRMABLE` plus the ledger label `CONFIRMED_SIMULATION`), no flag matching missing / stale / unavailable / ambiguous / bounded / pending / unresolved / incomplete / unknown / unverified / gap / approximate, a finite result, and a fully evaluated downstream path.
+* Everything else is kept under `diagnostic_only` with explicit reasons and a not-confirmed P&L total. Nothing is discarded and original rows are untouched.
+* Transfer screening counts only `DECISION_EFFECT_CONFIRMED` decisions as the effective sample; unknown-downstream decisions are reported separately in the reason. Consequence: a proposal observed on another engine, whose effect on Fusion stops at the edge stage, is now `INCOMPATIBLE` until downstream stages can be evaluated. Fusion-sourced proposals are unaffected (their review is "does it change any recorded decision", which is unchanged).
+* `mistakes_v2` records a missed opportunity with incomplete evidence as `UNCONFIRMED_OPPORTUNITY` (routed to `COMPLETE_EVIDENCE`) instead of `MISSED_*`.
+* Fixture corrections: one test used the invented label `SIMULATED_SETTLED`; the end-to-end bridge now takes a source engine and the lifecycle test uses Fusion-sourced proposals.
+
+Regression: `fusion-lab/tests/test_correction.py::EvidenceGate` (9 tests, both signs, every blocking class, removal branch, transfer, missed opportunities, class equality with the simulator). Codex's `audit_screen.py` raises on `7f340b7` and reports `adds_confirmed_settled: 0` after the fix. Fusion 137 tests and Decision Evaluation 46 tests pass.
+

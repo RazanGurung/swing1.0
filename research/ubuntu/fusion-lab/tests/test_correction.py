@@ -327,7 +327,7 @@ class LearningV2(WorldCase):
         with D.tx(self.eng.db):
             for did in ids:
                 self.eng.db.execute("insert into fusion_counterfactuals(decision_id,kind,leverage,net_pnl_usd,evidence,at_ms,body) values(?,?,?,?,?,?,?)",
-                                    (did, "NO_TRADE_ALT", 5, 12.0, "SIMULATED_SETTLED", NOW, "{}"))
+                                    (did, "NO_TRADE_ALT", 5, 12.0, "POSITION_SPECIFIC_SIMULATION", NOW, "{}"))
         with D.tx(self.eng.db):
             n = CR.mistakes_v2(self.eng, NOW)
         self.assertEqual(n, 6)
@@ -359,6 +359,164 @@ class Migration(WorldCase):
         pol = CR.load_policy()
         self.assertNotIn("max_leverage", json.dumps(pol).replace("a proposal may never", ""))
         self.assertEqual(CR.MAX_LEVERAGE, 20)
+
+
+def hurdle_shortfall(score=0.42, hurdle=0.5):
+    """Synthetic: a decision stopped by the score hurdle after leverage selection ran, so the downstream stages ARE evaluated (classification CONFIRMED)."""
+    def edit(rec):
+        for s in rec["stages"]:
+            if s["stage"] == "LEVERAGE_SELECTION":
+                s["status"] = "OK"
+                s["data"] = dict(best=dict(score_usd=score, leverage=3), hurdle=hurdle)
+        rec["no_trade_reason"] = "SCORE_BELOW_HURDLE"
+    return edit
+
+
+def add_counterfactual(eng, did, pnl, evidence, flags=(), approximate=False, kind="NO_TRADE_ALT"):
+    with D.tx(eng.db):
+        eng.db.execute("insert into fusion_counterfactuals(decision_id,kind,leverage,net_pnl_usd,evidence,at_ms,body) values(?,?,?,?,?,?,?)",
+                       (did, kind, 1, pnl, evidence, NOW, json.dumps(dict(flags=list(flags), approximate=approximate))))
+
+
+class EvidenceGate(WorldCase):
+    """Audit of 7f340b7: a counterfactual with incomplete market evidence and unknown downstream constraints was counted as confirmed settled evidence.
+    Profit and loss follow identical rules; incomplete evidence is kept as diagnostics with reasons, never confirmed and never dropped."""
+
+    def fresh(self, name):
+        """Every test gets its own database so decisions recorded by one test never change another's counts."""
+        eng = engine(self.tmp / name, NOW)
+        eng.set_meta("epoch_ms", 0)
+        return eng
+
+    def test_the_gate_is_sign_blind_and_names_every_reason(self):
+        for pnl in (10.0, -10.0, 0.0):
+            ok, why = CR.evidence_gate(pnl, "POSITION_SPECIFIC_SIMULATION", [])
+            self.assertEqual((ok, why), (True, []), pnl)
+            ok, why = CR.evidence_gate(pnl, "INCOMPLETE_EVIDENCE", ["PATH_COVERAGE_GAP"])
+            self.assertFalse(ok)
+            self.assertEqual(why, ["EVIDENCE_CLASS_INCOMPLETE_EVIDENCE", "FLAG_PATH_COVERAGE_GAP"], pnl)
+        for flag in ("PATH_COVERAGE_GAP", "ENTRY_QUOTE_UNAVAILABLE", "STALE_SETTLEMENT_QUOTE", "MISSING_FUNDING", "AMBIGUOUS_STOP_TARGET_ORDER", "MULTI_TRANCHE_LIQUIDATION_BOUNDED",
+                     "ENTRY_PENDING", "UNVERIFIED_MARGIN"):
+            self.assertFalse(CR.evidence_gate(5.0, "POSITION_SPECIFIC_SIMULATION", [flag])[0], flag)
+        for ev in ("SCALED_MARGIN_ESTIMATE", "CONSERVATIVE_BOUNDED_ESTIMATE", "INCOMPLETE_EVIDENCE", "UNRESOLVED", "SIMULATED_SETTLED", None):
+            self.assertFalse(CR.evidence_gate(5.0, ev, [])[0], ev)
+        self.assertFalse(CR.evidence_gate(None, "POSITION_SPECIFIC_SIMULATION", [])[0])
+        self.assertFalse(CR.evidence_gate(float("nan"), "POSITION_SPECIFIC_SIMULATION", [])[0])
+        self.assertFalse(CR.evidence_gate(5.0, "POSITION_SPECIFIC_SIMULATION", [], approximate=True)[0])
+        self.assertTrue(CR.evidence_gate(5.0, "POSITION_SPECIFIC_SIMULATION", ["EXIT_TOP_OF_BOOK_ONLY"])[0], "a disclosed depth limitation is not missing evidence")
+
+    def test_the_confirmable_classes_track_the_simulator(self):
+        import importlib.util
+        path = Path(__file__).resolve().parents[2] / "execution-lab" / "simulation" / "evidence.py"
+        if not path.exists():
+            self.skipTest("execution-lab is not beside this release")
+        spec = importlib.util.spec_from_file_location("exec_evidence_for_gate", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(CR.CONFIRMABLE_EVIDENCE - {"CONFIRMED_SIMULATION"}, set(mod.CONFIRMABLE))
+
+    def test_the_audited_case_is_diagnostic_only_for_both_signs(self):
+        """Codex audit_screen.py scenario, reproduced against the real engine schema: incomplete path, downstream unknown."""
+        eng = self.fresh("audited")
+        for i, pnl in enumerate((10.0, -10.0)):
+            did = record(eng, 800 + i, 0.52, edit=positive_ev_shortfall(0.018), asset="ETH")
+            add_counterfactual(eng, did, pnl, "INCOMPLETE_EVIDENCE", ["PATH_COVERAGE_GAP"])
+        with D.tx(eng.db):
+            u = CR.universe(eng, {"min_edge": [0.02, 0.015]}, NOW, record=False)
+        self.assertEqual(u["by_classification"].get(CR.UNKNOWN_DOWNSTREAM), 2)
+        self.assertEqual(u["adds_confirmed_settled"], 0)
+        self.assertEqual(u["gain_usd_from_settled_evidence"], 0.0)
+        self.assertEqual(u["confirmed_effective_decisions"], 0)
+        dg = u["diagnostic_only"]
+        self.assertEqual(dg["adds_downstream_unknown"], 2)
+        self.assertEqual(dg["gain_usd_not_confirmed"], 0.0, "+10 and -10 are both preserved, they cancel only in the diagnostic sum")
+        self.assertEqual(dg["reasons"]["DOWNSTREAM_CONSTRAINT_UNKNOWN"], 2)
+        self.assertEqual(dg["reasons"]["FLAG_PATH_COVERAGE_GAP"], 2)
+
+    def test_complete_evidence_does_not_rescue_an_unknown_downstream(self):
+        eng = self.fresh("rescue")
+        did = record(eng, 810, 0.52, edit=positive_ev_shortfall(0.018))
+        add_counterfactual(eng, did, 7.0, "POSITION_SPECIFIC_SIMULATION", [])
+        with D.tx(eng.db):
+            u = CR.universe(eng, {"min_edge": [0.02, 0.015]}, NOW, record=False)
+        row = [r for r in u["examples"] if r["decision_id"] == did]
+        self.assertEqual(u["adds_confirmed_settled"], 0, "complete simulation but risk, margin, exposure and execution were never evaluated for this decision")
+        self.assertGreaterEqual(u["diagnostic_only"]["adds_downstream_unknown"], 1)
+        self.assertTrue(row)
+
+    def test_a_fully_evaluated_downstream_with_complete_evidence_is_confirmed_for_every_sign(self):
+        eng = self.fresh("confirmed")
+        for i, pnl in enumerate((6.0, -4.0)):
+            did = record(eng, 820 + i, 0.52, edit=hurdle_shortfall(), asset="BTC")
+            add_counterfactual(eng, did, pnl, "POSITION_SPECIFIC_SIMULATION", ["EXIT_TOP_OF_BOOK_ONLY"])
+        with D.tx(eng.db):
+            u = CR.universe(eng, {"hurdle_usd": [0.5, 0.375]}, NOW, record=False)
+        confirmed = [e for e in u["examples"] if e["classification"] == CR.CONFIRMED]
+        self.assertEqual(u["by_classification"].get(CR.CONFIRMED), 2, u["examples"])
+        self.assertEqual(u["adds_confirmed_settled"], 2, "a loss counts exactly like a profit")
+        self.assertAlmostEqual(u["gain_usd_from_settled_evidence"], 2.0)
+        self.assertEqual(u["confirmed_effective_decisions"], 2)
+        self.assertTrue(confirmed)
+
+    def test_a_fully_evaluated_downstream_with_incomplete_evidence_is_diagnostic_for_every_sign(self):
+        eng = self.fresh("incomplete")
+        for i, (pnl, ev, fl) in enumerate(((9.0, "POSITION_SPECIFIC_SIMULATION", ["PATH_COVERAGE_GAP"]), (-9.0, "POSITION_SPECIFIC_SIMULATION", ["PATH_COVERAGE_GAP"]),
+                                           (9.0, "SCALED_MARGIN_ESTIMATE", []), (-9.0, "INCOMPLETE_EVIDENCE", []), (9.0, "POSITION_SPECIFIC_SIMULATION", ["STALE_SETTLEMENT_QUOTE"]))):
+            add_counterfactual(eng, record(eng, 830 + i, 0.52, edit=hurdle_shortfall(), asset="BTC"), pnl, ev, fl)
+        with D.tx(eng.db):
+            u = CR.universe(eng, {"hurdle_usd": [0.5, 0.375]}, NOW, record=False)
+        self.assertEqual(u["adds_confirmed_settled"], 0)
+        self.assertEqual(u["gain_usd_from_settled_evidence"], 0.0)
+        self.assertEqual(u["diagnostic_only"]["adds_incomplete_evidence"], 5, "none of them is discarded")
+        self.assertAlmostEqual(u["diagnostic_only"]["gain_usd_not_confirmed"], 9.0 - 9.0 + 9.0 - 9.0 + 9.0)
+        self.assertEqual(u["diagnostic_only"]["reasons"]["FLAG_PATH_COVERAGE_GAP"], 2)
+        self.assertEqual(u["diagnostic_only"]["reasons"]["EVIDENCE_CLASS_SCALED_MARGIN_ESTIMATE"], 1)
+        self.assertEqual(u["diagnostic_only"]["reasons"]["FLAG_STALE_SETTLEMENT_QUOTE"], 1)
+
+    def test_an_executed_result_with_incomplete_evidence_cannot_confirm_a_removal(self):
+        """The removal branch uses the same gate. The decision path is forced to REMOVES/CONFIRMED so only the evidence of the executed result varies."""
+        from unittest import mock
+        for n, (ev, flags, pnl, expect_confirmed) in enumerate((("PROSPECTIVE_SHADOW_EXECUTION", None, 5.0, True), ("PROSPECTIVE_SHADOW_EXECUTION", None, -5.0, True),
+                                                 ("INCOMPLETE_EVIDENCE", None, 5.0, False), ("PROSPECTIVE_SHADOW_EXECUTION", '["PATH_COVERAGE_GAP"]', -5.0, False))):
+            eng = self.fresh("removal%d" % n)
+            did = record(eng, 880, 0.52)
+            with D.tx(eng.db):
+                eng.db.execute("insert into fusion_positions(position_id,decision_id,portfolio_id,asset,side,leverage,margin_usd,entry_ms,horizon_ms,exit_policy,entry_plan,thesis,spec,opened_ms) "
+                               "values('pos',?,'fusion-primary','BTC',1,2,500,1,2,'x','x','x','x',1)", (did,))
+                eng.db.execute("insert into fusion_position_results(position_id,status,net_pnl_usd,liquidated,evidence,flags,settled_ms,body) values('pos','SETTLED',?,0,?,?,1,'{}')", (pnl, ev, flags))
+            forced = dict(classification=CR.CONFIRMED, effect=CR.REMOVES, first_blocker=None, original=[], after=[], unreached_stages=[], explanation="forced")
+            with mock.patch.object(CR, "decision_path", return_value=forced), D.tx(eng.db):
+                u = CR.universe(eng, {"min_edge": [0.02, 0.015]}, NOW, record=False)
+            self.assertEqual(u["removes"], 1)
+            self.assertEqual(u["removes_confirmed"], 1 if expect_confirmed else 0, (ev, flags, pnl))
+            self.assertAlmostEqual(u["gain_usd_from_settled_evidence"], -pnl if expect_confirmed else 0.0)
+            self.assertEqual(u["diagnostic_only"]["removes_incomplete_evidence"], 0 if expect_confirmed else 1)
+
+    def test_transfer_screening_does_not_count_unknown_downstream_decisions(self):
+        eng = self.fresh("transfer")
+        for i in range(6):
+            record(eng, 850 + i, 0.52, edit=positive_ev_shortfall(0.018))
+        canon, errs = CR.normalise(proposal(), eng.proto, NOW)
+        self.assertEqual(errs, [])
+        state, why, ev = CR.review(eng, canon, NOW)
+        self.assertEqual(state, "INCOMPATIBLE", why)
+        self.assertEqual(ev["effect"]["by_classification"].get(CR.UNKNOWN_DOWNSTREAM), 6)
+        self.assertIn("never evaluated", why)
+        self.assertEqual(ev["effect"]["confirmed_effective_decisions"], 0)
+
+    def test_missed_opportunities_without_complete_evidence_are_kept_as_unconfirmed_diagnostics(self):
+        eng = self.fresh("missed")
+        ids = [record(eng, 870 + i, 0.52) for i in range(4)]
+        for did, (pnl, ev, fl) in zip(ids, ((12.0, "POSITION_SPECIFIC_SIMULATION", []), (12.0, "POSITION_SPECIFIC_SIMULATION", ["PATH_COVERAGE_GAP"]),
+                                            (12.0, "INCOMPLETE_EVIDENCE", []), (-12.0, "INCOMPLETE_EVIDENCE", ["PATH_COVERAGE_GAP"]))):
+            add_counterfactual(eng, did, pnl, ev, fl)
+        with D.tx(eng.db):
+            CR.mistakes_v2(eng, NOW)
+        got = {r["decision_id"]: r["category"] for r in rows(eng, "select decision_id,category from fusion_mistakes_v2")}
+        self.assertEqual(got[ids[0]], "MISSED_NEGATIVE_EV", "complete evidence keeps its original classification")
+        self.assertEqual({got[i] for i in ids[1:3]}, {"UNCONFIRMED_OPPORTUNITY"})
+        self.assertNotIn(ids[3], got, "a loss avoided is below the opportunity threshold and was never a missed opportunity, with or without complete evidence")
+        self.assertEqual(CR.route(dict(category="UNCONFIRMED_OPPORTUNITY"))["route"], "COMPLETE_EVIDENCE")
 
 
 if __name__ == "__main__":
