@@ -63,6 +63,10 @@ export const NAV = [
     { id: 'pm_overview', label: 'Autonomous Intelligence Overview' }, { id: 'pm_knowledge', label: 'Knowledge Transfer Center' }, { id: 'pm_pipeline', label: 'Candidate Pipeline' },
     { id: 'pm_champions', label: 'Fusion Champion History' }, { id: 'pm_evidence', label: 'Promotion Evidence' }, { id: 'pm_lineage', label: 'Learning & Correction Lineage' },
     { id: 'pm_rollback', label: 'Automatic Rollback Monitor' }, { id: 'pm_improvement', label: 'Autonomous Improvement Verification' }, { id: 'pm_health', label: 'Controller Health & Audit' }] },
+  { group: 'Trade Economics Intelligence', items: [
+    { id: 'ec_overview', label: 'Economics Overview' }, { id: 'ec_ev', label: 'Expected Value Explorer' }, { id: 'ec_rejected', label: 'Why Trades Were Rejected' },
+    { id: 'ec_calibration', label: 'Probability Calibration' }, { id: 'ec_mistakes', label: 'Mistakes & Corrections' }, { id: 'ec_challengers', label: 'Challenger Comparison' },
+    { id: 'ec_verify', label: 'Independent Verification' }] },
   { group: 'Validation & Infrastructure', items: [
     { id: 'verify', label: 'Independent Verification' }, { id: 'coverage', label: 'Data Coverage' }, { id: 'workers', label: 'Collectors & Workers' },
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
@@ -126,5 +130,8 @@ export const API = {
   pmSummary: '/api/research/promotion/summary', pmHealth: '/api/research/promotion/health', pmKnowledge: '/api/research/promotion/knowledge', pmCandidates: '/api/research/promotion/candidates',
   pmEvidence: '/api/research/promotion/evidence', pmChampions: '/api/research/promotion/champions', pmRollbacks: '/api/research/promotion/rollbacks', pmLineage: '/api/research/promotion/lineage',
   pmImprovement: '/api/research/promotion/improvement', pmAudit: '/api/research/promotion/audit',
+  ecSummary: '/api/research/economics/summary', ecHealth: '/api/research/economics/health', ecDecisions: '/api/research/economics/decisions', ecExpectedValue: '/api/research/economics/expected-value',
+  ecCalibration: '/api/research/economics/calibration', ecAbstentions: '/api/research/economics/abstentions', ecMistakes: '/api/research/economics/mistakes',
+  ecChallengers: '/api/research/economics/challengers', ecIntegration: '/api/research/economics/integration', ecProvenance: '/api/research/economics/provenance',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

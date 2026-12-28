@@ -17,6 +17,7 @@ import {
   lvOverview, lvLeverage, lvHeatmap, lvMargin, lvOpportunities, lvLiquidations, lvPortfolios, lvRegimes, lvMistakes, lvLearning, lvVerify, lvCoverage, lvHealth, lvPaper, LEVERAGE_BANNER,
 } from './pages-leverage.js';
 import { deOverview, deAbstention, deLearning, deVerify, EVALUATION_BANNER } from './pages-decision-evaluation.js';
+import { ecOverview, ecExpectedValue, ecRejected, ecCalibration, ecMistakes, ecChallengers, ecVerify, ECONOMICS_BANNER } from './pages-economics.js';
 import { pmOverview, pmKnowledge, pmPipeline, pmChampions, pmEvidence, pmLineage, pmRollback, pmImprovement, pmHealth, PROMOTION_BANNER } from './pages-promotion.js';
 import { rpOverview, rpCoverage, rpExperiments, rpParity, rpVerify, rpHealth, REPLAY_BANNER } from './pages-replay.js';
 import { intelOverview } from './pages-intelligence.js';
@@ -142,6 +143,13 @@ export const PAGES = {
   pm_rollback: { needs: ['pmRollbacks', 'pmHealth'], render: pmRollback },
   pm_improvement: { needs: ['pmImprovement'], render: pmImprovement },
   pm_health: { needs: ['pmHealth', 'pmAudit'], render: pmHealth },
+  ec_overview: { needs: ['ecSummary', 'ecIntegration'], render: ecOverview },
+  ec_ev: { needs: ['ecExpectedValue'], render: ecExpectedValue },
+  ec_rejected: { needs: ['ecAbstentions'], render: ecRejected },
+  ec_calibration: { needs: ['ecCalibration'], render: ecCalibration },
+  ec_mistakes: { needs: ['ecMistakes'], render: ecMistakes },
+  ec_challengers: { needs: ['ecChallengers'], render: ecChallengers },
+  ec_verify: { needs: ['ecHealth', 'ecProvenance'], render: ecVerify },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
 
@@ -205,6 +213,16 @@ for (const [id, page] of Object.entries(PAGES)) {
   page.render = (ctx) => {
     const html = render(ctx);
     return typeof html === 'string' && !html.includes(PROMOTION_BANNER) ? `<div class="rl-warnbox rl-sealed" role="note"><strong>${PROMOTION_BANNER}</strong></div>${html}` : html;
+  };
+}
+
+// Every economics page states, in the same words, that it is read-only paper research with no controls.
+for (const [id, page] of Object.entries(PAGES)) {
+  if (!id.startsWith('ec_')) continue;
+  const render = page.render;
+  page.render = (ctx) => {
+    const html = render(ctx);
+    return typeof html === 'string' && !html.includes(ECONOMICS_BANNER) ? `<div class="rl-warnbox rl-sealed" role="note"><strong>${ECONOMICS_BANNER}</strong></div>${html}` : html;
   };
 }
 
