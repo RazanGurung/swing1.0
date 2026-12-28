@@ -1,0 +1,3 @@
+# Selection-bias protocol
+
+Every economic claim carries a bias assessment. Matured opportunities with missing execution evidence are counted, tested for association with outcome direction (exact Fisher test), and bounded (loss capped at 2x the worst settled loss; wrong-direction missing opportunities capped at zero upside). Verdicts: INCONCLUSIVE_DUE_TO_MISSING_EVIDENCE, COMPLETE_ENOUGH, NO_MATURED_OPPORTUNITIES. A profitability claim is allowed only for COMPLETE_ENOUGH with a lower bound above zero. Regression scenario D: 12 settled opportunities (10 profitable, +$43.02) with 6 matured wrong-direction opportunities missing -> INCONCLUSIVE. Scenarios are never observations: 2,458 recovered leverage scenarios are 7 independent opportunities (4 complete).
