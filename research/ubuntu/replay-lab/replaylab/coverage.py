@@ -64,6 +64,7 @@ def candle_series(source, asset, interval, as_of_ms):
     prev = None
     n_unique = 0
     reasons = defaultdict(int)
+    origins = defaultdict(int)
     h = hashlib.sha256()
     for r in source.rows(asset, interval):
         bad = validate_candle(interval, r)
@@ -86,6 +87,7 @@ def candle_series(source, asset, interval, as_of_ms):
         last = r["open_ms"]
         h.update(C.dump([r["open_ms"], *_fingerprint(r)]).encode())
         h.update(b"\n")
+        origins[(r.get("venue") or "UNRECORDED") + "/" + ("recovered" if r.get("recovered") else "canonical")] += 1
         n_unique += 1
         prev = r
     actual = n_unique
@@ -110,7 +112,7 @@ def candle_series(source, asset, interval, as_of_ms):
             unrecoverable += 1
     return dict(asset=asset, interval=interval, first_ms=first, last_ms=last, expected=expected, actual=actual, missing=missing, duplicates=dup, conflicts=conflict, late=0,
                 invalid=invalid, invalid_reasons=dict(reasons), gaps=len(gaps), recoverable_gaps=recoverable, unrecoverable_gaps=unrecoverable, trailing_missing=trailing,
-                gap_ranges=[[a, b] for a, b in gaps[:50]], gap_ranges_truncated=len(gaps) > 50, digest=h.hexdigest(),
+                origins=dict(origins), gap_ranges=[[a, b] for a, b in gaps[:50]], gap_ranges_truncated=len(gaps) > 50, digest=h.hexdigest(),
                 lateness="NOT_ASSESSABLE: the store records one save time per snapshot, not a per-candle receipt time",
                 completeness=(actual / expected) if expected else 0.0)
 

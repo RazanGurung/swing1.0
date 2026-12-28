@@ -5,6 +5,7 @@ funding row, never writes to a production database, never changes a live decisio
 import hashlib
 import json
 import math
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -150,6 +151,7 @@ class Paths:
         self.trackb_ml_dir, self.trackb_structure_dir = self.home / "trackb-ml", self.home / "trackb-structure"
         self.ml_db = self.home / "trackb-ml" / "state" / "research.sqlite"
         self.structure_db = self.home / "trackb-structure" / "state" / "structure.sqlite"
+        self.recovered_db = Path(os.environ["REPLAY_RECOVERED_DB"]) if os.environ.get("REPLAY_RECOVERED_DB") else self.home / "hl-history-20261228" / "history.sqlite"
         self.fusion_db = self.home / "fusion-lab" / "state" / "fusion.db"
 
     def ensure(self):

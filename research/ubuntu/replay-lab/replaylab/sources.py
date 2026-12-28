@@ -206,6 +206,14 @@ class Sources:
         self.candles = CandleSource(paths.history_dir, venue=venue)
         self.events = EventSource(paths.events_db)
         self.feed = FeedSource(paths.feed_db)
+        self.recovered = None
+        self.funding = self.feed
+        rec = getattr(paths, "recovered_db", None)
+        if rec is not None and Path(rec).is_file():             # the one-time Hyperliquid extension, read-only; absent => exactly the canonical behaviour
+            from . import recovered as R
+            self.recovered = R.RecoveredHistory(rec)
+            self.candles = R.MergedCandles(self.candles, self.recovered)
+            self.funding = R.RecoveredFunding(self.recovered, self.feed)
 
     def status(self):
         return dict(candles=self.candles.available(), events=self.events.available(), feed=self.feed.available())
