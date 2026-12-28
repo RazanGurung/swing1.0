@@ -1,6 +1,6 @@
 #!/bin/sh
 # One bounded promotion-controller tick:   launch.sh <trigger: timer|manual|boot>
-# The controller mode is stored in its own database and is OBSERVE_ONLY until a person changes it with `python3 -I -m promotionlab set-mode`; this script cannot change it.
+# The controller mode is stored in its own database and is OBSERVE_ONLY until a person changes it with `python3 -I run.py set-mode`; this script cannot change it.
 # Started by a user systemd timer through ~/jev-capacity/guard (the unit is placed in jevlabs.slice); safe to run by hand (recorded as MANUAL). NEVER named jev-*: Track A is protected.
 # PAPER RESEARCH ONLY. Read-only access to every other lab; write access only to the controller's own state and the publish/request folder Fusion's receiver reads.
 #
@@ -37,4 +37,4 @@ exec /usr/bin/systemd-run --user --quiet --collect --wait --unit="promotion-engi
   --landlock-rule path-beneath:write-file,make-reg,make-dir,remove-file,truncate,refer,read-file,read-dir:"$root/reports" \
   --landlock-rule path-beneath:write-file,make-reg,make-dir,remove-file,truncate,refer,read-file,read-dir:"$pub" \
   $extra \
-  /usr/bin/python3 -IBS -m promotionlab --root "$root" --home "$home" tick
+  /usr/bin/python3 -IBS "$app/run.py" --root "$root" --home "$home" tick
