@@ -15,7 +15,7 @@ import (
 //
 // Both production manifest shapes are understood (see manifest.go). What a section is checked against:
 //
-//   - the manifest's generated_at (always) and snapshot_id (when both sides carry one);
+//   - the manifest's generated_at (always) and, for legacy manifests, snapshot_id (when both sides carry one);
 //   - the manifest's file inventory, when it lists any files: a file outside the inventory is refused, except in a "light" publication,
 //     which only rewrites some files and deliberately leaves the others from an earlier full publication (those are served as carried forward,
 //     with their own generated_at, and are never compared with the light manifest's generation). Per-record files in sub-directories that the
@@ -68,7 +68,9 @@ func (s *Service) checkAgainstManifest(name string, res *loadResult, mi *manifes
 	if !sameGeneration(res.snap.GeneratedAt, mi.GeneratedAt) {
 		return faultGeneration
 	}
-	if mi.SnapshotID != "" && res.snap.SnapshotID != "" && mi.SnapshotID != res.snap.SnapshotID {
+	// Legacy manifests name the publication with a top-level snapshot_id that every file of it repeats. Envelope-manifest engines (execution, regime, risk) give each
+	// file its own content id, so a different id there is normal and the digest and generation checks carry the integrity instead.
+	if mi.Format == manifestFormatLegacy && mi.SnapshotID != "" && res.snap.SnapshotID != "" && mi.SnapshotID != res.snap.SnapshotID {
 		return faultSnapshotID
 	}
 	if digest != "" {
@@ -86,6 +88,7 @@ func (s *Service) checkAgainstManifest(name string, res *loadResult, mi *manifes
 func (s *Service) loadConsistent(dir, name string, collection bool) loadResult {
 	var res loadResult
 	var fault consistencyFault
+	manifestProblem := ""
 	for attempt := 0; attempt < consistencyAttempts; attempt++ {
 		res = s.loadIn(dir, name, collection, nil)
 		if res.state != StateOK || res.snap == nil || name == manifestFile {
@@ -97,12 +100,17 @@ func (s *Service) loadConsistent(dir, name string, collection bool) loadResult {
 			res.integrity = IntegrityNoManifest
 			return res // an older publisher, or one that has not finished its first publication
 		case m.state != StateOK || m.snap == nil || m.snap.Manifest == nil:
-			msg := m.message
-			if msg == "" {
-				msg = "The publication manifest could not be read."
+			// A manifest being rewritten in place can be read half-written, so an unreadable manifest is retried a bounded number of times before it is reported.
+			manifestProblem = m.message
+			if manifestProblem == "" {
+				manifestProblem = "The publication manifest could not be read."
 			}
-			return loadResult{state: StateInvalid, message: msg + " Nothing is shown rather than data that cannot be tied to its publication."}
+			if attempt+1 < consistencyAttempts {
+				time.Sleep(consistencyRetryDelay)
+			}
+			continue
 		}
+		manifestProblem = ""
 		fault = s.checkAgainstManifest(name, &res, m.snap.Manifest)
 		if fault == faultNone {
 			return res
@@ -110,6 +118,9 @@ func (s *Service) loadConsistent(dir, name string, collection bool) loadResult {
 		if attempt+1 < consistencyAttempts {
 			time.Sleep(consistencyRetryDelay)
 		}
+	}
+	if manifestProblem != "" {
+		return loadResult{state: StateInvalid, message: manifestProblem + " Nothing is shown rather than data that cannot be tied to its publication."}
 	}
 	m := s.loadIn(dir, manifestFile, false, nil)
 	switch fault {

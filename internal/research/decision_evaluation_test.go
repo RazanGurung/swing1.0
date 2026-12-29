@@ -193,3 +193,19 @@ func TestDecisionEvaluationServesTheRealEnginePublication(t *testing.T) {
 		t.Fatalf("detail %s: %v %+v", key, err, out)
 	}
 }
+
+func TestMissingLineageFromAnOlderPublisherSaysSoAndDoesNotAffectOtherSections(t *testing.T) {
+	s, dir := mfService(t)
+	s.cfg.Dir = filepath.Join(filepath.Dir(dir), "publish")
+	dd := filepath.Join(filepath.Dir(dir), "decision-evaluation")
+	put(t, dd, "manifest.json", `{"schema_version":1,"snapshot_id":"aaaa","generated_at":"`+g1+`","files":["summary"]}`)
+	put(t, dd, "summary.json", section(g1, "aaaa", `{"n":1}`))
+	lin, err := s.DecisionEvaluationSection("lineage", url.Values{})
+	if err != nil || lin.State != StateUnavailable || !strings.Contains(lin.Message, "publisher upgrade pending") {
+		t.Fatalf("lineage: %v %s %q", err, lin.State, lin.Message)
+	}
+	sum, _ := s.DecisionEvaluationSection("summary", url.Values{})
+	if sum.State != StateOK {
+		t.Fatalf("summary must stay available: %s %s", sum.State, sum.Message)
+	}
+}

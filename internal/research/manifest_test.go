@@ -297,3 +297,12 @@ func TestSectionEndpointsReportIntegrityAndNeverEnvelopeWarnings(t *testing.T) {
 		t.Fatalf("freshness: %+v", out.Freshness)
 	}
 }
+
+func TestEnvelopeEnginesWithPerFileSnapshotIDsAreNotRejectedForDifferingIDs(t *testing.T) {
+	s, dir := mfService(t)
+	put(t, dir, "manifest.json", `{"schema_version":1,"snapshot_id":"manifest-level","generated_at":"`+g1+`","data":{"files":["summary.json"]}}`)
+	put(t, dir, "summary.json", section(g1, "this-file-only", `{"a":1}`))
+	if r := read(s, dir, "summary.json"); r.state != StateOK {
+		t.Fatalf("per-file snapshot ids are normal for envelope manifests: %s %s", r.state, r.message)
+	}
+}

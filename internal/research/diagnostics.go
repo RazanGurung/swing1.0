@@ -30,6 +30,13 @@ func (s *Service) Diagnose() []DirDiagnostic {
 		{"risk-intelligence", "PEZ_RESEARCH_RISK_DIR", s.riskDir()},
 		{"execution-intelligence", "PEZ_RESEARCH_EXECUTION_DIR", s.executionDir()},
 		{"regime", "PEZ_RESEARCH_REGIME_DIR", s.regimeDir()},
+		{"fusion", "PEZ_RESEARCH_FUSION_DIR", s.fusionDir()},
+		{"leverage-intelligence", "PEZ_RESEARCH_LEVERAGE_DIR", s.leverageDir()},
+		{"decision-evaluation", "PEZ_RESEARCH_DECISION_EVALUATION_DIR", s.decisionEvaluationDir()},
+		{"replay", "PEZ_RESEARCH_REPLAY_DIR", s.replayDir()},
+		{"promotion", "PEZ_RESEARCH_PROMOTION_DIR", s.promotionDir()},
+		{"economics", "PEZ_RESEARCH_ECONOMICS_DIR", s.economicsDir()},
+		{"campaign", "PEZ_RESEARCH_CAMPAIGN_DIR", s.campaignDir()},
 	}
 	out := make([]DirDiagnostic, 0, len(list))
 	for _, x := range list {

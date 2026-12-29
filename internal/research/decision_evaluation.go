@@ -47,6 +47,10 @@ func (s *Service) decisionEvaluationObject(file string) ObjectResponse {
 	out := ObjectResponse{APIVersion: APIVersion, State: res.state, Message: res.message, Freshness: s.decisionEvaluationFreshness(res), Data: map[string]any{}}
 	if res.state == StateUnavailable && s.Enabled() {
 		out.Message = "The decision evaluation engine has not published any data yet."
+		// A manifest that exists means the engine is running and simply does not publish this file: an older publisher release.
+		if m := s.loadIn(s.decisionEvaluationDir(), manifestFile, false, nil); m.state == StateOK && file == "lineage.json" {
+			out.Message = "The deployed Decision Evaluation publisher does not publish correction lineage yet (compatible publisher upgrade pending). All other sections are unaffected; promotion lineage is a different record and is not substituted."
+		}
 	}
 	if res.snap != nil {
 		b, _ := json.Marshal(res.snap.Data) // copy: cached snapshots are shared
