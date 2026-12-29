@@ -50,7 +50,36 @@ MIGRATIONS = {1: m001}
 def open_db(path, readonly=False):
     path = Path(path)
     if readonly:
-        db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=2.0, isolation_level=None)
+        # Reconciled from the deployed Ubuntu release (20261228T223517Z): a source database that cannot be opened read-only because of a stale journal is read through a
+        # bounded in-memory snapshot (<= 32 MiB, no pending journal, unchanged while copied); anything else is an error. The source is never written.
+        uri = path.resolve().as_uri() + "?mode=ro"
+        db = sqlite3.connect(uri, uri=True, timeout=.3, isolation_level=None)
+        try:
+            db.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        except sqlite3.Error as err:
+            db.close()                                       # also releases the handle when the file is not a database (Windows cannot unlink an open file)
+            if not (isinstance(err, sqlite3.OperationalError) and "readonly" in str(err)):
+                raise
+
+            def clean():
+                st = path.stat()
+                if st.st_size > 32 * 1024 ** 2:
+                    raise sqlite3.OperationalError("snapshot limit")
+                for ext in ("-journal", "-wal"):
+                    f = Path(str(path) + ext)
+                    if f.exists() and f.stat().st_size:
+                        raise sqlite3.OperationalError("pending journal")
+                return st.st_ino, st.st_size, st.st_ctime_ns
+            before = clean()
+            src = sqlite3.connect(uri + "&immutable=1", uri=True)
+            db = sqlite3.connect(":memory:", isolation_level=None)
+            try:
+                src.backup(db)
+            finally:
+                src.close()
+            if before != clean():
+                raise sqlite3.OperationalError("source changed")
+        db.execute("PRAGMA query_only=ON")
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         db = sqlite3.connect(str(path), timeout=5.0, isolation_level=None)
