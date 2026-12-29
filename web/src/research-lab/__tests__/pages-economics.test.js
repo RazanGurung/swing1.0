@@ -11,10 +11,14 @@ const api = (over = {}) => ({
     claims: { profitability_claimed: false, self_improvement_claimed: false, note: 'No profitability or improvement claim is made from observation, tests or backtests.' } }),
   ecIntegration: ok({ consumers: [{ engine: 'fusion-lab', state: 'ECONOMICS_PARAMETERS_SUPPORTED_DEFAULT_OFF', note: 'x' }, { engine: 'promotion-lab', state: 'NO_ECONOMICS_RECEIVER', note: 'y' }] }),
   ecExpectedValue: ok({ rows: [{ opp_id: 'o1', asset: 'BTC', target_ms: 1_800_000_000_000, incumbent: est, economics: est, realised_r_dir: null }] }),
-  ecAbstentions: ok({ rows: [{ opp_id: 'o1', asset: 'BTC', target_ms: 1_800_000_000_000, estimate: est, outcome: null }] }),
+  ecAbstentions: ok({ rows: [{ opp_id: 'o1', asset: 'BTC', target_ms: 1_800_000_000_000, estimate: est, outcome: null }],
+    accounting: { verdict: 'ABSTAINING_AVOIDED_NET_LOSS', would_have_gained: 1, would_have_lost: 3, missed_value_usd: 2.5, avoided_loss_usd: 7.5, net_value_of_abstaining_usd: 5, rejected_matured: 4, basis: 'fixed notional', caveat: 'accounting only' } }),
   ecCalibration: ok({ models: [{ created_ms: 1_800_000_000_000, method: 'IDENTITY', status: 'INSUFFICIENT_EVIDENCE', n: 12, evidence: {} }] }),
   ecMistakes: ok({ patterns: [{ pattern: 'OVERCONFIDENCE', events: 2, first_ms: 1, latest_ms: 2 }] }),
   ecChallengers: ok({ challengers: [{ challenger_id: 'EC-abc', family: 'CALIBRATED_PROBABILITY', state: 'REJECTED_INEFFECTIVE', spec: { changes: { calib_slope: [1, 0.8] } }, created_ms: 1 }] }),
+  ecActions: ok({ rows: [{ opp_id: 'o1', asset: 'BTC', target_ms: 1_800_000_000_000, fusion_action: 'NO_TRADE', best: { action: 'NO_TRADE' }, considered: 121, any_positive_ev: false }] }),
+  ecCosts: ok({ estimates: [{ at_ms: 1, status: 'INSUFFICIENT_EVIDENCE', n: 3, body: { status: 'INSUFFICIENT_EVIDENCE', n: 3, needed: 12, scale: 1, interval: null, excluded: 'funding is not calibrated' } }] }),
+  ecComparisons: ok({ rows: [{ subject: 'economics_calibrated', evidence_class: 'PROSPECTIVE_SHADOW_LEVEL1', matched: 12, verdict: 'INSUFFICIENT_EVIDENCE', body: { reason: 'too few' } }] }),
   ecHealth: ok({ runs: [{ started_ms: 1, mode: 'OBSERVE_ONLY', status: 'OK' }], incidents: [] }),
   ecProvenance: ok({ protocol_version: 'economics-protocol-v1', protocol_sha256: 'a'.repeat(64), ev_version: 'economics@1' }),
   ...over,
@@ -45,6 +49,12 @@ describe('trade economics pages', () => {
     expect(html).toContain('57.17%');
     expect(PAGES.ec_overview.render(ctx())).toContain('No profitability or improvement claim');
     expect(PAGES.ec_overview.render(ctx())).not.toMatch(/validated improvement achieved|self-improving/i);
+  });
+  it('shows abstention accounting, joint action preference and cost status without claiming improvement', () => {
+    expect(PAGES.ec_rejected.render(ctx())).toContain('Net value of abstaining');
+    expect(PAGES.ec_ev.render(ctx())).toContain('No trade');
+    expect(PAGES.ec_calibration.render(ctx())).toContain('insufficient evidence');
+    expect(PAGES.ec_challengers.render(ctx())).toContain('Matched comparison');
   });
   it('shows absent evidence as absent, not zero', () => {
     const html = PAGES.ec_ev.render(ctx());

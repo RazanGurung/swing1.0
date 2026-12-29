@@ -8,11 +8,13 @@ import re
 import time
 from pathlib import Path
 
+from . import accounting as ACC
 from . import actions as ACT
 from . import adapters as AD
 from . import bias as BIAS
 from . import calibration as CAL
 from . import config as CFG
+from . import costs as COST
 from . import db as DB
 from . import economics_core as EC
 from . import errors as ERR
@@ -169,7 +171,9 @@ class Engine:
                     continue                                                         # nothing observable yet; try again next tick (never imputed)
                 r_dir = (side * co["ret"]) if co else None
                 self.db.execute("INSERT INTO eco_outcomes VALUES(?,?,?,?,?,?,?,?,?)", (oid, now, r_dir, (None if r_dir is None else int(r_dir > 0)), pnl if complete else None, int(complete),
-                                                                                         ev or ("LEVEL_1_CANDLE" if co else "NONE"), DB.dump(flags), DB.dump(dict(candle=co, execution_pnl_unconfirmed=(None if complete else pnl)))))
+                                                                                         ev or ("LEVEL_1_CANDLE" if co else "NONE"), DB.dump(flags), DB.dump(dict(candle=co, execution_pnl_unconfirmed=(None if complete else pnl),
+                                                                                                                      execution_cost=(dict(fees_usd=ex.get("fees_usd"), slippage_usd=ex.get("slippage_usd"), margin_usd=ex.get("margin_usd"), leverage=ex.get("leverage"))
+                                                                                                                                      if complete and oc.get("EXECUTED") is ex and ex.get("status") == "SETTLED" else None)))))
                 matured += 1
         return dict(matured_new=matured)
 
@@ -178,13 +182,13 @@ class Engine:
         """Independent matured samples (one per opportunity) in time order, with the decision-time estimate inputs."""
         prim = self._primary(decisions, state)
         rows = []
-        for r in self.db.execute("SELECT o.opp_id,o.r_dir,o.complete,o.realized_net_usd,o.direction_correct FROM eco_outcomes o WHERE o.r_dir IS NOT NULL"):
+        for r in self.db.execute("SELECT o.opp_id,o.r_dir,o.complete,o.realized_net_usd,o.direction_correct,o.body FROM eco_outcomes o WHERE o.r_dir IS NOT NULL"):
             d = prim.get(r["opp_id"])
             if d is None:
                 continue
             side = 1 if d["p_adjusted"] > 0.5 else -1
             rows.append(dict(opp=r["opp_id"], time=d["target_ms"], asset=d["asset"], regime=d.get("regime"), p_adj=d["p_adjusted"], side=side, sigma_8h=d["sigma_8h"], cost=d["cost"], r_dir=r["r_dir"],
-                             complete=bool(r["complete"]), pnl=r["realized_net_usd"], direction_correct=bool(r["direction_correct"]), decision=d))
+                             complete=bool(r["complete"]), pnl=r["realized_net_usd"], body=(json.loads(r["body"]) if r["body"] else {}), direction_correct=bool(r["direction_correct"]), decision=d))
         return sorted(rows, key=lambda s: s["time"])
 
     def _learn(self, decisions, outcomes, state, now):
@@ -199,6 +203,21 @@ class Engine:
         obs = [dict(asset=s["asset"], regime=s["regime"], direction=s["side"], z=s["r_dir"] / (mps * s["sigma_8h"])) for s in samples]
         pooled = PAY.estimate(obs, dict(asset="*", regime=None, direction=1), pay_p)
         params, notes = EVAL.params_from_models(cal["model"], pooled)
+        pairs = []
+        for s in samples:
+            ec = (s["body"] or {}).get("execution_cost")
+            if ec:
+                pr = COST.pair(s["cost"], s["decision"].get("spread"), ec.get("fees_usd"), ec.get("slippage_usd"), ec.get("margin_usd"), ec.get("leverage"))
+                if pr:
+                    pairs.append(pr)
+                    s["cost_pair"] = pr
+        cost_est = COST.estimate(pairs, self.proto)
+        if cost_est["status"] == "COST_BIAS_DETECTED":
+            params = dict(params, cost_scale=cost_est["scale"])
+        last_c = self.db.execute("SELECT status,n FROM eco_costs ORDER BY est_id DESC LIMIT 1").fetchone()
+        if last_c is None or (last_c["status"], last_c["n"]) != (cost_est["status"], cost_est["n"]):
+            with DB.tx(self.db):
+                self.db.execute("INSERT INTO eco_costs(at_ms,status,n,body) VALUES(?,?,?,?)", (now, cost_est["status"], cost_est["n"], DB.dump(cost_est)))
         cal_rep = CAL.report([(s["time"], (s["p_adj"] if s["side"] == 1 else 1 - s["p_adj"]), 1 if s["r_dir"] > 0 else 0) for s in samples], None, cal_p)
         # causal per-opportunity estimates for every primary decision not yet estimated (incumbent reproduction + current economics params)
         est_new = 0
@@ -225,8 +244,10 @@ class Engine:
                 continue
             b = json.loads(e["body"])
             real_net = s["r_dir"] - s["cost"]
-            recs.append(ERR.error_record(dict(ev_unit=b["ev_unit"], p_dir=b["p_dir"], win_return=b["win_return"], loss_return=b["loss_return"], sigma_8h=s["sigma_8h"], cost=s["cost"]),
-                                         dict(net_unit=real_net, direction_correct=s["direction_correct"], win_return=(s["r_dir"] if s["r_dir"] > 0 else None), loss_return=(-s["r_dir"] if s["r_dir"] < 0 else None))))
+            cp = s.get("cost_pair")
+            recs.append(ERR.error_record(dict(ev_unit=b["ev_unit"], p_dir=b["p_dir"], win_return=b["win_return"], loss_return=b["loss_return"], sigma_8h=s["sigma_8h"], cost=(cp["predicted_explicit"] if cp else None)),
+                                         dict(net_unit=real_net, direction_correct=s["direction_correct"], win_return=(s["r_dir"] if s["r_dir"] > 0 else None), loss_return=(-s["r_dir"] if s["r_dir"] < 0 else None),
+                                              cost=(cp["realised_explicit"] if cp else None))))
         for oid, d in prim.items():
             o = self.db.execute("SELECT * FROM eco_outcomes WHERE opp_id=?", (oid,)).fetchone()
             opps.append(dict(id=oid, matured=o is not None, complete=bool(o and o["complete"]), pnl_usd=(o["realized_net_usd"] if o and o["complete"] else None),
@@ -239,8 +260,74 @@ class Engine:
                 known = p["pattern"] in mem.patterns
                 mem.observe(p, now)
                 self.db.execute("INSERT INTO eco_pattern_events(pattern,at_ms,kind,body) VALUES(?,?,?,?)", (p["pattern"], now, "OBSERVED" if known else "FIRST_OBSERVED", DB.dump(p)))
-        research = self._research(decisions, state, samples, cal, pooled, params, mem, pats, now)
-        return dict(estimates_new=est_new, samples=len(samples), calibration=cal["status"], patterns=len(pats), bias=bias["verdict"], **research)
+        research = self._research(decisions, state, samples, cal, pooled, params, mem, pats, now, cost_est)
+        research.update(self._actions(prim, params, state, now))
+        research.update(self._compare(prim, samples, state, now))
+        return dict(estimates_new=est_new, samples=len(samples), cost_pairs=len(pairs), cost_status=cost_est["status"], calibration=cal["status"], patterns=len(pats), bias=bias["verdict"], **research)
+
+    # ---- 3b. joint action evaluation at decision time ------------------------------------------------------------------------------------------
+    def _actions(self, prim, params, state, now):
+        """For every primary decision seen, the best joint action (no trade / long / short x leverage x margin, 20x ceiling) under the CURRENT economics parameters, stored once with the decision-time
+        inputs. It is research evidence about what the economics layer would prefer; it changes no portfolio and is never executed. Capital is Fusion's declared initial equity (an assumption, recorded)."""
+        capital = float((state.get("protocol") or {}).get("account", {}).get("initial_equity_usd") or 10_000.0)
+        mps = self.proto["incumbent"]["move_per_sigma"]
+        done = 0
+        with DB.tx(self.db):
+            for oid, d in prim.items():
+                if self.db.execute("SELECT 1 FROM eco_actions WHERE opp_id=?", (oid,)).fetchone():
+                    continue
+                opp = dict(p_adj=d["p_adjusted"], sigma_8h=d["sigma_8h"], cost=d["cost"], move_per_sigma=mps)
+                r = ACT.best(opp, capital, params)
+                body = dict(best=r["best"], no_trade=r["no_trade"], considered=r["considered"], any_positive_ev=r["any_positive_ev"], top=r["top"], params=params, capital_usd=capital, capital_basis="initial equity declared by the Fusion protocol",
+                            fusion_action=d["action"], max_leverage=ACT.MAX_LEVERAGE)
+                self.db.execute("INSERT INTO eco_actions VALUES(?,?,?)", (oid, now, DB.dump(body)))
+                done += 1
+        return dict(actions_new=done)
+
+    # ---- 3c. matched comparisons (Level-1, unit notional, predicted cost; never VALIDATED) ---------------------------------------------------------
+    def _compare(self, prim, samples, state, now):
+        """The economics-calibrated policy and each challenger against the unchanged incumbent on the SAME matured opportunities, split into opportunities first seen before and after the subject existed
+        (retrospective vs prospective-shadow). Both use candle evidence at a fixed unit notional net of the predicted cost, so the best verdict is PRELIMINARY_IMPROVEMENT by construction."""
+        matured = {s["opp"]: s["r_dir"] for s in samples}
+        edge = lambda d: d["edge"] if d.get("edge") is not None else abs(d["p_adjusted"] - 0.5)
+        min_edge = lambda d: d["min_edge"] if d.get("min_edge") is not None else state["policies"].get(d["policy_id"], {}).get("min_edge", 0.02)
+        first = {r["opp_id"]: r["first_seen_ms"] for r in self.db.execute("SELECT opp_id,first_seen_ms FROM eco_opportunities")}
+        subjects = []
+        t0 = self.db.execute("SELECT min(started_ms) FROM eco_runs").fetchone()[0] or now
+        est_eco = {r["opp_id"]: json.loads(r["body"]) for r in self.db.execute("SELECT opp_id,body FROM eco_estimates WHERE policy='economics_calibrated'")}
+        subjects.append(("economics_calibrated", t0, lambda oid, d: est_eco.get(oid, {}).get("ev_unit", -1) > 0 and edge(d) >= min_edge(d)))
+        for c in self.db.execute("SELECT challenger_id,created_ms,body FROM eco_candidates"):
+            ch = json.loads(c["body"])["changes"]
+            new = {k: v[1] for k, v in ch.items()}
+
+            def trade(oid, d, new=new):
+                p = {k: v for k, v in new.items() if k in EC.DEFAULTS}
+                ev = EC.economics_ev_unit(d["p_adjusted"], d.get("side") or (1 if d["p_adjusted"] > 0.5 else -1), d["sigma_8h"], d["cost"], self.proto["incumbent"]["move_per_sigma"], p)["ev_unit"]
+                return ev > 0 and abs(d["p_adjusted"] - 0.5) >= new.get("min_edge", min_edge(d))
+            subjects.append((c["challenger_id"], c["created_ms"], trade))
+        out = 0
+        for name, since, trade_of in subjects:
+            for cls, pick in (("HISTORICAL_RECONSTRUCTION", lambda oid: first.get(oid, 0) < since), ("PROSPECTIVE_SHADOW_LEVEL1", lambda oid: first.get(oid, 0) >= since)):
+                sub = {k: v for k, v in prim.items() if pick(k)}
+                inc, chal = {}, {}
+                for oid, d in sub.items():
+                    r = matured.get(oid)
+                    if r is None:
+                        continue
+                    inc_trade = d["ev_unit"] is not None and d["ev_unit"] > 0 and edge(d) >= min_edge(d)
+                    inc[oid] = ACC.policy_row(d["target_ms"], inc_trade, r, d["cost"])
+                    chal[oid] = ACC.policy_row(d["target_ms"], bool(trade_of(oid, d)), r, d["cost"])
+                weeks = max(0.0, (now - since) / (7 * 86_400_000))
+                rep = EVAL.compare(inc, chal, self.proto, cls, prospective_weeks=weeks, comparisons=len(subjects))
+                rep["basis"] = "Level-1 candle evidence, fixed unit notional at 1x, net of the predicted cost; cannot be VALIDATED"
+                try:
+                    with DB.tx(self.db):
+                        cur = self.db.execute("INSERT OR IGNORE INTO eco_comparisons(at_ms,subject,versus,evidence_class,matched,verdict,body) VALUES(?,?,?,?,?,?,?)",
+                                              (now, name, "incumbent", cls, rep["matched"], rep["verdict"], DB.dump(rep)))
+                        out += cur.rowcount
+                except Exception as e:                                             # a comparison problem is an incident, never a silent change
+                    self.incident("COMPARISON_FAILED", name, e)
+        return dict(comparisons_new=out)
 
     def _pattern_rows(self):
         rows = {}
@@ -254,13 +341,13 @@ class Engine:
         return list(rows.values())
 
     # ---- 4. research: hypotheses, dependency check, challengers, evaluation, proposals -------------------------------------------------------
-    def _research(self, decisions, state, samples, cal, pooled, params, mem, pats, now):
+    def _research(self, decisions, state, samples, cal, pooled, params, mem, pats, now, cost_est=None):
         ch = self.proto["challengers"]
         active = self.db.execute("""SELECT count(*) FROM eco_candidates c WHERE NOT EXISTS(SELECT 1 FROM eco_candidate_events e WHERE e.challenger_id=c.challenger_id AND e.state IN ('REJECTED_INEFFECTIVE','REJECTED','RETIRED','EXPIRED'))""").fetchone()[0]
         primary_params = state["policies"].get(next((p["policy_id"] for p in state["portfolios"] if p["portfolio_id"] == state["primary"]), ""), {})
         current = EC.economics_params(primary_params)
         current["shrink_k"] = primary_params.get("shrink_k", 1.0)
-        hyps = RES.hypotheses_from(pats, cal["model"], pooled, None, current)
+        hyps = RES.hypotheses_from(pats, cal["model"], pooled, (cost_est["bias"] if cost_est and cost_est["status"] == "COST_BIAS_DETECTED" else None), current)
         recs = [self._dep_record(d) for d in decisions if d["portfolio_id"] == state["primary"] and d.get("p_adjusted") is not None]
         made = rejected = 0
         mode = self.mode()

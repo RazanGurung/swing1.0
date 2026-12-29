@@ -34,6 +34,18 @@ export function ecOverview(ctx) {
     ${sec('Where the engine is connected', integ ? table({ id: 'ec-integ', cols: [{ key: 'engine', label: 'Engine' }, { key: 'state', label: 'State', fmt: (r) => pill(humanize(String(r.state).toLowerCase().replace(/_/g, ' ')), /NO_|NOT_/.test(r.state) ? 'warn' : 'active') }, { key: 'note', label: 'Detail' }], rows: arr(integ.consumers) }) : empty('Integration state not published'))}`;
 }
 
+const actionsSection = (ctx) => {
+  const r = ctx.api.ecActions;
+  const g = r && gate(r, 'joint action evaluation');
+  if (g) return sec('Preferred action under the economics layer', g);
+  const rows = arr(r?.data?.rows);
+  return sec('Preferred action under the economics layer (research only, never executed)', table({ id: 'ec-act', emptyText: 'No joint action evaluation recorded yet.', rows,
+    cols: [{ key: 'asset', label: 'Asset' }, { key: 'target_ms', label: 'Forecast bar', fmt: (x) => esc(utc(x.target_ms)), sort: (x) => x.target_ms },
+      { key: 'fusion_action', label: 'Fusion chose', fmt: (x) => lbl(x.fusion_action) }, { key: 'best', label: 'Economics prefers', fmt: (x) => (x.best?.action === 'NO_TRADE' ? 'No trade' : `${lbl(x.best?.action)} ${esc(x.best?.leverage ?? NA)}×`) },
+      { key: 'considered', label: 'Candidates', num: true, fmt: (x) => cnt(x.considered) }, { key: 'pos', label: 'Any positive EV', fmt: (x) => (x.any_positive_ev ? 'Yes' : 'No'), sort: (x) => (x.any_positive_ev ? 1 : 0) }] }),
+  'Leverage and margin change exposure, not the sign of an expectation: when no candidate has positive expected value, no leverage or margin choice makes the trade worthwhile. Maximum 20×.');
+};
+
 // ------------------------------------------------------------------ 2. expected value explorer
 const waterfall = (e) => {
   if (!e) return '';
@@ -54,6 +66,7 @@ export function ecExpectedValue(ctx) {
       { key: 'be', label: 'Break-even probability', num: true, fmt: (r) => pct(r.incumbent?.break_even_p, 2), sort: (r) => r.incumbent?.break_even_p },
       { key: 'p', label: 'Stated probability', num: true, fmt: (r) => pct(r.incumbent?.p_dir, 2), sort: (r) => r.incumbent?.p_dir },
       { key: 'real', label: 'Realised direction return', num: true, fmt: (r) => (isNum(r.realised_r_dir) ? pct(r.realised_r_dir) : na('not matured')), sort: (r) => r.realised_r_dir }] }))}
+    ${actionsSection(ctx)}
     ${sec('How the first decision breaks down', first ? waterfall(first.incumbent) : empty('No decision to break down yet'), 'Gross return minus the full round-trip cost the incumbent charges (fees, slippage, spread, funding).')}`;
 }
 
@@ -66,6 +79,10 @@ export function ecRejected(ctx) {
   const matured = rows.filter((r) => r.outcome);
   return `${staleNote(resp, 'Economics data')}
     ${tiles([tile('Opportunities with non-positive expected value', cnt(rows.length), 'rejected because the edge does not cover costs', 'neutral'), tile('Of those, matured', cnt(matured.length), 'outcome observed afterwards', 'neutral')])}
+    ${sec('What abstaining was worth (accounting, not a recommendation)', (() => { const a = resp.data.accounting; return a ? `<div>${pill(lbl(a.verdict), a.verdict === 'ABSTAINING_AVOIDED_NET_LOSS' ? 'active' : 'warn')}</div>${tiles([
+      tile('Would have gained', cnt(a.would_have_gained), `missed value ${isNum(a.missed_value_usd) ? '$' + a.missed_value_usd.toFixed(2) : NA}`, 'neutral'),
+      tile('Would have lost', cnt(a.would_have_lost), `avoided loss ${isNum(a.avoided_loss_usd) ? '$' + a.avoided_loss_usd.toFixed(2) : NA}`, 'neutral'),
+      tile('Net value of abstaining', isNum(a.net_value_of_abstaining_usd) ? `$${a.net_value_of_abstaining_usd.toFixed(2)}` : na(ABSENT.notPublished), `${fmtInt(a.rejected_matured ?? 0)} matured rejections`, 'neutral')])}<div class="rl-note">${esc(a.basis || '')}. ${esc(a.caveat || '')}</div>` : empty('No accounting published'); })())}
     ${sec('Why each was rejected', table({ id: 'ec-rej', emptyText: 'No rejected opportunities recorded yet.', rows,
     cols: [{ key: 'asset', label: 'Asset' }, { key: 'target_ms', label: 'Forecast bar', fmt: (r) => esc(utc(r.target_ms)), sort: (r) => r.target_ms },
       { key: 'gross', label: 'Gross edge', num: true, fmt: (r) => pct(r.estimate?.gross), sort: (r) => r.estimate?.gross },
@@ -74,6 +91,15 @@ export function ecRejected(ctx) {
       { key: 'be', label: 'Break-even probability', num: true, fmt: (r) => pct(r.estimate?.break_even_p, 2), sort: (r) => r.estimate?.break_even_p }] }),
     'Relaxing a threshold cannot create value when the net expected value is negative before any threshold applies.')}`;
 }
+
+const costSection = (ctx) => {
+  const r = ctx.api.ecCosts;
+  const g = r && gate(r, 'execution-cost calibration');
+  if (g) return sec('Execution-cost calibration', g);
+  const e = arr(r?.data?.estimates)[0]?.body;
+  return sec('Execution-cost calibration', e ? `${tiles([tile('Status', lbl(e.status), 'predicted vs realised explicit cost', e.status === 'COST_BIAS_DETECTED' ? 'warn' : 'neutral'), tile('Executed observations', cnt(e.n), `at least ${esc(e.needed ?? NA)} needed`, 'neutral'),
+      tile('Cost scale', num(e.scale, 3), e.interval ? `95% interval ${e.interval.map((x) => x.toFixed(3)).join(' – ')}` : 'no interval yet', 'neutral')])}<div class="rl-note">${esc(e.excluded || '')}</div>` : empty('No cost estimate yet', 'Needs executed positions with complete evidence; counterfactual and candle outcomes carry no realised cost.'));
+};
 
 // ------------------------------------------------------------------ 4. calibration
 export function ecCalibration(ctx) {
@@ -85,7 +111,8 @@ export function ecCalibration(ctx) {
     ${sec('Is JEV\'s stated confidence honest?', models.length ? table({ id: 'ec-cal', rows: models,
     cols: [{ key: 'created_ms', label: 'Fitted', fmt: (r) => esc(utc(r.created_ms)), sort: (r) => r.created_ms }, { key: 'method', label: 'Method', fmt: (r) => lbl(r.method) }, { key: 'status', label: 'Status', fmt: (r) => pill(humanize(String(r.status).toLowerCase().replace(/_/g, ' ')), r.status === 'CALIBRATION_SUPPORTED' ? 'active' : 'warn') },
       { key: 'n', label: 'Samples', num: true, fmt: (r) => cnt(r.n) }, { key: 'brier', label: 'Out-of-sample log loss', num: true, fmt: (r) => num(r.evidence?.log_loss ?? r.evidence?.pooled_log_loss) }] })
-    : empty('No calibration fitted yet', 'Calibration needs matured opportunities. With too few, the identity mapping is kept and no correction is proposed.'), 'Calibration is fitted only on outcomes that had matured before the forecast being scored.')}`;
+    : empty('No calibration fitted yet', 'Calibration needs matured opportunities. With too few, the identity mapping is kept and no correction is proposed.'), 'Calibration is fitted only on outcomes that had matured before the forecast being scored.')}
+    ${costSection(ctx)}`;
 }
 
 // ------------------------------------------------------------------ 5. mistakes
@@ -110,7 +137,12 @@ export function ecChallengers(ctx) {
     ${sec('Bounded policy challengers', table({ id: 'ec-chal', emptyText: 'No challenger has been proposed yet.', rows: c,
     cols: [{ key: 'challenger_id', label: 'Challenger' }, { key: 'family', label: 'Family', fmt: (r) => lbl(r.family) }, { key: 'state', label: 'State', fmt: (r) => pill(humanize(String(r.state || 'unknown').toLowerCase().replace(/_/g, ' ')), /REJECTED|FAILED/.test(r.state || '') ? 'bad' : /PASSED/.test(r.state || '') ? 'active' : 'warn') },
       { key: 'spec', label: 'Change', fmt: (r) => esc(Object.entries(r.spec?.changes || {}).map(([k, v]) => `${k}: ${v[0]} → ${v[1]}`).join(', ')) || na(NA) }, { key: 'created_ms', label: 'Created', fmt: (r) => esc(utc(r.created_ms)), sort: (r) => r.created_ms }] }),
-    'A challenger is a handful of bounded numbers, never code. One that cannot change a recorded rejection is stopped before it reaches shadow testing.')}`;
+    'A challenger is a handful of bounded numbers, never code. One that cannot change a recorded rejection is stopped before it reaches shadow testing.')}
+    ${sec('Matched comparison against the unchanged incumbent', table({ id: 'ec-cmp', emptyText: 'No comparison recorded yet.', rows: arr(ctx.api.ecComparisons?.data?.rows),
+    cols: [{ key: 'subject', label: 'Subject' }, { key: 'evidence_class', label: 'Evidence', fmt: (r) => lbl(r.evidence_class) }, { key: 'matched', label: 'Matched', num: true, fmt: (r) => cnt(r.matched) },
+      { key: 'verdict', label: 'Verdict', fmt: (r) => pill(humanize(String(r.verdict).toLowerCase().replace(/_/g, ' ')), /DETERIORATION/.test(r.verdict) ? 'bad' : /IMPROVEMENT/.test(r.verdict) ? 'active' : 'warn') },
+      { key: 'reason', label: 'Reason', fmt: (r) => esc(r.body?.reason || '') }] }),
+    'Candle evidence at a fixed unit notional, net of the predicted cost. This can reach at most a preliminary verdict; validation needs prospective execution evidence above the promotion floors.')}`;
 }
 
 // ------------------------------------------------------------------ 7. independent verification

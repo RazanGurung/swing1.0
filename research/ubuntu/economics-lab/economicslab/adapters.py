@@ -73,9 +73,10 @@ def fusion_outcomes(paths):
         has_flags = any(c[1] == "flags" for c in db.execute("PRAGMA table_info(fusion_position_results)"))
         for r in db.execute("SELECT c.decision_id,c.kind,c.net_pnl_usd,c.evidence,c.body FROM fusion_counterfactuals c WHERE c.kind IN ('NO_TRADE_ALT','NO_TRADE_ALT_UNRESOLVED','CENTRAL_ACTUAL')"):
             res.setdefault(r["decision_id"], {})[r["kind"]] = dict(pnl=r["net_pnl_usd"], evidence=r["evidence"], body=_j(r["body"], {}))
-        q = ("SELECT p.decision_id,x.status,x.net_pnl_usd,x.evidence" + (",x.flags" if has_flags else ",NULL AS flags") + " FROM fusion_positions p JOIN fusion_position_results x ON x.position_id=p.position_id")
+        q = ("SELECT p.decision_id,p.margin_usd,p.leverage,x.status,x.net_pnl_usd,x.fees_usd,x.slippage_usd,x.evidence" + (",x.flags" if has_flags else ",NULL AS flags") + " FROM fusion_positions p JOIN fusion_position_results x ON x.position_id=p.position_id")
         for r in db.execute(q):
-            res.setdefault(r["decision_id"], {})["EXECUTED"] = dict(pnl=r["net_pnl_usd"], evidence=r["evidence"], status=r["status"], flags=_j(r["flags"], []))
+            res.setdefault(r["decision_id"], {})["EXECUTED"] = dict(pnl=r["net_pnl_usd"], evidence=r["evidence"], status=r["status"], flags=_j(r["flags"], []),
+                                                                 fees_usd=r["fees_usd"], slippage_usd=r["slippage_usd"], margin_usd=r["margin_usd"], leverage=r["leverage"])
     return res
 
 

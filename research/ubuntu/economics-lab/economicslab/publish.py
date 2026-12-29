@@ -4,6 +4,7 @@ import json
 import os
 import time
 
+from . import accounting as ACC
 from . import db as DB
 
 
@@ -49,12 +50,26 @@ def sections(eng):
     est_rows = [dict(opp_id=d["opp_id"], asset=d["asset"], target_ms=d["target_ms"], incumbent=d["estimates"].get("incumbent"), economics=d["estimates"].get("economics_calibrated"),
                      realised_r_dir=(d["outcome"] or {}).get("r_dir")) for d in decisions if d["estimates"]]
     abst = [dict(opp_id=d["opp_id"], asset=d["asset"], target_ms=d["target_ms"], estimate=d["estimates"].get("incumbent"), outcome=d["outcome"]) for d in decisions if (d["estimates"].get("incumbent") or {}).get("ev_unit", 1) <= 0]
+    acc_rows = [dict(r_dir=(d["outcome"] or {}).get("r_dir"), cost=(d["estimates"].get("incumbent") or {}).get("cost_used")) for d in decisions if (d["estimates"].get("incumbent") or {}).get("ev_unit", 1) <= 0]
+    costs = _rows(db, "SELECT at_ms,status,n,body FROM eco_costs ORDER BY est_id DESC LIMIT 20")
+    for c in costs:
+        c["body"] = _j(c["body"])
+    comparisons = _rows(db, "SELECT cmp_id,at_ms,subject,versus,evidence_class,matched,verdict,body FROM eco_comparisons ORDER BY cmp_id DESC LIMIT 200")
+    for c in comparisons:
+        c["body"] = _j(c["body"])
+    actions = []
+    for o in opps[:200]:
+        r = db.execute("SELECT body FROM eco_actions WHERE opp_id=?", (o["opp_id"],)).fetchone()
+        if r:
+            b = _j(r["body"])
+            actions.append(dict(opp_id=o["opp_id"], asset=o["asset"], target_ms=o["target_ms"], best=b["best"], no_trade=b["no_trade"], considered=b["considered"], any_positive_ev=b["any_positive_ev"],
+                                fusion_action=b.get("fusion_action"), capital_usd=b.get("capital_usd"), capital_basis=b.get("capital_basis")))
     integration = dict(consumers=[dict(engine="fusion-lab", state="ECONOMICS_PARAMETERS_SUPPORTED_DEFAULT_OFF", note="economics@1 parameters exist in the Fusion EV stage; absent parameters reproduce the incumbent exactly"),
                                   dict(engine="promotion-lab", state="NO_ECONOMICS_RECEIVER", note="promotion protocol v1 refuses new rules; a v2 bundle schema is required before any canary or promotion"),
                                   dict(engine="paper-portfolios", state="NOT_ACTIVATED", note="the primary Fusion portfolio is never changed by this engine")],
                        modes=eng.proto["modes"], current_mode=eng.mode(), real_trading=False, max_leverage=20)
     return {"summary": summary, "health": dict(runs=runs, incidents=inc, mode_log=_rows(db, "SELECT * FROM eco_mode_log ORDER BY at_ms DESC LIMIT 20")),
-            "decisions": dict(decisions=decisions), "expected_value": dict(rows=est_rows), "calibration": dict(models=cal), "abstentions": dict(rows=abst), "mistakes": dict(patterns=patterns),
+            "decisions": dict(decisions=decisions), "expected_value": dict(rows=est_rows), "calibration": dict(models=cal), "abstentions": dict(rows=abst, accounting=ACC.missed_value(acc_rows)), "costs": dict(estimates=costs), "comparisons": dict(rows=comparisons), "actions": dict(rows=actions), "mistakes": dict(patterns=patterns),
             "challengers": dict(challengers=cands), "integration": integration,
             "provenance": dict(protocol_version=eng.proto["version"], protocol_sha256=eng.proto_sha, ev_version="economics@1", generated_ms=now)}
 

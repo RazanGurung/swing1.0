@@ -132,6 +132,6 @@ export const API = {
   pmImprovement: '/api/research/promotion/improvement', pmAudit: '/api/research/promotion/audit',
   ecSummary: '/api/research/economics/summary', ecHealth: '/api/research/economics/health', ecDecisions: '/api/research/economics/decisions', ecExpectedValue: '/api/research/economics/expected-value',
   ecCalibration: '/api/research/economics/calibration', ecAbstentions: '/api/research/economics/abstentions', ecMistakes: '/api/research/economics/mistakes',
-  ecChallengers: '/api/research/economics/challengers', ecIntegration: '/api/research/economics/integration', ecProvenance: '/api/research/economics/provenance',
+  ecChallengers: '/api/research/economics/challengers', ecCosts: '/api/research/economics/costs', ecComparisons: '/api/research/economics/comparisons', ecActions: '/api/research/economics/actions', ecIntegration: '/api/research/economics/integration', ecProvenance: '/api/research/economics/provenance',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

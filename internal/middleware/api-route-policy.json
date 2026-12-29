@@ -926,6 +926,21 @@
   },
   {
     "method": "GET",
+    "route": "/api/research/economics/costs",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/comparisons",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/actions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
     "route": "/api/research/economics/challengers",
     "auditIntercept": false
   },

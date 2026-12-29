@@ -17,6 +17,10 @@ CREATE TABLE eco_estimates(est_id INTEGER PRIMARY KEY, opp_id TEXT NOT NULL, pol
 CREATE TABLE eco_outcomes(opp_id TEXT PRIMARY KEY, observed_ms INTEGER NOT NULL, r_dir REAL, direction_correct INTEGER, realized_net_usd REAL, complete INTEGER NOT NULL, evidence TEXT NOT NULL,
   flags TEXT NOT NULL, body TEXT);
 CREATE TABLE eco_calibration(model_id INTEGER PRIMARY KEY, created_ms INTEGER NOT NULL, method TEXT NOT NULL, status TEXT NOT NULL, n INTEGER NOT NULL, params TEXT NOT NULL, evidence TEXT NOT NULL);
+CREATE TABLE eco_actions(opp_id TEXT PRIMARY KEY, at_ms INTEGER NOT NULL, body TEXT NOT NULL);
+CREATE TABLE eco_costs(est_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, status TEXT NOT NULL, n INTEGER NOT NULL, body TEXT NOT NULL);
+CREATE TABLE eco_comparisons(cmp_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, subject TEXT NOT NULL, versus TEXT NOT NULL, evidence_class TEXT NOT NULL, matched INTEGER NOT NULL, verdict TEXT NOT NULL, body TEXT NOT NULL,
+  UNIQUE(subject, versus, evidence_class, matched, verdict));
 CREATE TABLE eco_errors(opp_id TEXT PRIMARY KEY, at_ms INTEGER NOT NULL, classification TEXT NOT NULL, body TEXT NOT NULL);
 CREATE TABLE eco_pattern_events(event_id INTEGER PRIMARY KEY, pattern TEXT NOT NULL, at_ms INTEGER NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL);
 CREATE TABLE eco_candidates(challenger_id TEXT PRIMARY KEY, digest TEXT NOT NULL UNIQUE, family TEXT NOT NULL, created_ms INTEGER NOT NULL, body TEXT NOT NULL);
@@ -28,7 +32,7 @@ CREATE TABLE eco_promotion_refs(ref_id INTEGER PRIMARY KEY, challenger_id TEXT N
 CREATE TABLE eco_incidents(incident_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, kind TEXT NOT NULL, ref TEXT, detail TEXT);
 CREATE TABLE eco_mode_log(at_ms INTEGER NOT NULL, mode TEXT NOT NULL, actor TEXT NOT NULL, reason TEXT);
 """
-APPEND_ONLY = ("eco_protocols", "eco_runs_noop", "eco_opportunities", "eco_snapshots", "eco_forecasts", "eco_estimates", "eco_outcomes", "eco_calibration", "eco_errors", "eco_pattern_events",
+APPEND_ONLY = ("eco_protocols", "eco_runs_noop", "eco_opportunities", "eco_snapshots", "eco_forecasts", "eco_estimates", "eco_outcomes", "eco_calibration", "eco_errors", "eco_actions", "eco_costs", "eco_comparisons", "eco_pattern_events",
                "eco_candidates", "eco_candidate_events", "eco_experiments", "eco_promotion_refs", "eco_incidents", "eco_mode_log")
 VERSION = 1
 

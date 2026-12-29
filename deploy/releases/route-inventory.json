@@ -9,7 +9,7 @@
     "regime": 16,
     "rehabilitation": 8,
     "replay": 6,
-    "research-lab": 28,
+    "research-lab": 31,
     "risk": 12,
     "weighting": 17
   },
@@ -236,6 +236,16 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     },
     {
+      "route": "/api/research/economics/actions",
+      "method": "GET",
+      "feature": "research-lab",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
       "route": "/api/research/economics/calibration",
       "method": "GET",
       "feature": "research-lab",
@@ -247,6 +257,26 @@
     },
     {
       "route": "/api/research/economics/challengers",
+      "method": "GET",
+      "feature": "research-lab",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/economics/comparisons",
+      "method": "GET",
+      "feature": "research-lab",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/economics/costs",
       "method": "GET",
       "feature": "research-lab",
       "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
@@ -1736,5 +1766,5 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     }
   ],
-  "total_research_routes": 172
+  "total_research_routes": 175
 }

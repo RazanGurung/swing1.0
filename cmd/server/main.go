@@ -985,7 +985,7 @@ func setupRouter(
 			r.GET("/api/research/promotion/"+name, researchHandler.PromotionSection(name))
 		}
 		// Trade Economics Intelligence (read-only snapshots from the isolated economics engine; paper research only; no write, mode or override endpoint exists).
-		for _, name := range []string{"summary", "health", "decisions", "expected-value", "calibration", "abstentions", "mistakes", "challengers", "integration", "provenance"} {
+		for _, name := range []string{"summary", "health", "decisions", "expected-value", "calibration", "abstentions", "mistakes", "costs", "comparisons", "actions", "challengers", "integration", "provenance"} {
 			r.GET("/api/research/economics/"+name, researchHandler.EconomicsSection(name))
 		}
 		r.GET("/api/research/leverage/summary", researchHandler.LeverageSection("summary"))
