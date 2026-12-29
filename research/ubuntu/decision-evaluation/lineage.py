@@ -146,6 +146,93 @@ def ledger(eng, pid):
                 links=[dict(r, body=json.loads(r["body"]) if r["body"] else None) for r in eng.db.execute("SELECT stage,ref_kind,ref_id,basis,source_ref,at_ms,body FROM lineage_links WHERE proposal_id=? ORDER BY link_id", (pid,))])
 
 
+CHAIN_STAGES = ["OPPORTUNITY", "DECISION", "FINANCIAL_OUTCOME", "DECISION_QUALITY", "MISTAKE", "ROOT_CAUSE", "CORRECTION_PROPOSAL", "CHALLENGER_EXPERIMENT", "HISTORICAL_TESTING",
+                "WALK_FORWARD", "PROSPECTIVE_SHADOW", "INDEPENDENT_VALIDATION", "PROMOTION_OR_REJECTION", "POST_PROMOTION", "ROLLBACK_OR_CORRECTION"]
+# which published stage a consumer-side stage or lifecycle state evidences. Matching is by the identifier-bearing record, never by timing.
+_EVIDENCE_STAGE = (("HISTORIC", "HISTORICAL_TESTING"), ("SCREEN", "HISTORICAL_TESTING"), ("BACKTEST", "HISTORICAL_TESTING"), ("WALK", "WALK_FORWARD"), ("SHADOW", "PROSPECTIVE_SHADOW"),
+                   ("PROSPECT", "PROSPECTIVE_SHADOW"), ("INDEPENDENT", "INDEPENDENT_VALIDATION"), ("ROLLBACK", "ROLLBACK_OR_CORRECTION"), ("ROLLED", "ROLLBACK_OR_CORRECTION"),
+                   ("PROMOT", "PROMOTION_OR_REJECTION"), ("REJECT", "PROMOTION_OR_REJECTION"))
+MAX_CHAIN_DECISIONS = 10
+
+
+def _stage_of(text):
+    t = str(text or "").upper()
+    for needle, stage in _EVIDENCE_STAGE:
+        if needle in t:
+            return stage
+    return None
+
+
+def chain(eng, pid):
+    """The end-to-end chain for one proposal, built only from records that carry the identifiers of both neighbours (pattern membership, research question, proposal events,
+    explicit consumer links). A stage with no supporting record is reported as NOT_RECORDED with the dependency that is missing; nothing is inferred from timing or similarity."""
+    p = eng.db.execute("SELECT proposal_id,question_id,experiment_id,created_ms,status FROM correction_proposals WHERE proposal_id=?", (pid,)).fetchone()
+    if not p:
+        return None
+    q = eng.db.execute("SELECT question_id,pattern_id FROM research_questions WHERE question_id=?", (p["question_id"],)).fetchone()
+    pat = eng.db.execute("SELECT pattern_id,kind,state,evidence_class,occurrence_count,independent_count FROM patterns WHERE pattern_id=?", (q["pattern_id"],)).fetchone() if q else None
+    members = [r[0] for r in eng.db.execute("SELECT review_id FROM pattern_members WHERE pattern_id=? ORDER BY review_id", (q["pattern_id"],))] if q else []
+    reviews = []
+    for rid in members[:MAX_CHAIN_DECISIONS]:
+        r = eng.db.execute("SELECT review_id,source_engine,portfolio_id,source_decision_id,policy_id,asset,slot,target_ms,decided_ms,action FROM decision_reviews WHERE review_id=?", (rid,)).fetchone()
+        e = eng.db.execute("SELECT financial_outcome,quality,realized_net_usd,evaluated_ms,evidence_provenance FROM decision_evaluations WHERE review_id=? ORDER BY rev DESC LIMIT 1", (rid,)).fetchone()
+        o = eng.db.execute("SELECT opportunity_id FROM outcome_links WHERE review_id=? AND opportunity_id IS NOT NULL ORDER BY rev DESC LIMIT 1", (rid,)).fetchone()
+        if r:
+            reviews.append(dict(r, opportunity_id=o[0] if o else None, financial_outcome=e["financial_outcome"] if e else None, quality=e["quality"] if e else None,
+                                realized_net_usd=e["realized_net_usd"] if e else None, evaluated_ms=e["evaluated_ms"] if e else None, evidence_provenance=e["evidence_provenance"] if e else None))
+    rcs = [dict(analysis_id=r["analysis_id"], at_ms=r["at_ms"]) for r in eng.db.execute("SELECT analysis_id,at_ms FROM root_cause_analyses WHERE question_id=? ORDER BY analysis_id", (p["question_id"],))]
+    events = [dict(r) for r in eng.db.execute("SELECT state,at_ms,reason,source_ref FROM proposal_events WHERE proposal_id=? ORDER BY event_id", (pid,))]
+    links = [dict(r) for r in eng.db.execute("SELECT stage,ref_kind,ref_id,basis,source_ref,at_ms FROM lineage_links WHERE proposal_id=? ORDER BY link_id", (pid,))]
+    explicit = [l for l in links if l["basis"] == "EXPLICIT"]
+    stages = {s: dict(stage=s, status="NOT_RECORDED", evidence=[], missing=None) for s in CHAIN_STAGES}
+
+    def hit(stage, **ev):
+        stages[stage]["status"] = "RECORDED"
+        stages[stage]["evidence"].append(ev)
+
+    for r in reviews:
+        if r["opportunity_id"] or r["slot"] is not None:
+            hit("OPPORTUNITY", review_id=r["review_id"], opportunity_id=r["opportunity_id"], asset=r["asset"], slot=r["slot"], target_ms=r["target_ms"])
+        hit("DECISION", review_id=r["review_id"], decision_id=r["source_decision_id"], engine=r["source_engine"], portfolio_id=r["portfolio_id"], policy_id=r["policy_id"], decided_ms=r["decided_ms"], action=r["action"])
+        if r["financial_outcome"]:
+            hit("FINANCIAL_OUTCOME", review_id=r["review_id"], outcome=r["financial_outcome"], realized_net_usd=r["realized_net_usd"], at_ms=r["evaluated_ms"], evidence_class=r["evidence_provenance"])
+            hit("DECISION_QUALITY", review_id=r["review_id"], quality=r["quality"], at_ms=r["evaluated_ms"])
+    if pat:
+        hit("MISTAKE", pattern_id=pat["pattern_id"], kind=pat["kind"], state=pat["state"], independent=pat["independent_count"], occurrences=pat["occurrence_count"], evidence_class=pat["evidence_class"])
+    for rc in rcs:
+        hit("ROOT_CAUSE", **rc)
+    hit("CORRECTION_PROPOSAL", proposal_id=pid, question_id=p["question_id"], created_ms=p["created_ms"], status=p["status"])
+    for l in explicit:
+        if l["ref_kind"] == "fusion_candidate":
+            hit("CHALLENGER_EXPERIMENT", challenger_id=l["ref_id"], source_ref=l["source_ref"], at_ms=l["at_ms"])
+        elif l["ref_kind"] == "fusion_candidate_event":
+            st = _stage_of(l["stage"])
+            if st:
+                hit(st, event_id=l["ref_id"], source_ref=l["source_ref"], at_ms=l["at_ms"], source_stage=l["stage"])
+    for e in events:
+        st = _stage_of(e["state"])
+        if st and e["state"] not in ("PROPOSED",):
+            hit(st, state=e["state"], at_ms=e["at_ms"], source_ref=e["source_ref"], reason=e["reason"])
+    if p["experiment_id"]:
+        hit("CHALLENGER_EXPERIMENT", experiment_id=p["experiment_id"], source_ref=f"correction_proposals:{pid}")
+    needs = {"OPPORTUNITY": "no reviewed decision is attached to this pattern", "DECISION": "no reviewed decision is attached to this pattern", "FINANCIAL_OUTCOME": "no matured outcome has been evaluated",
+             "DECISION_QUALITY": "no matured outcome has been evaluated", "MISTAKE": "the research question has no recurring pattern", "ROOT_CAUSE": "root-cause analysis needs at least %d reviewed decisions" % POLICY["min_reviews_for_root_cause"],
+             "CHALLENGER_EXPERIMENT": "the consuming engine has recorded no challenger carrying this proposal's identifier", "HISTORICAL_TESTING": "no explicit historical-test record", "WALK_FORWARD": "no explicit walk-forward record",
+             "PROSPECTIVE_SHADOW": "no explicit prospective-shadow record", "INDEPENDENT_VALIDATION": "no explicit independent-review record", "PROMOTION_OR_REJECTION": "not reached",
+             "POST_PROMOTION": "no promoted champion carries this proposal's identifier (promotion records live in the promotion controller and are linked only by an explicit identifier)", "ROLLBACK_OR_CORRECTION": "no rollback or follow-on correction recorded"}
+    for s in CHAIN_STAGES:
+        if stages[s]["status"] == "NOT_RECORDED":
+            stages[s]["missing"] = needs.get(s)
+    state = current_state(eng.db, pid)
+    rejected = [e for e in events if e["state"] in TERMINAL and e["state"] != "ROLLED_BACK"]
+    return dict(proposal_id=pid, current_state=state, standing=standing(state) if state else None, stages=[stages[s] for s in CHAIN_STAGES], decisions_attached=len(members), decisions_listed=len(reviews),
+                last_successful_transition=(dict(state=events[-1]["state"], at_ms=events[-1]["at_ms"]) if events else None),
+                rejection_reason=(rejected[-1]["reason"] if rejected else None), retry_count=max(0, sum(1 for e in events if e["state"] == "UNDER_REVIEW") - 1),
+                parent_proposal_id=None, parent_note="the engine does not record a parent proposal, so none is shown",
+                missing_dependencies=[dict(stage=s, reason=stages[s]["missing"]) for s in CHAIN_STAGES if stages[s]["status"] == "NOT_RECORDED"],
+                basis="Every recorded stage is supported by a record carrying the identifiers of both neighbours; nothing is inferred from timing or similarity.")
+
+
 def verified_autonomous_corrections(eng):
     """Proposals whose chain is established only by explicit links AND that reached independent validation. Inferred links never count."""
     out = []

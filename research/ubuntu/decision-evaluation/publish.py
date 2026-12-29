@@ -179,10 +179,11 @@ def lineage_doc(eng):
         st = lineage.current_state(eng.db, r["proposal_id"])
         items.append(dict(proposal_id=r["proposal_id"], question_id=r["question_id"], target_engine=r["target_engine"], family=r["family"], changes=_j(r["changes"], {}), within_bounds=bool(r["within_bounds"]),
                           created_ms=r["created_ms"], state=st, standing=lineage.standing(st) if st else None, states=led["states"], links=led["links"],
-                          explicit_links=sum(1 for l in led["links"] if l["basis"] == "EXPLICIT"), inferred_links=sum(1 for l in led["links"] if l["basis"] == "INFERRED_ASSOCIATION")))
+                          explicit_links=sum(1 for l in led["links"] if l["basis"] == "EXPLICIT"), inferred_links=sum(1 for l in led["links"] if l["basis"] == "INFERRED_ASSOCIATION"),
+                          chain=lineage.chain(eng, r["proposal_id"])))
     rcs = [dict(question_id=r["question_id"], at_ms=r["at_ms"], analysis=_j(r["body"], {})) for r in eng.db.execute("SELECT question_id,at_ms,body FROM root_cause_analyses ORDER BY analysis_id DESC LIMIT 30")]
     counts = {r[0]: r[1] for r in eng.db.execute("SELECT classification,count(*) FROM (SELECT subject_id,classification FROM improvement_classifications WHERE class_id IN (SELECT max(class_id) FROM improvement_classifications GROUP BY subject_id)) GROUP BY classification")}
-    return dict(items=items, states=lineage.STATES, transitions={k: sorted(v) for k, v in lineage.TRANSITIONS.items()}, standing_counts=counts, root_causes=rcs,
+    return dict(items=items, chain_stages=lineage.CHAIN_STAGES, states=lineage.STATES, transitions={k: sorted(v) for k, v in lineage.TRANSITIONS.items()}, standing_counts=counts, root_causes=rcs,
                 verified_autonomous_corrections=lineage.verified_autonomous_corrections(eng), policy=lineage.POLICY,
                 note="A link is EXPLICIT when both engines store the same identifier. INFERRED_ASSOCIATION is a plausibility match, is shown for transparency and is never counted as a verified autonomous correction.")
 
