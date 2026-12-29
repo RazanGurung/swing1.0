@@ -20,7 +20,7 @@ const abstained = snap('decisions').data.items.find((r) => r.action === 'NO_TRAD
 
 describe('decision evaluation pages', () => {
   it('are routable, grouped in one compact group, and every data key has a decision-evaluation endpoint', () => {
-    expect(NAV.filter((g) => g.group === 'Decision Evaluation')).toHaveLength(1);
+    expect(NAV.flatMap((g) => g.items).filter((i) => i.heading === 'Decision Evaluation')).toHaveLength(1);
     for (const id of IDS) {
       expect(PAGES[id], id).toBeTruthy();
       expect(FLAT.some((i) => i.id === id)).toBe(true);

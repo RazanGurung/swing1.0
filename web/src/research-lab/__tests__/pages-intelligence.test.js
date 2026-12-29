@@ -95,10 +95,10 @@ describe('intelligence overview', () => {
     const html = render();
     // All five finished engines have their own navigation group; a Trade Attribution engine does not exist yet and must not appear.
     expect(html).not.toMatch(/Trade Attribution/);
-    expect(NAV.some((g) => /Attribution/.test(g.group))).toBe(false);
+    expect(NAV.some((g) => /Attribution/.test(g.group) || g.items.some((i) => /Attribution/.test(i.heading || '')))).toBe(false);
   });
   it('covers exactly the five finished engines, each with a navigation group and an overview link', () => {
-    const groups = NAV.map((g) => g.group);
+    const groups = NAV.flatMap((g) => g.items).map((i) => i.heading).filter(Boolean);
     for (const g of ['Model Rehabilitation', 'Dynamic Model Weighting', 'Risk & Capital Intelligence', 'Entry & Exit Intelligence', 'Market Regime Intelligence']) expect(groups, g).toContain(g);
     const html = render();
     for (const page of ['rehab_overview', 'wt_overview', 'rk_overview', 'ex_overview', 'mr_overview']) expect(html, page).toContain(`data-rl-go="${page}"`);

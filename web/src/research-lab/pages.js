@@ -17,6 +17,7 @@ import {
   lvOverview, lvLeverage, lvHeatmap, lvMargin, lvOpportunities, lvLiquidations, lvPortfolios, lvRegimes, lvMistakes, lvLearning, lvVerify, lvCoverage, lvHealth, lvPaper, LEVERAGE_BANNER,
 } from './pages-leverage.js';
 import { deOverview, deAbstention, deLearning, deVerify, EVALUATION_BANNER } from './pages-decision-evaluation.js';
+import { uxExecutive, uxDecisions, uxLifecycle, uxRegistry, uxCampaign, uxHealth, ptShadow, SHADOW_VIEWS, UNIFIED_BANNER } from './pages-unified.js';
 import { ecOverview, ecExpectedValue, ecRejected, ecCalibration, ecMistakes, ecChallengers, ecVerify, ECONOMICS_BANNER } from './pages-economics.js';
 import { pmOverview, pmKnowledge, pmPipeline, pmChampions, pmEvidence, pmLineage, pmRollback, pmImprovement, pmHealth, PROMOTION_BANNER } from './pages-promotion.js';
 import { rpOverview, rpCoverage, rpExperiments, rpParity, rpVerify, rpHealth, REPLAY_BANNER } from './pages-replay.js';
@@ -27,8 +28,10 @@ const PT_NEEDS = { pt_overview: ['fuOverview', 'fuStatus', 'fuComparison'], pt_p
 
 /** Extra endpoints a page needs for the selected view. Only the Paper Trading pages have any, and only when Fusion or the comparison is selected. */
 const LV_VIEWS = new Set(['leverage', 'margin', 'joint']);
+const SHADOW_NEEDS = { risk: ['rkPortfolios'], execution: ['exPolicies'], economics: ['ecActions'] };
 export function extraNeeds(tab, ui) {
   const v = ui?.ptView || 'central';
+  if (SHADOW_VIEWS.has(v)) return PT_NEEDS[tab] ? SHADOW_NEEDS[v] : [];
   if (LV_VIEWS.has(v)) return PT_NEEDS[tab] ? ['lvPortfolios'] : [];
   if (v === 'champions') return PT_NEEDS[tab] ? [...PT_NEEDS[tab], 'pmChampions'] : [];
   return v === 'central' ? [] : (PT_NEEDS[tab] || []);
@@ -150,6 +153,13 @@ export const PAGES = {
   ec_mistakes: { needs: ['ecMistakes'], render: ecMistakes },
   ec_challengers: { needs: ['ecChallengers', 'ecComparisons'], render: ecChallengers },
   ec_verify: { needs: ['ecHealth', 'ecProvenance'], render: ecVerify },
+  ux_executive: { needs: ['fuStatus', 'fuHealth', 'fuOverview', 'fuVerify', 'fuLearning', 'fuMistakes', 'fuContrib', 'fuDecisions', 'fuLeverage', 'fuCorrections', 'dePatterns', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'ecSummary', 'ecMistakes', 'ecIntegration',
+    'summary', 'rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary', 'lvSummary', 'deSummary', 'rpSummary'], render: uxExecutive },
+  ux_decisions: { needs: ['deSummary', 'deDecisions', 'fuDecisions', 'ecExpectedValue'], render: uxDecisions },
+  ux_lifecycle: { needs: ['fuStatus', 'fuCorrections', 'fuLearning', 'fuMistakes', 'dePatterns', 'deQuestions', 'deEvolution', 'rpExperiments', 'pmSummary', 'pmEvidence', 'pmChampions', 'pmRollbacks', 'pmCandidates', 'pmKnowledge', 'ecSummary', 'ecMistakes', 'ecChallengers', 'ecIntegration'], render: uxLifecycle },
+  ux_registry: { needs: ['fuStatus', 'fuContrib', 'pmKnowledge', 'summary', 'rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary', 'lvSummary', 'deSummary', 'rpSummary', 'pmSummary', 'ecSummary'], render: uxRegistry },
+  ux_campaign: { needs: ['hcSummary', 'hcBatches', 'hcAccuracy', 'rpSummary', 'rpCoverage', 'rpExperiments', 'rpParity'], render: uxCampaign },
+  ux_health: { needs: ['fuStatus', 'fuHealth', 'lvCoverage', 'rpCoverage', 'summary', 'rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary', 'lvSummary', 'deSummary', 'rpSummary', 'pmSummary', 'ecSummary'], render: uxHealth },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
 
@@ -226,6 +236,16 @@ for (const [id, page] of Object.entries(PAGES)) {
   };
 }
 
+// Every unified page states, in the same words, that it is read-only and never adds separate portfolios together.
+for (const [id, page] of Object.entries(PAGES)) {
+  if (!id.startsWith('ux_')) continue;
+  const render = page.render;
+  page.render = (ctx) => {
+    const html = render(ctx);
+    return typeof html === 'string' && !html.includes(UNIFIED_BANNER) ? `<div class="rl-warnbox rl-sealed" role="note"><strong>${UNIFIED_BANNER}</strong></div>${html}` : html;
+  };
+}
+
 // Paper Trading integration: a portfolio selector on the three account pages. "Existing Central" renders the original, unchanged page.
 const PT_FUSION = { pt_overview: fuOverview, pt_positions: fuPositions, pt_trades: fuTrades };
 for (const [id, fusionRender] of Object.entries(PT_FUSION)) {
@@ -234,7 +254,7 @@ for (const [id, fusionRender] of Object.entries(PT_FUSION)) {
   const view = (ctx) => ctx.ui?.ptView || 'central';
   page.render = (ctx) => {
     const v = view(ctx);
-    const body = v === 'champions' ? (id === 'pt_overview' ? ptChampions(ctx) : `${ptPolicyStrip(ctx)}${fusionRender(ctx)}`) : v === 'fusion' ? fusionRender(ctx) : v === 'compare' ? ptCompare(ctx) : LV_VIEWS.has(v) ? lvPaper(ctx, v) : original(ctx);
+    const body = v === 'champions' ? (id === 'pt_overview' ? ptChampions(ctx) : `${ptPolicyStrip(ctx)}${fusionRender(ctx)}`) : v === 'fusion' ? fusionRender(ctx) : v === 'compare' ? ptCompare(ctx) : LV_VIEWS.has(v) ? lvPaper(ctx, v) : SHADOW_VIEWS.has(v) ? ptShadow(ctx, v) : original(ctx);
     return `${ptSelector(v)}${body}`;
   };
 }

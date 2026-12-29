@@ -63,6 +63,8 @@ type Config struct {
 	ResearchPromotionDir string
 	// ResearchEconomicsDir is where the economics engine publishes (default: <parent of ResearchDir>/economics).
 	ResearchEconomicsDir string
+	// ResearchCampaignDir is where the historical-campaign exporter publishes (default: <parent of ResearchDir>/campaign).
+	ResearchCampaignDir string
 }
 
 // ValidateExposure prevents an accidental LAN/public trading endpoint. A
@@ -117,6 +119,7 @@ func Load() *Config {
 		ResearchReplayDir:             strings.TrimSpace(getEnv("PEZ_RESEARCH_REPLAY_DIR", "")),
 		ResearchPromotionDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_PROMOTION_DIR", "")),
 		ResearchEconomicsDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_ECONOMICS_DIR", "")),
+		ResearchCampaignDir:           strings.TrimSpace(getEnv("PEZ_RESEARCH_CAMPAIGN_DIR", "")),
 		ResearchRegistryStaleSeconds:  getEnvInt("PEZ_RESEARCH_REGISTRY_STALE_SECONDS", 1200),
 	}
 }

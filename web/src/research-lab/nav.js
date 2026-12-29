@@ -1,6 +1,6 @@
 // Navigation model. Page ids that already existed keep their ids so saved links and tests keep working.
 // An item may carry a preset (a pre-filtered view of the same page) and a dot that reflects live/stale state.
-export const NAV = [
+const LEGACY_NAV = [
   { group: 'Overview', items: [
     { id: 'command', label: 'Research Command Center' }, { id: 'intel_overview', label: 'Intelligence Engines' }, { id: 'activity', label: 'Live Activity' }, { id: 'health', label: 'System Health' }] },
   { group: 'Research', items: [
@@ -72,8 +72,25 @@ export const NAV = [
     { id: 'resources', label: 'Research Resources' }, { id: 'models', label: 'LLM Evaluations' }] },
 ];
 
+
+// The Research Lab is organised into nine sections. Engine groups keep their page ids and appear as headed sub-lists inside a section; nothing was removed.
+const take = (name) => LEGACY_NAV.find((g) => g.group === name).items;
+const headed = (name) => [{ heading: name }, ...take(name)];
+export const NAV = [
+  { group: 'Overview', items: [{ id: 'ux_executive', label: 'Executive Intelligence' }, ...take('Overview')] },
+  { group: 'Paper Trading', items: take('Paper Trading') },
+  { group: 'Central Intelligence', items: take('Central Intelligence') },
+  { group: 'Decision Fusion', items: [{ id: 'ux_decisions', label: 'Decision Explorer' }, ...headed('Central Decision Fusion'), ...headed('Decision Evaluation'), ...headed('Leverage & Margin Intelligence')] },
+  { group: 'Models & Engines', items: [{ id: 'ux_registry', label: 'Engine & Model Registry' }, ...headed('Analytical Models'), ...headed('Model Rehabilitation'), ...headed('Dynamic Model Weighting'),
+    ...headed('Risk & Capital Intelligence'), ...headed('Entry & Exit Intelligence'), ...headed('Market Regime Intelligence')] },
+  { group: 'Research Lab', items: [...take('Research'), ...headed('Trade Economics Intelligence')] },
+  { group: 'Learning & Evolution', items: [{ id: 'ux_lifecycle', label: 'Learning Lifecycle' }, ...headed('Performance & Learning'), ...headed('Autonomous Evolution & Promotion')] },
+  { group: 'Historical Testing', items: [{ id: 'ux_campaign', label: 'Historical Campaign' }, ...headed('Historical Replay & Learning')] },
+  { group: 'Data & System Health', items: [{ id: 'ux_health', label: 'Data & Infrastructure Health' }, ...take('Validation & Infrastructure')] },
+];
+
 export const keyOf = (it) => (it.preset ? `${it.id}:${it.preset}` : it.id);
-export const FLAT = NAV.flatMap((g) => g.items.map((it) => ({ ...it, group: g.group, key: keyOf(it) })));
+export const FLAT = NAV.flatMap((g) => g.items.filter((it) => it.id).map((it) => ({ ...it, group: g.group, key: keyOf(it) })));
 export const DEFAULT_PAGE = 'command';
 
 /** Filters a nav preset applies to the model registry (server-side filter parameters). */
@@ -133,5 +150,6 @@ export const API = {
   ecSummary: '/api/research/economics/summary', ecHealth: '/api/research/economics/health', ecDecisions: '/api/research/economics/decisions', ecExpectedValue: '/api/research/economics/expected-value',
   ecCalibration: '/api/research/economics/calibration', ecAbstentions: '/api/research/economics/abstentions', ecMistakes: '/api/research/economics/mistakes',
   ecChallengers: '/api/research/economics/challengers', ecCosts: '/api/research/economics/costs', ecComparisons: '/api/research/economics/comparisons', ecActions: '/api/research/economics/actions', ecIntegration: '/api/research/economics/integration', ecProvenance: '/api/research/economics/provenance',
+  hcSummary: '/api/research/campaign/summary', hcBatches: '/api/research/campaign/batches', hcAccuracy: '/api/research/campaign/accuracy', hcHoldout: '/api/research/campaign/holdout',
   hypotheses: '/api/research/hypotheses?limit=200', models: '/api/research/analytical-models?limit=200',
 };

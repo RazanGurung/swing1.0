@@ -15,7 +15,7 @@ const IDS = ['rk_overview', 'rk_current', 'rk_leverage', 'rk_allocation', 'rk_dr
 
 describe('risk and capital intelligence pages', () => {
   it('are routable, grouped, and every data key has a risk endpoint', () => {
-    expect(NAV.some((g) => g.group === 'Risk & Capital Intelligence')).toBe(true);
+    expect(NAV.some((g) => g.items.some((i) => i.heading === 'Risk & Capital Intelligence'))).toBe(true);
     for (const id of IDS) {
       expect(PAGES[id]).toBeTruthy();
       expect(FLAT.some((i) => i.id === id)).toBe(true);

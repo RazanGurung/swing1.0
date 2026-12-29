@@ -88,8 +88,10 @@ export function ecRejected(ctx) {
       { key: 'gross', label: 'Gross edge', num: true, fmt: (r) => pct(r.estimate?.gross), sort: (r) => r.estimate?.gross },
       { key: 'cost', label: 'Cost', num: true, fmt: (r) => pct(r.estimate?.cost_used), sort: (r) => r.estimate?.cost_used },
       { key: 'ev', label: 'Net expected value', num: true, fmt: (r) => pct(r.estimate?.ev_unit), sort: (r) => r.estimate?.ev_unit },
-      { key: 'be', label: 'Break-even probability', num: true, fmt: (r) => pct(r.estimate?.break_even_p, 2), sort: (r) => r.estimate?.break_even_p }] }),
-    'Relaxing a threshold cannot create value when the net expected value is negative before any threshold applies.')}`;
+      { key: 'be', label: 'Break-even probability', num: true, fmt: (r) => pct(r.estimate?.break_even_p, 2), sort: (r) => r.estimate?.break_even_p },
+      { key: 'gap', label: 'Probability needed beyond stated', num: true, fmt: (r) => (isNum(r.estimate?.break_even_p) && isNum(r.estimate?.p_dir) ? esc(`${((r.estimate.break_even_p - r.estimate.p_dir) * 100).toFixed(2)} pp`) : na(ABSENT.notPublished)), sort: (r) => (r.estimate?.break_even_p ?? 0) - (r.estimate?.p_dir ?? 0) },
+      { key: 'cut', label: 'Cost would need to fall to', num: true, fmt: (r) => (isNum(r.estimate?.gross) && isNum(r.estimate?.cost_used) ? esc(`${(Math.max(r.estimate.gross, 0) * 100).toFixed(3)}% (now ${(r.estimate.cost_used * 100).toFixed(3)}%)`) : na(ABSENT.notPublished)) }] }),
+    'Each rejection ends at the first stage whose test fails. Two things would have changed the net expected value: a stated probability at least as high as the break-even probability, or an execution cost no larger than the gross edge. Relaxing a threshold alone cannot create value when the net expected value is negative before any threshold applies.')}`;
 }
 
 const costSection = (ctx) => {

@@ -60,7 +60,7 @@ describe('grouped navigation', () => {
     const { lab } = setup();
     lab.open(); await flush(); await flush();
     expect([...document.querySelectorAll('.rl-group-h')].map((b) => b.childNodes[0].textContent)).toEqual(
-      ['Overview', 'Research', 'Analytical Models', 'Central Intelligence', 'Paper Trading', 'Performance & Learning', 'Model Rehabilitation', 'Dynamic Model Weighting', 'Risk & Capital Intelligence', 'Entry & Exit Intelligence', 'Market Regime Intelligence', 'Central Decision Fusion', 'Leverage & Margin Intelligence', 'Decision Evaluation', 'Historical Replay & Learning', 'Autonomous Evolution & Promotion', 'Trade Economics Intelligence', 'Validation & Infrastructure']);
+      ['Overview', 'Paper Trading', 'Central Intelligence', 'Decision Fusion', 'Models & Engines', 'Research Lab', 'Learning & Evolution', 'Historical Testing', 'Data & System Health']);
     expect(document.querySelector('.rl-tab.active').textContent).toBe('Research Command Center');
     expect(text()).toContain('System architecture');
     expect(document.getElementById('rlMenuLabel').textContent).toBe('Research Command Center');
@@ -138,8 +138,8 @@ describe('grouped navigation', () => {
   it('groups collapse and the mobile menu toggles without losing the current page', async () => {
     const { lab } = setup();
     lab.open(); await flush(); await flush();
-    document.querySelector('[data-rl-group="Research"]').click();
-    expect(document.querySelector('[data-rl-group="Research"]').closest('.rl-group').classList.contains('collapsed')).toBe(true);
+    document.querySelector('[data-rl-group="Research Lab"]').click();
+    expect(document.querySelector('[data-rl-group="Research Lab"]').closest('.rl-group').classList.contains('collapsed')).toBe(true);
     expect(lab.state.tab).toBe('command');
   });
 

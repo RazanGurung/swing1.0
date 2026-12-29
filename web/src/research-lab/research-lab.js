@@ -419,6 +419,7 @@ export function createResearchLab({
       const collapsed = state.ui.collapsed[g.group] && !g.items.some((it) => keyOf(it) === activeKey);
       return `<div class="rl-group ${collapsed ? 'collapsed' : ''}"><button type="button" class="rl-group-h" data-rl-group="${esc(g.group)}" aria-expanded="${!collapsed}">${esc(g.group)}<span class="rl-chev" aria-hidden="true">▼</span></button>
         <div class="rl-group-items">${g.items.map((it) => {
+    if (it.heading) return `<div class="rl-subhead" role="presentation">${esc(it.heading)}</div>`;
     const key = keyOf(it);
     return `<button type="button" role="tab" class="rl-tab ${key === activeKey ? 'active' : ''}" data-rl-tab="${esc(it.id)}" ${it.preset ? `data-rl-preset="${esc(it.preset)}"` : ''} aria-selected="${key === activeKey}" tabindex="${key === activeKey ? 0 : -1}">${esc(it.label)}</button>`;
   }).join('')}</div></div>`;

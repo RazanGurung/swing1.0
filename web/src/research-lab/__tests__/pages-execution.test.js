@@ -17,7 +17,7 @@ const replayCtx = (ui = {}) => ctx({ exTrade: env(`trades/${KEY}`) }, { exTrade:
 
 describe('entry and exit intelligence pages', () => {
   it('are routable, grouped, and every data key has an execution endpoint', () => {
-    expect(NAV.some((g) => g.group === 'Entry & Exit Intelligence')).toBe(true);
+    expect(NAV.some((g) => g.items.some((i) => i.heading === 'Entry & Exit Intelligence'))).toBe(true);
     for (const id of IDS) {
       expect(PAGES[id]).toBeTruthy();
       expect(FLAT.some((i) => i.id === id)).toBe(true);

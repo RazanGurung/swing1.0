@@ -400,6 +400,7 @@ func runServer() (runErr error) {
 		ReplayDir:             cfg.ResearchReplayDir,
 		PromotionDir:          cfg.ResearchPromotionDir,
 		EconomicsDir:          cfg.ResearchEconomicsDir,
+		CampaignDir:           cfg.ResearchCampaignDir,
 	})
 	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
@@ -987,6 +988,10 @@ func setupRouter(
 		// Trade Economics Intelligence (read-only snapshots from the isolated economics engine; paper research only; no write, mode or override endpoint exists).
 		for _, name := range []string{"summary", "health", "decisions", "expected-value", "calibration", "abstentions", "mistakes", "costs", "comparisons", "actions", "challengers", "integration", "provenance"} {
 			r.GET("/api/research/economics/"+name, researchHandler.EconomicsSection(name))
+		}
+		// Historical campaign (read-only snapshots from a read-only exporter; the campaign itself is never touched).
+		for _, name := range []string{"summary", "batches", "accuracy", "holdout"} {
+			r.GET("/api/research/campaign/"+name, researchHandler.CampaignSection(name))
 		}
 		r.GET("/api/research/leverage/summary", researchHandler.LeverageSection("summary"))
 		r.GET("/api/research/leverage/coverage", researchHandler.LeverageSection("coverage"))

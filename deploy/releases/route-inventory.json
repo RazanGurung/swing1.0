@@ -9,7 +9,7 @@
     "regime": 16,
     "rehabilitation": 8,
     "replay": 6,
-    "research-lab": 31,
+    "research-lab": 35,
     "risk": 12,
     "weighting": 17
   },
@@ -89,6 +89,46 @@
       "route": "/api/research/analytical-models",
       "method": "GET",
       "feature": "analytical-registry",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/campaign/accuracy",
+      "method": "GET",
+      "feature": "research-lab",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/campaign/batches",
+      "method": "GET",
+      "feature": "research-lab",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/campaign/holdout",
+      "method": "GET",
+      "feature": "research-lab",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "",
+      "schema_version": 1,
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
+    },
+    {
+      "route": "/api/research/campaign/summary",
+      "method": "GET",
+      "feature": "research-lab",
       "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
       "authorization_policy": "read-only research policy",
       "source_snapshot": "",
@@ -1766,5 +1806,5 @@
       "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value"
     }
   ],
-  "total_research_routes": 175
+  "total_research_routes": 179
 }
