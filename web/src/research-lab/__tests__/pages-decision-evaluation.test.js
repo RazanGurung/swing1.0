@@ -111,6 +111,7 @@ describe('decision evaluation pages', () => {
   it('degrades honestly when the lineage document is not published (older engine)', () => {
     const html = PAGES.de_learning.render(ctx({ deLineage: { state: 'unavailable', message: 'x', data: {} } }));
     expect(html).toContain('Correction lifecycle');
-    expect(html).toContain('Not published yet');
+    expect(html).toContain('Lineage publication not available yet');
+    expect(html).toMatch(/Compatible publisher upgrade pending/);
   });
 });

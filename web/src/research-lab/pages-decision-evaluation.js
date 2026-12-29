@@ -2,7 +2,7 @@
 // Everything comes from the evaluation engine's published snapshots. Absent evidence is shown as such, never as zero. A single outcome is never presented as skill:
 // only the independent assessments, with their frozen evidence requirements, can say so.
 import {
-  esc, na, ABSENT, tile, tiles, sec, info, empty, pill, table, staleNote, stateGate, utc,
+  esc, na, ABSENT, tile, tiles, sec, info, warn, empty, pill, table, staleNote, stateGate, utc,
 } from './ui-kit.js';
 import { humanize, isNum, fmtInt, NA } from './format.js';
 
@@ -143,15 +143,55 @@ const STAGE_LABEL = { OBSERVATION: 'Observation', DECISION_REVIEW: 'Decision rev
 const STANDING_TONE = { PROPOSAL_ONLY: 'neutral', UNDER_EXPERIMENT: 'active', SHADOW_TESTING: 'active', INDEPENDENTLY_VALIDATED_NOT_PROMOTED: 'good', PROMOTED_ISOLATED: 'good', ROLLED_BACK: 'bad', CLOSED_WITHOUT_IMPROVEMENT: 'neutral' };
 const BASIS_TONE = { EXPLICIT: 'good', INFERRED_ASSOCIATION: 'warn' };
 
+
+// A published lineage is untrusted input: repeated proposal identifiers keep their first record, and a parent chain that loops is flagged instead of followed.
+export function cleanLineage(raw) {
+  const seen = new Set();
+  const items = [];
+  let duplicates = 0;
+  for (const it of Array.isArray(raw) ? raw : []) {
+    if (!it || typeof it.proposal_id !== 'string' || !it.proposal_id) continue;
+    if (seen.has(it.proposal_id)) { duplicates += 1; continue; }
+    seen.add(it.proposal_id);
+    items.push(it);
+  }
+  const parent = new Map(items.map((i) => [i.proposal_id, i.parent_proposal_id || null]));
+  const cyclic = new Set();
+  for (const i of items) {
+    const path = [];
+    let cur = i.proposal_id;
+    while (cur && parent.has(cur) && !path.includes(cur)) { path.push(cur); cur = parent.get(cur); }
+    if (cur && path.includes(cur)) path.slice(path.indexOf(cur)).forEach((x) => cyclic.add(x)); // only the members of the loop, not what merely hangs off it
+  }
+  return { items, duplicates, cyclic };
+}
+
+const CHAIN_LABEL = { OPPORTUNITY: 'Original opportunity', DECISION: 'Decision', FINANCIAL_OUTCOME: 'Financial outcome', DECISION_QUALITY: 'Decision-quality assessment', MISTAKE: 'Mistake identified', ROOT_CAUSE: 'Root-cause analysis',
+  CORRECTION_PROPOSAL: 'Correction proposal', CHALLENGER_EXPERIMENT: 'Challenger experiment', HISTORICAL_TESTING: 'Historical testing', WALK_FORWARD: 'Walk-forward evaluation', PROSPECTIVE_SHADOW: 'Prospective shadow testing',
+  INDEPENDENT_VALIDATION: 'Independent validation', PROMOTION_OR_REJECTION: 'Promotion or rejection', POST_PROMOTION: 'Post-promotion evaluation', ROLLBACK_OR_CORRECTION: 'Rollback or subsequent correction' };
+const evid = (e) => esc(Object.entries(e || {}).filter(([, v]) => v !== null && v !== undefined && v !== '').slice(0, 5).map(([k, v]) => `${k.replace(/_/g, ' ')} ${typeof v === 'number' && /_ms$/.test(k) ? utc(v) : v}`).join(' · '));
+
+function chainView(ch, flags) {
+  if (!ch || !Array.isArray(ch.stages)) return empty('No chain published for this proposal', 'The publication carries the proposal but not its stage chain.');
+  const rows = ch.stages.filter((s) => s && s.stage);
+  return `${flags}<div class="rl-chain" role="list">${rows.map((s) => `<div class="rl-chain-step ${s.status === 'RECORDED' ? 'rl-chain-on' : 'rl-chain-off'}" role="listitem"><strong>${esc(CHAIN_LABEL[s.stage] || humanize(String(s.stage).toLowerCase().replace(/_/g, ' ')))}</strong>
+    ${s.status === 'RECORDED' ? `${pill('Recorded', 'good')}<div class="rl-dim">${(s.evidence || []).slice(0, 3).map(evid).join('<br>')}${(s.evidence || []).length > 3 ? `<br>+${esc(fmtInt(s.evidence.length - 3))} more` : ''}</div>` : `${pill('Not recorded', 'neutral')}<div class="rl-dim">${esc(s.missing || 'no supporting record')}</div>`}</div>`).join('')}</div>
+    <div class="rl-note">${esc(ch.basis || '')} ${ch.last_successful_transition ? `Last transition: ${lbl(ch.last_successful_transition.state)} at ${esc(utc(ch.last_successful_transition.at_ms))}.` : ''} ${ch.rejection_reason ? `Rejection reason: ${esc(ch.rejection_reason)}.` : ''} Retries: ${isNum(ch.retry_count) ? esc(fmtInt(ch.retry_count)) : esc(NA)}. ${esc(ch.parent_note || '')}</div>`;
+}
+
 // How far each proposal has travelled, who said so, and which links are recorded identifiers rather than guesses.
 function correctionLoop(ctx) {
   const resp = ctx.api.deLineage;
-  if (!resp || resp.state === 'unavailable' || !resp.data) {
-    return sec('Correction lifecycle', empty('Not published yet', 'This engine publishes the lifecycle of every correction proposal once it has run its learning task.'));
+  if (!resp || resp.state === 'unavailable' || !resp.data || !Array.isArray(resp.data.items)) {
+    const bad = resp && ['invalid', 'degraded'].includes(resp.state);
+    return sec('Correction lifecycle', empty(bad ? 'The lineage publication could not be read' : 'Lineage publication not available yet',
+      bad ? `${esc(resp.message || '')} Nothing is shown rather than a lineage that cannot be trusted. The rest of Decision Evaluation is unaffected.`
+        : 'Compatible publisher upgrade pending: the deployed Decision Evaluation release does not yet publish correction lineage. Evaluation, patterns, questions and the other pages on this engine are unaffected, and nothing is substituted for the missing lineage (the promotion controller\'s own lineage is a different record).'));
   }
   const lin = resp.data;
-  const items = lin.items || [];
+  const { items, duplicates, cyclic } = cleanLineage(lin.items);
   const sel = items.find((x) => x.proposal_id === ctx.ui?.deProposal);
+  const flags = `${duplicates ? warn(`${fmtInt(duplicates)} repeated proposal identifier(s) in the publication were ignored; the first record of each is shown.`) : ''}${cyclic.size ? warn(`${fmtInt(cyclic.size)} proposal(s) have a circular parent relationship; it was not followed.`) : ''}`;
   const counts = Object.entries(lin.standing_counts || {});
   return `${sec('Correction lifecycle', `${counts.length ? `<div class="rl-chips">${counts.map(([k, n]) => `${tag(k, STANDING_TONE)} <span class="rl-dim">× ${esc(fmtInt(n))}</span>`).join(' ')}</div>` : ''}
     ${table({ id: 'de-lineage', rows: items, emptyText: 'No correction proposal has been published yet.', rowAttrs: (r) => `data-rl-deproposal="${esc(r.proposal_id)}" tabindex="0"`, cols: [
@@ -160,6 +200,7 @@ function correctionLoop(ctx) {
     { key: 'state', label: 'State', fmt: (r) => lbl(r.state) }, { key: 'standing', label: 'Standing', fmt: (r) => tag(r.standing, STANDING_TONE) },
     { key: 'explicit_links', label: 'Recorded links', num: true, fmt: (r) => cnt(r.explicit_links) }, { key: 'inferred_links', label: 'Inferred only', num: true, fmt: (r) => cnt(r.inferred_links) }] })}`,
   `${lin.note || ''} A proposal that no engine has recorded yet is shown as proposal only: nothing is assumed to be accepted, tested or promoted. ${(lin.verified_autonomous_corrections || []).length} correction(s) have reached independent validation through recorded identifiers.`)}
+    ${sel ? sec(`Chain for ${esc(sel.proposal_id)}: opportunity to outcome`, chainView(sel.chain, flags), 'Only stages supported by a record that carries the identifiers of both neighbours are shown as recorded. A stage that has not happened, or that no engine has recorded, says what is missing.') : flags}
     ${sel ? sec(`Ledger for ${esc(sel.proposal_id)}`, `${table({ id: 'de-ledger-states', rows: sel.states || [], emptyText: 'No state recorded.', cols: [{ key: 'at_ms', label: 'When (UTC)', fmt: (r) => esc(utc(r.at_ms)), sort: (r) => r.at_ms },
       { key: 'state', label: 'State', fmt: (r) => lbl(r.state) }, { key: 'reason', label: 'Reason given by the engine that decided', fmt: (r) => esc(r.reason || '') }, { key: 'source_ref', label: 'Source', fmt: (r) => esc(r.source_ref) }] })}
       ${table({ id: 'de-ledger-links', rows: sel.links || [], emptyText: 'No link recorded.', cols: [{ key: 'stage', label: 'Stage', fmt: (r) => lbl(r.stage) }, { key: 'ref', label: 'Record', fmt: (r) => esc(`${r.ref_kind} ${r.ref_id}`) },
