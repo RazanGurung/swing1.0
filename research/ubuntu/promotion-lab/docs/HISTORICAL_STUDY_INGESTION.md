@@ -41,8 +41,8 @@ Per problem, an ordered list of hypotheses is evaluated. Corrections that remove
 the next week). Their financial verdict and calibration verdict are separate; a removal rule changes no probability, so its calibration delta is exactly zero, and `separate_verdicts` never lets a Brier gain
 stand in for profit. Hypotheses that need other leverage levels, other exits or additional entries end in `REQUIRES_NEW_CAPABILITY` and are never estimated by scaling recorded results.
 
-Real-study outcome (read-only copy): every walk-forward removal rule was INSUFFICIENT_EVIDENCE (5 to 20 independent affected trades against the 30 minimum), and their point estimates were negative (-45 to -158),
-that is, rules learned from past weeks removed trades that went on to win. A failed hypothesis is remembered by material identity, an equivalent one is not retried (`DUPLICATE_PROPOSAL`), and the next
+Real-study outcome (read-only copy): every removal rule was INSUFFICIENT_EVIDENCE (5 to 20 independent affected trades against the 30 minimum). The three rules learned from past weeks (asset, entry edge,
+regime) had negative point estimates (-45 to -158): they removed trades that went on to win. The one fixed rule (skip entries on thin evidence) was +27.7 on 9 independent trades, with an interval that includes zero. A failed hypothesis is remembered by material identity, an equivalent one is not retried (`DUPLICATE_PROPOSAL`), and the next
 alternative is evaluated, within a budget of three experiments per problem.
 
 Follow-up experiment: at the observed accrual of about 1.2 independent trades per week, detecting a half-observed effect needs thousands of trades, so waiting is not a plan. The record says so and names what
