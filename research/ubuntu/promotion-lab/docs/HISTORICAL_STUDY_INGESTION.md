@@ -60,3 +60,19 @@ Every verdict is capped at `AWAITING_PROSPECTIVE_VALIDATION`, `proposal_eligible
    corrections are evaluated but reported as not deployable with existing parameters.
 4. **Fusion's own entry-edge boundary** is not recoverable from the rows (it depends on per-row cost and volatility), so "could a probability change have crossed a decision" is answered only as "none did".
 5. **Sealed holdout, prospective evidence, Track A:** untouched. No holdout outcome was read; the study's own range ends before it.
+
+## ETH audit reconciliation (`promotionlab reconcile <study dir> --audit-csv <file>`)
+
+`evolution/episodes.py` finds failure patterns from the primary rows without being told what to look for (direction asymmetry against the whole opportunity population, regime and trend structure, loss
+clusters with leave-one-episode-out, leverage contribution, a chronological no-stacking replay, the uncertainty groups, and member consensus where member evidence exists). `evolution/reconcile.py` then
+compares that discovery with an independent audit CSV. The CSV is `AUDIT_FIXTURE_NOT_PRIMARY`: it can verify and supply fields the rows lack, and it never changes the primary diagnosis (a test asserts that).
+
+Against the real study and the 66-trade audit, 36 of 36 checks agree: 66 of 66 long, 33 wins, net -346.63, profit factor 0.70, regime table, leverage table, worst week (the 19th) -532.76 holding 74% of the
+losses with +186.13 elsewhere, its worst day (2026-02-05, five trades at 2x/3x/3x/2x/3x, -322.35, found as a general concentration and not by date), 47 non-overlapping trades at -79.33, and the 23 / 43 uncertainty
+split (+22.69 / -369.32, with all 43 rejected by the score hurdle in the legacy arm). A trade is assigned to its ENTRY day: the study slot is the decision slot and entry is two slots later, verified on all 66 trades.
+
+What the discovery adds beyond the audit's table: over all 1,736 ETH opportunities, 77% lean long, forecasts average 0.5233 against a realised up rate of 0.5104 (a +1.3 point bias), and the pass rate to a
+trade is 4.9% for long-leaning and 0% for short-leaning opportunities, so the one-sided trade list reflects selection and a small upward bias together; it does not by itself prove a model bias. The six members
+agreed on the side on every selected trade, but their effective number of independent members is 3.96 of 6 (mean pairwise correlation 0.10), so consensus is real but weaker than the member count suggests.
+That figure and the cost split (gross -243.61 before -103.02 of costs) and the fixed-1x alternative (-134.63, leverage effect -211.99) come from the audit fixture only: the primary rows do not contain
+them, and they are reported as such. Leveraged P&L is never scaled into a 1x result.

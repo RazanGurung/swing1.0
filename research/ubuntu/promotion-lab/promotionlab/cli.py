@@ -30,7 +30,21 @@ def main(argv=None):
     st.add_argument("directory")
     st.add_argument("--sealed-from", type=int, default=123894, help="first slot of the protected holdout; any row at or after it stops ingestion")
     st.add_argument("--apply", action="store_true", help="record the study, findings and lineage in the controller database (never publishes anything)")
+    rc = sub.add_parser("reconcile", help="rediscover the failure patterns of one asset from a study's primary rows and compare with an independent audit CSV (read-only, writes nothing)")
+    rc.add_argument("directory")
+    rc.add_argument("--audit-csv", required=True)
+    rc.add_argument("--asset", default="ETH")
+    rc.add_argument("--sealed-from", type=int, default=123894)
     a = ap.parse_args(argv)
+    if a.cmd == "reconcile":                                  # needs no controller and no database: it reads two inputs and prints
+        from .evolution import episodes as EP, reconcile as RC, studies as SU
+        try:
+            rep = RC.reconcile(SU.IntelligenceV2(a.directory, sealed_from=a.sealed_from).opportunities(), EP.AuditCsv(a.audit_csv), a.asset)
+        except (SU.StudyRejected, OSError, KeyError, ValueError) as e:
+            print(json.dumps(dict(status="REFUSED", error=str(e))))
+            return 2
+        print(json.dumps(rep, sort_keys=True, default=str))
+        return 0 if rep["all_agree"] else 1
     try:
         ctl = Controller(a.root, a.home)
     except ProtocolChanged as e:
