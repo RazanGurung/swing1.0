@@ -11,12 +11,19 @@ BACKUPS=${DASH_BACKUPS:-$LAB/backups/dashboard}
 TRACKA_END=${DASH_TRACKA_END:-2026-12-31T17:24:00Z}
 BASE_URL=${DASH_BASE_URL:-http://192.168.1.97:5001}
 PY=${DASH_PYTHON:-python3}
-# Reporting directories of the five engines (relative to RUNTIME). These are read-only inputs of the dashboard.
-ENGINE_DIRS="rehabilitation weighting risk-intelligence execution-intelligence regime"
+# Reporting directories (relative to RUNTIME). These are read-only inputs of the dashboard. REQUIRED ones carry the executive pages; the others show an explicit
+# "not published" state when absent, so a missing optional directory is a warning and a missing required one needs review.
+REQUIRED_DIRS="rehabilitation weighting risk-intelligence execution-intelligence regime fusion"
+OPTIONAL_DIRS="leverage-intelligence decision-evaluation replay promotion economics campaign"
+ENGINE_DIRS="$REQUIRED_DIRS $OPTIONAL_DIRS"
+MANIFEST_NAME=${DASH_MANIFEST_NAME:-intelligence-dashboard-v2.json}
+# Freshness limit (seconds) of each manifest before the preflight warns; the dashboard itself uses its own per-engine windows.
+stale_limit() { case "$1" in regime) echo 20400;; replay|promotion|economics|campaign|decision-evaluation|leverage-intelligence|fusion) echo 43200;; *) echo 1800;; esac; }
+EXPORTER_DIRS="campaign"
 # Engine installs the dashboard must never touch (their `current` release link is recorded before and after).
-ENGINE_ROOTS="rehabilitation-lab weighting-lab risk-lab execution-lab regime-lab"
+ENGINE_ROOTS="rehabilitation-lab weighting-lab risk-lab execution-lab regime-lab fusion-lab leverage-lab decision-evaluation economics-lab replay-lab promotion-lab"
 # Everything below is read-only territory for this release.
-PROTECTED="central-lab paper-lab paper-feed evaluation-lab ml-evaluation analytical-evaluation hypothesis-lab knowledge-lab market-archive rehabilitation-lab weighting-lab risk-lab execution-lab regime-lab jev-capacity trackb-ml trackb-structure track-b-validation jev-lab/history jev-lab/verification"
+PROTECTED="central-lab paper-lab paper-feed evaluation-lab ml-evaluation analytical-evaluation hypothesis-lab knowledge-lab market-archive rehabilitation-lab weighting-lab risk-lab execution-lab regime-lab jev-capacity trackb-ml trackb-structure track-b-validation jev-lab/history jev-lab/verification historical-campaign-v1 campaign-export-v2 private-dashboard dashboard-stage-v2"
 
 now_epoch() { printf '%s' "${DASH_NOW_EPOCH:-$(date -u +%s)}"; }
 iso_epoch() { date -u -d "$1" +%s 2>/dev/null || "$PY" -I -c "import sys,datetime;print(int(datetime.datetime.strptime(sys.argv[1],'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc).timestamp()))" "$1"; }

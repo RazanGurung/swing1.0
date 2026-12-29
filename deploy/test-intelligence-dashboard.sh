@@ -12,13 +12,13 @@ expect() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (wanted '$3', got '$2'
 SRV=""; trap '[ -n "$SRV" ] && kill "$SRV" 2>/dev/null; rm -rf "$T"' EXIT
 
 H=$T/home; LAB=$H/jev-lab; APP=$LAB/jev
-mkdir -p "$APP/web/dist" "$APP/deploy" "$LAB/verification" "$LAB/research/runtime/rehabilitation" "$LAB/research/runtime/weighting" "$LAB/research/runtime/risk-intelligence" "$LAB/research/runtime/execution-intelligence" "$LAB/research/runtime/regime" "$H/rehabilitation-lab/releases/r1" "$LAB/history"
+mkdir -p "$APP/web/dist" "$APP/deploy" "$LAB/verification" "$LAB/research/runtime/rehabilitation" "$LAB/research/runtime/weighting" "$LAB/research/runtime/risk-intelligence" "$LAB/research/runtime/execution-intelligence" "$LAB/research/runtime/regime" "$LAB/research/runtime/fusion" "$LAB/releases/intelligence-dashboard" "$H/rehabilitation-lab/releases/r1" "$LAB/history"
 printf 'old-binary' > "$APP/hyperliquid-server"; chmod 755 "$APP/hyperliquid-server"
 printf '<html>old</html>' > "$APP/web/dist/index.html"; printf 'old-asset' > "$APP/web/dist/old.js"
 printf '{"start":"2026-12-24T17:24:00Z"}' > "$LAB/verification/window.json"
 printf '{"status":"OK","compromised":false,"latest":{"changed_files":0}}' > "$LAB/verification/report.json"
 ln -s "$H/rehabilitation-lab/releases/r1" "$H/rehabilitation-lab/current"
-for d in rehabilitation weighting risk-intelligence execution-intelligence regime; do printf '{}' > "$LAB/research/runtime/$d/manifest.json"; echo data > "$LAB/research/runtime/$d/keep.json"; done
+for d in rehabilitation weighting risk-intelligence execution-intelligence regime fusion; do printf '{}' > "$LAB/research/runtime/$d/manifest.json"; echo data > "$LAB/research/runtime/$d/keep.json"; done
 echo evidence > "$LAB/history/evidence.db"
 
 # a fake health endpoint on a free port
@@ -26,7 +26,9 @@ PORT=$($PY -c "import socket;s=socket.socket();s.bind(('127.0.0.1',0));print(s.g
 $PY -c "
 import http.server,sys
 class H(http.server.BaseHTTPRequestHandler):
-    def do_GET(s): s.send_response(200); s.end_headers(); s.wfile.write(b'ok')
+    def do_GET(s):
+        c = 401 if s.path.startswith('/api/research') else (101 if s.path.startswith('/api/market-stream') else 200)
+        s.send_response(c); s.end_headers(); s.wfile.write(b'ok')
     def log_message(*a): pass
 http.server.HTTPServer(('127.0.0.1',$PORT),H).serve_forever()" &
 SRV=$!; sleep 1
@@ -37,7 +39,7 @@ printf 'new-binary' > "$R/hyperliquid-server"; chmod 755 "$R/hyperliquid-server"
 BS=$(sha256sum "$R/hyperliquid-server" | cut -d' ' -f1)
 printf '{"binary_sha256":"%s"}' "$BS" > "$R/build-manifest.json"
 
-export DASH_HOME=$H DASH_PYTHON=$PY DASH_BASE_URL=http://127.0.0.1:$PORT
+export DASH_ALLOW_NON_ELF=1 DASH_HOME=$H DASH_PYTHON=$PY DASH_BASE_URL=http://127.0.0.1:$PORT
 SNAP() { ( cd "$LAB" && find research history verification -type f | LC_ALL=C sort | while read -r f; do sha256sum "$f"; done; readlink "$H/rehabilitation-lab/current" ) | sha256sum | cut -d' ' -f1; }
 BEFORE=$(SNAP)
 # 2026-12-26 is inside the Track A window; 14400*k+3000 = inside the candle window, 14400*k+600 = outside
@@ -47,13 +49,13 @@ AFTER_WINDOW=$(( $(date -u -d 2027-01-02T00:00:00Z +%s) / 14400 * 14400 + 3000 )
 pf() { DASH_NOW_EPOCH=$1 sh "$HERE/preflight-intelligence-dashboard.sh" ${2:+--release-id "$2"} 2>/dev/null | tail -1; }
 expect "preflight inside Track A window, unstaged: build or stage only" "$(pf $IN | sed 's/SAFE_TO_BUILD/SAFE_TO_STAGE/')" SAFE_TO_STAGE
 expect "preflight inside Track A window, staged: requires review" "$(pf $IN rel1)" ACTIVATION_REQUIRES_REVIEW
-expect "preflight outside the candle window: blocked" "$(pf $OUT rel1)" ACTIVATION_BLOCKED
+expect "preflight outside the candle window: blocked" "$(pf $OUT rel1)" BLOCKED
 expect "preflight after the Track A window: safe to activate" "$(pf $AFTER_WINDOW rel1)" SAFE_TO_ACTIVATE
 printf '{"status":"COMPROMISED","compromised":true,"latest":{"changed_files":3}}' > "$LAB/verification/report.json"
-expect "preflight refuses when the verification reports compromise" "$(pf $AFTER_WINDOW rel1)" ACTIVATION_BLOCKED
+expect "preflight refuses when the verification reports compromise" "$(pf $AFTER_WINDOW rel1)" BLOCKED
 printf '{"status":"OK","compromised":false,"latest":{"changed_files":0}}' > "$LAB/verification/report.json"
 printf 'tampered' > "$R/hyperliquid-server"
-expect "preflight refuses a binary that does not match its build manifest" "$(pf $AFTER_WINDOW rel1)" ACTIVATION_BLOCKED
+expect "preflight refuses a binary that does not match its build manifest" "$(pf $AFTER_WINDOW rel1)" BLOCKED
 printf 'new-binary' > "$R/hyperliquid-server"
 
 # stage
@@ -82,6 +84,34 @@ expect "old web/dist restored" "$(cat "$APP/web/dist/old.js")" old-asset
 [ ! -e "$APP/web/dist/new.js" ] && ok "release assets removed from web/dist" || bad "release assets removed from web/dist"
 expect "rollback keeps the mode" "$(stat -c %a "$APP/hyperliquid-server")" 755
 DASH_NOW_EPOCH=$IN sh "$HERE/rollback-intelligence-dashboard.sh" --release-id nope >/dev/null 2>&1; expect "rollback of an unknown release fails" "$?" 1
+
+# the real coordinated activation: success, then automatic pair rollback on failure
+DASH_NOW_EPOCH=$IN sh "$HERE/activate-intelligence-dashboard.sh" --release-id rel1 --stage >/dev/null 2>&1
+expect "staging a second time after rollback works" "$(cat "$APP/hyperliquid-server.next")" new-binary
+DASH_NOW_EPOCH=$IN DASH_RESTART_CMD=true DASH_HEALTH_TRIES=2 DASH_READY_TRIES=2 sh "$HERE/activate-intelligence-dashboard.sh" --release-id rel1 --activate --acknowledge-review >/dev/null 2>&1
+expect "coordinated activation succeeds and verifies the stand-in server" "$?" 0
+expect "binary and frontend were swapped as a pair (binary)" "$(cat "$APP/hyperliquid-server")" new-binary
+expect "binary and frontend were swapped as a pair (frontend)" "$(cat "$APP/web/dist/new.js")" new-asset
+expect "ACTIVE marker names the release" "$(cat "$LAB/backups/dashboard/ACTIVE")" rel1
+DASH_NOW_EPOCH=$IN sh "$HERE/rollback-intelligence-dashboard.sh" --release-id rel1 >/dev/null 2>&1
+DASH_NOW_EPOCH=$IN sh "$HERE/activate-intelligence-dashboard.sh" --release-id rel1 --stage >/dev/null 2>&1
+DASH_NOW_EPOCH=$IN DASH_RESTART_CMD=false DASH_HEALTH_TRIES=2 sh "$HERE/activate-intelligence-dashboard.sh" --release-id rel1 --activate --acknowledge-review >/dev/null 2>&1
+expect "a failed restart makes activation fail" "$?" 1
+expect "automatic rollback restored the previous binary" "$(cat "$APP/hyperliquid-server")" old-binary
+expect "automatic rollback restored the previous frontend" "$(cat "$APP/web/dist/old.js")" old-asset
+[ ! -e "$LAB/backups/dashboard/ACTIVE" ] && ok "no ACTIVE marker after a failed activation" || bad "no ACTIVE marker after a failed activation"
+DASH_NOW_EPOCH=$IN sh "$HERE/rollback-intelligence-dashboard.sh" --release-id rel1 >/dev/null 2>&1
+
+# a different release cannot replace one that is already staged without saying so
+DASH_NOW_EPOCH=$IN sh "$HERE/activate-intelligence-dashboard.sh" --release-id rel1 --stage >/dev/null 2>&1
+cp -R "$R" "$LAB/releases/intelligence-dashboard/rel2"; mkdir -p "$LAB/backups/dashboard"
+DASH_NOW_EPOCH=$IN sh "$HERE/activate-intelligence-dashboard.sh" --release-id rel2 --stage >/dev/null 2>&1; expect "a second release cannot overwrite the staged one" "$?" 1
+rm -f "$APP/hyperliquid-server.next" "$LAB/backups/dashboard/.staged-release"; rm -rf "$APP/web/dist.next"
+
+# a required reporting directory that disappears needs a human decision
+mv "$LAB/research/runtime/fusion" "$T/fusion-away"
+expect "missing required reporting directory requires review" "$(pf $AFTER_WINDOW rel1)" ACTIVATION_REQUIRES_REVIEW
+mv "$T/fusion-away" "$LAB/research/runtime/fusion"
 
 # nothing protected moved
 expect "research data, history, verification and engine links are byte-identical" "$(SNAP)" "$BEFORE"

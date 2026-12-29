@@ -1,6 +1,6 @@
 #!/bin/sh
-# Stages (default) or activates a built release. Activation REUSES the established, window-guarded procedure in activate-analytical-registry.sh
-# (swap web/dist and the binary, restart jev, wait for healthz/readyz, roll back on failure); this script adds backups, gating and manifests around it.
+# Stages (default) or activates a built release. Activation applies the gates below and then hands the staged pair to activate-release.sh, which swaps
+# the binary and web/dist together, restarts once, verifies, and restores the previous pair automatically on failure.
 #
 #   sh activate-intelligence-dashboard.sh --release-id ID --stage      # copy into hyperliquid-server.next / web/dist.next and record rollback data (no restart)
 #   sh activate-intelligence-dashboard.sh --release-id ID --activate   # requires sudo; refuses unless the preflight status is SAFE_TO_ACTIVATE
@@ -25,7 +25,8 @@ integrity() {  # the things that must be identical before and after
   }
 }
 
-# ---- stage: non-destructive, repeatable --------------------------------------------------------------------------------------------
+# ---- stage: non-destructive, repeatable ---
+[ -e "$APP/hyperliquid-server.next" ] && [ -f "$BACKUPS/.staged-release" ] && [ "$(cat "$BACKUPS/.staged-release")" != "$REL_ID" ] && [ -z "${DASH_REPLACE_STAGED:-}" ] && { echo "another release ($(cat "$BACKUPS/.staged-release")) is already staged; refusing to overwrite it (set DASH_REPLACE_STAGED=1 to replace it deliberately)" >&2; exit 1; }
 mkdir -p "$BK"
 if [ ! -f "$BK/rollback-manifest.json" ]; then
   integrity > "$BK/integrity-before.txt"
@@ -45,6 +46,7 @@ PYEOF
 fi
 rm -rf "$APP/web/dist.next"; cp -R "$REL/web/dist" "$APP/web/dist.next"
 cp -p "$REL/hyperliquid-server" "$APP/hyperliquid-server.next"
+echo "$REL_ID" > "$BACKUPS/.staged-release"
 echo "staged release $REL_ID (hyperliquid-server.next, web/dist.next). The running service is unchanged."
 [ "$MODE" = stage ] && exit 0
 
@@ -57,7 +59,7 @@ case "$st" in
 esac
 candle_window_ok || { echo "Outside the safe restart window of the 4h candle; not activating" >&2; exit 3; }
 echo "$REL_ID" > "$BK/activating"
-${DASH_ACTIVATE_CMD:-sh "$APP/deploy/activate-analytical-registry.sh"}
+DASH_ACTIVATE_CONFIRMED=1 ${DASH_ACTIVATE_CMD:-sh "$HERE/activate-release.sh" --release-id "$REL_ID"}
 integrity > "$BK/integrity-after.txt"
 if cmp -s "$BK/integrity-before.txt" "$BK/integrity-after.txt"; then echo "integrity unchanged"; else echo "WARNING: integrity records differ, see $BK" >&2; diff "$BK/integrity-before.txt" "$BK/integrity-after.txt" >&2 || true; fi
 echo "$REL_ID" > "$BACKUPS/ACTIVE"; rm -f "$BK/activating"

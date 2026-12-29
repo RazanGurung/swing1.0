@@ -41,11 +41,15 @@ fi
 
 # ---- authenticated: new routes and published data -----------------------------------------------------------------------------------------
 if [ -z "${JEV_VERIFY_TOKEN:-}" ]; then deg authenticated "JEV_VERIFY_TOKEN not provided: published data and route contents were NOT verified"; else
-  for sec in rehabilitation/summary rehabilitation/status weighting/summary weighting/status risk/summary risk/status execution/summary execution/status regime/summary regime/health; do
+  for sec in rehabilitation/summary rehabilitation/status weighting/summary weighting/status risk/summary risk/status execution/summary execution/status regime/summary regime/health fusion/summary leverage/summary decision-evaluation/summary decision-evaluation/lineage replay/summary promotion/summary economics/summary campaign/summary; do
     body=$(api "/api/research/$sec" || true)
     st=$(printf '%s' "$body" | "$PY" -I -c "import json,sys;d=json.load(sys.stdin);f=d.get('freshness') or {};print(d.get('state'),'stale' if f.get('stale') else 'fresh',f.get('generated_at'))" 2>/dev/null || echo "invalid")
     case "$st" in "ok fresh"*) ok "api_$sec" "$st";; "ok stale"*) soft "api_$sec" "$st";; unavailable*|invalid) deg "api_$sec" "$st";; degraded*) deg "api_$sec" "$st (snapshot being republished)";; *) soft "api_$sec" "$st";; esac
   done
+  # Every readable publication must read cleanly with the installed binary (read-only; same reader as the server).
+  if [ -n "$REL_ID" ] && [ -x "$RELEASES/$REL_ID/research-compat" ]; then
+    if "$RELEASES/$REL_ID/research-compat" -dir "$RUNTIME/publish" >/dev/null 2>&1 || "$RELEASES/$REL_ID/research-compat" -dir "$RUNTIME" >/dev/null 2>&1; then ok publication_compat "research-compat: every readable publication reads cleanly"; else soft publication_compat "research-compat reported problems; run it for the section list"; fi
+  fi
   # The dashboard counts must equal what the engine itself published (read from the same directory, read-only).
   for pair in "rehabilitation:summary:monitored_models:rehabilitation" "risk:summary:counts.opportunities:risk-intelligence" "execution:summary:opportunities.total:execution-intelligence" "regime:summary:evidence_classes.PROSPECTIVE:regime"; do
     IFS=: read -r feat sec path dir <<EOP
