@@ -72,8 +72,18 @@ def m002():
     """
 
 
-MIGRATIONS = {1: m001, 2: m002}
-TABLES_OF = {1: IMMUTABLE, 2: IMMUTABLE_V2}
+def m003():
+    """Research-question outcomes (additive). A question is closed only by an explicit, append-only resolution that names the proposals it rests on and the next action; the question and
+    proposal rows keep only a derived, current status so that every representation agrees."""
+    return """
+    CREATE TABLE question_resolutions(resolution_id INTEGER PRIMARY KEY, question_id TEXT NOT NULL REFERENCES research_questions, at_ms INTEGER NOT NULL, disposition TEXT NOT NULL,
+      next_action TEXT NOT NULL, detail TEXT, source_refs TEXT NOT NULL, UNIQUE(question_id, disposition));
+    """
+
+
+IMMUTABLE_V3 = ("question_resolutions",)
+MIGRATIONS = {1: m001, 2: m002, 3: m003}
+TABLES_OF = {1: IMMUTABLE, 2: IMMUTABLE_V2, 3: IMMUTABLE_V3}
 
 
 def open_db(path, readonly=False):

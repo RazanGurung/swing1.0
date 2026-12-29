@@ -6,6 +6,7 @@ A question is never recreated from the same unchanged evidence, and a correction
 import json
 
 import database as D
+import reach
 import sources as S
 from configuration import canonical, digest
 
@@ -45,8 +46,10 @@ def _bounded(proto, base, name, direction):
 
 
 def _rejected_experiments(eng):
-    """(parameter, direction) pairs that an existing experiment already tried and rejected."""
-    out = set()
+    """(parameter, direction) pairs that an existing experiment already tried and rejected. Two sources: formal Fusion candidates, and proposals the consumer screened out BEFORE any
+    candidate existed (the production case: every proposal was turned down in preliminary behavioural screening, so none ever became a candidate)."""
+    import lineage
+    out = set(lineage.rejected_directions(eng))
     lr = S.fusion_learning(eng.paths.fusion_db)
     for c in lr.get("candidates", []):
         if str(c["status"]).upper() in ("REJECTED", "FAILED", "ROLLED_BACK", "RETIRED"):
@@ -90,13 +93,25 @@ def _make(eng, now, kind, subject, pattern, observation, observed, templ_key, re
                 expires_after_days=proto["questions"]["expire_after_days"], previously_rejected=bool(already),
                 note=("a correction in the same direction was already tried and rejected by an existing experiment; it is held until new independent evidence exists" if already else None))
     status = "OPEN" if not already else "HELD_PREVIOUSLY_REJECTED"
+    # causal-order screen BEFORE anything is proposed: a change that cannot reach the condition that stopped these decisions is recorded, not published
+    screens = {}
+    if status == "OPEN" and pattern:
+        for c in changes:
+            screens[c["parameter"]] = reach.screen(eng, pattern["pattern_id"], c["parameter"])
+        if screens:
+            body["reachability_screen"] = screens
+            if all(s["verdict"] == "UNREACHABLE" for s in screens.values()):
+                blockers = sorted({b for s in screens.values() for b in s["blockers"]})
+                body["binding_blockers"] = blockers
+                body["competing_explanations"] = list(reach.EXPECTED_VALUE_EXPLANATIONS) if "NEGATIVE_EXPECTED_VALUE" in blockers else []
     eng.db.execute("INSERT INTO research_questions VALUES(?,?,?,?,?,?,?,?)", (qid, pattern["pattern_id"] if pattern else "P-" + digest(subject, 16), now, status, ev_digest, n_ind, None, canonical(body)))
     if status == "OPEN":
         for i, c in enumerate(changes):
             pid = "C-" + digest((qid, c["parameter"], c["direction"]), 16)
+            unreachable = screens.get(c["parameter"], {}).get("verdict") == "UNREACHABLE"
             eng.db.execute("INSERT OR IGNORE INTO correction_proposals VALUES(?,?,?,?,?,?,?,?,?,?)",
                            (pid, qid, c.get("engine", "fusion"), "THRESHOLD_OR_PENALTY", canonical({c["parameter"]: [c["from_value"], c["to_value"]]}), int(c["within_bounds"]), now,
-                            "PROPOSED" if c["within_bounds"] else "RESEARCH_ONLY", None, canonical(dict(question_id=qid, **c))))
+                            "SCREENED_OUT" if unreachable else "PROPOSED" if c["within_bounds"] else "RESEARCH_ONLY", None, canonical(dict(question_id=qid, screen=screens.get(c["parameter"]), **c))))
     return qid
 
 
