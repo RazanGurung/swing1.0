@@ -56,3 +56,12 @@ class Reach(Base):
         self.assertEqual(reach.screen(eng, pat, "no_such_parameter")["verdict"], "UNSCREENED")     # an unknown parameter is never silently declared unreachable
         self.assertEqual(reach.screen(eng, pat, "stop_sigma")["verdict"], "UNREACHABLE")           # an exit parameter cannot change an entry decision
         self.assertEqual(reach.screen(eng, pat, "shrink_k")["verdict"], "REACHABLE")               # it moves the adjusted probability, hence the expected value
+
+
+class AgreesWithTheConsumer(Base):
+    def test_every_parameter_the_screen_knows_is_one_fusion_places_in_its_decision_path(self):
+        from pathlib import Path
+        text = (Path(__file__).resolve().parents[2] / "fusion-lab" / "correction.py").read_text(encoding="utf-8")
+        line = text[text.index("PARAM_STAGE = "):text.index("def _stages")]
+        for k in reach.REACH:
+            self.assertIn(f'"{k}"', line, f"{k} is unknown to Fusion's own decision-path analysis")
