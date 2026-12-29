@@ -87,7 +87,17 @@ def fusion(paths):
 
 # ---- Decision Evaluation research proposals (the same inbox Fusion reads) ----------------------------------------------------------------------------------------------------------
 def proposals(paths):
-    d = Path(paths.inbox_dir)
+    return _inbox(paths, paths.inbox_dir, "decision-evaluation")
+
+
+def evolution_proposals(paths):
+    """Follow-up proposals this controller's own closed-loop package published. They use the same contract, the same review in Fusion and the same lifecycle as any other correction proposal;
+    only the producer name differs, so lineage can tell them apart."""
+    return _inbox(paths, getattr(paths, "evolution_inbox", paths.publish / "research-inbox"), "evolution")
+
+
+def _inbox(paths, directory, producer):
+    d = Path(directory)
     if not d.is_dir():
         return [], dict(state=ABSENT, source=str(d))
     out, bad = [], 0
@@ -102,7 +112,7 @@ def proposals(paths):
             continue
         q = doc.get("question") if isinstance(doc.get("question"), dict) else {}
         n = doc.get("independent_opportunities") or (q.get("recurring_pattern") or {}).get("independent") or 0
-        out.append(finding("decision-evaluation", "decision-evaluation", f, pid, doc, "HISTORICAL_ESTIMATE", source_digest=digest(raw.decode("utf-8", "replace")), category=routing.category_of(changes),
+        out.append(finding(producer, producer, f, pid, doc, "HISTORICAL_ESTIMATE", source_digest=digest(raw.decode("utf-8", "replace")), category=routing.category_of(changes),
                            changes=changes, correction_id=pid, independent_count=int(n) if isinstance(n, (int, float)) else 0, hypothesis_id=str(doc.get("question_id") or q.get("question_id") or ""),
                            evaluation_result=str(doc.get("status") or ""), limitations=["a research proposal diagnosed on recorded decisions; it is not a validated improvement"],
                            flags=[x for x in (doc.get("flags") or []) if isinstance(x, str)]))
@@ -167,7 +177,7 @@ def replay(paths):
     return out, dict(state=CONNECTED, source=str(d), records=len(out), manifest_protocol=manifest.get("protocol_sha"))
 
 
-ADAPTERS = (("fusion", fusion), ("decision-evaluation", proposals), ("depth-evidence", depth_bridge), ("historical-replay", replay))
+ADAPTERS = (("fusion", fusion), ("decision-evaluation", proposals), ("evolution", evolution_proposals), ("depth-evidence", depth_bridge), ("historical-replay", replay))
 
 
 def gather(paths):

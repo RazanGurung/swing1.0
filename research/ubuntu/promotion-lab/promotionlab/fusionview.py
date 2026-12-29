@@ -117,3 +117,41 @@ def promotion_baseline(paths, subject_portfolio):
             return None
         b = json.loads(r["body"])
         return dict(matched=int(b.get("matched") or 0), at_ms=r["at_ms"])
+
+
+# ---- recorded decisions and their settled outcomes (read-only), used by the closed-loop evolution package ---------------------------------------------------------------------------
+@guarded
+def decisions(paths, portfolio_id=None, limit=2000):
+    """Fusion's recorded decisions (all stage data included), newest last, for the primary portfolio unless one is named. Rows are plain dicts; `stages` stays as stored."""
+    with closing(_open(paths.fusion_db)) as db:
+        if portfolio_id is None:
+            r = db.execute("SELECT value FROM fusion_meta WHERE key='primary_portfolio_id'").fetchone()
+            portfolio_id = json.loads(r[0]) if r else "fusion-primary"
+        cols = "decision_id,portfolio_id,policy_id,asset,slot,target_ms,decided_ms,action,side,leverage,p_fused,uncertainty,ev_usd,score_usd,regime,regime_fallback,no_trade_reason,stages,provenance"
+        return [dict(r) for r in db.execute(f"SELECT {cols} FROM fusion_decisions WHERE portfolio_id=? ORDER BY slot,asset LIMIT ?", (portfolio_id, limit))]
+
+
+@guarded
+def outcomes(paths, decision_ids=None):
+    """Settled results per decision: executed positions and the shared simulator's counterfactuals for decisions Fusion did not take.
+    {decision_id: dict(pnl, evidence, kind, flags)}. Anything unsettled is simply absent: no outcome is ever assumed."""
+    out = {}
+    with closing(_open(paths.fusion_db)) as db:
+        try:
+            for r in db.execute("SELECT p.decision_id, r.net_pnl_usd, r.evidence, r.flags FROM fusion_position_results r JOIN fusion_positions p ON p.position_id=r.position_id WHERE r.status='SETTLED'"):
+                out[r["decision_id"]] = dict(pnl=r["net_pnl_usd"], evidence=r["evidence"], kind="TRADE", flags=_flags(r["flags"]))
+            for r in db.execute("SELECT decision_id, kind, leverage, net_pnl_usd, evidence, body FROM fusion_counterfactuals WHERE kind LIKE 'NO_TRADE%' AND net_pnl_usd IS NOT NULL ORDER BY (leverage IS NULL), leverage"):
+                out.setdefault(r["decision_id"], dict(pnl=r["net_pnl_usd"], evidence=r["evidence"], kind=r["kind"], flags=_flags(r["body"], key="flags")))
+        except sqlite3.Error:
+            pass
+    return {k: v for k, v in out.items() if decision_ids is None or k in decision_ids}
+
+
+def _flags(raw, key=None):
+    try:
+        v = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        return []
+    if key and isinstance(v, dict):
+        v = v.get(key)
+    return [x for x in (v or []) if isinstance(x, str)] if isinstance(v, list) else []

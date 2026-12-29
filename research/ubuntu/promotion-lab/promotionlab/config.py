@@ -66,9 +66,12 @@ class Paths:
         rt = self.home / "jev-lab" / "research" / "runtime"
         self.runtime = rt
         self.publish = rt / "promotion"
+        self.evolution_inbox = rt / "promotion" / "research-inbox"   # follow-up proposals written by the closed-loop package; Fusion reads this directory through its own receiver contract
         self.requests = rt / "promotion" / "requests"             # read by Fusion's receiver; written only by this controller
         self.mode_file = self.state / "mode.json"
         # read-only sources
+        self.fusion_code = self.home / "fusion-lab" / "current"            # the DEPLOYED code, used read-only to run Fusion's own decision-path analysis
+        self.economics_code = self.home / "economics-lab" / "current"      # the deployed calibration implementation, read-only
         self.fusion_db = self.home / "fusion-lab" / "state" / "fusion.db"
         self.evaluator_db = self.home / "fusion-lab" / "state" / "evaluator.db"
         self.inbox_dir = rt / "decision-evaluation" / "research-inbox"
@@ -78,5 +81,5 @@ class Paths:
         self.track_a_marker = self.home / "jev-lab" / "verification" / "report.json"
 
     def ensure(self):
-        for p in (self.state, self.locks, self.logs, self.reports, self.publish):
+        for p in (self.state, self.locks, self.logs, self.reports, self.publish, self.evolution_inbox):
             p.mkdir(parents=True, exist_ok=True)

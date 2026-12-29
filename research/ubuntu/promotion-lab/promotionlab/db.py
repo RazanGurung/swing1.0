@@ -44,7 +44,43 @@ def m001():
     """
 
 
-MIGRATIONS = {1: m001}
+
+EV_IMMUTABLE = ("ev_groups", "ev_lineage", "ev_events", "ev_resolutions", "ev_proposals", "ev_memory", "ev_method_events", "ev_commitments", "ev_block_scores", "ev_exposure", "ev_provenance")
+
+
+def m002():
+    """Closed-loop evolution metadata. Additive and append-only: no existing table is altered, and nothing here copies market data or a source ledger. A failure record in pm_failures is
+    never edited; its disposition is a LINKED row in ev_resolutions, written by this database's owner (the controller)."""
+    return """
+    CREATE TABLE ev_groups(group_id TEXT PRIMARY KEY, signature TEXT NOT NULL UNIQUE, root_cause TEXT NOT NULL, diagnosis TEXT NOT NULL, members TEXT NOT NULL, created_ms INTEGER NOT NULL);
+    CREATE TABLE ev_lineage(research_id TEXT PRIMARY KEY, root_research_id TEXT NOT NULL, parent_research_id TEXT, parent_candidate_id TEXT, candidate_id TEXT, generation INTEGER NOT NULL,
+      hypothesis_id TEXT, source_engine TEXT NOT NULL, target_engine TEXT NOT NULL, failure_class TEXT, parameter_digest TEXT, training_digest TEXT, evaluation_protocol TEXT,
+      created_ms INTEGER NOT NULL, available_ms INTEGER, evaluated_ms INTEGER, next_eligible_ms INTEGER, status TEXT NOT NULL, evidence_class TEXT NOT NULL, origin TEXT NOT NULL,
+      family TEXT, group_id TEXT, body TEXT NOT NULL);
+    CREATE TABLE ev_events(event_id INTEGER PRIMARY KEY, research_id TEXT NOT NULL REFERENCES ev_lineage, status TEXT NOT NULL, at_ms INTEGER NOT NULL, detail TEXT, idem TEXT NOT NULL,
+      UNIQUE(research_id, idem));
+    CREATE TABLE ev_resolutions(resolution_id INTEGER PRIMARY KEY, failure_id INTEGER NOT NULL REFERENCES pm_failures, disposition TEXT NOT NULL, group_id TEXT, research_id TEXT,
+      detail TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(failure_id, disposition));
+    CREATE TABLE ev_proposals(proposal_id TEXT PRIMARY KEY, research_id TEXT NOT NULL REFERENCES ev_lineage, changes TEXT NOT NULL, path TEXT NOT NULL, published_ms INTEGER NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE ev_memory(memory_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, family TEXT, outcome TEXT NOT NULL, reason TEXT NOT NULL, reconsider TEXT, ref TEXT, at_ms INTEGER NOT NULL,
+      UNIQUE(kind, key, outcome));
+    CREATE TABLE ev_method_events(event_id INTEGER PRIMARY KEY, experiment_id TEXT NOT NULL, method_id TEXT NOT NULL, status TEXT NOT NULL, reason TEXT NOT NULL, at_ms INTEGER NOT NULL, detail TEXT,
+      UNIQUE(experiment_id, method_id, status, at_ms));
+    CREATE TABLE ev_commitments(commitment_id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL, block INTEGER NOT NULL, method_id TEXT NOT NULL, params TEXT NOT NULL, training_digest TEXT NOT NULL,
+      training_cutoff INTEGER, n_train INTEGER NOT NULL, selection TEXT NOT NULL, evidence_class TEXT NOT NULL, created_ms INTEGER NOT NULL, UNIQUE(experiment_id, block));
+    CREATE TABLE ev_block_scores(experiment_id TEXT NOT NULL, block INTEGER NOT NULL, method_id TEXT NOT NULL, n INTEGER NOT NULL, metrics TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      PRIMARY KEY(experiment_id, block, method_id));
+    CREATE TABLE ev_exposure(exposure_id INTEGER PRIMARY KEY, experiment_id TEXT NOT NULL, range_start INTEGER NOT NULL, range_end INTEGER NOT NULL, role TEXT NOT NULL, purpose TEXT NOT NULL,
+      at_ms INTEGER NOT NULL, UNIQUE(experiment_id, range_start, range_end, role));
+    CREATE TABLE ev_provenance(provenance_id INTEGER PRIMARY KEY, research_id TEXT NOT NULL, stage TEXT NOT NULL, origin TEXT NOT NULL CHECK(origin IN ('AUTONOMOUS','MANUAL','MANUALLY_ASSISTED','HISTORICAL_RECONSTRUCTION','UNKNOWN')),
+      ref TEXT, at_ms INTEGER NOT NULL, UNIQUE(research_id, stage));
+    CREATE INDEX ix_ev_res_f ON ev_resolutions(failure_id, resolution_id);
+    CREATE INDEX ix_ev_evt_r ON ev_events(research_id, event_id);
+    """
+
+
+MIGRATIONS = {1: m001, 2: m002}
+TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE}
 
 
 def open_db(path, readonly=False):
@@ -99,7 +135,7 @@ def migrate(db, now_ms):
     done = {r[0] for r in db.execute("SELECT version FROM schema_migrations")} if have else set()
     for v, fn in sorted(MIGRATIONS.items()):
         if v not in done:
-            db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + (triggers(IMMUTABLE) if v == 1 else "") + "COMMIT;")
+            db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + triggers(TRIGGERED.get(v, ())) + "COMMIT;")
     return db
 
 

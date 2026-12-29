@@ -152,7 +152,20 @@ class Controller:
             self.sync_candidates(fs, mode)
             out["failures"] = FAIL.analyse(self, fs)
             out["verdicts"] = VER.compute(self, fs, reports)
+        out["evolution"] = self._evolution(mode)
         return out
+
+    def _evolution(self, mode):
+        """Closed-loop follow-up of recorded failures (see promotionlab/evolution). It diagnoses in every mode that reads, and publishes a follow-up proposal only in modes that allow candidates.
+        A failure here is recorded as an incident and never stops the controller's own work. `evolution_enabled` = 0 in pm_meta is the kill switch."""
+        if DB.meta(self.db, "evolution_enabled", "1") != "1" or not self.allows("intake", mode):
+            return dict(enabled=False)
+        try:
+            from .evolution import followup as EVO
+            return EVO.run(self, mode)
+        except Exception as e:
+            self.incident("evolution_failed", str(self.now), f"{type(e).__name__}: {e}")
+            return dict(error=f"{type(e).__name__}: {e}"[:200])
 
     # ---- candidate lifecycle ----------------------------------------------------------------------------------------------------------------------
     def walk(self, cid, path, reason, evidence=None, engine="fusion-lab"):
