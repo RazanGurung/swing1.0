@@ -6,7 +6,7 @@ A new engine appears in the dashboard by **adding entries**, not by editing the 
 2. **Go side** (`internal/research/`).
    - Add a directory setting `PEZ_RESEARCH_<NAME>_DIR` (default: sibling of `PEZ_RESEARCH_DIR`) in `internal/config`, a `Diagnose()` entry in `diagnostics.go`, and a fixed allowlist of section name to file name in a new `<name>.go`. Load every section through `loadConsistent`, so a half-written publication reports `degraded` instead of mixing generations.
    - Register read-only `GET` routes under `/api/research/<name>/...` behind the existing authentication group.
-   - Regenerate the route inventory: `UPDATE_ROUTE_INVENTORY=1 go test ./cmd/server -run RouteInventory`, then review the diff of `deploy/releases/route-inventory.json`.
+   - Regenerate the route inventory: `UPDATE_ROUTE_INVENTORY=1 go test ./cmd/server -run RouteInventory`, then review the diff of `deploy/releases/route-inventory-v2.json`.
 3. **Frontend** (`web/src/research-lab/`).
    - `nav.js`: one nav group and its `API` URLs.
    - `pages-<name>.js`: pages built with the `ui-kit.js` helpers (`stateGate`, `tile`, `table`, `pill`, `na`). Unknown is never zero: use `na`/`ABSENT`.

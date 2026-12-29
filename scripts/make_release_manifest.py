@@ -44,7 +44,7 @@ def dist_assets():
 
 
 def main():
-    inv = json.load(open(os.path.join(ROOT, "deploy", "releases", "route-inventory.json"), encoding="utf-8"))
+    inv = json.load(open(os.path.join(ROOT, "deploy", "releases", "route-inventory-v2.json"), encoding="utf-8"))
     gomod = open(os.path.join(ROOT, "go.mod"), encoding="utf-8").read()
     go_ver = re.search(r"^go\s+(\S+)", gomod, re.M).group(1)
     parents = {
@@ -69,8 +69,8 @@ def main():
         },
         "requirements": {"go": go_ver, "node": "see web/package.json engines / CI; only needed to rebuild web/dist, never on the server", "go_mod_sha256": sha(os.path.join(ROOT, "go.sum")),
                           "package_lock_sha256": sha(os.path.join(ROOT, "web", "package-lock.json"))},
-        "api": {"total_research_routes": inv["total_research_routes"], "counts": inv["counts"], "inventory_file": "deploy/releases/route-inventory.json",
-                "inventory_sha256": sha(os.path.join(ROOT, "deploy", "releases", "route-inventory.json")), "write_routes": 0},
+        "api": {"total_research_routes": inv["total_research_routes"], "counts": inv["counts"], "inventory_file": "deploy/releases/route-inventory-v2.json",
+                "inventory_sha256": sha(os.path.join(ROOT, "deploy", "releases", "route-inventory-v2.json")), "write_routes": 0},
         "snapshot_schema": {"supported_versions": [1], "consistency": "section generated_at must equal manifest generated_at; bounded retry then 'degraded'"},
         "reporting_directories": {
             "rehabilitation": {"env": "PEZ_RESEARCH_REHABILITATION_DIR", "default": "<parent of PEZ_RESEARCH_DIR>/rehabilitation", "ubuntu": "/home/rajan/jev-lab/research/runtime/rehabilitation"},

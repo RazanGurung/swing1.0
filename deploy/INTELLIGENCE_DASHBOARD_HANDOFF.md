@@ -12,7 +12,7 @@
 
 ## B. Inventory
 
-- Backend: `internal/research/{consistency,diagnostics,inventory,execution,regime}.go`, `cmd/server/main.go` (startup diagnostics, never blocks start), `route_inventory_test.go`, `deploy/releases/route-inventory.json`, `internal/middleware/api-route-policy.json`.
+- Backend: `internal/research/{consistency,diagnostics,inventory,execution,regime}.go`, `cmd/server/main.go` (startup diagnostics, never blocks start), `route_inventory_test.go`, `deploy/releases/route-inventory-v2.json`, `internal/middleware/api-route-policy.json`.
 - Routes: **110** research routes, all `GET`, all behind authentication: rehabilitation 8, weighting 17, risk 12, execution 16, regime 16, **fusion 16**, analytical registry 7, research lab 18. (The five-engine release `85defb3` had 94; the Fusion routes are the only addition.)
 - Frontend: pages for every engine (`pages-rehab/weighting/risk/execution/regime.js`), the five-engine overview `pages-intelligence.js`, `engine-health.js`, shadow-only banner on every experimental page, `degraded` state in `ui-kit.js`, rebuilt `web/dist` (older hashed assets are kept so open tabs and rollback keep working).
 - Deploy tooling (`deploy/`): preflight, build, activate (stage/activate), verify, rollback, shared library, rehearsal test, `intelligence-dashboard.env.example`. The engines' own installers (`install-*.sh`) are separate and **not** run by this release.

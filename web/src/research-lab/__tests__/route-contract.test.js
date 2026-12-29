@@ -4,7 +4,7 @@ import { API, FLAT } from '../nav.js';
 import { PAGES } from '../pages.js';
 
 // The backend writes this inventory from the routes it actually registers (cmd/server/route_inventory_test.go keeps it exact).
-const inv = JSON.parse(readFileSync(new URL('../../../../deploy/releases/route-inventory.json', import.meta.url), 'utf8'));
+const inv = JSON.parse(readFileSync(new URL('../../../../deploy/releases/route-inventory-v2.json', import.meta.url), 'utf8'));
 const routes = inv.routes.map((r) => r.route);
 const matches = (path) => routes.some((r) => new RegExp(`^${r.replace(/:[A-Za-z]+/g, '[^/]+')}$`).test(path));
 
