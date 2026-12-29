@@ -92,3 +92,6 @@ research/ubuntu/rehabilitation-lab/configuration/
 research/ubuntu/rehabilitation-lab/**/*.db
 research/ubuntu/rehabilitation-lab/**/*.db-wal
 research/ubuntu/rehabilitation-lab/**/*.db-shm
+
+# Dependencies are never committed (an accidental copy under web/src was removed)
+node_modules/
