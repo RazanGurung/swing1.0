@@ -21,7 +21,9 @@ type RouteInventoryEntry struct {
 	Authorization  string `json:"authorization_policy"`
 	SourceSnapshot string `json:"source_snapshot"`
 	SchemaVersion  int    `json:"schema_version"`
+	ExpectedSchema string `json:"expected_schema"`
 	Availability   string `json:"availability_behaviour"`
+	Failure        string `json:"failure_behaviour"`
 }
 
 func featureOf(path string) string {
@@ -47,6 +49,10 @@ func featureOf(path string) string {
 		return "replay"
 	case strings.HasPrefix(p, "promotion/"):
 		return "promotion"
+	case strings.HasPrefix(p, "economics/"):
+		return "economics"
+	case strings.HasPrefix(p, "campaign/"):
+		return "campaign"
 	case strings.HasPrefix(p, "analytical-models"):
 		return "analytical-registry"
 	}
@@ -64,10 +70,12 @@ func buildInventory(t *testing.T) []RouteInventoryEntry {
 		f := featureOf(info.Path)
 		e := RouteInventoryEntry{
 			Route: info.Path, Method: info.Method, Feature: f, Auth: "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured", Authorization: "read-only research policy",
-			SchemaVersion: research.SchemaVersion,
-			Availability:  "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value",
+			SchemaVersion:  research.SchemaVersion,
+			ExpectedSchema: "snapshot envelope {schema_version<=1, generated_at (RFC 3339 UTC), data}; manifest in either envelope or legacy shape",
+			Availability:   "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value",
+			Failure:        "a missing publication is state unavailable; a malformed manifest, unsupported schema or digest mismatch is invalid; a section from another generation than its manifest is degraded; no data is returned in those states",
 		}
-		if f == "rehabilitation" || f == "weighting" || f == "risk" || f == "execution" || f == "regime" || f == "fusion" || f == "leverage" || f == "decision-evaluation" || f == "replay" || f == "promotion" {
+		if f == "rehabilitation" || f == "weighting" || f == "risk" || f == "execution" || f == "regime" || f == "fusion" || f == "leverage" || f == "decision-evaluation" || f == "replay" || f == "promotion" || f == "economics" || f == "campaign" {
 			section := strings.TrimPrefix(info.Path, "/api/research/"+f+"/")
 			section = strings.Replace(section, ":asset", "<ASSET>", 1)
 			if src := research.SnapshotSource(f, strings.Replace(section, "<ASSET>", "BTC", 1)); src != "" {
@@ -103,13 +111,22 @@ func TestRouteInventoryMatchesTheRouter(t *testing.T) {
 	for _, e := range inv {
 		counts[e.Feature]++
 	}
-	if counts["rehabilitation"] != 8 || counts["weighting"] != 17 || counts["risk"] != 12 || counts["execution"] != 16 || counts["regime"] != 16 || counts["fusion"] != 17 || counts["leverage"] != 24 || counts["decision-evaluation"] != 11 || counts["replay"] != 6 || counts["promotion"] != 10 {
-		t.Fatalf("unexpected feature route counts: %v", counts)
+	// Every route under an engine's own prefix must be filed under that engine, never under the generic group because an older generator did not know it.
+	for _, e := range inv {
+		seg := strings.SplitN(strings.TrimPrefix(e.Route, "/api/research/"), "/", 2)[0]
+		for feat, dir := range research.ReportingDirName {
+			if (seg == feat || seg == dir) && e.Feature != feat && e.Feature != "research-lab" {
+				t.Fatalf("route %s is filed under %q, expected %q", e.Route, e.Feature, feat)
+			}
+			if (seg == feat) && e.Feature == "research-lab" {
+				t.Fatalf("route %s belongs to %q but is filed under the generic research-lab group", e.Route, feat)
+			}
+		}
 	}
-	doc := map[string]any{"release": "jev-intelligence-dashboard-v1", "total_research_routes": len(inv), "counts": counts, "routes": inv}
+	doc := map[string]any{"release": "jev-unified-intelligence-v2", "total_research_routes": len(inv), "counts": counts, "routes": inv}
 	b, _ := json.MarshalIndent(doc, "", "  ")
 	b = append(b, '\n')
-	path := filepath.Join("..", "..", "deploy", "releases", "route-inventory.json")
+	path := filepath.Join("..", "..", "deploy", "releases", "route-inventory-v2.json")
 	if os.Getenv("UPDATE_ROUTE_INVENTORY") == "1" {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)
@@ -124,7 +141,7 @@ func TestRouteInventoryMatchesTheRouter(t *testing.T) {
 		t.Fatalf("route inventory missing; run with UPDATE_ROUTE_INVENTORY=1: %v", err)
 	}
 	if strings.ReplaceAll(string(have), "\r\n", "\n") != string(b) {
-		t.Fatalf("deploy/releases/route-inventory.json is out of date; regenerate with UPDATE_ROUTE_INVENTORY=1")
+		t.Fatalf("deploy/releases/route-inventory-v2.json is out of date; regenerate with UPDATE_ROUTE_INVENTORY=1")
 	}
 }
 

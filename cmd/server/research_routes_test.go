@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -52,8 +53,20 @@ func TestResearchRoutesAreReadOnly(t *testing.T) {
 			}
 		}
 	}
-	if n != 179 {
-		t.Fatalf("expected 179 research routes, got %d", n)
+	// The expected total is read from the committed inventory, which TestRouteInventoryMatchesTheRouter forces to equal the router: a route can neither appear nor
+	// disappear without that file changing in review.
+	raw, err := os.ReadFile(filepath.Join("..", "..", "deploy", "releases", "route-inventory-v2.json"))
+	if err != nil {
+		t.Fatalf("route inventory: %v", err)
+	}
+	var inv struct {
+		Total int `json:"total_research_routes"`
+	}
+	if err := json.Unmarshal(raw, &inv); err != nil {
+		t.Fatal(err)
+	}
+	if n != inv.Total {
+		t.Fatalf("router has %d research routes, the committed inventory lists %d", n, inv.Total)
 	}
 	for _, method := range []string{http.MethodPost, http.MethodPut, http.MethodDelete, http.MethodPatch} {
 		req := httptest.NewRequest(method, "/api/research/status", nil)

@@ -58,7 +58,7 @@
       "risk": 12,
       "weighting": 17
     },
-    "inventory_file": "deploy/releases/route-inventory.json",
+    "inventory_file": "deploy/releases/route-inventory-v1.json",
     "inventory_sha256": "852b1a979bd6c4a98454154713937df5550522f8333c3f42fb8a89c59728a826",
     "write_routes": 0
   },
