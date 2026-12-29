@@ -3,7 +3,6 @@ package research
 import (
 	"encoding/json"
 	"path/filepath"
-	"time"
 )
 
 // Market Regime Intelligence snapshots are published by the isolated regime engine under <parent of Dir>/regime. This service only reads them: it never starts,
@@ -28,21 +27,7 @@ func (s *Service) regimeDir() string {
 }
 
 func (s *Service) regimeFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.regimeDir(), "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	stale := s.cfg.RegimeStaleAfter
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(stale / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > stale, StaleAfterSeconds: int(stale / time.Second)}
+	return s.publicationFreshness(s.regimeDir(), fallback, s.cfg.RegimeStaleAfter)
 }
 
 func (s *Service) regimeObject(file string) ObjectResponse {

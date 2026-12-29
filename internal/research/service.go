@@ -10,6 +10,8 @@
 package research
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -115,6 +117,9 @@ type Freshness struct {
 	AgeSeconds        *float64   `json:"age_seconds"`
 	Stale             bool       `json:"stale"`
 	StaleAfterSeconds int        `json:"stale_after_seconds"`
+	// Optional publication metadata. Absent when the engine publishes no manifest.
+	Expired   bool   `json:"expired,omitempty"`
+	Integrity string `json:"integrity,omitempty"`
 }
 
 // Service reads published research data. It is safe for concurrent use.
@@ -194,6 +199,9 @@ type snapshot struct {
 	Items         []map[string]any // collection files
 	Data          map[string]any   // object files
 	Skipped       int              // items dropped for failing validation
+	SnapshotID    string           // optional snapshot_id carried by the file
+	Digest        string           // SHA-256 (hex) of the raw file bytes
+	Manifest      *manifestInfo    // set only on a parsed manifest.json
 }
 
 type cachedSnapshot struct {
@@ -207,6 +215,7 @@ type snapshotFile struct {
 	GeneratedAt   string          `json:"generated_at"`
 	Items         json.RawMessage `json:"items"`
 	Data          json.RawMessage `json:"data"`
+	SnapshotID    string          `json:"snapshot_id"`
 }
 
 // loadResult is the outcome of trying to read one published file.
@@ -214,6 +223,9 @@ type loadResult struct {
 	state   State
 	message string
 	snap    *snapshot
+	// integrity says how the section was tied to its manifest (Integrity* constants); expired is set when the manifest's expires_at has passed.
+	integrity string
+	expired   bool
 }
 
 func (s *Service) disabledResult() loadResult {
@@ -261,6 +273,9 @@ func (s *Service) loadIn(dir, name string, collection bool, norm func(*snapshot)
 	if dir == "" {
 		return loadResult{state: StateUnavailable, message: "The research directory is not configured."}
 	}
+	if name == manifestFile && !collection {
+		return s.loadManifest(dir)
+	}
 	cacheKey := dir + "|" + name
 	li, err := os.Lstat(filepath.Join(dir, name))
 	if err != nil {
@@ -293,6 +308,10 @@ func (s *Service) loadIn(dir, name string, collection bool, norm func(*snapshot)
 		return loadResult{state: StateInvalid, message: "Published data could not be read within limits."}
 	}
 	snap, perr := parseSnapshot(raw, collection)
+	if perr == nil {
+		sum := sha256.Sum256(raw)
+		snap.Digest = hex.EncodeToString(sum[:])
+	}
 	if perr != nil {
 		slog.Warn("research: invalid snapshot", "file", name, "err", perr.Error())
 		return loadResult{state: StateInvalid, message: perr.Error()}
@@ -324,7 +343,7 @@ func parseSnapshot(raw []byte, collection bool) (*snapshot, error) {
 	if err != nil {
 		return nil, errors.New("Published data has a missing or invalid generated_at timestamp (RFC 3339 UTC required).")
 	}
-	snap := &snapshot{SchemaVersion: f.SchemaVersion, GeneratedAt: ts.UTC()}
+	snap := &snapshot{SchemaVersion: f.SchemaVersion, GeneratedAt: ts.UTC(), SnapshotID: f.SnapshotID}
 	if collection {
 		if len(f.Items) == 0 || string(f.Items) == "null" {
 			return nil, errors.New("Published collection is missing its items array.")

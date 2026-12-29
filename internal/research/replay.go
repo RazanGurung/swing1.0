@@ -3,7 +3,6 @@ package research
 import (
 	"encoding/json"
 	"path/filepath"
-	"time"
 )
 
 // Historical Replay snapshots are published by the isolated replay engine under <parent of Dir>/replay. This service only reads them: it never starts, triggers or alters the
@@ -24,21 +23,7 @@ func (s *Service) replayDir() string {
 }
 
 func (s *Service) replayFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.replayDir(), "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	stale := s.cfg.ReplayStaleAfter
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(stale / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > stale, StaleAfterSeconds: int(stale / time.Second)}
+	return s.publicationFreshness(s.replayDir(), fallback, s.cfg.ReplayStaleAfter)
 }
 
 // ReplaySection serves one document through a fixed allowlist of snapshot files. The document and the manifest must come from the same generation or nothing is shown.

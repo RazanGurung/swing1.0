@@ -7,7 +7,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 )
 
 // Analytical model registry views. The registry is produced by an isolated, read-only exporter
@@ -100,21 +99,7 @@ func (s *Service) exporterStatus() *ExporterStatus {
 
 // registryFreshness uses the manifest time: it is written last, after every file of a generation.
 func (s *Service) registryFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.cfg.RegistryDir, "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(s.cfg.RegistryStaleAfter / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > s.cfg.RegistryStaleAfter,
-		StaleAfterSeconds: int(s.cfg.RegistryStaleAfter / time.Second)}
+	return s.publicationFreshness(s.cfg.RegistryDir, fallback, s.cfg.RegistryStaleAfter)
 }
 
 func (s *Service) registryObject(file string, mutate func(map[string]any)) ObjectResponse {

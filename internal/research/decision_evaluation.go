@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
-	"time"
 )
 
 // Decision Evaluation snapshots are published by the isolated, read-only evaluation engine under <parent of Dir>/decision-evaluation.
@@ -40,21 +39,7 @@ func (s *Service) decisionEvaluationDir() string {
 }
 
 func (s *Service) decisionEvaluationFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.decisionEvaluationDir(), "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	stale := s.cfg.DecisionEvaluationStaleAfter
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(stale / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > stale, StaleAfterSeconds: int(stale / time.Second)}
+	return s.publicationFreshness(s.decisionEvaluationDir(), fallback, s.cfg.DecisionEvaluationStaleAfter)
 }
 
 func (s *Service) decisionEvaluationObject(file string) ObjectResponse {

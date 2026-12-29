@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"path/filepath"
 	"regexp"
-	"time"
 )
 
 // Entry & Exit Intelligence snapshots are published by the isolated execution engine under <parent of Dir>/execution-intelligence.
@@ -32,21 +31,7 @@ func (s *Service) executionDir() string {
 }
 
 func (s *Service) executionFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.executionDir(), "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	stale := s.cfg.ExecutionStaleAfter
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(stale / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > stale, StaleAfterSeconds: int(stale / time.Second)}
+	return s.publicationFreshness(s.executionDir(), fallback, s.cfg.ExecutionStaleAfter)
 }
 
 func (s *Service) executionObject(file string) ObjectResponse {

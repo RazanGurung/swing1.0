@@ -3,7 +3,6 @@ package research
 import (
 	"encoding/json"
 	"path/filepath"
-	"time"
 )
 
 // Promotion-controller snapshots are published by the isolated controller under <parent of Dir>/promotion. This service only reads them: it never starts, triggers, authorises, promotes or
@@ -34,21 +33,7 @@ func (s *Service) promotionDir() string {
 }
 
 func (s *Service) promotionFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.promotionDir(), "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	stale := s.cfg.PromotionStaleAfter
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(stale / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > stale, StaleAfterSeconds: int(stale / time.Second)}
+	return s.publicationFreshness(s.promotionDir(), fallback, s.cfg.PromotionStaleAfter)
 }
 
 // PromotionSection serves one document through a fixed allowlist of snapshot files. The document and the manifest must come from the same generation or nothing is shown.

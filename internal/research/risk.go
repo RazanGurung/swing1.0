@@ -3,7 +3,6 @@ package research
 import (
 	"encoding/json"
 	"path/filepath"
-	"time"
 )
 
 // Risk, Leverage and Capital Allocation Intelligence (ARLCA) snapshots are published by the isolated risk engine under
@@ -27,21 +26,7 @@ func (s *Service) riskDir() string {
 }
 
 func (s *Service) riskFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.riskDir(), "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	stale := s.cfg.RiskStaleAfter
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(stale / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > stale, StaleAfterSeconds: int(stale / time.Second)}
+	return s.publicationFreshness(s.riskDir(), fallback, s.cfg.RiskStaleAfter)
 }
 
 func (s *Service) riskObject(file string) ObjectResponse {

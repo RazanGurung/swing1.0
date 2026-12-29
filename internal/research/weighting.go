@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"time"
 )
 
 // Dynamic Model Weighting (DMWE) snapshots are published by the isolated weighting engine under
@@ -33,21 +32,7 @@ func (s *Service) weightingDir() string {
 }
 
 func (s *Service) weightingFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.weightingDir(), "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	stale := s.cfg.WeightingStaleAfter
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(stale / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > stale, StaleAfterSeconds: int(stale / time.Second)}
+	return s.publicationFreshness(s.weightingDir(), fallback, s.cfg.WeightingStaleAfter)
 }
 
 func (s *Service) weightingObject(file string) ObjectResponse {

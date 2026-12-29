@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
-	"time"
 )
 
 // Central Decision Fusion snapshots are published by the isolated fusion engine under <parent of Dir>/fusion.
@@ -46,21 +45,7 @@ func (s *Service) fusionDir() string {
 }
 
 func (s *Service) fusionFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.fusionDir(), "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	stale := s.cfg.FusionStaleAfter
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(stale / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > stale, StaleAfterSeconds: int(stale / time.Second)}
+	return s.publicationFreshness(s.fusionDir(), fallback, s.cfg.FusionStaleAfter)
 }
 
 func (s *Service) fusionObject(file string) ObjectResponse {

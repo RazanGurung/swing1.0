@@ -7,7 +7,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"time"
 )
 
 // Model Rehabilitation (AMRE) snapshots are published by the isolated rehabilitation engine under
@@ -27,22 +26,7 @@ func (s *Service) rehabDir() string {
 }
 
 func (s *Service) rehabFreshness(fallback loadResult) Freshness {
-	m := s.loadIn(s.rehabDir(), "manifest.json", false, nil)
-	t := fallback.snap
-	if m.snap != nil {
-		t = m.snap
-	}
-	stale := s.cfg.RehabilitationStaleAfter
-	if t == nil {
-		return Freshness{StaleAfterSeconds: int(stale / time.Second), Stale: true}
-	}
-	g := t.GeneratedAt
-	age := s.now().Sub(g).Seconds()
-	if age < 0 {
-		age = 0
-	}
-	return Freshness{GeneratedAt: &g, AgeSeconds: &age, Stale: time.Duration(age*float64(time.Second)) > stale,
-		StaleAfterSeconds: int(stale / time.Second)}
+	return s.publicationFreshness(s.rehabDir(), fallback, s.cfg.RehabilitationStaleAfter)
 }
 
 func (s *Service) rehabObject(file string) ObjectResponse {
