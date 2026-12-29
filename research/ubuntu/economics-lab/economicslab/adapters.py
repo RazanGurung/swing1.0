@@ -3,7 +3,7 @@ as unavailable, never replaced by a guess. Candles come through the replay engin
 import json
 import sqlite3
 import sys
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 
@@ -29,7 +29,7 @@ def _j(x, default=None):
 
 
 def fusion_state(paths):
-    with closing(ro(paths.fusion_db)) as db:
+    with safe_source(paths.fusion_db) as db:
         meta = {r["key"]: _j(r["value"]) for r in db.execute("SELECT key,value FROM fusion_meta")}
         policies = {r["policy_id"]: _j(r["params"], {}) for r in db.execute("SELECT policy_id,params FROM fusion_policies")}
         portfolios = [dict(r) for r in db.execute("SELECT portfolio_id,kind,policy_id FROM fusion_portfolios")]
@@ -49,7 +49,7 @@ def stage_extract(stages):
 def fusion_decisions(paths, limit=20000):
     """Every Fusion decision (all portfolios), with the stage data the economics needs parsed out. Each row also carries `weighting_fallback` and `regime_fallback` provenance."""
     out = []
-    with closing(ro(paths.fusion_db)) as db:
+    with safe_source(paths.fusion_db) as db:
         inputs, usage = {}, {}
         for r in db.execute("SELECT decision_id,member,p_original,eligible FROM fusion_decision_inputs"):
             inputs.setdefault(r["decision_id"], []).append(dict(r))
@@ -69,7 +69,7 @@ def fusion_outcomes(paths):
     """Execution-equivalent outcomes already settled by the shared simulator: executed positions and the rejected-opportunity counterfactual (NO_TRADE_ALT). Returned with their evidence class and
     flags so the caller can apply the confirmable-evidence gate; nothing is re-simulated here."""
     res = {}
-    with closing(ro(paths.fusion_db)) as db:
+    with safe_source(paths.fusion_db) as db:
         has_flags = any(c[1] == "flags" for c in db.execute("PRAGMA table_info(fusion_position_results)"))
         for r in db.execute("SELECT c.decision_id,c.kind,c.net_pnl_usd,c.evidence,c.body FROM fusion_counterfactuals c WHERE c.kind IN ('NO_TRADE_ALT','NO_TRADE_ALT_UNRESOLVED','CENTRAL_ACTUAL')"):
             res.setdefault(r["decision_id"], {})[r["kind"]] = dict(pnl=r["net_pnl_usd"], evidence=r["evidence"], body=_j(r["body"], {}))
@@ -110,3 +110,24 @@ def candle_outcome(candles, asset, target_ms, horizon_bars=2, bar_ms=14_400_000,
     hi = max(rows[t]["h"] for t in need)
     lo = min(rows[t]["l"] for t in need)
     return dict(open=o, close=c, ret=c / o - 1.0, mfe_long=hi / o - 1.0, mae_long=lo / o - 1.0, bars=horizon_bars)
+
+@contextmanager
+def safe_source(path):
+    # Avoid SQLite creating sidecars for a clean closed WAL database.
+    if not Path(path).is_file():
+        raise SourceUnavailable(f"{path} is not present")
+
+    def signature():
+        st=path.stat()
+        return st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns,any(Path(str(path)+suffix).exists() for suffix in ('-wal','-shm','-journal'))
+    before=signature()
+    if before[-1]:
+        with closing(ro(path)) as db:
+            yield db
+        return
+    with closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+        db.row_factory=sqlite3.Row
+        db.execute('PRAGMA query_only=ON')
+        yield db
+        if signature()!=before:
+            raise SourceUnavailable('Fusion changed during clean-file read')

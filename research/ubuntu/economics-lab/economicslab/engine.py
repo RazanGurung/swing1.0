@@ -37,6 +37,9 @@ def confirmable(evidence, flags=None, pnl=None):
     return not any(BLOCKING.search(str(f)) for f in (flags or []))
 
 
+def timely(d,since,at):
+    return d.get("provenance")=="PROSPECTIVE_SHADOW" and since <= d["registered_ms"] <= at < d["target_ms"]
+
 class Engine:
     def __init__(self, root, home=None, clock=None, candles=None):
         self.paths = CFG.Paths(root, home)
@@ -229,12 +232,14 @@ class Engine:
                     continue
                 side = 1 if d["p_adjusted"] > 0.5 else -1
                 inc = EC.economics_ev_unit(d["p_adjusted"], side, d["sigma_8h"], d["cost"], mps, {})
-                ec_params = params if oid not in matured_ids else dict(EC.DEFAULTS)         # never fit and score on the same opportunity: an already-matured one gets no 'prediction'
+                issued = max(now, int(time.time()*1000))
+                live_estimate = oid not in matured_ids and timely(d,self.db.execute("SELECT min(started_ms) FROM eco_runs").fetchone()[0],issued)
+                ec_params = params if live_estimate else dict(EC.DEFAULTS)         # never fit and score on the same opportunity: an already-matured one gets no 'prediction'
                 eco = EC.economics_ev_unit(d["p_adjusted"], side, d["sigma_8h"], d["cost"], mps, ec_params)
                 be = EC.break_even_probability(inc["win_return"], inc["loss_return"], d["cost"])
                 ctxt = dict(support=cal["model"]["n"], calibration=cal["model"]["method"], payoff_level=pooled.get("level"), fallback="incumbent defaults" if ec_params == dict(EC.DEFAULTS) else None)
                 self.db.execute("INSERT INTO eco_estimates(opp_id,policy,at_ms,body) VALUES(?,?,?,?)", (oid, "incumbent", now, DB.dump(dict(inc, break_even_p=be, units="return per unit notional", method="fusion-incumbent", evidence="DECISION_TIME", **ctxt))))
-                self.db.execute("INSERT INTO eco_estimates(opp_id,policy,at_ms,body) VALUES(?,?,?,?)", (oid, "economics_calibrated", now, DB.dump(dict(eco, params=ec_params, units="return per unit notional", method=EC.VERSION, evidence="DECISION_TIME", **ctxt))))
+                self.db.execute("INSERT INTO eco_estimates(opp_id,policy,at_ms,body) VALUES(?,?,?,?)", (oid, "economics_calibrated", issued, DB.dump(dict(eco, params=ec_params, units="return per unit notional", method=EC.VERSION, evidence="DECISION_TIME" if live_estimate else "HISTORICAL_RECONSTRUCTION", **ctxt))))
                 est_new += 1
         # error attribution + mistake memory + bias
         recs, opps = [], []
@@ -306,8 +311,11 @@ class Engine:
                 return ev > 0 and abs(d["p_adjusted"] - 0.5) >= new.get("min_edge", min_edge(d))
             subjects.append((c["challenger_id"], c["created_ms"], trade))
         out = 0
+        issued_at = dict(self.db.execute("SELECT opp_id,at_ms FROM eco_estimates WHERE policy='economics_calibrated'"))
         for name, since, trade_of in subjects:
-            for cls, pick in (("HISTORICAL_RECONSTRUCTION", lambda oid: first.get(oid, 0) < since), ("PROSPECTIVE_SHADOW_LEVEL1", lambda oid: first.get(oid, 0) >= since)):
+            def prospective(oid):
+                return name == "economics_calibrated" and est_eco.get(oid,{}).get("evidence") == "DECISION_TIME" and timely(prim[oid],since,issued_at[oid])
+            for cls, pick in (("HISTORICAL_RECONSTRUCTION", lambda oid: not prospective(oid)), ("PROSPECTIVE_SHADOW_LEVEL1", lambda oid: prospective(oid))):
                 sub = {k: v for k, v in prim.items() if pick(k)}
                 inc, chal = {}, {}
                 for oid, d in sub.items():
