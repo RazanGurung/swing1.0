@@ -25,6 +25,11 @@ def main(argv=None):
     i.add_argument("origin")
     i.add_argument("description")
     i.add_argument("--ref")
+    st = sub.add_parser("study", help="read a recorded historical study read-only, diagnose it and plan follow-ups; a dry run unless --apply")
+    st.add_argument("kind", choices=["intelligence-v2", "campaign-v1"])
+    st.add_argument("directory")
+    st.add_argument("--sealed-from", type=int, default=123894, help="first slot of the protected holdout; any row at or after it stops ingestion")
+    st.add_argument("--apply", action="store_true", help="record the study, findings and lineage in the controller database (never publishes anything)")
     a = ap.parse_args(argv)
     try:
         ctl = Controller(a.root, a.home)
@@ -46,6 +51,19 @@ def main(argv=None):
         except (PermissionError, ValueError) as e:
             print(json.dumps(dict(status="REFUSED", error=str(e))))
             return 2
+    if a.cmd == "study":
+        import time
+
+        from .evolution import studies as SU, studyloop as SL
+        from .evolution.followup import kit_for
+        try:
+            study = (SU.IntelligenceV2 if a.kind == "intelligence-v2" else SU.CampaignV1)(a.directory, sealed_from=a.sealed_from)
+            rep = SL.run(ctl.db, int(time.time() * 1000), study, kit_for(ctl.paths), dry_run=not a.apply, mode=ctl.mode())
+        except (SU.StudyRejected, SU.StudyChanged, SU.StudyPoolingRefused, OSError, ValueError) as e:
+            print(json.dumps(dict(status="REFUSED", error=str(e))))
+            return 2
+        print(json.dumps(rep, sort_keys=True, default=str))
+        return 0
     if a.cmd == "record-intervention":
         ctl.record_intervention(a.origin, a.description, a.ref)
         print(json.dumps(dict(recorded=True)))

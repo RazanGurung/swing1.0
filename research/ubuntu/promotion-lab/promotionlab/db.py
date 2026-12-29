@@ -79,8 +79,22 @@ def m002():
     """
 
 
-MIGRATIONS = {1: m001, 2: m002}
-TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE}
+EV3_IMMUTABLE = ("ev_studies", "ev_study_findings")
+
+
+def m003():
+    """Read-only historical study registry. A study is identified by the digest of what was read, never by where it lives; its rows are not copied here (only digests, counts and the
+    findings derived from them). Append-only: a study that is read again with a different digest is refused, not overwritten."""
+    return """
+    CREATE TABLE ev_studies(study_id TEXT PRIMARY KEY, kind TEXT NOT NULL, source_digest TEXT NOT NULL, chain TEXT, population_digest TEXT NOT NULL, n INTEGER NOT NULL, first_slot INTEGER NOT NULL,
+      last_slot INTEGER NOT NULL, sealed_from INTEGER, evidence_class TEXT NOT NULL, scope TEXT NOT NULL, selection_exposed INTEGER NOT NULL CHECK(selection_exposed IN (0,1)), ingested_ms INTEGER NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE ev_study_findings(finding_id TEXT PRIMARY KEY, study_id TEXT NOT NULL REFERENCES ev_studies, problem_key TEXT NOT NULL, root_cause TEXT NOT NULL, research_id TEXT,
+      calibration TEXT NOT NULL, financial TEXT NOT NULL, body TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(study_id, problem_key));
+    """
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003}
+TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE}
 
 
 def open_db(path, readonly=False):
