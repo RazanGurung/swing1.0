@@ -1,0 +1,31 @@
+{
+ "data": {
+  "incidents": [],
+  "mode_log": [],
+  "runs": [
+   {
+    "finished_ms": 1798516554861,
+    "mode": "OBSERVE_ONLY",
+    "run_id": 3,
+    "started_ms": 1798516506168,
+    "status": "OK"
+   },
+   {
+    "finished_ms": 1798513819235,
+    "mode": "OBSERVE_ONLY",
+    "run_id": 2,
+    "started_ms": 1798513769133,
+    "status": "OK"
+   },
+   {
+    "finished_ms": 1798513171714,
+    "mode": "OBSERVE_ONLY",
+    "run_id": 1,
+    "started_ms": 1798513124913,
+    "status": "OK"
+   }
+  ]
+ },
+ "generated_at": "2026-12-29T03:55:55Z",
+ "schema_version": 1
+}

@@ -1,0 +1,22 @@
+{
+ "data": {
+  "estimates": [
+   {
+    "at_ms": 1798513124913,
+    "body": {
+     "bias": 0.0,
+     "excluded": "funding is not calibrated; the predicted funding term is carried through unchanged",
+     "interval": null,
+     "n": 0,
+     "needed": 12,
+     "scale": 1.0,
+     "status": "INSUFFICIENT_EVIDENCE"
+    },
+    "n": 0,
+    "status": "INSUFFICIENT_EVIDENCE"
+   }
+  ]
+ },
+ "generated_at": "2026-12-29T03:55:55Z",
+ "schema_version": 1
+}

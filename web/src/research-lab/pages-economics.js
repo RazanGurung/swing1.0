@@ -10,6 +10,30 @@ const num = (v, d = 4) => (isNum(v) ? esc(v.toFixed(d)) : na(ABSENT.notPublished
 const cnt = (v) => (isNum(v) ? esc(fmtInt(v)) : na(ABSENT.notPublished));
 const lbl = (k) => esc(humanize(String(k ?? '').toLowerCase().replace(/_/g, ' ')));
 const gate = (resp, what) => stateGate(resp, what);
+const okData = (r) => (r && r.state === 'ok' && !r.__error && r.data ? r.data : null);
+
+// What the engine has actually observed, by evidence class. Each row is a different kind of evidence and the rows are never added together.
+// A figure the publication does not carry is shown as unavailable; a published 0 is shown as 0.
+export function evidenceLedger(ctx) {
+  const d = okData(ctx.api.ecSummary);
+  if (!d) return '';
+  const cmp = okData(ctx.api.ecComparisons);
+  const cost = okData(ctx.api.ecCosts);
+  const hlth = okData(ctx.api.ecHealth);
+  const rows = arr(cmp?.rows);
+  const matched = (pred) => (cmp ? rows.filter((r) => pred(String(r.evidence_class || ''))).reduce((a, r) => Math.max(a, isNum(r.matched) ? r.matched : 0), 0) : null);
+  const est = arr(cost?.estimates).slice().sort((a, b) => (b.at_ms || 0) - (a.at_ms || 0))[0];
+  const ledger = [
+    { what: 'Opportunities observed', n: isNum(d.opportunities) ? d.opportunities : null, cls: 'Observation', note: 'independent decision opportunities seen since the engine started, or imported when it started' },
+    { what: 'Matured (outcome known)', n: isNum(d.matured) ? d.matured : null, cls: 'Observation', note: 'the forecast bar has closed; includes opportunities that had already matured when first imported' },
+    { what: 'Matured historical comparisons', n: matched((c) => c.startsWith('HISTORICAL')), cls: 'Historical reconstruction', note: 'opportunities that had matured before the engine could estimate them; they stay historical and can never become prospective' },
+    { what: 'Prospective economics comparisons', n: matched((c) => c.startsWith('PROSPECTIVE')), cls: 'Prospective shadow', note: 'an estimate recorded before the entry opportunity, then compared with the outcome; the only evidence that can support promotion' },
+    { what: 'Qualifying execution-cost pairs', n: est && isNum(est.n) ? est.n : null, cls: 'Execution evidence', note: est && isNum(est.body?.needed) ? `${fmtInt(est.body.needed)} are needed before the cost estimate is calibrated` : 'predicted cost paired with a recorded fill' },
+    { what: 'Challenger proposals', n: isNum(d.challengers) ? d.challengers : null, cls: 'Research', note: 'observe-only mode writes no proposals to the promotion controller' },
+    { what: 'Incidents', n: hlth && Array.isArray(hlth.incidents) ? hlth.incidents.length : null, cls: 'Operations', note: 'recorded engine incidents' }];
+  return sec('Evidence ledger (each row is a different class of evidence; they are never summed)', table({ id: 'ec-ledger', rows: ledger, cols: [{ key: 'what', label: 'Measure' }, { key: 'n', label: 'Count', num: true, fmt: (r) => cnt(r.n) }, { key: 'cls', label: 'Evidence class' }, { key: 'note', label: 'Meaning' }] }),
+    'An estimate made after the outcome could be known is never counted as prospective, and an existing estimate is never replaced retroactively.');
+}
 
 // ------------------------------------------------------------------ 1. overview
 export function ecOverview(ctx) {
@@ -31,6 +55,7 @@ export function ecOverview(ctx) {
     tile('Challengers', cnt(d.challengers), 'bounded parameter hypotheses', 'neutral'),
     tile('Promotion floor', `${esc(d.floors?.promotion_min_matched ?? NA)} matched · ${esc(d.floors?.promotion_min_weeks ?? NA)} weeks`, 'prospective evidence required; cannot be lowered', 'neutral'),
     tile('Leverage ceiling', '20×', 'never changed by learning', 'neutral')])}
+    ${evidenceLedger(ctx)}
     ${sec('Where the engine is connected', integ ? table({ id: 'ec-integ', cols: [{ key: 'engine', label: 'Engine' }, { key: 'state', label: 'State', fmt: (r) => pill(humanize(String(r.state).toLowerCase().replace(/_/g, ' ')), /NO_|NOT_/.test(r.state) ? 'warn' : 'active') }, { key: 'note', label: 'Detail' }], rows: arr(integ.consumers) }) : empty('Integration state not published'))}`;
 }
 

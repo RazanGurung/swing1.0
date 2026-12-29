@@ -2,12 +2,16 @@
 // score, ranks engines against each other, or adds independent simulated portfolios together. A missing publication is shown as unavailable, never as zero.
 import { esc, na, ABSENT, tile, tiles, sec, note, warn, empty, pill, table, pnlSpan, usd, utc } from './ui-kit.js';
 import { humanize, isNum, fmtInt, NA } from './format.js';
+import { summarizeAccuracy, verdictOf, progressOf } from './campaign-stats.js';
 
 export const UNIFIED_BANNER = 'READ-ONLY / PAPER RESEARCH / NO REAL FUNDS / MAXIMUM LEVERAGE 20× / SEPARATE SIMULATED PORTFOLIOS ARE NEVER ADDED TOGETHER';
 const go = (page, label) => `<a href="#" data-rl-go="${esc(page)}">${esc(label)}</a>`;
 const U = (r) => (r && r.state === 'ok' && !r.__error && r.data ? r.data : null);
 const arr = (v) => (Array.isArray(v) ? v : []);
 const cnt = (v) => (isNum(v) ? esc(fmtInt(v)) : na(ABSENT.unavailable));
+// Sum of a published per-month count; null (shown as unavailable) when no month publishes it, never 0 by default.
+const sumKnown = (months, key) => { const v = months.map((x) => x.counts?.[key]).filter(isNum); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+const cntTxt = (v) => (isNum(v) ? fmtInt(v) : 'an unpublished number of');
 const lbl = (k) => esc(humanize(String(k ?? '').toLowerCase().replace(/_/g, ' ')));
 const txt = (v) => (v === null || v === undefined || v === '' ? na(ABSENT.notPublished) : esc(String(v)));
 const pc = (v, d = 2) => (isNum(v) ? esc(`${(v * 100).toFixed(d)}%`) : na(ABSENT.notPublished));
@@ -53,7 +57,7 @@ function profitability(ctx) {
 function improving(ctx) {
   const items = [];
   const cv = U(ctx.api.fuLearning)?.current_vs_original;
-  if (cv) items.push(['Fusion current vs original', cv.conclusion, `${fmtInt(cv.matched ?? 0)} matched, ${(cv.prospective_weeks ?? 0).toFixed?.(1)} prospective weeks`]);
+  if (cv) items.push(['Fusion current vs original', cv.conclusion, `${isNum(cv.matched) ? fmtInt(cv.matched) : NA} matched, ${isNum(cv.prospective_weeks) ? cv.prospective_weeks.toFixed(1) : NA} prospective weeks`]);
   const fv = U(ctx.api.fuVerify);
   if (fv) items.push(['Fusion vs Central', fv.conclusion, '16-week requirement frozen']);
   const pm = U(ctx.api.pmSummary);
@@ -299,25 +303,55 @@ export function uxCampaign(ctx) {
   const exps = arr(U(ctx.api.rpExperiments)?.experiments);
   const par = U(ctx.api.rpParity);
   const batches = arr(U(ctx.api.hcBatches)?.batches);
-  const campaign = hc ? `${tiles([tile('Batches complete', cnt(hc.batches_complete), `of ${isNum(hc.batches_total) ? fmtInt(hc.batches_total) : NA}`, 'neutral'), tile('Failed / deferred', cnt((hc.batches_failed ?? 0) + (hc.batches_deferred ?? 0)), 'recorded by the campaign', 'neutral'),
-    tile('Estimated completion', hc.eta_utc ? esc(utc(hc.eta_utc)) : na(ABSENT.unavailable), 'estimate published by the campaign', 'neutral'), tile('Protected holdout', txt(hc.holdout_from), 'dates the campaign never trains or tunes on', 'neutral')])}${table({
+  const ho = U(ctx.api.hcHoldout);
+  const acc = U(ctx.api.hcAccuracy);
+  const p = progressOf(hc);
+  const lastDone = [...batches].filter((b) => String(b.status).toUpperCase() === 'COMPLETE' && isNum(b.to)).sort((a, b) => b.to - a.to)[0];
+  const latestMs = isNum(hc?.latest_batch_ms) ? hc.latest_batch_ms : lastDone?.to;
+  const day = (v) => (v ? esc(String(v).slice(0, 10)) : na(ABSENT.notPublished));
+  const dayMs = (v) => (isNum(v) ? esc(new Date(v).toISOString().slice(0, 10)) : na(ABSENT.notPublished));
+  const holdoutFrom = ho?.holdout_from ?? hc?.holdout_from;
+  const campaign = hc ? `${tiles([
+    tile('Batches complete', cnt(p.done), `of ${p.total !== null ? fmtInt(p.total) : NA} planned`, 'neutral'),
+    tile('Pending', cnt(p.pending), p.pending === null ? 'needs both totals to be published' : 'planned minus complete', 'neutral'),
+    tile('Completion', p.pct === null ? na(ABSENT.unavailable) : esc(`${p.pct.toFixed(1)}%`), 'of planned batches', 'neutral'),
+    tile('Failed attempts', cnt(p.failed), p.failed === null ? 'not reported by the exporter' : 'recorded job attempts', 'neutral'),
+    tile('Deferred attempts', cnt(p.deferred), p.deferred === null ? 'not reported by the exporter' : 'recorded job attempts', 'neutral'),
+    tile('Failed + deferred', cnt(p.failedOrDeferred), p.failedOrDeferred === null ? 'incomplete: one or both counts are not published' : 'sum of the two published counts', 'neutral'),
+    tile('Latest completed period ends', dayMs(latestMs), 'end of the newest completed batch', 'neutral'),
+    tile('Estimated completion', hc.eta_utc ? esc(utc(hc.eta_utc)) : na(ABSENT.notPublished), hc.eta_utc ? 'estimate published by the campaign' : 'no estimate is published and none is invented', 'neutral'),
+    tile('Protected holdout starts', day(holdoutFrom), 'never used to train or tune', 'neutral')])}
+    <div class="rl-note">Exporter published ${fresh(ctx.api.hcSummary)}${isStale(ctx.api.hcSummary) ? ' — <strong>stale</strong>' : ''}. A healthy exporter does not prove the campaign is moving: it reports recorded progress, and this publication carries no last-job-attempt time, so a stalled campaign would show here as an unchanged completed count, not as a warning. ${hc.progress_source ? `Progress source: ${esc(hc.progress_source)}.` : ''} Evidence class: ${hc.evidence ? lbl(hc.evidence) : na(ABSENT.notPublished)}.</div>
+    ${ho ? `<div class="rl-note">Historical evaluation window: ${day(ho.evaluation_from)} to ${dayMs(ho.evaluation_stop_exclusive_ms)} (exclusive); training from ${day(ho.training_from)}; embargo ${cnt(ho.embargo_bars)} bars; ${esc(ho.scope || '')}</div>` : ''}${table({
     id: 'ux-bt', rows: batches, emptyText: 'No batch list published.', cols: [{ key: 'batch', label: 'Batch' }, { key: 'status', label: 'Status', fmt: (r) => ans(r.status) }, { key: 'from', label: 'From', fmt: (r) => when(r.from) }, { key: 'to', label: 'To', fmt: (r) => when(r.to) }] })}`
-    : empty('The historical campaign is not publishing to this dashboard', 'No exporter for ~/historical-campaign-v1/ has been deployed. Batch progress, protected holdout dates, weekly Brier comparisons and the completion estimate are therefore unavailable, not zero. See docs/HISTORICAL_CAMPAIGN_EXPORT_CONTRACT.md.');
+    : empty('The historical campaign is not publishing to this dashboard', `The campaign exporter has not published (${stateOf(ctx.api.hcSummary)}). Batch progress, protected holdout dates, weekly Brier comparisons and the completion estimate are therefore unavailable, not zero. See docs/HISTORICAL_CAMPAIGN_EXPORT_CONTRACT.md.`);
+  const A = acc ? summarizeAccuracy(acc.rows) : null;
+  const verdictCell = (d) => { const v = verdictOf(d); return v === 'unavailable' ? na(ABSENT.insufficient) : pill(humanize(v), v === 'improved' ? 'active' : v === 'deteriorated' ? 'bad' : 'neutral'); };
+  const sgn = (d) => (isNum(d) ? esc(`${d > 0 ? '+' : ''}${d.toFixed(4)}`) : na(ABSENT.insufficient));
+  const b4 = (v) => (isNum(v) ? esc(v.toFixed(4)) : na(ABSENT.insufficient));
+  const scopeRows = A ? [A.all, ...A.perAsset] : [];
+  const accuracy = A ? `${table({ id: 'ux-brier-sum', rows: scopeRows, emptyText: 'No usable accuracy rows.', cols: [{ key: 'label', label: 'Scope' }, { key: 'weeks', label: 'Weeks', num: true, fmt: (r) => cnt(r.weeks) }, { key: 'matched', label: 'Matched forecasts', num: true, fmt: (r) => cnt(r.matched) },
+      { key: 'o', label: 'Original Brier', num: true, fmt: (r) => b4(r.original) }, { key: 'c', label: 'Corrected Brier', num: true, fmt: (r) => b4(r.corrected) }, { key: 'd', label: 'Paired difference', num: true, fmt: (r) => sgn(r.diff) },
+      { key: 'i', label: 'Weeks improved', num: true, fmt: (r) => (r.weeks ? esc(`${r.improved} of ${r.weeks} (${((r.improved / r.weeks) * 100).toFixed(0)}%)`) : na(ABSENT.insufficient)) },
+      { key: 'x', label: 'Weeks deteriorated', num: true, fmt: (r) => (r.weeks ? esc(`${r.deteriorated} of ${r.weeks} (${((r.deteriorated / r.weeks) * 100).toFixed(0)}%)`) : na(ABSENT.insufficient)) }, { key: 'v', label: 'Result', fmt: (r) => verdictCell(r.diff) }] })}
+    ${table({ id: 'ux-brier', rows: A.rows, emptyText: 'No weekly rows.', cols: [{ key: 'week', label: 'Week', fmt: (r) => when(r.week_start_ms) }, { key: 'asset', label: 'Asset' }, { key: 'n', label: 'Forecasts', num: true, fmt: (r) => cnt(r.n) }, { key: 'o', label: 'Original Brier', num: true, fmt: (r) => b4(r.brier_original) }, { key: 'c', label: 'Corrected Brier', num: true, fmt: (r) => b4(r.brier_corrected) },
+      { key: 'd', label: 'Difference', num: true, fmt: (r) => sgn(r.brier_corrected - r.brier_original), sort: (r) => r.brier_corrected - r.brier_original }, { key: 'v', label: 'Result', fmt: (r) => verdictCell(r.brier_corrected - r.brier_original) }] })}`
+    : empty('Weekly Brier comparison is not published', `The campaign exporter has not published accuracy rows (${stateOf(ctx.api.hcAccuracy)}).`);
   const capRows = [];
   for (const [asset, months] of Object.entries(cov?.capability_matrix || {})) {
     const m = Object.values(months);
-    capRows.push({ asset, months: m.length, l1: m.filter((x) => x.level === 'LEVEL_1_CANDLE').length, l3: m.filter((x) => x.level === 'LEVEL_3_EXECUTION').length, books: m.reduce((a, x) => a + (x.counts?.books || 0), 0), marks: m.reduce((a, x) => a + (x.counts?.marks || 0), 0), funding: m.reduce((a, x) => a + (x.counts?.funding || 0), 0) });
+    capRows.push({ asset, months: m.length, l1: m.filter((x) => x.level === 'LEVEL_1_CANDLE').length, l3: m.filter((x) => x.level === 'LEVEL_3_EXECUTION').length, books: sumKnown(m, 'books'), marks: sumKnown(m, 'marks'), funding: sumKnown(m, 'funding') });
   }
   return `${banner()}
     <div class="rl-warnbox rl-sealed" role="note"><strong>Evidence classes are never mixed.</strong> Historical reconstruction, candle estimates (Level 1), execution-grade simulation (Level 3), prospective shadow evidence and validated improvement are separate. Overlapping hypothetical trades are never portfolio returns, and historical replay never creates prospective weeks.</div>
     ${sec('Campaign progress (read-only publication from the campaign)', campaign)}
     ${sec('Historical coverage by asset', table({ id: 'ux-cov', rows: capRows, emptyText: 'No coverage published by the replay engine.', cols: [{ key: 'asset', label: 'Asset' }, { key: 'months', label: 'Months with data', num: true, fmt: (r) => cnt(r.months) }, { key: 'l1', label: 'Candle-only months', num: true, fmt: (r) => cnt(r.l1) },
       { key: 'l3', label: 'Execution-grade months', num: true, fmt: (r) => cnt(r.l3) }, { key: 'books', label: 'Book snapshots', num: true, fmt: (r) => cnt(r.books) }, { key: 'marks', label: 'Mark prices', num: true, fmt: (r) => cnt(r.marks) }, { key: 'funding', label: 'Funding records', num: true, fmt: (r) => cnt(r.funding) }] }),
-    cov ? `${fmtInt(cov.totals?.missing ?? 0)} missing, ${fmtInt(cov.totals?.unrecoverable_gaps ?? 0)} unrecoverable gap(s), ${fmtInt(cov.totals?.conflicts ?? 0)} conflict(s).` : '')}
+    cov ? `${cntTxt(cov.totals?.missing)} missing, ${cntTxt(cov.totals?.unrecoverable_gaps)} unrecoverable gap(s), ${cntTxt(cov.totals?.conflicts)} conflict(s).` : '')}
     ${sec('Replay experiments (each a separate simulated run)', table({ id: 'ux-exp', rows: exps, emptyText: 'No replay experiment published.', cols: [{ key: 'experiment_id', label: 'Experiment' }, { key: 'kind', label: 'Kind', fmt: (r) => lbl(r.kind) }, { key: 'decisions', label: 'Decisions', num: true, fmt: (r) => cnt(r.decisions) },
       { key: 'ev', label: 'Evidence levels', fmt: (r) => arr(r.outcomes).map((o) => `${lbl(o.evidence_level)} n=${fmtInt(o.n)}`).join('<br>') || na(ABSENT.notPublished) }, { key: 'inv', label: 'Valid', fmt: (r) => (r.invalidated ? pill('Invalidated', 'bad') : pill('Valid', 'active')) }] }))}
     ${sec('Historical-to-live parity', par ? table({ id: 'ux-par', rows: arr(par.latest_gates), cols: [{ key: 'gate', label: 'Gate', fmt: (r) => lbl(r.gate) }, { key: 'status', label: 'Status', fmt: (r) => ans(r.status) }, { key: 'comparable', label: 'Comparable cases', num: true, fmt: (r) => cnt(r.comparable) }] }) : empty('No parity report published'), par?.note || '')}
-    ${sec('Original versus corrected forecast accuracy (weekly Brier score)', U(ctx.api.hcAccuracy) ? table({ id: 'ux-brier', rows: arr(U(ctx.api.hcAccuracy).rows), cols: [{ key: 'week', label: 'Week', fmt: (r) => when(r.week_start_ms) }, { key: 'asset', label: 'Asset' }, { key: 'n', label: 'Forecasts', num: true, fmt: (r) => cnt(r.n) }, { key: 'o', label: 'Original Brier', num: true, fmt: (r) => (isNum(r.brier_original) ? esc(r.brier_original.toFixed(4)) : na(ABSENT.notPublished)) }, { key: 'c', label: 'Corrected Brier', num: true, fmt: (r) => (isNum(r.brier_corrected) ? esc(r.brier_corrected.toFixed(4)) : na(ABSENT.notPublished)) }] }) : empty('Weekly Brier comparison is not published', 'Requires the campaign exporter.'))}
+    ${sec('Original versus corrected forecast accuracy (Brier score)', accuracy, 'Brier score measures probability accuracy and lower is better, so a negative paired difference (corrected minus original) is an improvement and a positive one is a deterioration. Combined figures weight each week by its matched forecasts. These are historical reconstructions only: a better Brier score does not show that trading would have been more profitable, and no historical profit figures are published by the campaign.' + (A && A.excluded ? ` ${A.excluded} row(s) with missing values were excluded.` : '') + (acc?.pilot_excluded ? ' The first (pilot) week is excluded by the campaign.' : ''))}
     ${rp ? '' : warn('The replay engine is not publishing; every historical figure above is unavailable.')}
     <div class="rl-note">${go('rp_overview', 'Replay overview')} · ${go('rp_verify', 'Independent verification')} · ${go('rp_health', 'Replay health')}</div>`;
 }

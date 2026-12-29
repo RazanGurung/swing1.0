@@ -1,0 +1,44 @@
+{
+ "data": {
+  "rows": [
+   {
+    "at_ms": 1798513124913,
+    "body": {
+     "basis": "Level-1 candle evidence, fixed unit notional at 1x, net of the predicted cost; cannot be VALIDATED",
+     "comparisons": 1,
+     "evidence_class": "PROSPECTIVE_SHADOW_LEVEL1",
+     "matched": 0,
+     "prospective_weeks": 0.0,
+     "reason": "0 matched opportunities; at least 30 are needed to screen",
+     "verdict": "INSUFFICIENT_EVIDENCE"
+    },
+    "cmp_id": 2,
+    "evidence_class": "PROSPECTIVE_SHADOW_LEVEL1",
+    "matched": 0,
+    "subject": "economics_calibrated",
+    "verdict": "INSUFFICIENT_EVIDENCE",
+    "versus": "incumbent"
+   },
+   {
+    "at_ms": 1798513124913,
+    "body": {
+     "basis": "Level-1 candle evidence, fixed unit notional at 1x, net of the predicted cost; cannot be VALIDATED",
+     "comparisons": 1,
+     "evidence_class": "HISTORICAL_RECONSTRUCTION",
+     "matched": 20,
+     "prospective_weeks": 0.0,
+     "reason": "20 matched opportunities; at least 30 are needed to screen",
+     "verdict": "INSUFFICIENT_EVIDENCE"
+    },
+    "cmp_id": 1,
+    "evidence_class": "HISTORICAL_RECONSTRUCTION",
+    "matched": 20,
+    "subject": "economics_calibrated",
+    "verdict": "INSUFFICIENT_EVIDENCE",
+    "versus": "incumbent"
+   }
+  ]
+ },
+ "generated_at": "2026-12-29T03:55:55Z",
+ "schema_version": 1
+}

@@ -1,0 +1,1 @@
+{"data": {"batches_complete": 18, "batches_deferred": 0, "batches_failed": 0, "batches_total": 42, "evidence": "HISTORICAL_RECONSTRUCTION", "holdout_from": "2026-07-15", "latest_batch_ms": 1769731200000, "progress_source": "Committed files and recorded scheduled job attempts"}, "generated_at": "2026-12-29T03:52:40Z", "schema_version": 1}

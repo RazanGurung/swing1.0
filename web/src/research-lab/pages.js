@@ -146,7 +146,7 @@ export const PAGES = {
   pm_rollback: { needs: ['pmRollbacks', 'pmHealth'], render: pmRollback },
   pm_improvement: { needs: ['pmImprovement'], render: pmImprovement },
   pm_health: { needs: ['pmHealth', 'pmAudit'], render: pmHealth },
-  ec_overview: { needs: ['ecSummary', 'ecIntegration'], render: ecOverview },
+  ec_overview: { needs: ['ecSummary', 'ecIntegration', 'ecComparisons', 'ecCosts', 'ecHealth'], render: ecOverview },
   ec_ev: { needs: ['ecExpectedValue', 'ecActions'], render: ecExpectedValue },
   ec_rejected: { needs: ['ecAbstentions'], render: ecRejected },
   ec_calibration: { needs: ['ecCalibration', 'ecCosts'], render: ecCalibration },
