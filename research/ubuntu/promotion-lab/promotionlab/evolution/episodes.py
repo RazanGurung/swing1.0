@@ -74,11 +74,24 @@ def loss_episodes(trades, unit="week", concentration=0.5):
     rows = sorted(({"unit": k, "trades": len(v), "wins": sum(t["win"] for t in v), "net": sum(t["pnl"] for t in v), "same_direction_share": max(sum(1 for t in v if t["side"] == s) for s in (1, -1)) / len(v),
                     "min_gap_slots": (min((b["slot"] - a["slot"] for a, b in zip(sorted(v, key=lambda t: t["slot"]), sorted(v, key=lambda t: t["slot"])[1:])), default=None))} for k, v in parts.items()), key=lambda r: r["net"])
     neg = sum(r["net"] for r in rows if r["net"] < 0)
+    gross_losing = sum(t["pnl"] for t in trades if t["pnl"] < 0)
     worst = rows[0] if rows else None
     loo = {r["unit"]: total - r["net"] for r in rows[:5]}
     share = (worst["net"] / neg) if worst and neg else 0
     flips = bool(worst) and total < 0 <= total - worst["net"]
-    return dict(unit=unit, episodes=len(rows), total=total, worst=worst, worst_share_of_losses=share, net_without_worst=(total - worst["net"]) if worst else None, leave_one_out_top5=loo,
+    denominators = dict(
+        sum_of_net_results_of_losing_units=neg, losing_units=sum(1 for r in rows if r["net"] < 0), units=len(rows),
+        gross_losing_trades=gross_losing, worst_unit_gross_losing_trades=sum(t["pnl"] for t in (parts[worst["unit"]] if worst else []) if t["pnl"] < 0),
+        aggregate_net=total)
+    shares = {}
+    if worst:
+        shares = dict(
+            worst_unit_net_over_net_of_losing_units=(worst["net"] / neg) if neg else None,
+            worst_unit_net_over_gross_losing_trades=(worst["net"] / gross_losing) if gross_losing else None,
+            worst_unit_gross_losing_over_gross_losing_trades=(denominators["worst_unit_gross_losing_trades"] / gross_losing) if gross_losing else None,
+            worst_unit_net_over_aggregate_net=(worst["net"] / total) if total else None)
+    return dict(unit=unit, episodes=len(rows), total=total, worst=worst, worst_share_of_losses=share, denominators=denominators, shares=shares,
+                share_definition="worst_share_of_losses = net result of the worst unit / sum of the net results of all units that lost money; the other shares use the denominators listed beside them", net_without_worst=(total - worst["net"]) if worst else None, leave_one_out_top5=loo,
                 result_depends_on_one_episode=bool(worst) and (share >= concentration or flips), sign_flips_without_worst=flips,
                 other_units=dict(trades=len(trades) - (worst["trades"] if worst else 0), wins=sum(t["win"] for t in trades) - (worst["wins"] if worst else 0), net=(total - worst["net"]) if worst else None), ranked=rows[:5])
 
@@ -169,28 +182,53 @@ class AuditCsv:
         return [{m: float(r[m]) for m in self.MEMBERS} for r in sorted(self.rows, key=lambda r: int(r["Slot"]))], [int(r["Week"]) for r in sorted(self.rows, key=lambda r: int(r["Slot"]))]
 
 
-def consensus(member_rows, weeks=None):
-    """Do agreeing members add independent information? Reports agreement, how many distinct values each member produced, pairwise correlation among members that vary, and the effective number of
-    independent members (Kish design effect m / (1 + (m-1) * mean pairwise correlation)). A constant member is reported as having no measurable signal, not as malfunctioning."""
+def _corr(x, z):
+    sx, sz = statistics.pstdev(x), statistics.pstdev(z)
+    if not sx or not sz:
+        return None
+    mx, mz = statistics.mean(x), statistics.mean(z)
+    return sum((p - mx) * (q - mz) for p, q in zip(x, z)) / len(x) / (sx * sz)
+
+
+def _kish(rbar, m):
+    return (m / (1 + (m - 1) * max(0.0, rbar))) if (m and rbar is not None) else None
+
+
+def consensus(member_rows, weeks=None, outcomes=None, population="SELECTED_TRADES_ONLY"):
+    """Do agreeing members add independent information? Two different correlations are reported and never merged:
+      * PREDICTION correlation: do the members' probabilities move together across the sampled opportunities?
+      * ERROR correlation: do their errors move together beyond what the shared outcome forces? The naive error (p - y) is dominated by y itself, which every member shares, so near-constant forecasts
+        look perfectly 'correlated in error'. The measure reported as the error correlation is therefore taken WITHIN each outcome group (y = 0 and y = 1 pooled), which removes the shared outcome.
+    Effective independent members use the Kish design effect m / (1 + (m-1) * mean pairwise correlation) and describe ONLY the population named in `population`: a sample of selected trades is
+    range-restricted (chosen because the probabilities were high), which attenuates correlations, so it must not be read as a statement about all opportunities."""
     ms = sorted(member_rows[0])
     n = len(member_rows)
     mean = {m: statistics.mean(r[m] for r in member_rows) for m in ms}
     distinct = {m: len({round(r[m], 9) for r in member_rows}) for m in ms}
     agree = sum(1 for r in member_rows if all(r[m] > 0.5 for m in ms) or all(r[m] < 0.5 for m in ms)) / n
     varying = [m for m in ms if distinct[m] > 1]
-    cors = []
-    for i, a in enumerate(varying):
-        for b in varying[i + 1:]:
-            xa, xb = [r[a] for r in member_rows], [r[b] for r in member_rows]
-            sa, sb = statistics.pstdev(xa), statistics.pstdev(xb)
-            if sa and sb:
-                cors.append(sum((x - statistics.mean(xa)) * (y - statistics.mean(xb)) for x, y in zip(xa, xb)) / n / (sa * sb))
-    rbar = statistics.mean(cors) if cors else None
-    m = len(varying)
-    n_eff = (m / (1 + (m - 1) * max(0.0, rbar))) if (m and rbar is not None) else None
-    out = dict(selected=n, mean_member_probability=mean, all_members_same_side_share=agree, distinct_values=distinct, members_with_no_variation=[m for m in ms if distinct[m] <= 1],
-               mean_pairwise_correlation=rbar, members_varying=m, effective_independent_members=n_eff, nominal_members=len(ms),
-               reading="agreement among members that share inputs or produce few distinct values is weaker evidence than the member count suggests; this is a measurement, not a verdict on any model")
+    pairs = [(a, b) for i, a in enumerate(varying) for b in varying[i + 1:]]
+    pc = [c for c in (_corr([r[a] for r in member_rows], [r[b] for r in member_rows]) for a, b in pairs) if c is not None]
+    rbar = statistics.mean(pc) if pc else None
+    out = dict(population=population, sampled_opportunities=n, mean_member_probability=mean, all_members_same_side_share=agree, distinct_values=distinct,
+               members_with_no_variation=[m for m in ms if distinct[m] <= 1], members_varying=len(varying), nominal_members=len(ms),
+               prediction_correlation=dict(mean_pairwise=rbar, effective_independent_members=_kish(rbar, len(varying))),
+               reading="agreement among members that share inputs or produce few distinct values is weaker evidence than the member count suggests; this is a measurement, not a verdict on any model",
+               population_limit="correlations describe the sampled opportunities only; whether they hold across all opportunities needs the members' probabilities for every opportunity, which the primary rows do not contain")
+    out["mean_pairwise_correlation"], out["effective_independent_members"] = rbar, out["prediction_correlation"]["effective_independent_members"]
+    if outcomes is not None and len(outcomes) == n:
+        naive = [c for c in (_corr([r[a] - y for r, y in zip(member_rows, outcomes)], [r[b] - y for r, y in zip(member_rows, outcomes)]) for a, b in pairs) if c is not None]
+        within = {}
+        for y in set(outcomes):
+            idx = [i for i, v in enumerate(outcomes) if v == y]
+            if len(idx) >= 5:
+                within[y] = [c for c in (_corr([member_rows[i][a] for i in idx], [member_rows[i][b] for i in idx]) for a, b in pairs) if c is not None]
+        pooled = [statistics.mean(v[k] for v in within.values()) for k in range(len(pairs)) if all(len(v) > k for v in within.values())] if within else []
+        wbar = statistics.mean(pooled) if pooled else None
+        out["error_correlation"] = dict(naive_mean_pairwise=statistics.mean(naive) if naive else None, naive_note="dominated by the shared outcome; not evidence of correlated model error",
+                                        within_outcome_mean_pairwise=wbar, effective_independent_members=_kish(wbar, len(varying)), outcome_groups={str(k): sum(1 for v in outcomes if v == k) for k in set(outcomes)})
+    else:
+        out["error_correlation"] = dict(status=UNAVAILABLE, reason="outcomes were not supplied")
     if weeks:
         wk = {}
         for r, w in zip(member_rows, weeks):

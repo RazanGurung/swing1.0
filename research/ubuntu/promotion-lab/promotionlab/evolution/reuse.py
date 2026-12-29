@@ -28,7 +28,8 @@ def _on_path(directory):
 class Kit:
     """economics calibration + fusion statistics + fusion decision path, from two code directories."""
 
-    def __init__(self, fusion_dir=None, economics_dir=None):
+    def __init__(self, fusion_dir=None, economics_dir=None, replay_dir=None):
+        self.replay_dir = Path(replay_dir) if replay_dir else UBUNTU / "replay-lab"
         self.fusion_dir = Path(fusion_dir) if fusion_dir else UBUNTU / "fusion-lab"
         self.economics_dir = Path(economics_dir) if economics_dir else UBUNTU / "economics-lab"
         self._cache = {}
@@ -61,6 +62,19 @@ class Kit:
     @property
     def economics_core(self):
         return self._load("economics_core", self.fusion_dir, "economics_core")
+
+    @property
+    def bounded(self):
+        """replay-lab's candle-bounded position settlement: the existing position-specific simulator for any side, leverage and margin."""
+        return self._load("bounded", self.replay_dir, "replaylab.bounded")
+
+    @property
+    def sources(self):
+        return self._load("sources", self.replay_dir, "replaylab.sources")
+
+    def replay_protocol(self):
+        import json
+        return json.loads((self.replay_dir / "protocols" / "replay_protocol_v1.json").read_text(encoding="utf-8"))
 
     def has_economics(self):
         """True when the loaded Fusion understands economics@1 parameters (the deployed release of 2026-12-29 does not)."""

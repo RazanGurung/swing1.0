@@ -31,7 +31,9 @@ def discover(opps, asset="ETH", fixture=None):
     if fixture:
         m, wks = fixture.members()
         d["costs"] = fixture.costs()
-        d["consensus"] = EP.consensus(m, wks)
+        ys = {t["slot"]: t["y"] for t in ts}
+        order = [int(r["Slot"]) for r in sorted(fixture.rows, key=lambda r: int(r["Slot"]))]
+        d["consensus"] = EP.consensus(m, wks, outcomes=[ys[s] for s in order if s in ys] if all(s in ys for s in order) else None)
     else:
         d["costs"] = dict(status=EP.UNAVAILABLE, reason="gross P&L and modelled fees are not recorded in the primary rows")
         d["consensus"] = dict(status=EP.UNAVAILABLE, reason="per-member probabilities are not recorded in the primary rows")

@@ -35,6 +35,14 @@ def main(argv=None):
     rc.add_argument("--audit-csv", required=True)
     rc.add_argument("--asset", default="ETH")
     rc.add_argument("--sealed-from", type=int, default=123894)
+    dr = sub.add_parser("directional", help="resolve a study's opportunities against the existing candle archive (read-only) and look for directional bias, mean-reversion over-expectation and missed trend continuation")
+    dr.add_argument("directory")
+    dr.add_argument("--history-dir", required=True, help="the existing jev-lab/history directory (never copied)")
+    dr.add_argument("--lab-dir", default=None)
+    dr.add_argument("--asset", default="ETH")
+    dr.add_argument("--sealed-from", type=int, default=123894)
+    dr.add_argument("--describe", action="append", default=[], help="feature:op:value, a descriptive count for a condition someone else proposed (never a discovery)")
+    dr.add_argument("--audit-csv", default=None, help="verify the archive's entry and exit prices against an audit")
     a = ap.parse_args(argv)
     if a.cmd == "reconcile":                                  # needs no controller and no database: it reads two inputs and prints
         from .evolution import episodes as EP, reconcile as RC, studies as SU
@@ -45,6 +53,25 @@ def main(argv=None):
             return 2
         print(json.dumps(rep, sort_keys=True, default=str))
         return 0 if rep["all_agree"] else 1
+    if a.cmd == "directional":
+        from .evolution import directional as DR, marketcontext as MC, studies as SU
+        from .evolution.followup import kit_for
+        from .evolution.reuse import Kit, Unavailable
+        try:
+            opps = [r for r in SU.IntelligenceV2(a.directory, sealed_from=a.sealed_from).opportunities() if r["asset"] == a.asset]
+            kit = Kit()
+            mk = MC.Market(kit.sources.CandleSource(a.history_dir, lab_dir=a.lab_dir), kit)
+            with_feat = mk.attach(opps)
+            out = dict(asset=a.asset, opportunities=len(opps), with_features=sum(1 for r in with_feat if all(v is not None for v in r["feat"].values())), candle_digest=mk.digest(a.asset),
+                       scan=DR.scan(with_feat, asset=a.asset), described=[DR.describe_condition(with_feat, *(d.split(":")[0], d.split(":")[1], float(d.split(":")[2])), asset=a.asset) for d in a.describe])
+            if a.audit_csv:
+                from .evolution import episodes as EP
+                out["archive_vs_audit"] = mk.verify_against_audit(EP.AuditCsv(a.audit_csv).rows)
+        except (SU.StudyRejected, Unavailable, OSError, ValueError, KeyError) as e:
+            print(json.dumps(dict(status="REFUSED", error=str(e))))
+            return 2
+        print(json.dumps(out, sort_keys=True, default=str))
+        return 0
     try:
         ctl = Controller(a.root, a.home)
     except ProtocolChanged as e:
