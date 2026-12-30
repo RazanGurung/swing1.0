@@ -177,6 +177,90 @@ def run(eng, now):
     return dict(questions_created=made)
 
 
+def run_untemplated(eng, now):
+    """Questions from discoveries and from the research process itself. Run AFTER the lineage has been synchronised, so a process finding reads the same statuses the lineage shows."""
+    with D.tx(eng.db):
+        return dict(discovery_questions=from_discoveries(eng, now), process_questions=from_process(eng, now))
+
+
+# ---- questions that no template names --------------------------------------------------------------------------------------------------------------------------------------------
+CAPABILITY = {"forecast_direction": "directional and context-conditional forecasting challengers (promotion-lab: evolution.directional, evolution.challengers)",
+              "regime": "regime-conditional correction methods (promotion-lab: evolution.methods) and the Market Regime engine's time-correct labels",
+              "confidence": "probability calibration methods (promotion-lab: evolution.methods)", "uncertainty": "probability calibration methods (promotion-lab: evolution.methods)",
+              "leverage_bucket": "alternative-leverage counterfactuals (leverage-lab, replayed through replay-lab position simulation)",
+              "asset": "asset-specific correction methods (promotion-lab: evolution.methods)", "first_stop": "the Fusion decision-path analysis (fusion-lab: correction.decision_path)",
+              "forecast_change": "responsiveness analysis of the member forecasts", "policy": "policy-versus-policy matched comparison (fusion-lab evaluator)",
+              "utc_block": "time-conditioned calibration", "day_type": "time-conditioned calibration", "engine": "engine-versus-engine matched comparison"}
+
+
+def _free_question(eng, now, kind, key, pattern_kind, observation, observed, hypothesis, n_ind, refs, capabilities, experiments, confounders, explanations):
+    """A research question created from a finding that no template names. Contract: observation, hypothesis, competing explanations, populations, materiality, sample size, evidence for and
+    against, confounders, required capabilities, proposed experiments, falsification and success criteria, priority, budget and status."""
+    proto = eng.proto
+    qid = "Q-" + digest((kind, key), 16)
+    pid = "P-" + digest((pattern_kind, key), 16)
+    if eng.db.execute("SELECT 1 FROM research_questions WHERE question_id=?", (qid,)).fetchone():
+        return None
+    if eng.db.execute("SELECT count(*) FROM research_questions WHERE status IN ('OPEN','TESTING')").fetchone()[0] >= proto["questions"]["max_open"]:
+        return None
+    eng.db.execute("INSERT OR IGNORE INTO patterns(pattern_id,kind,engine,asset,context,policy_version,key,state,occurrence_count,independent_count,impact_usd,conclusion,first_ms,last_ms,body) "
+                   "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (pid, pattern_kind, "FUSION", None, None, None, key, "OBSERVATION", n_ind, n_ind, None, "INSUFFICIENT_EVIDENCE", now, now, canonical(observed)))
+    for rid in refs[:20]:
+        eng.db.execute("INSERT OR IGNORE INTO pattern_members SELECT ?,review_id FROM decision_reviews WHERE review_id=?", (pid, rid))
+    body = dict(question_id=qid, kind=kind, observation=observation, originating_observation=dict(key=key, source=pattern_kind), discovery_method="de-discovery-v1 / de-process-v1 (template-free)",
+                hypothesis=hypothesis, alternative_explanations=list(explanations), affected_population=observed.get("population"), comparison_population=observed.get("comparison"),
+                economic_materiality=observed.get("materiality"), independent_sample_size=n_ind, supporting_evidence=observed.get("supporting"), contradictory_evidence=observed.get("contradicting") or "none recorded",
+                confounders=list(confounders), required_capabilities=list(capabilities), proposed_experiments=list(experiments), epistemic_status="ASSOCIATION",
+                falsification_criteria="the association does not recur in later, unseen decisions, or disappears when the competing explanations are controlled for",
+                success_criteria="an independently validated, prospectively confirmed improvement over the unchanged baseline on matched opportunities (the frozen protocol's requirements are not reduced)",
+                priority="MATERIAL" if abs(observed.get("effect") or 0) >= 0.05 else "ROUTINE", research_budget=dict(experiments=len(experiments), note="bounded by the existing historical-experiment budget"),
+                recurring_pattern=dict(pattern_id=pid, key=key, independent=n_ind), expires_after_days=proto["questions"]["expire_after_days"], candidate_correction=[],
+                note="no correction is proposed: the association is investigated first; a change is only a candidate after an experiment separates the explanations")
+    eng.db.execute("INSERT INTO research_questions VALUES(?,?,?,?,?,?,?,?)", (qid, pid, now, "OPEN", digest((key, n_ind)), n_ind, None, canonical(body)))
+    return qid
+
+
+def from_discoveries(eng, now):
+    made = []
+    for d in eng.db.execute("SELECT * FROM discoveries ORDER BY first_ms,discovery_id").fetchall():
+        c = json.loads(d["body"])
+        dims = c["dims"]
+        caps = [CAPABILITY[x] for x in dims if x in CAPABILITY]
+        scan = d["scan"]
+        what = {"TRADES": "executed trades", "ABSTENTIONS": "abstentions (the alternative that was not taken)", "PARTICIPATION": "how often the system acts at all"}[scan]
+        cell = " and ".join(f"{k}={v}" for k, v in c["cell"])
+        better = "higher" if c["effect"] > 0 else "lower"
+        obs = f"For {what}, the group [{cell}] has a {better} outcome than all other decisions by {c['effect']:+.4f} (mean {c['mean_in']:+.4f} against {c['mean_rest']:+.4f}); {c['n']} independent opportunities, family-wise p {c['fwer_p']}"
+        observed = dict(population=cell, comparison="all other independent decisions of the same kind", materiality=dict(effect=c["effect"], unit="return on margin per decision" if scan != "PARTICIPATION" else "participation rate"),
+                        supporting=dict(z=c["z"], halves=c["halves"], fwer_p=c["fwer_p"]), effect=c["effect"])
+        q = _free_question(eng, now, "DISCOVERED_ASSOCIATION", d["discovery_id"], "DISCOVERY", obs, observed,
+                           f"the difference reflects a systematic weakness or a systematic omission in decisions with [{cell}]", c["n"], c["reviews"], caps or ["a capability for these dimensions is not registered"],
+                           [dict(experiment="matched historical comparison of the group against its complement, with the competing explanations controlled one at a time", executor="replay-lab (historical experiment request)", requires=caps)],
+                           ["market regime", "asset mix", "period concentration", "overlapping opportunities", "selection by the very search that found the group"], DS_COMPETING)
+        if q:
+            made.append(q)
+    return made
+
+
+def from_process(eng, now):
+    import process
+    made = []
+    fc = S.fusion_correction(eng.paths.fusion_db)
+    for f in process.findings(eng, now, fc if fc.get("available") else None):
+        observed = dict(population="the research process", comparison="its own earlier behaviour", supporting=f["counts"], effect=None, materiality=None)
+        q = _free_question(eng, now, "PROCESS_WEAKNESS", f["key"], "PROCESS", f["observation"], observed, "the investigation method, not only the decisions, may be limiting what JEV can learn",
+                           max(1, sum(f["counts"].values())), [], [f["capability"]], [dict(experiment="inspect which stage of the correction lifecycle stops the work and what would let it proceed", executor="decision-evaluation / promotion-lab", requires=[f["capability"]])],
+                           ["too little evidence so far", "an intentional safeguard working as designed"], PROCESS_EXPLANATIONS)
+        if q:
+            made.append(q)
+    return made
+
+
+DS_COMPETING = ("forecast calibration deteriorated in this group", "correlated model errors", "regime dependence", "an incorrect expected-payoff assumption", "excessive leverage",
+                "execution cost underestimated", "concentration in a single market event", "normal statistical variation (a group chosen after looking at many)")
+PROCESS_EXPLANATIONS = ("the method cannot reach the target (a structural limit)", "there has not been enough evidence yet", "a safeguard is doing what it was designed to do", "the data needed is not available to the consumer")
+
+
 def _expire(eng, now):
     day = 24 * 3600 * 1000
     for q in eng.db.execute("SELECT question_id,created_ms,body FROM research_questions WHERE status='OPEN'").fetchall():

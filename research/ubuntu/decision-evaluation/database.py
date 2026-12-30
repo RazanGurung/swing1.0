@@ -82,8 +82,23 @@ def m003():
 
 
 IMMUTABLE_V3 = ("question_resolutions",)
-MIGRATIONS = {1: m001, 2: m002, 3: m003}
-TABLES_OF = {1: IMMUTABLE, 2: IMMUTABLE_V2, 3: IMMUTABLE_V3}
+
+
+def m004():
+    """Generic discovery (additive, append-only): one row per scan of an unchanged population, the groups that survived the family-wise control, and every later sighting of the same group."""
+    return """
+    CREATE TABLE discovery_runs(run_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, scan TEXT NOT NULL, population_digest TEXT NOT NULL, n INTEGER NOT NULL, tested_cells INTEGER NOT NULL,
+      null_threshold REAL, permutations INTEGER NOT NULL, status TEXT NOT NULL, policy TEXT NOT NULL, UNIQUE(scan, population_digest));
+    CREATE TABLE discoveries(discovery_id TEXT PRIMARY KEY, run_id INTEGER NOT NULL REFERENCES discovery_runs, scan TEXT NOT NULL, key TEXT NOT NULL, dims TEXT NOT NULL, n INTEGER NOT NULL,
+      effect REAL NOT NULL, z REAL NOT NULL, fwer_p REAL NOT NULL, evidence_class TEXT NOT NULL, first_ms INTEGER NOT NULL, body TEXT NOT NULL, UNIQUE(scan, key));
+    CREATE TABLE discovery_sightings(sighting_id INTEGER PRIMARY KEY, discovery_id TEXT NOT NULL REFERENCES discoveries, run_id INTEGER NOT NULL REFERENCES discovery_runs, at_ms INTEGER NOT NULL,
+      n INTEGER NOT NULL, effect REAL NOT NULL, z REAL NOT NULL, UNIQUE(discovery_id, run_id));
+    """
+
+
+IMMUTABLE_V4 = ("discovery_runs", "discoveries", "discovery_sightings")
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004}
+TABLES_OF = {1: IMMUTABLE, 2: IMMUTABLE_V2, 3: IMMUTABLE_V3, 4: IMMUTABLE_V4}
 
 
 def open_db(path, readonly=False):
