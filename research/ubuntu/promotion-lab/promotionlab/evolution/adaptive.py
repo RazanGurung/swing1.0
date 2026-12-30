@@ -14,6 +14,7 @@ import statistics
 
 from ..config import dump, digest
 from . import methods as M
+from . import evidence as EVD
 
 
 class HoldoutViolation(Exception):
@@ -152,7 +153,8 @@ def run(db, now, kit, source, experiment_id, *, sealed_from=None, cfg=None, meth
     ctx = dict(kit=kit, economics_protocol=economics_protocol)
     reg = methods or M.registry()
     guard = Guarded(source, sealed_from)
-    blocks = guard.blocks()
+    blocks, integrity = EVD.clean(guard.blocks())
+    EVD.record(db, experiment_id, integrity, now)
     for start in guard.refused:
         _ins(db, "INSERT OR IGNORE INTO ev_exposure(experiment_id,range_start,range_end,role,purpose,at_ms) VALUES(?,?,?,?,?,?)", (experiment_id, start, start + cfg["width"], "HOLDOUT_REFUSED", "refused at the source", now))
     history, done = [], 0
@@ -194,7 +196,9 @@ def run(db, now, kit, source, experiment_id, *, sealed_from=None, cfg=None, meth
         per_block[start] = by_method
         history.extend(rows)
         done += 1
-    return summarize(db, experiment_id, cfg, evidence_class)
+    out = summarize(db, experiment_id, cfg, evidence_class)
+    out["evidence_integrity"] = EVD.counts(integrity)
+    return out
 
 
 def _ins(db, sql, args):

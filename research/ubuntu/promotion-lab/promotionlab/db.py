@@ -107,8 +107,19 @@ def m004():
     """
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004}
-TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE}
+EV5_IMMUTABLE = ("ev_evidence_quarantine",)
+
+
+def m005():
+    """Rows kept out of learning because they repeated an observation already admitted, or contradicted another version of it. Append-only; the source is never edited."""
+    return """
+    CREATE TABLE ev_evidence_quarantine(experiment_id TEXT NOT NULL, kind TEXT NOT NULL, block INTEGER NOT NULL, slot INTEGER, asset TEXT, row_digest TEXT NOT NULL, explanation TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      PRIMARY KEY(experiment_id, kind, block, row_digest));
+    """
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005}
+TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE, 5: EV5_IMMUTABLE}
 
 
 def open_db(path, readonly=False):

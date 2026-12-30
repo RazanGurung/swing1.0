@@ -117,7 +117,9 @@ class CampaignV1(Study):
         self.dir = Path(directory)
         self.guard = Guarded(CampaignBatches(directory), sealed_from)
         self.sealed = sealed_from
-        self._rows = [dict(r, week=lo) for lo, rows in self.guard.blocks() for r in rows]
+        from . import evidence as EVD
+        cleaned, self.integrity = EVD.clean(self.guard.blocks())               # repeated or contradictory observations never enter the study's population
+        self._rows = [dict(r, week=lo) for lo, rows in cleaned for r in rows]
         if not self._rows:
             raise StudyRejected("no batches could be read")
         plan = self.dir / "plan.json"
