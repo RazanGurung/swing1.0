@@ -93,8 +93,22 @@ def m003():
     """
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003}
-TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE}
+EV4_IMMUTABLE = ("ev_experiment_requests", "ev_experiment_results")
+
+
+def m004():
+    """Historical experiment requests and results. A request is identified by the digest of what it asks (never by its name); a result is appended, never edited. The experiment itself runs in
+    the replay engine; this records that it was asked for, by whom (origin), why (parent question and failure) and what came back."""
+    return """
+    CREATE TABLE ev_experiment_requests(experiment_id TEXT PRIMARY KEY, research_id TEXT, source_question_id TEXT, parent_failure_id INTEGER, origin TEXT NOT NULL, request_digest TEXT NOT NULL UNIQUE,
+      population_digest TEXT, request TEXT NOT NULL, created_ms INTEGER NOT NULL);
+    CREATE TABLE ev_experiment_results(result_id INTEGER PRIMARY KEY, experiment_id TEXT NOT NULL REFERENCES ev_experiment_requests, status TEXT NOT NULL, at_ms INTEGER NOT NULL, response TEXT NOT NULL,
+      UNIQUE(experiment_id, status));
+    """
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004}
+TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE}
 
 
 def open_db(path, readonly=False):
