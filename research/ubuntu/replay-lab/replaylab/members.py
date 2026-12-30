@@ -103,6 +103,7 @@ class _AssetState:
         self.st_rows = {k: [] for k in STRUCTURE_MEMBERS}
         self.st_models = {k: None for k in STRUCTURE_MEMBERS}
         self.st_version = {k: 0 for k in STRUCTURE_MEMBERS}
+        self.cand = {}                  # slot -> {'ml': {candidates, choice}, 'structure': {member: {candidates, selected}}}: the full candidate sets behind the six probabilities (for the forecast configurations)
 
 
 class MemberProvider:
@@ -154,6 +155,7 @@ class MemberProvider:
             raise ValueError("missing or late ML features")
         probs = ml.predict(s.ml_model["models"], x)
         s.ml_forecasts[slot] = (choice, probs)
+        s.cand.setdefault(slot, {})["ml"] = dict(candidates={k: float(v) for k, v in probs.items()}, choice=choice)
         return ({k: float(probs[k]) for k in ML_MEMBERS},
                 dict(version=s.ml_version, choice=choice, degraded=degraded, refit=refit, training_digest=s.ml_model["training_digest"], rows=len(s.ml_rows)))
 
@@ -186,6 +188,7 @@ class MemberProvider:
                 s.st_version[k] += 1
             p = st.predict(s.st_models[k]["model"], current["direction"], *current["groups"][k], False)
             out[k] = float(p["detailed"])
+            s.cand.setdefault(slot, {}).setdefault("structure", {})[k] = dict(candidates={c: float(v) for c, v in p.items()}, selected=s.st_models[k]["selected"])
             info[k] = dict(version=s.st_version[k], selected=s.st_models[k]["selected"], digest=s.st_models[k]["digest"], rows=len(rows))
         return out, info
 
@@ -223,6 +226,9 @@ class MemberProvider:
                 out["members"][name] = dict(status="UNAVAILABLE", reason=str(e))
         if all(m in p for m in MEMBERS):
             out["p"] = {m: p[m] for m in MEMBERS}
+            out["candidates"] = s.cand.get(slot)
+            for old in [x for x in s.cand if x < slot - 400]:
+                del s.cand[old]
         else:
             out.update(status="MEMBERS_UNAVAILABLE", detail="; ".join(f"{k}: {v.get('reason')}" for k, v in out["members"].items() if v.get("status") == "UNAVAILABLE"))
             out["partial"] = p
