@@ -98,7 +98,29 @@ def m003():
     """
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003}
+def m004():
+    """Additive: the Central Brain's reasoning layer. Model identities, deliberations, every inference attempt, validated assessments and syntheses. Append-only;
+    a replaced model is a new row, so a changed digest can never inherit the trust of the version it replaced. One assessment per (deliberation, model identity, round)
+    is enforced by the database, so recovery can never regenerate or double-count a completed assessment."""
+    return """
+    CREATE TABLE brain_models(model_key TEXT PRIMARY KEY, model_id TEXT NOT NULL, provider TEXT NOT NULL, model TEXT NOT NULL, digest TEXT NOT NULL, family TEXT NOT NULL,
+      config TEXT NOT NULL, first_seen_ms INTEGER NOT NULL);
+    CREATE TABLE brain_deliberations(deliberation_id TEXT PRIMARY KEY, packet_id TEXT NOT NULL, packet_digest TEXT NOT NULL, purpose TEXT NOT NULL, decision_cutoff_ms INTEGER,
+      expires_ms INTEGER NOT NULL, config_digest TEXT NOT NULL, opened_ms INTEGER NOT NULL, packet TEXT NOT NULL, UNIQUE(packet_digest, config_digest));
+    CREATE TABLE brain_inference_events(event_id INTEGER PRIMARY KEY, deliberation_id TEXT NOT NULL REFERENCES brain_deliberations, model_key TEXT, role TEXT, round INTEGER,
+      kind TEXT NOT NULL, status TEXT, detail TEXT, input_tokens INTEGER, output_tokens INTEGER, seconds REAL, peak_mem_mb REAL, at_ms INTEGER NOT NULL);
+    CREATE INDEX ix_brain_ev ON brain_inference_events(deliberation_id, event_id);
+    CREATE TABLE brain_assessments(assessment_id TEXT PRIMARY KEY, deliberation_id TEXT NOT NULL REFERENCES brain_deliberations, model_key TEXT NOT NULL REFERENCES brain_models,
+      role TEXT NOT NULL, round INTEGER NOT NULL, status TEXT NOT NULL, body TEXT NOT NULL, issues TEXT NOT NULL, late INTEGER NOT NULL CHECK(late IN (0,1)), at_ms INTEGER NOT NULL,
+      UNIQUE(deliberation_id, model_key, round));
+    CREATE TABLE brain_syntheses(deliberation_id TEXT PRIMARY KEY REFERENCES brain_deliberations, status TEXT NOT NULL, body TEXT NOT NULL, usable_for_decision INTEGER NOT NULL CHECK(usable_for_decision IN (0,1)), at_ms INTEGER NOT NULL);
+    """
+
+
+IMMUTABLE_V4 = ("brain_models", "brain_deliberations", "brain_inference_events", "brain_assessments", "brain_syntheses")
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004}
 
 
 def open_db(path, readonly=False):
@@ -120,7 +142,7 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3) + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4) + "COMMIT;")
     return db
 
 
