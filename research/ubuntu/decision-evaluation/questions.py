@@ -215,6 +215,7 @@ def _free_question(eng, now, kind, key, pattern_kind, observation, observed, hyp
                 success_criteria="an independently validated, prospectively confirmed improvement over the unchanged baseline on matched opportunities (the frozen protocol's requirements are not reduced)",
                 priority="MATERIAL" if abs(observed.get("effect") or 0) >= 0.05 else "ROUTINE", research_budget=dict(experiments=len(experiments), note="bounded by the existing historical-experiment budget"),
                 recurring_pattern=dict(pattern_id=pid, key=key, independent=n_ind), expires_after_days=proto["questions"]["expire_after_days"], candidate_correction=[],
+                discovery=dict(cell=observed.get("cell"), scan=observed.get("scan"), effect=observed.get("effect"), discovery_id=key if kind == "DISCOVERED_ASSOCIATION" else None),
                 note="no correction is proposed: the association is investigated first; a change is only a candidate after an experiment separates the explanations")
     eng.db.execute("INSERT INTO research_questions VALUES(?,?,?,?,?,?,?,?)", (qid, pid, now, "OPEN", digest((key, n_ind)), n_ind, None, canonical(body)))
     return qid
@@ -232,7 +233,7 @@ def from_discoveries(eng, now):
         better = "higher" if c["effect"] > 0 else "lower"
         obs = f"For {what}, the group [{cell}] has a {better} outcome than all other decisions by {c['effect']:+.4f} (mean {c['mean_in']:+.4f} against {c['mean_rest']:+.4f}); {c['n']} independent opportunities, family-wise p {c['fwer_p']}"
         observed = dict(population=cell, comparison="all other independent decisions of the same kind", materiality=dict(effect=c["effect"], unit="return on margin per decision" if scan != "PARTICIPATION" else "participation rate"),
-                        supporting=dict(z=c["z"], halves=c["halves"], fwer_p=c["fwer_p"]), effect=c["effect"])
+                        supporting=dict(z=c["z"], halves=c["halves"], fwer_p=c["fwer_p"]), effect=c["effect"], cell=c["cell"], scan=scan)
         q = _free_question(eng, now, "DISCOVERED_ASSOCIATION", d["discovery_id"], "DISCOVERY", obs, observed,
                            f"the difference reflects a systematic weakness or a systematic omission in decisions with [{cell}]", c["n"], c["reviews"], caps or ["a capability for these dimensions is not registered"],
                            [dict(experiment="matched historical comparison of the group against its complement, with the competing explanations controlled one at a time", executor="replay-lab (historical experiment request)", requires=caps)],

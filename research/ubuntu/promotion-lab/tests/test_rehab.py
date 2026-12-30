@@ -61,9 +61,14 @@ class Rehab(unittest.TestCase):
     def test_unknown_model_is_not_blocked_but_unreadable_records_are(self):
         p = make([("a", "CLOSED", NOW - 40 * DAY, NOW - 39 * DAY, "REHABILITATION_SUCCESSFUL")])
         self.assertTrue(RH.may_experiment(RH.standings(p, NOW), "never-seen")[0])
-        missing = RH.standings(Path(tempfile.mkdtemp()) / "nope.sqlite", NOW)
-        self.assertFalse(missing["available"])
-        self.assertFalse(RH.may_experiment(missing, "a")[0])
+        absent = RH.standings(Path(tempfile.mkdtemp()) / "nope.sqlite", NOW)
+        self.assertTrue(absent["available"])
+        self.assertEqual(absent["models"], {})                                     # no rehabilitation engine here: nothing to wait for
+        bad = Path(tempfile.mkdtemp()) / "bad.sqlite"
+        bad.write_bytes(b"this is not a database")
+        broken = RH.standings(bad, NOW)
+        self.assertFalse(broken["available"])                                     # a file that exists but cannot be read: wait rather than assume
+        self.assertFalse(RH.may_experiment(broken, "a")[0])
 
     def test_reading_is_read_only(self):
         p = make([("a", "CLOSED", NOW - 40 * DAY, NOW - 39 * DAY, "REHABILITATION_REJECTED")])

@@ -162,10 +162,17 @@ class Controller:
             return dict(enabled=False)
         try:
             from .evolution import followup as EVO
-            return EVO.run(self, mode)
+            out = EVO.run(self, mode)
         except Exception as e:
             self.incident("evolution_failed", str(self.now), f"{type(e).__name__}: {e}")
-            return dict(error=f"{type(e).__name__}: {e}"[:200])
+            out = dict(error=f"{type(e).__name__}: {e}"[:200])
+        try:                                                                       # the autonomous historical research cycle: off unless a human switched it on, bounded, never stops the controller
+            from .evolution import autonomy as AUTO
+            out["autonomy"] = AUTO.run(self, mode, **getattr(self, "autonomy_options", {}))
+        except Exception as e:
+            self.incident("autonomy_failed", str(self.now), f"{type(e).__name__}: {e}")
+            out["autonomy"] = dict(error=f"{type(e).__name__}: {e}"[:200])
+        return out
 
     # ---- candidate lifecycle ----------------------------------------------------------------------------------------------------------------------
     def walk(self, cid, path, reason, evidence=None, engine="fusion-lab"):

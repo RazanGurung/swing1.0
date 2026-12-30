@@ -38,7 +38,8 @@ class Context:
 
 
 def kit_for(paths, fusion_dir=None, economics_dir=None):
-    return Kit(fusion_dir or getattr(paths, "fusion_code", None), economics_dir or getattr(paths, "economics_code", None))
+    replay = getattr(paths, "replay_code", None)
+    return Kit(fusion_dir or getattr(paths, "fusion_code", None), economics_dir or getattr(paths, "economics_code", None), replay if replay and Path(replay).is_dir() else None)
 
 
 # ---- loading -------------------------------------------------------------------------------------------------------------------------------------------------------------------

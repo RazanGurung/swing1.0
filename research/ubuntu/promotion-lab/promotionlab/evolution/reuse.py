@@ -47,6 +47,10 @@ class Kit:
         self._cache[key] = mod
         return mod
 
+    def replay(self, name):
+        """A module of the existing replay engine (replay-lab), loaded by path: runner, stateful, variants, sources, config, db, fusionkit."""
+        return self._load("replay." + name, self.replay_dir, "replaylab." + name)
+
     @property
     def calibration(self):
         return self._load("calibration", self.economics_dir, "economicslab.calibration")

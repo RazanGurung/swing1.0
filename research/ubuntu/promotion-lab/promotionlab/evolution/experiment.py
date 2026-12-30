@@ -112,6 +112,9 @@ def _response(status, **kw):
     return r
 
 
+EXECUTOR_ACTIONS = ("CLOSE_NOT_REPLICATED", "PROCEED_TO_CORRECTION", "COLLECT_MORE_EVIDENCE", "INVESTIGATE_BINDING_BLOCKER", "TRY_ALTERNATIVE_EXPLANATION", "REGISTER_PROSPECTIVE_SHADOW_NOT_PROMOTION")
+
+
 def normalise(raw, assessment):
     """Make any executor's answer fit the contract. Nothing the executor claims can switch on promotion or production influence."""
     r = _response(raw.get("experiment_status", "COMPLETED"))
@@ -122,8 +125,11 @@ def normalise(raw, assessment):
     r["limitations"] = list(r["limitations"] or []) + ["selection-exposed: designed on this population, so it cannot confirm a correction", "candle-bounded: an interval, not an execution result"]
     r["reproducibility_digest"] = r["reproducibility_digest"] or digest(dump({k: r[k] for k in RESPONSE_FIELDS if k != "reproducibility_digest"}))[:20]
     be, fm = r.get("behavioral_effect"), r.get("financial_metrics") or {}
+    asked = r["next_eligible_action"]
     if r["experiment_status"] != "COMPLETED":
-        r["next_eligible_action"] = r["next_eligible_action"] or "RECORD_FAILURE_AND_CHOOSE_ALTERNATIVE"
+        r["next_eligible_action"] = asked or "RECORD_FAILURE_AND_CHOOSE_ALTERNATIVE"
+    elif asked in EXECUTOR_ACTIONS:
+        r["next_eligible_action"] = asked                                 # an executor may only name a research step from this closed list; it can never name promotion
     elif be in ("NONE", "NO_BEHAVIORAL_EFFECT"):
         r["next_eligible_action"] = "INVESTIGATE_BINDING_BLOCKER"
     elif fm.get("net_vs_incumbent") is not None and fm["net_vs_incumbent"] <= 0:
@@ -145,9 +151,24 @@ def result_of(db, experiment_id):
     return None if r is None else dict(json.loads(r["response"]), recorded_status=r["status"], recorded_ms=r["at_ms"])
 
 
-def run(db, now, req, executor, available=DEFAULT_AVAILABLE):
+def record_failure(db, now, req, reason, status="EXECUTION_FAILED"):
+    """The bounded-retry limit was reached: the failure itself is the recorded result, so the research can choose a different experiment instead of retrying forever."""
+    resp = _response(status, limitations=[reason], next_eligible_action="RECORD_FAILURE_AND_CHOOSE_ALTERNATIVE")
+    with DB.tx(db):
+        _store(db, now, req)
+        db.execute("INSERT OR IGNORE INTO ev_experiment_results(experiment_id,status,at_ms,response) VALUES(?,?,?,?)", (req["experiment_id"], status, now, dump(resp)))
+    ST.remember(db, now, "EXPERIMENT", req["experiment_id"], "FAILED", reason[:300], None, "a different experiment or new capability", req["source_question_id"])
+    return dict(resp, executed=False)
+
+
+def pending(db):
+    """Requests registered but never answered: the work a crash left behind."""
+    return [json.loads(r["request"]) for r in db.execute("SELECT request FROM ev_experiment_requests q WHERE NOT EXISTS(SELECT 1 FROM ev_experiment_results r WHERE r.experiment_id=q.experiment_id) ORDER BY created_ms,experiment_id")]
+
+
+def run(db, now, req, executor, available=DEFAULT_AVAILABLE, boundaries=BOUNDARIES):
     """validate -> assess -> register -> (execute) -> record. Returns the response. Asking the same question again returns the recorded answer without executing."""
-    errs = validate(req)
+    errs = validate(req, boundaries)
     if errs:
         raise ExperimentRefused(errs)
     prior = db.execute("SELECT experiment_id FROM ev_experiment_requests WHERE request_digest=?", (identity(req),)).fetchone()

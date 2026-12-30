@@ -72,6 +72,10 @@ class Paths:
         # read-only sources
         self.fusion_code = self.home / "fusion-lab" / "current"            # the DEPLOYED code, used read-only to run Fusion's own decision-path analysis
         self.economics_code = self.home / "economics-lab" / "current"      # the deployed calibration implementation, read-only
+        self.replay_code = self.home / "replay-lab" / "current"            # the deployed historical replay engine, read-only; the autonomous executor runs it in isolated work folders under this lab's own state
+        self.experiments_dir = self.state / "experiments"
+        self.questions_json = rt / "decision-evaluation" / "questions.json"   # Decision Evaluation's published research questions (read-only)
+        self.rehabilitation_db = self.home / "rehabilitation-lab" / "state" / "rehabilitation.db"
         self.fusion_db = self.home / "fusion-lab" / "state" / "fusion.db"
         self.evaluator_db = self.home / "fusion-lab" / "state" / "evaluator.db"
         self.inbox_dir = rt / "decision-evaluation" / "research-inbox"

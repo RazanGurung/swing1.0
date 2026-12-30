@@ -53,9 +53,15 @@ def rules(directory=None):
 def standings(db_path, now, rule=None):
     """{model_id: standing}. Opened read-only; a missing or unreadable database is reported, never guessed."""
     rule = rule or rules()
+    if not Path(db_path).exists():
+        return dict(available=True, reason="the rehabilitation engine has no database here, so it holds no cycle, cooldown or limit for any model", models={})
     try:
         db = DB.open_db(db_path, readonly=True)
         rows = db.execute("SELECT cycle_id,model_id,version,stage,status,started_ms,completed_ms,outcome FROM rehabilitation_cycles ORDER BY started_ms,cycle_id").fetchall()
+        try:
+            meta = {r["model_id"]: dict(asset=r["asset"], family=r["family"]) for r in db.execute("SELECT model_id,asset,family FROM models")}
+        except Exception:                                                       # noqa: BLE001 - the models table is optional here; without it a model's asset is simply unknown
+            meta = {}
         db.close()
     except Exception as e:                                                      # noqa: BLE001 - any failure to read is one explicit condition
         return dict(available=False, reason=f"{type(e).__name__}: {e}", models={})
@@ -75,7 +81,7 @@ def standings(db_path, now, rule=None):
             reasons.append(f"cooling down after a scientific failure until {cooling}")
         if len(cs) >= rule["max_cycles_per_parent"]:
             reasons.append(f"{len(cs)} cycles already used of {rule['max_cycles_per_parent']}")
-        out[m] = dict(cycles=len(cs), open_cycle=any(c["stage"] != "CLOSED" for c in cs), scientific_failures=len(failed), cooling_until_ms=cooling, at_cycle_limit=len(cs) >= rule["max_cycles_per_parent"],
+        out[m] = dict(asset=meta.get(m, {}).get("asset"), family=meta.get(m, {}).get("family"), cycles=len(cs), open_cycle=any(c["stage"] != "CLOSED" for c in cs), scientific_failures=len(failed), cooling_until_ms=cooling, at_cycle_limit=len(cs) >= rule["max_cycles_per_parent"],
                       blocked=bool(reasons), reasons=reasons, latest=reading(cs[-1]["stage"], cs[-1]["outcome"]))
     return dict(available=True, reason=None, models=out)
 
@@ -86,3 +92,10 @@ def may_experiment(standing, model_id):
         return False, [f"the rehabilitation engine's records cannot be read ({standing.get('reason')}); a model-level experiment waits rather than assume it is allowed"]
     s = standing["models"].get(model_id)
     return (True, []) if s is None or not s["blocked"] else (False, list(s["reasons"]))
+
+
+def blocking(standing, assets):
+    """The rehabilitation standings that stop an experiment concerning these assets' forecast models: [(model_id, reasons)]. A model whose asset is unknown is matched by nothing."""
+    if not standing.get("available"):
+        return [("(rehabilitation records)", [f"unreadable: {standing.get('reason')}"])]
+    return [(m, s["reasons"]) for m, s in sorted(standing["models"].items()) if s["blocked"] and s.get("asset") in set(assets)]
