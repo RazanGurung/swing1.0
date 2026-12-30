@@ -1,0 +1,22 @@
+# Reuse and compatibility matrix (Phase 1)
+
+How far each component was inspected is stated per row. "Keys" are the primary or unique keys declared in its `database.py`/`db.py` (read from the code, not from production). **Only the rows marked DEEP were read beyond their keys.**
+Columns: evidence identity | database keys | deduplication guarantee | revision handling | independence assumption | how populations are built | where reported counts originate | can an observation be consumed repeatedly | interruption recovery | mixing of historical and prospective.
+
+| Component | Depth | Keys | What the key guarantees | Gap found | Change made |
+|---|---|---|---|---|---|
+| Decision Evaluation | DEEP | `decision_reviews UNIQUE(source_engine, portfolio_id, source_decision_id)`; `decision_evaluations PK(review_id, rev)`; `outcome_links PK(review_id, rev, alt_name)` | one review per decision; **any number of revisions** | the key allows unlimited identical revisions, and a retry plus the recurring-weakness overlay alternated | semantic revision detection against the base revision; retries counted in `review_status.attempts`; counts published per decision |
+| Leverage Intelligence | DEEP | `leverage_opportunities UNIQUE(asset, slot, protocol)`; `leverage_scenario_results PK(scenario_id)`; `leverage_learning_examples PK(opportunity_id)` | one example per opportunity, one result per scenario | an example is created whether or not it holds a usable cell; counts treated every example as usable; no way to add a late outcome without rewriting an append-only row | usable-only learner count, supplements table (m002), census, `ready` = usable |
+| Adaptive historical learner / study ingestion (promotion-lab) | DEEP | observations identified by (slot, asset) | none before this work | repeats and conflicts admitted | `evidence.py`, applied at ingestion and inside the learner |
+| Historical studies V1 / V2 | DEEP | `ev_studies`, population digest | identical populations recognised by digest | partial overlap undetectable; nothing refused counting both | `ev_study_population` keys, exact overlap, gate |
+| Fusion | keys only | `fusion_decisions UNIQUE(portfolio_id, asset, slot)`; `fusion_decision_inputs PK(decision_id, member)`; `fusion_positions` | one decision per portfolio and slot | many portfolios per opportunity are intentional (declared multiplicity needed) | none; provider NOT_IMPLEMENTED |
+| Dynamic Weighting | keys only | `observations PK(asset, slot)`; `shadow_decisions PK(policy_id, asset, slot)` | one per policy and slot | multiplicity = number of policies | none; provider NOT_IMPLEMENTED |
+| Risk Intelligence | keys only | `opportunities PK(asset, start_ms)`; `decision_outcomes PK(policy_id, asset, start_ms)` | one per policy and slot | none visible from keys | none |
+| Entry & Exit | keys only | `opportunities PK(asset, start_ms)`; `execution_decisions PK(policy_id, asset, start_ms)` | one per policy and slot | none visible from keys | none |
+| Market Regime | keys only | `regime_observations PK(asset, open_ms)`; forecasts keyed by algorithm and horizon | one per algorithm and horizon | none visible from keys | none |
+| Rehabilitation | keys only | `shadow_predictions PK(candidate_id, slot)`; `paired_evaluations PK(candidate_id, comparator, review_id)` | one per candidate and slot | none visible from keys | none |
+| Trade Economics, Central, Replay, independent evaluators | NOT AUDITED | their code lives outside a `database.py` I could read here | | unknown | none |
+| Promotion controller | DEEP | `pm_findings UNIQUE(producer, source_record, source_digest)`; `pm_finding_opps PK(finding_id, opportunity_id)` | findings count opportunities, scenarios add nothing | none | mandatory integrity requirement in the gate |
+
+Cross-cutting findings: every engine keys its opportunities on a natural (asset, slot) key, which prevents a duplicate **opportunity** but not duplicate **evidence about it** (revisions, examples, studies, retries). Historical and prospective evidence are separated by `provenance` / `evidence_class` columns in the engines read; the audit and the gate check the class that a claim presents as prospective, but a component's own pooling was not audited beyond that.
+Recovery after interruption: DE writes each evaluation in one transaction; the leverage supplements are one transaction per scenario and idempotent; the integrity lifecycle is idempotent per (finding, event key).

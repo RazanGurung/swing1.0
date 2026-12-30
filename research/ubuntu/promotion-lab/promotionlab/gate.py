@@ -7,7 +7,7 @@ def req(name, ok, detail):
     return dict(requirement=name, passed=bool(ok), detail=detail)
 
 
-def evaluate(protocol, *, candidate, fusion_state, report, bundle, finding_permission, mode_allows, pending_requests, cooldown_until_ms, attempts, now_ms, protocol_sha_ok, receiver_ok):
+def evaluate(protocol, *, candidate, fusion_state, report, bundle, finding_permission, mode_allows, pending_requests, cooldown_until_ms, attempts, now_ms, protocol_sha_ok, receiver_ok, integrity):
     """Returns (eligible, [requirement results]). `report` is the evaluator's latest candidate-vs-champion comparison or None."""
     pr = protocol["promotion"]
     r = []
@@ -35,4 +35,5 @@ def evaluate(protocol, *, candidate, fusion_state, report, bundle, finding_permi
     r.append(req("NOT_IN_COOLDOWN", now_ms >= (cooldown_until_ms or 0), "the post-rollback cooldown has elapsed"))
     r.append(req("RETRY_BUDGET", attempts < pr["max_attempts_per_mutation_family"] + 1, f"{attempts} earlier attempts in this mutation family"))
     r.append(req("LEVERAGE_CEILING", pol is not None and pol["params"].get("fixed_leverage") == (fusion_state["policies"].get(candidate["parent_policy"], {}).get("params", {}).get("fixed_leverage") if candidate else None), "fixed_leverage is untouched; the 20x ceiling is enforced independently"))
+    r.extend(integrity or [dict(requirement="EVIDENCE_INTEGRITY_CLEAR", passed=False, detail="evidence integrity was not assessed")])   # mandatory: no integrity assessment is a failed requirement
     return all(x["passed"] for x in r), r

@@ -209,5 +209,9 @@ def cell_stats(vals, liqs):
 
 
 def examples(db):
-    for r in db.execute("SELECT e.opportunity_id,e.known_ms,e.context_key,e.cells,o.provenance,o.slot FROM leverage_learning_examples e JOIN leverage_opportunities o ON o.opportunity_id=e.opportunity_id ORDER BY o.decided_ms"):
-        yield dict(oid=r["opportunity_id"], known=r["known_ms"], key=json.loads(r["context_key"]), cells=json.loads(r["cells"]), provenance=r["provenance"], slot=r["slot"])
+    """Opportunities whose outcomes are usable (the finalised example plus anything recovered since). An empty example is not an example of anything and is never yielded."""
+    import portfolios as PF
+    for r in db.execute("SELECT e.opportunity_id,e.known_ms,e.context_key,o.provenance,o.slot FROM leverage_learning_examples e JOIN leverage_opportunities o ON o.opportunity_id=e.opportunity_id ORDER BY o.decided_ms"):
+        cells = PF.effective_cells(db, r["opportunity_id"])
+        if cells:
+            yield dict(oid=r["opportunity_id"], known=r["known_ms"], key=json.loads(r["context_key"]), cells=cells, provenance=r["provenance"], slot=r["slot"])

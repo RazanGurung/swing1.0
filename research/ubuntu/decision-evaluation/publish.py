@@ -65,6 +65,19 @@ def matrix(eng):
     return dict(out)
 
 
+def revision_counts(eng):
+    """Raw revisions against what they say: a revision that repeats an earlier content (ignoring its time and number) is redundant. Evidence is counted per decision, never per revision."""
+    import evaluate as EVAL
+    from configuration import digest
+    seen, raw = {}, 0
+    for r in eng.db.execute(f"SELECT review_id,{','.join(EVAL._EV_COLS)} FROM decision_evaluations"):
+        raw += 1
+        seen.setdefault(r["review_id"], set()).add(digest([r[c] for c in EVAL._EV_COLS]))
+    distinct = sum(len(v) for v in seen.values())
+    return dict(raw_records=raw, unique_decisions=len(seen), distinct_contents=distinct, redundant_revisions=raw - distinct,
+                note="evaluation revisions are counted per decision; a repeat of an earlier content is redundant and carries no additional evidence")
+
+
 def summary(eng, now, cov, hl):
     q = lambda sql, *a: eng.db.execute(sql, a).fetchone()[0]
     fin = {r["f"]: r["n"] for r in eng.db.execute(f"SELECT e.financial_outcome f,count(*) n FROM decision_evaluations e {LATEST} GROUP BY 1")}
@@ -76,7 +89,7 @@ def summary(eng, now, cov, hl):
                 coverage=[dict(engine=c["engine"], portfolio=c["portfolio"], matured=c["matured"], evaluated_rate=c["evaluated_rate"], documented_rate=c["documented_rate"], backlog=c["backlog"]) for c in cov],
                 outcome_matrix=matrix(eng), matrix_axes=dict(financial=["PROFIT", "LOSS", "BREAK_EVEN", "MISSED_PROFIT", "AVOIDED_LOSS", "UNRESOLVED"],
                                                             quality=["SUPPORTED_BY_AVAILABLE_EVIDENCE", "QUESTIONABLE", "PROCESS_VIOLATION", "RECURRING_WEAKNESS", "INSUFFICIENT_EVIDENCE"]),
-                latest_review_ms=q("SELECT max(evaluated_ms) FROM decision_evaluations"), explanation="Two independent dimensions: what happened financially, and whether the decision was supported by the evidence available when it was made.")
+                latest_review_ms=q("SELECT max(evaluated_ms) FROM decision_evaluations"), evaluation_records=revision_counts(eng), explanation="Two independent dimensions: what happened financially, and whether the decision was supported by the evidence available when it was made.")
 
 
 def abstentions(eng, now):

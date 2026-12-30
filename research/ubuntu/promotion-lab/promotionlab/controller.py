@@ -132,6 +132,7 @@ class Controller:
             with DB.tx(self.db):
                 out["intake"] = IN.ingest(self.db, self.now, self.proto, findings)
                 DB.set_meta(self.db, "producer_status", dump(status))
+        out["integrity"] = self._integrity(mode)                                    # before anything is promoted: the evidence is questioned first
         try:
             fs = FV.state(self.paths)
         except FV.FusionUnavailable as e:
@@ -154,6 +155,15 @@ class Controller:
             out["verdicts"] = VER.compute(self, fs, reports)
         out["evolution"] = self._evolution(mode)
         return out
+
+    def _integrity(self, mode):
+        """Evidence integrity (promotionlab/evolution/integrity.py): reads other engines read-only, writes only this lab's append-only tables. A failure is an incident and never stops the tick."""
+        try:
+            from .evolution import integrity as INTEG
+            return INTEG.run(self, mode)
+        except Exception as e:
+            self.incident("integrity_failed", str(self.now), f"{type(e).__name__}: {e}")
+            return dict(error=f"{type(e).__name__}: {e}"[:200])
 
     def _evolution(self, mode):
         """Closed-loop follow-up of recorded failures (see promotionlab/evolution). It diagnoses in every mode that reads, and publishes a follow-up proposal only in modes that allow candidates.
@@ -301,7 +311,7 @@ class Controller:
                                        (c["family"], c["candidate_id"])).fetchone()[0]
             ok, results = GATE.evaluate(self.proto, candidate=cand, fusion_state=fs, report=report, bundle=bundle or {}, finding_permission=perm, mode_allows=self.allows("authorise", mode),
                                         pending_requests=[p for p in pending if not self._same_candidate(p["request_id"], c["candidate_id"])], cooldown_until_ms=self.cooldown_until(), attempts=attempts, now_ms=self.now,
-                                        protocol_sha_ok=self.protocol_ok, receiver_ok=receiver_ok)
+                                        protocol_sha_ok=self.protocol_ok, receiver_ok=receiver_ok, integrity=self._integrity_requirements())
             out["evaluated"] += 1
             self.check(c["candidate_id"], fs["primary"], "GATE_PASSED" if ok else "GATE_BLOCKED", results)
             if not ok:
@@ -318,6 +328,13 @@ class Controller:
             self._write_request(rid, c["candidate_id"], bundle, fs, mode, report)
             out["issued"] += 1
         return out
+
+    def _integrity_requirements(self):
+        from .evolution import integrity as INTEG
+        try:
+            return INTEG.gate(self.db)
+        except Exception as e:                                                      # an unassessable state is a failed requirement, never a pass
+            return [dict(requirement="EVIDENCE_INTEGRITY_CLEAR", passed=False, detail=f"evidence integrity could not be assessed: {type(e).__name__}")]
 
     def _same_candidate(self, request_id, cid):
         r = self.db.execute("SELECT 1 FROM pm_requests WHERE request_id=? AND candidate_id=?", (request_id, cid)).fetchone()

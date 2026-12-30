@@ -169,6 +169,25 @@ export function pmRollback(ctx) {
     { key: 'state', label: 'State', fmt: (r) => lbl(r.state) }] }))}`;
 }
 
+// ------------------------------------------------------------------ evidence integrity (part of independent improvement verification)
+const INTEGRITY_TONE = (st) => (/CLOSED|VERIFIED/.test(st) ? 'good' : /ESCALATED|NEEDS_REVIEW|REOPENED/.test(st) ? 'bad' : 'warn');
+// A raw count is never evidence by itself. Every figure below says what it counts; an unknown is shown as not available, never as zero.
+function integrityPanel(resp) {
+  const d = resp?.data;
+  if (!d || !Array.isArray(d.census)) return sec('Evidence integrity', `<p class="rl-lead">${na(ABSENT.notPublished)}</p>`, 'The controller has not published its evidence-integrity audit yet (publisher upgrade pending).');
+  const open = arr(d.findings).filter((f) => arr(d.open).includes(f.finding_id));
+  return `${sec('Evidence integrity: what the counts really are', table({ id: 'pm-integrity-census', rows: arr(d.census), emptyText: 'No component has been audited yet.', cols: [
+    { key: 'component', label: 'Component', fmt: (r) => lbl(r.component) }, { key: 'available', label: 'Source', fmt: (r) => pill(r.available ? 'Readable' : 'Unavailable', r.available ? 'good' : 'neutral') },
+    { key: 'raw_records', label: 'Raw records', num: true, fmt: (r) => cnt(r.raw_records) }, { key: 'unique_observations', label: 'Unique observations', num: true, fmt: (r) => cnt(r.unique_observations) },
+    { key: 'unique_opportunities', label: 'Unique opportunities', num: true, fmt: (r) => cnt(r.unique_opportunities) }, { key: 'independent_evidence', label: 'Independent evidence', num: true, fmt: (r) => cnt(r.independent_evidence) },
+    { key: 'redundant_revisions', label: 'Redundant revisions', num: true, fmt: (r) => cnt(r.redundant_revisions) }, { key: 'empty_evidence', label: 'Empty evidence', num: true, fmt: (r) => cnt(r.empty_evidence) },
+    { key: 'quarantined_evidence', label: 'Quarantined', num: true, fmt: (r) => cnt(r.quarantined_evidence) }] }), esc(d.definitions?.note || ''))}
+    ${sec(`Integrity investigations (${open.length} open)`, table({ id: 'pm-integrity-findings', rows: arr(d.findings), emptyText: 'No evidence-integrity problem has been found.', cols: [
+    { key: 'component', label: 'Component', fmt: (r) => lbl(r.component) }, { key: 'kind', label: 'Problem', fmt: (r) => lbl(r.kind) }, { key: 'severity', label: 'Severity', fmt: (r) => lbl(r.severity) },
+    { key: 'state', label: 'State', fmt: (r) => pillOf(r.state, INTEGRITY_TONE) }, { key: 'material', label: 'Blocks promotion', fmt: (r) => (r.material ? 'Yes, until verified' : 'No (reporting only)') },
+    { key: 'observed', label: 'Observed', fmt: (r) => txt(r.observed) }] }), 'A correction is closed only after a later run reproduces the corrected figures. The original records are never rewritten.')}`;
+}
+
 // ------------------------------------------------------------------ 8. independent improvement verification
 export function pmImprovement(ctx) {
   const resp = ctx.api.pmImprovement;
@@ -177,6 +196,7 @@ export function pmImprovement(ctx) {
   const d = resp.data;
   return `${staleNote(resp, 'Verification data')}
     ${sec('Verdict', `<p class="rl-lead">${esc(d.plain_language || '')}</p>${pillOf(d.overall, VERDICT_TONE)}`, esc(d.note || ''))}
+    ${integrityPanel(ctx.api.pmIntegrity)}
     ${info('A verified autonomous improvement needs independent post-promotion evidence from decisions made after the promotion, an autonomous origin and no human intervention recorded against the change.')}
     ${sec('Who made each change', `<div class="rl-chips">${Object.entries(d.origin_counts || {}).map(([k, v]) => pill(`${humanize(k.toLowerCase().replace(/_/g, ' '))}: ${v}`, k === 'AUTONOMOUS' ? 'active' : 'neutral')).join(' ') || na(ABSENT.notPublished)}</div>`)}
     ${sec('Verdict history', table({ id: 'pm-verdicts', rows: arr(d.history), emptyText: 'No verdict yet.', cols: [{ key: 'at_ms', label: 'When', fmt: (r) => esc(utc(r.at_ms)), sort: (r) => r.at_ms }, { key: 'verdict', label: 'Verdict', fmt: (r) => pillOf(r.verdict, VERDICT_TONE) }] }))}

@@ -35,6 +35,35 @@ class Integrity(Base):
         self.assertEqual(counts(self.db, "BASE"), counts(self.db, "DUP"))
         self.assertEqual(out["evidence_integrity"][EVD.IDENTICAL], len(blocks[1][1]))
 
+    def results(self, exp):
+        """Everything a decision could rest on: what was trained on, the parameters chosen, the method selected, the scores and the verdict inputs."""
+        com = [(r["block"], r["method_id"], r["params"], r["training_digest"], r["n_train"]) for r in self.db.execute("SELECT * FROM ev_commitments WHERE experiment_id=? ORDER BY block,method_id", (exp,))]
+        sc = [(r["block"], r["method_id"], r["n"], r["metrics"]) for r in self.db.execute("SELECT * FROM ev_block_scores WHERE experiment_id=? ORDER BY block,method_id", (exp,))]
+        return com, sc
+
+    def test_a_dataset_repeated_one_hundred_times_changes_nothing_that_could_change_a_decision(self):
+        once = world(8, 11)
+        many = [(s, rows * 100) for s, rows in once]
+        a = self.run_exp(once, "X1")
+        b = self.run_exp(many, "X100")
+        self.assertEqual(self.results("X1"), self.results("X100"))                       # training digests, parameters, method selection, Brier scores
+        for k in ("verdict", "conclusion", "promotion_eligible"):
+            self.assertEqual(a.get(k), b.get(k))
+
+    def test_ordering_and_restarts_do_not_matter(self):
+        import random
+        once = world(8, 12)
+        shuffled = [(s, random.Random(7).sample(rows + copy.deepcopy(rows), len(rows) * 2)) for s, rows in once]
+        self.run_exp(once, "ORD")
+        self.run_exp(shuffled, "SHUF")
+        com_a, sc_a = self.results("ORD")
+        com_b, sc_b = self.results("SHUF")
+        self.assertEqual([c[4] for c in com_a], [c[4] for c in com_b])                  # the same number of independent observations in every block
+        self.assertEqual([x[2] for x in sc_a], [x[2] for x in sc_b])
+        for _ in range(3):                                                              # repeated restart / resume cycles
+            self.run_exp(shuffled, "SHUF")
+        self.assertEqual(self.results("SHUF"), (com_b, sc_b))
+
     def test_52_repeated_observations_stay_52(self):
         rows = world(1, 3)[0][1][:52]
         blocks, events = EVD.clean([(0, rows * 2)])

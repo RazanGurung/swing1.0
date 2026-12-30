@@ -7,7 +7,7 @@
     "execution": 16,
     "fusion": 17,
     "leverage": 24,
-    "promotion": 10,
+    "promotion": 11,
     "regime": 16,
     "rehabilitation": 8,
     "replay": 6,
@@ -1386,6 +1386,18 @@
       "failure_behaviour": "a missing publication is state unavailable; a malformed manifest, unsupported schema or digest mismatch is invalid; a section from another generation than its manifest is degraded; no data is returned in those states"
     },
     {
+      "route": "/api/research/promotion/integrity",
+      "method": "GET",
+      "feature": "promotion",
+      "authentication": "bearer API token (RequireAPIToken) when PEZ_API_TOKEN is configured",
+      "authorization_policy": "read-only research policy",
+      "source_snapshot": "promotion/integrity.json",
+      "schema_version": 1,
+      "expected_schema": "snapshot envelope {schema_version\u003c=1, generated_at (RFC 3339 UTC), data}; manifest in either envelope or legacy shape",
+      "availability_behaviour": "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value",
+      "failure_behaviour": "a missing publication is state unavailable; a malformed manifest, unsupported schema or digest mismatch is invalid; a section from another generation than its manifest is degraded; no data is returned in those states"
+    },
+    {
       "route": "/api/research/promotion/knowledge",
       "method": "GET",
       "feature": "promotion",
@@ -2166,5 +2178,5 @@
       "failure_behaviour": "a missing publication is state unavailable; a malformed manifest, unsupported schema or digest mismatch is invalid; a section from another generation than its manifest is degraded; no data is returned in those states"
     }
   ],
-  "total_research_routes": 179
+  "total_research_routes": 180
 }

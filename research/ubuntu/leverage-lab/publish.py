@@ -96,7 +96,7 @@ def run(eng, now, light=False):
     summary = dict(software=SOFTWARE_VERSION, protocol=proto["protocol"], max_leverage=MAX_LEVERAGE, leverage_range=[1, 20], margin_grid_usd=margin_grid(proto),
                    opportunities=dict(total=one("SELECT count(*) FROM leverage_opportunities"), prospective=one("SELECT count(*) FROM leverage_opportunities WHERE provenance='PROSPECTIVE_SHADOW'"),
                                       reconstructed=one("SELECT count(*) FROM leverage_opportunities WHERE provenance='HISTORICAL_RECONSTRUCTION'"), excluded=one("SELECT count(*) FROM leverage_exclusions"),
-                                      by_asset={r[0]: r[1] for r in db.execute("SELECT asset,count(*) FROM leverage_opportunities GROUP BY asset")}, ready=one("SELECT count(*) FROM leverage_learning_examples")),
+                                      by_asset={r[0]: r[1] for r in db.execute("SELECT asset,count(*) FROM leverage_opportunities GROUP BY asset")}, ready=PF.census(db)["usable"], evidence=PF.census(db)),
                    scenarios=dict(registered=one("SELECT count(*) FROM leverage_scenario_specs"), feasible=one("SELECT count(*) FROM leverage_scenario_specs WHERE feasible=1"),
                                   infeasible=one("SELECT count(*) FROM leverage_scenario_specs WHERE feasible=0"), settled=one("SELECT count(*) FROM leverage_scenario_results WHERE final=1 AND evidence IN ('CONFIRMED_SIMULATION','POSITION_SPECIFIC_ESTIMATE')"),
                                   liquidated=one("SELECT count(*) FROM leverage_liquidations"), by_evidence=ev_counts),
@@ -294,11 +294,14 @@ def _learning(eng, now):
     L = LN.Learner(pol["halflife_days"], eng.meta("epoch_ms", 0))
     n = 0
     seen_ctx = {}
-    for r in db.execute("SELECT context_key,cells,known_ms FROM leverage_learning_examples ORDER BY known_ms"):
-        k, cells = json.loads(r["context_key"]), json.loads(r["cells"])
-        L.add(LN.ctx_keys(k["asset"], k["side"], k["vol"], k["regime"]), r["known_ms"], {a: (v[0], v[1]) for a, v in cells.items()})
-        seen_ctx[(k["asset"], k["side"], k["vol"], k["regime"])] = cells
-        n += 1
+    for e in PF.learning_events(db):
+        k, cells = e["key"], e["cells"]
+        L.add(LN.ctx_keys(k["asset"], k["side"], k["vol"], k["regime"]), e["known"], {a: (v[0], v[1]) for a, v in cells.items()}, e["oid"])
+        if e["kind"] == "EXAMPLE":
+            seen_ctx[(k["asset"], k["side"], k["vol"], k["regime"])] = dict(cells)
+        else:
+            seen_ctx.setdefault((k["asset"], k["side"], k["vol"], k["regime"]), {}).update(cells)
+    n = L.n_examples                                                      # opportunities that contributed a usable cell
     ref = proto["account"]["reference_equity_usd"]
     current = []
     for ctx, cells in sorted(seen_ctx.items()):

@@ -43,6 +43,8 @@ def main(argv=None):
     dr.add_argument("--sealed-from", type=int, default=123894)
     dr.add_argument("--describe", action="append", default=[], help="feature:op:value, a descriptive count for a condition someone else proposed (never a discovery)")
     dr.add_argument("--audit-csv", default=None, help="verify the archive's entry and exit prices against an audit")
+    ig = sub.add_parser("integrity", help="audit the evidence of every component: duplicated, inflated, conflicting or overlapping records, empty examples reported as usable, redundant revisions. READ-ONLY: it writes nothing unless --apply, and then only this lab's own append-only integrity tables")
+    ig.add_argument("--apply", action="store_true", help="record the census and advance the investigations in the controller database (never touches another engine)")
     a = ap.parse_args(argv)
     if a.cmd == "reconcile":                                  # needs no controller and no database: it reads two inputs and prints
         from .evolution import episodes as EP, reconcile as RC, studies as SU
@@ -71,6 +73,25 @@ def main(argv=None):
             print(json.dumps(dict(status="REFUSED", error=str(e))))
             return 2
         print(json.dumps(out, sort_keys=True, default=str))
+        return 0
+    if a.cmd == "integrity" and not a.apply:                  # a dry run builds no controller and opens the controller database read-only (or an empty in-memory copy of the schema)
+        import sqlite3
+        import time
+
+        from . import db as DB
+        from .evolution import integrity as INTEG
+        paths = Paths(a.root, a.home)
+        now = int(time.time() * 1000)
+        if paths.db.is_file():
+            db = DB.open_db(paths.db, readonly=True)
+            have = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        else:
+            have = set()
+        if "ev_integrity_findings" not in have or "ev_study_population" not in have:     # not migrated yet: audit against an empty schema, change nothing
+            db = sqlite3.connect(":memory:", isolation_level=None)
+            db.row_factory = sqlite3.Row
+            DB.migrate(db, now)
+        print(json.dumps(dict(INTEG.audit(paths, db, now), writes="none"), sort_keys=True, default=str))
         return 0
     try:
         ctl = Controller(a.root, a.home)
@@ -104,6 +125,10 @@ def main(argv=None):
             print(json.dumps(dict(status="REFUSED", error=str(e))))
             return 2
         print(json.dumps(rep, sort_keys=True, default=str))
+        return 0
+    if a.cmd == "integrity":
+        from .evolution import integrity as INTEG
+        print(json.dumps(INTEG.run(ctl, ctl.mode()), sort_keys=True, default=str))
         return 0
     if a.cmd == "record-intervention":
         ctl.record_intervention(a.origin, a.description, a.ref)

@@ -146,6 +146,14 @@ def one_study(rows):
         raise StudyPoolingRefused(f"records of {len(ids)} different studies cannot be combined: {sorted(map(str, ids))}")
 
 
+def _population(db, study_id, study):
+    """The opportunity keys of a study, so that overlap with another study is exact rather than inferred from a digest. Idempotent; a study that cannot supply keys simply has none."""
+    try:
+        db.executemany("INSERT OR IGNORE INTO ev_study_population(study_id,asset,slot) VALUES(?,?,?)", [(study_id, r["asset"], r["slot"]) for r in study.opportunities()])
+    except (KeyError, TypeError, AttributeError):
+        pass
+
+
 def register(db, now, study):
     """Idempotent. Returns (study_id, newly_registered). A study that was registered with other content is refused."""
     d = study.describe()
@@ -153,9 +161,11 @@ def register(db, now, study):
     if old:
         if (old["source_digest"], old["population_digest"], old["n"]) != (d["source_digest"], d["population_digest"], d["n"]):
             raise StudyChanged(f"{d['study_id']} was registered with different content")
+        _population(db, d["study_id"], study)                                           # a study registered before keys were kept gets them now (identical content, so nothing else changes)
         return d["study_id"], False
     db.execute("INSERT INTO ev_studies VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (d["study_id"], d["kind"], d["source_digest"] or "", d["chain"], d["population_digest"], d["n"], d["first_slot"], d["last_slot"],
                                                                               d["sealed_from"], d["evidence_class"], d["scope"], d["selection_exposed"], now, dump(d["body"])))
+    _population(db, d["study_id"], study)
     db.execute("INSERT OR IGNORE INTO ev_exposure(experiment_id,range_start,range_end,role,purpose,at_ms) VALUES(?,?,?,?,?,?)",
                (d["study_id"], d["first_slot"], d["last_slot"] + 1, "SELECTION_EXPOSED", "findings and hypotheses were chosen by looking at this population; it cannot confirm them", now))
     return d["study_id"], True

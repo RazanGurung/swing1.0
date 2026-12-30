@@ -76,6 +76,9 @@ class Paths:
         self.experiments_dir = self.state / "experiments"
         self.questions_json = rt / "decision-evaluation" / "questions.json"   # Decision Evaluation's published research questions (read-only)
         self.rehabilitation_db = self.home / "rehabilitation-lab" / "state" / "rehabilitation.db"
+        self.decision_evaluation_db = self.home / "decision-evaluation" / "state" / "evaluation.db"      # read-only: the integrity audit counts its revisions
+        self.leverage_db = self.home / "leverage-lab" / "state" / "leverage.db"                          # read-only
+        self.leverage_summary = rt / "leverage-intelligence" / "summary.json"                            # what the leverage engine PUBLISHES (the audit compares it with the database)
         self.fusion_db = self.home / "fusion-lab" / "state" / "fusion.db"
         self.evaluator_db = self.home / "fusion-lab" / "state" / "evaluator.db"
         self.inbox_dir = rt / "decision-evaluation" / "research-inbox"

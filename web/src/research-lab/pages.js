@@ -144,7 +144,7 @@ export const PAGES = {
   pm_evidence: { needs: ['pmCandidates', 'pmEvidence'], render: pmEvidence },
   pm_lineage: { needs: ['pmLineage'], render: pmLineage },
   pm_rollback: { needs: ['pmRollbacks', 'pmHealth'], render: pmRollback },
-  pm_improvement: { needs: ['pmImprovement'], render: pmImprovement },
+  pm_improvement: { needs: ['pmImprovement', 'pmIntegrity'], render: pmImprovement },
   pm_health: { needs: ['pmHealth', 'pmAudit'], render: pmHealth },
   ec_overview: { needs: ['ecSummary', 'ecIntegration', 'ecComparisons', 'ecCosts', 'ecHealth'], render: ecOverview },
   ec_ev: { needs: ['ecExpectedValue', 'ecActions'], render: ecExpectedValue },

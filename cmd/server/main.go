@@ -982,7 +982,7 @@ func setupRouter(
 			r.GET("/api/research/replay/"+name, researchHandler.ReplaySection(name))
 		}
 		// Autonomous Evolution & Promotion (read-only snapshots from the isolated promotion controller; paper research only; no write or override endpoint exists).
-		for _, name := range []string{"summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit"} {
+		for _, name := range []string{"summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit", "integrity"} {
 			r.GET("/api/research/promotion/"+name, researchHandler.PromotionSection(name))
 		}
 		// Trade Economics Intelligence (read-only snapshots from the isolated economics engine; paper research only; no write, mode or override endpoint exists).

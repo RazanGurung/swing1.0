@@ -118,8 +118,27 @@ def m005():
     """
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005}
-TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE, 5: EV5_IMMUTABLE}
+EV6_IMMUTABLE = ("ev_integrity_findings", "ev_integrity_events", "ev_integrity_census", "ev_integrity_supersessions", "ev_study_population")
+
+
+def m006():
+    """Evidence-integrity investigations. A finding is identified by (component, kind, subject), so a problem that returns is the SAME finding reopened, never a new unrelated one. Everything is
+    append-only: the current state of a finding is its latest event, a correction never rewrites the original evidence, and a corrected interpretation is a superseding row that names the original."""
+    return """
+    CREATE TABLE ev_integrity_findings(finding_id TEXT PRIMARY KEY, component TEXT NOT NULL, kind TEXT NOT NULL, subject TEXT NOT NULL, severity TEXT NOT NULL, first_ms INTEGER NOT NULL, body TEXT NOT NULL,
+      UNIQUE(component, kind, subject));
+    CREATE TABLE ev_integrity_events(event_id INTEGER PRIMARY KEY, finding_id TEXT NOT NULL REFERENCES ev_integrity_findings, state TEXT NOT NULL, at_ms INTEGER NOT NULL, detail TEXT, idem TEXT NOT NULL,
+      UNIQUE(finding_id, idem));
+    CREATE TABLE ev_integrity_census(component TEXT NOT NULL, at_ms INTEGER NOT NULL, raw INTEGER, unique_observations INTEGER, unique_opportunities INTEGER, independent INTEGER, reported INTEGER,
+      body TEXT NOT NULL, PRIMARY KEY(component, at_ms));
+    CREATE TABLE ev_integrity_supersessions(supersession_id INTEGER PRIMARY KEY, finding_id TEXT NOT NULL REFERENCES ev_integrity_findings, subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL,
+      original_digest TEXT NOT NULL, corrected TEXT NOT NULL, reason TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(finding_id, original_digest, corrected));
+    CREATE TABLE ev_study_population(study_id TEXT NOT NULL REFERENCES ev_studies, asset TEXT NOT NULL, slot INTEGER NOT NULL, PRIMARY KEY(study_id, asset, slot));
+    """
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006}
+TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE, 5: EV5_IMMUTABLE, 6: EV6_IMMUTABLE}
 
 
 def open_db(path, readonly=False):

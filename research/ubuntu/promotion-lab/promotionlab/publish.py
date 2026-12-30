@@ -13,7 +13,7 @@ from . import routing
 from . import verdict as VER
 from .config import BANNER, sha
 
-SECTIONS = ("summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit")
+SECTIONS = ("summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit", "integrity")
 UPSTREAM_NOT_CONNECTED = (
     ("analytical-models", "no adapter; analytical findings reach Fusion only through Fusion-native candidates"), ("ml-models", "no adapter; ML calibration findings stay in rehabilitation"),
     ("hypothesis-engine", "no adapter; hypotheses stay shadow-only"), ("knowledge-integration", "no adapter; knowledge stays shadow-only"), ("rehabilitation", "shadow-only by database constraint"),
@@ -132,8 +132,10 @@ def build(ctl):
                        origin_counts=dict((r["origin"], r["n"]) for r in q(ctl.db, "SELECT origin,count(*) n FROM pm_candidates GROUP BY origin")), note="infrastructure repairs, historical data recovery and newly designed engines are never counted as autonomous learning")
     audit = dict(runs=q(ctl.db, "SELECT started_ms,finished_ms,mode,status,error FROM pm_runs ORDER BY run_id DESC LIMIT 100"), mode_log=q(ctl.db, "SELECT at_ms,mode,actor,reason FROM pm_mode_log ORDER BY mode_id DESC LIMIT 100"),
                  incidents=health["incidents"])
+    from .evolution import integrity as INTEG
+    integrity = INTEG.report(ctl.db)
     return dict(summary=summary, health=health, knowledge=knowledge(ctl), candidates=candidates(ctl, fs) if fs else dict(candidates=[], note="Fusion unreadable"), evidence=evidence,
-                champions=champions(ctl, fs) if fs else dict(note="Fusion unreadable"), rollbacks=rollbacks, lineage=dict(items=lineage), improvement=improvement, audit=audit)
+                champions=champions(ctl, fs) if fs else dict(note="Fusion unreadable"), rollbacks=rollbacks, lineage=dict(items=lineage), improvement=improvement, audit=audit, integrity=integrity)
 
 
 def _atomic(path, body):

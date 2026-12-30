@@ -91,6 +91,20 @@ describe('autonomous evolution & promotion pages', () => {
     expect(PAGES.pm_lineage.render(ctx(none))).toContain('No lineage yet');
     expect(PAGES.pm_rollback.render(ctx(none))).toContain('no policy has been promoted');
   });
+  it('shows what the counts really are, never zero for an unknown, and never lets reporting-only findings read as blocking', () => {
+    const integrity = ok({ census: [
+      { component: 'decision-evaluation', available: true, raw_records: 432, unique_observations: 196, unique_opportunities: 185, independent_evidence: 185, redundant_revisions: 236, empty_evidence: null, quarantined_evidence: null },
+      { component: 'leverage', available: false, reason: 'not readable', raw_records: null, unique_observations: null, unique_opportunities: null, independent_evidence: null }],
+    findings: [{ finding_id: 'IF-1', component: 'decision-evaluation', kind: 'REDUNDANT_REVISIONS', severity: 'MEDIUM', state: 'CLOSED', material: false, observed: '432 revisions hold 196 distinct contents' },
+      { finding_id: 'IF-2', component: 'studies', kind: 'STUDY_POPULATION_OVERLAP', severity: 'HIGH', state: 'GATE_BLOCKED', material: true, observed: '6944 study records describe 3472 opportunities' }], open: ['IF-2'], definitions: { note: 'unknown values are shown as not available, never as zero' } });
+    const html = PAGES.pm_improvement.render(ctx({ pmIntegrity: integrity }));
+    expect(html).toContain('Integrity investigations (1 open)');
+    expect(html).toContain('No (reporting only)');
+    expect(html).toContain('Yes, until verified');
+    expect(html).toContain('Unavailable');
+    expect(html).not.toMatch(/\[object Object\]|undefined|NaN|Infinity/);
+    expect(PAGES.pm_improvement.render(ctx({ pmIntegrity: { state: 'unavailable', data: {} } }))).toContain('publisher upgrade pending');
+  });
   it('escapes everything it receives', () => {
     const html = PAGES.pm_health.render(ctx({ pmHealth: ok({ mode: 'OBSERVE_ONLY', protocol_ok: true, fusion_readable: true, receiver_present: true, producers: {}, pending_requests: [], track_a: {},
       incidents: [{ at_ms: 1, kind: 'X', ref: '"><script>', detail: '<img src=x onerror=1>' }] }) }));
