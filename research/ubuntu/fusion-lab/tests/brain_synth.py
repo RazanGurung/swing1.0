@@ -116,7 +116,7 @@ class Abstain:
         self.missed, self.missed_shift, self.justified, self.justified_shift = missed, missed_shift, justified, justified_shift
 
 
-def populate_rejections(db, *, slots, seed, structure=None, start_slot=0, flags=None, assets=("BTC", "ETH"), evidence="POSITION_SPECIFIC_SIMULATION", noise=0.05, absolute=False, skip_alt=None):
+def populate_rejections(db, *, slots, seed, structure=None, start_slot=0, flags=None, assets=("BTC", "ETH"), evidence="POSITION_SPECIFIC_SIMULATION", noise=0.05, absolute=False, skip_alt=None, y_override=None, member_fn=None, ev_effect=0.0):
     """Rejected opportunities only (no executed trade at all) with counterfactuals. Returns decision ids. `absolute=True` gives each decision the real slot number and the target candle that slot
     implies ((slot+2) x 4h), so Central's ledger can be matched to it; `skip_alt(k)` leaves decision number k without any alternative assessment."""
     rnd = random.Random(seed)
@@ -134,19 +134,24 @@ def populate_rejections(db, *, slots, seed, structure=None, start_slot=0, flags=
                 feats = dict(asset=asset, regime=regime, side=1 if p_f > 0.5 else -1, leverage_band=None, families="DISAGREE" if conflict else "AGREE",
                              uncertainty="LOW" if unc < 0.2 else "MID" if unc < 0.5 else "HIGH", reason=reason)
                 y = rnd.gauss(0.0, noise)
+                if ev_effect and ev > 0:
+                    y += ev_effect
                 if structure.missed and hits(structure.missed, feats):
                     y += structure.missed_shift
                 if structure.justified and hits(structure.justified, feats):
                     y += structure.justified_shift
                 k = len(ids)
                 slot_no = T0 // B + s if absolute else s
+                if y_override is not None:
+                    y = y_override(k, asset, s, y, rnd)
                 t = (slot_no + 2) * B if absolute else T0 + (s + 1) * B
                 did = f"R-{seed}-{asset}-{s}"
                 stg = dump([dict(stage="DISAGREEMENT_AND_UNCERTAINTY", status="OK", data=dict(family_conflict=conflict)), dict(stage="EXPECTED_VALUE", status="OK", data=dict(ev_unit=ev))])
                 db.execute("INSERT INTO fusion_decisions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                            (did, "fusion-primary", "primary@1", asset, slot_no, t, t - B + 900_000, t - B + 900_000, "PROSPECTIVE_SHADOW", "NO_TRADE", None, 0, None, None, p_f, unc, ev, 0.0, regime, None, None, None, None, reason, stg, "{}"))
+                mp = member_fn(rnd, k, p_f) if member_fn else {m: min(0.95, max(0.05, p_f + rnd.gauss(0, 0.05))) for m in MEMBERS}
                 for m in MEMBERS:
-                    db.execute("INSERT INTO fusion_decision_inputs VALUES(?,?,?,?,?,?,?,?)", (did, m, min(0.95, max(0.05, p_f + rnd.gauss(0, 0.05))), 1, "ELIGIBLE", "NORMAL", 1 / 6, None))
+                    db.execute("INSERT INTO fusion_decision_inputs VALUES(?,?,?,?,?,?,?,?)", (did, m, mp[m], 1, "ELIGIBLE", "NORMAL", 1 / 6, None))
                 fl = flags(feats) if callable(flags) else (flags or [])
                 if not (skip_alt and skip_alt(k)):
                     db.execute("INSERT INTO fusion_counterfactuals VALUES(?,?,?,?,?,?,?)", (did, "NO_TRADE_ALT", 1, y * 100.0, evidence, t + 4 * B, dump(dict(status="SETTLED", flags=fl))))
