@@ -488,4 +488,7 @@ def run(eng, now):
             out["requests"] = RC.consume(eng, now)
             out["safety_rollbacks"] = RC.apply_rollbacks(eng, now)
             out["lifecycle"] = lifecycle(eng, now)
+            if eng.meta("brain_learning_enabled", False):       # the Central Brain's reflection / accountability / skills loop: off by default, shadow-only, append-only
+                import brain_learning as BL
+                out["brain"] = BL.run(eng.db, eng.meta("primary_portfolio_id", "fusion-primary"), now, base_margin_usd=eng.proto["account"]["base_margin_usd"])
     return out

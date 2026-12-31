@@ -1,4 +1,4 @@
-# Central Brain — multi-model reasoning layer (increment 1)
+# Central Brain — multi-model reasoning layer (increments 1-2)
 
 Branch `feature/jev-autonomous-central-brain`. Local only: no Ubuntu contact, no inference run, nothing pushed or deployed. Disabled by default; `mode` can only be `SHADOW_ONLY` in this build.
 
@@ -48,14 +48,22 @@ Branch `feature/jev-autonomous-central-brain`. Local only: no Ubuntu contact, no
 | 7 Response contract | `COMPLETE_AND_TESTED` |
 | 8 Disagreement / collective | `PARTIALLY_IMPLEMENTED`: deterministic comparison and family-aware agreement. Error correlation, unique-discovery and incremental-contribution measurement are `NOT_IMPLEMENTED` |
 | 15 Safety | `PARTIALLY_IMPLEMENTED`: injection withholding, secret-field refusal, allowlisted fields, loopback-only. Not a guarantee against every prompt-injection form |
-| 2, 5, 9, 10, 11, 12, 13, 14, 16, 18 | `NOT_IMPLEMENTED` in this increment (roles are prompt briefs only; no post-decision reflection wiring, skill lifecycle, regression cases, accountability metrics, role selection, comparative experiments, dashboard or end-to-end demonstration yet) |
+| 5 Pre/post-decision | Post-decision reflection, specialist accountability and persistent skills: `COMPLETE_AND_TESTED` deterministically (`BRAIN_LEARNING.md`). Feeding reflections and skills into model packets automatically: `NOT_IMPLEMENTED` |
+| 9, 10 Skills and learning from success/failure | `COMPLETE_AND_TESTED` on synthetic data; `IMPLEMENTED_AWAITING_REAL_EVIDENCE`. LLM-proposed skills are not accepted: a skill exists only if the numbers earn it |
+| 12 Accountability | Specialist accountability `COMPLETE_AND_TESTED`; per-model/role value `NOT_IMPLEMENTED` (reliability counts only) |
+| 2, 11, 13, 14, 16, 18 | `NOT_IMPLEMENTED` in this increment (roles are prompt briefs only; no post-decision reflection wiring, skill lifecycle, regression cases, accountability metrics, role selection, comparative experiments, dashboard or end-to-end demonstration yet) |
 | Real multi-model inference on Ubuntu | `REQUIRES_EXPLICIT_ACTIVATION`; **not tested** |
+
+## Increment 2 additions (see `REASONING_PROVIDER_CONTRACT.md` and `BRAIN_LEARNING.md`)
+
+* `reasoning_contract.py`: `reasoning-provider-contract-v1`, request/response validation, `ContractProvider` (adapts any injected transport to the provider interface, refuses weights other than the registered digest), and an eight-check `conformance` battery. `reasoning_providers/spool.py`: a file-spool transport with no network capability. `tests/contract_runner.py`: a reference runner as an executable specification (not shipped). Fusion's network isolation is unchanged; there is still no inference service in this repository.
+* `database.py` m005, `brain_reflection.py`, `brain_skills.py`, `brain_learning.py`: post-decision reflection, specialist accountability and persistent skills. Off by default.
 
 ## Codex integration checklist
 
-1. Run `m004` on a copy of the Fusion DB first. It is additive.
-2. Ship `reasoning_providers/` with the Fusion code; the engine's file list is `*.py` only.
-3. Define a resource-limited unit (guard + `jevlabs.slice`) that allows loopback networking and calls `reasoning_run.run` once per tick. Engine ticks cannot.
+1. Run `m004` and `m005` on a copy of the Fusion DB first. Both are additive.
+2. Ship `reasoning_providers/` (now `ollama.py` and `spool.py`) with the Fusion code; the engine's file list is `*.py` only. Also ship `brain_reflection.py`, `brain_skills.py`, `brain_learning.py` and `reasoning_contract.py` (all `*.py`, picked up by the existing list).
+3. Connect the already-prepared isolated Ollama runner through `reasoning-provider-contract-v1` (run `RC.conformance` against it first) and call `reasoning_run.run` once per tick from a unit you define. Engine ticks cannot.
 4. Verify `/api/tags` digests, `/api/ps` residency and that `keep_alive=0` unloads on the installed Ollama version. `release` only *confirms* unloading.
 5. Measure the Ollama server's real RSS per model; the admission heuristic (`size × 1.25 + 600 MB`) is an estimate, not a measurement.
 6. Keep reasoning disabled until Track A's protected observation has ended and coexistence is verified.

@@ -120,7 +120,34 @@ def m004():
 IMMUTABLE_V4 = ("brain_models", "brain_deliberations", "brain_inference_events", "brain_assessments", "brain_syntheses")
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004}
+def m005():
+    """Additive: post-decision reflection, specialist accountability and the Central Brain's own persistent skills. Everything is append-only. A reflection and a specialist outcome are
+    keyed by (decision, learning version), so a revised method writes new rows beside the old ones instead of editing them. A skill version is immutable and a skill's state is the last
+    of its events, so lineage, rejection and suspension are history that can never be rewritten. A rejected specification stays in brain_skill_versions (unique digest), which is
+    how the system remembers what it already tried."""
+    return """
+    CREATE TABLE brain_reflections(reflection_id TEXT PRIMARY KEY, decision_id TEXT NOT NULL REFERENCES fusion_decisions, version TEXT NOT NULL, kind TEXT NOT NULL,
+      evidence_confirmed INTEGER NOT NULL CHECK(evidence_confirmed IN (0,1)), evidence_reasons TEXT NOT NULL, measures TEXT NOT NULL, questions TEXT NOT NULL, explanations TEXT NOT NULL,
+      finding TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(decision_id, version));
+    CREATE TABLE brain_specialist_outcomes(decision_id TEXT NOT NULL REFERENCES fusion_decisions, member TEXT NOT NULL, version TEXT NOT NULL, p_original REAL NOT NULL, weight REAL NOT NULL,
+      eligible INTEGER NOT NULL, regime TEXT, outcome_up INTEGER, outcome_source TEXT NOT NULL, called_up INTEGER, correct INTEGER, brier REAL, flips_side INTEGER, ensemble_correct INTEGER,
+      at_ms INTEGER NOT NULL, PRIMARY KEY(decision_id, member, version));
+    CREATE TABLE brain_skills(skill_id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('CAUTION','STRENGTH')), origin TEXT NOT NULL, created_ms INTEGER NOT NULL);
+    CREATE TABLE brain_skill_versions(skill_id TEXT NOT NULL REFERENCES brain_skills, version INTEGER NOT NULL, spec TEXT NOT NULL, spec_digest TEXT NOT NULL UNIQUE, parent_version INTEGER,
+      origin TEXT NOT NULL, created_ms INTEGER NOT NULL, PRIMARY KEY(skill_id, version));
+    CREATE TABLE brain_skill_events(event_id INTEGER PRIMARY KEY, skill_id TEXT NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL
+      CHECK(state IN ('PROPOSED','VALIDATED_SHADOW','REJECTED','INSUFFICIENT_EVIDENCE','SUSPENDED','RETIRED','SUPERSEDED')), evidence TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      FOREIGN KEY(skill_id, version) REFERENCES brain_skill_versions(skill_id, version));
+    CREATE INDEX ix_skill_ev ON brain_skill_events(skill_id, version, event_id);
+    CREATE TABLE brain_skill_applications(decision_id TEXT NOT NULL REFERENCES fusion_decisions, skill_id TEXT NOT NULL, version INTEGER NOT NULL, matched INTEGER NOT NULL CHECK(matched IN (0,1)),
+      state TEXT NOT NULL, at_ms INTEGER NOT NULL, PRIMARY KEY(decision_id, skill_id, version));
+    """
+
+
+IMMUTABLE_V5 = ("brain_reflections", "brain_specialist_outcomes", "brain_skills", "brain_skill_versions", "brain_skill_events", "brain_skill_applications")
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005}
 
 
 def open_db(path, readonly=False):
@@ -142,7 +169,7 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4) + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4 if v == 4 else IMMUTABLE_V5) + "COMMIT;")
     return db
 
 
