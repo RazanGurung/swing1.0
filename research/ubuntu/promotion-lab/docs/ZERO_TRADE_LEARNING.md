@@ -1,0 +1,4 @@
+# Zero-trade learning
+
+`evolution/screen.py` screens a challenger's change set over recorded decisions without any executed trade. Verdicts: NO_INCREMENTAL_BEHAVIOR, BEHAVIOR_CHANGED_DOWNSTREAM_UNEVALUATED, ..._FINANCIALLY_UNRESOLVED, ..._PARTIALLY_RESOLVED, ..._FINANCIALLY_RESOLVED. Only decisions whose whole downstream path was evaluated and whose settled outcome passes the evidence gate count as resolved; other added exposure is valued diagnostically.
+Evidence pathways stay separate (executed, prospective shadow, rejected-opportunity counterfactuals, historical simulation, candle-bounded, directional, incomplete). The 40-executed-trade requirement is reported and never satisfied by screening. `promotion_eligible` and `training_eligible` are always False; `no_trade_can_be_optimal` is True; comparators not computable are labelled NOT_COMPUTED. This addresses the cand-001 zero-trade deadlock for behavioural screening only, not for promotion.
