@@ -170,12 +170,32 @@ class Controller:
         A failure here is recorded as an incident and never stops the controller's own work. `evolution_enabled` = 0 in pm_meta is the kill switch."""
         if DB.meta(self.db, "evolution_enabled", "1") != "1" or not self.allows("intake", mode):
             return dict(enabled=False)
+        sync = None
+        try:                                                                       # first learn every failure production has recorded (read-only), then investigate them
+            from .evolution import sync as SYNC
+            sync = SYNC.run(self, mode)
+        except Exception as e:
+            self.incident("failure_sync_failed", str(self.now), f"{type(e).__name__}: {e}")
+            sync = dict(status="ERROR", error=f"{type(e).__name__}: {e}"[:200])
         try:
             from .evolution import followup as EVO
             out = EVO.run(self, mode)
         except Exception as e:
             self.incident("evolution_failed", str(self.now), f"{type(e).__name__}: {e}")
             out = dict(error=f"{type(e).__name__}: {e}"[:200])
+        out["failure_sync"] = sync
+        try:                                                                       # challengers screened against recorded decisions, so learning never waits for executed trades
+            from .evolution import screen as SCR
+            out["behavior_screen"] = SCR.run(self, mode)
+        except Exception as e:
+            self.incident("behavior_screen_failed", str(self.now), f"{type(e).__name__}: {e}")
+            out["behavior_screen"] = dict(error=f"{type(e).__name__}: {e}"[:200])
+        try:                                                                       # where every research question stands (derived, append-only; never edits another component's record)
+            from .evolution import questions as QST
+            out["questions"] = QST.run(self, mode)
+        except Exception as e:
+            self.incident("question_lifecycle_failed", str(self.now), f"{type(e).__name__}: {e}")
+            out["questions"] = dict(error=f"{type(e).__name__}: {e}"[:200])
         try:                                                                       # the autonomous historical research cycle: off unless a human switched it on, bounded, never stops the controller
             from .evolution import autonomy as AUTO
             out["autonomy"] = AUTO.run(self, mode, **getattr(self, "autonomy_options", {}))

@@ -137,16 +137,100 @@ def m006():
     """
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006}
-TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE, 5: EV5_IMMUTABLE, 6: EV6_IMMUTABLE}
+def m007():
+    """Failure-memory synchronisation, question lifecycle, reusable research knowledge and behavioural screens of challengers. All append-only and additive: nothing here edits a record another
+    component owns. ev_sync_failures maps an upstream failure to what this workspace holds (its identity is the upstream candidate, classification and a content digest, never an increasing id);
+    ev_sync_conflicts quarantines a record that disagrees with what the workspace already holds. ev_question_events and ev_question_links are DERIVED lifecycle facts: a link states whether it is
+    EXPLICIT (a record names the other) or INFERRED, and an inferred link is never presented as recorded. ev_knowledge keeps what a failed experiment taught, as scoped, expiring findings that are
+    research knowledge only: they are not decision rules and never count as trading improvement."""
+    return """
+    CREATE TABLE ev_sync_runs(run_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, source_id TEXT NOT NULL, status TEXT NOT NULL, report TEXT NOT NULL);
+    CREATE TABLE ev_sync_failures(sync_id INTEGER PRIMARY KEY, source_id TEXT NOT NULL, upstream_failure_id INTEGER, upstream_candidate_id TEXT NOT NULL, classification TEXT NOT NULL,
+      content_digest TEXT NOT NULL, local_failure_id INTEGER, state TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(source_id, upstream_candidate_id, classification));
+    CREATE TABLE ev_sync_conflicts(conflict_id INTEGER PRIMARY KEY, source_id TEXT NOT NULL, upstream_candidate_id TEXT NOT NULL, classification TEXT NOT NULL, local_digest TEXT, upstream_digest TEXT NOT NULL,
+      reason TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(source_id, upstream_candidate_id, classification, upstream_digest));
+    CREATE TABLE ev_question_events(event_id INTEGER PRIMARY KEY, question_id TEXT NOT NULL, state TEXT NOT NULL, component TEXT NOT NULL, detail TEXT NOT NULL, at_ms INTEGER NOT NULL, idem TEXT NOT NULL,
+      UNIQUE(question_id, idem));
+    CREATE TABLE ev_question_links(link_id INTEGER PRIMARY KEY, question_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, basis TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(question_id, kind, ref));
+    CREATE TABLE ev_knowledge(knowledge_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, scope TEXT NOT NULL, statement TEXT NOT NULL, confidence TEXT NOT NULL, limitations TEXT NOT NULL,
+      evidence TEXT NOT NULL, expires_ms INTEGER, reconsider TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(kind, key));
+    CREATE TABLE ev_behavior_screens(screen_id INTEGER PRIMARY KEY, candidate_key TEXT NOT NULL, population_digest TEXT NOT NULL, pathway TEXT NOT NULL, report TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      UNIQUE(candidate_key, population_digest, pathway));
+    """
 
 
-def open_db(path, readonly=False):
+EV7_IMMUTABLE = ("ev_sync_runs", "ev_sync_failures", "ev_sync_conflicts", "ev_question_events", "ev_question_links", "ev_knowledge", "ev_behavior_screens")
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006, 7: m007}
+TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE, 5: EV5_IMMUTABLE, 6: EV6_IMMUTABLE, 7: EV7_IMMUTABLE}
+
+
+MiB = 1024 ** 2
+DEFAULT_SNAPSHOT_BYTES = 32 * MiB
+# Per-source ceilings for the read-only fallback snapshot, keyed by the source file's name. The leverage database is larger than the general ceiling; the deployed Ubuntu correction
+# adapter raises its own ceiling to 128 MiB for it. The ceiling is bounded and explicit on purpose: growth past it is a RECOVERABLE condition that names the size and the limit
+# (SnapshotLimitExceeded), not an unexplained interruption, and the answer is a bounded query or a supported consistent copy, never a silently larger memory limit.
+SNAPSHOT_LIMITS = {"leverage.db": 128 * MiB}
+
+
+class SourceUnavailable(sqlite3.OperationalError):
+    """A read-only source that cannot be read RIGHT NOW. Always recoverable: retry later, never treated as 'no data'. `kind` says why; `detail` carries the numbers."""
+    kind = "SOURCE_UNAVAILABLE"
+
+    def __init__(self, message, **detail):
+        super().__init__(message)
+        self.detail = detail
+
+
+class SnapshotLimitExceeded(SourceUnavailable):
+    kind = "SNAPSHOT_LIMIT_EXCEEDED"
+
+
+class SourceNotQuiescent(SourceUnavailable):
+    kind = "PENDING_JOURNAL_OR_WAL"
+
+
+class SourceChanged(SourceUnavailable):
+    kind = "SOURCE_CHANGED_WHILE_COPYING"
+
+
+def snapshot_limit(path, override=None):
+    return int(override) if override else SNAPSHOT_LIMITS.get(Path(path).name, DEFAULT_SNAPSHOT_BYTES)
+
+
+def snapshot(path, uri, limit):
+    """The bounded in-memory copy of a read-only source that cannot be opened in place. Raises a RECOVERABLE SourceUnavailable (never returns partial data) when the file is larger than `limit`,
+    has a pending journal or WAL, or changes while it is copied. The source is never written."""
+    path = Path(path)
+
+    def clean():
+        st = path.stat()
+        if st.st_size > limit:
+            raise SnapshotLimitExceeded(f"snapshot limit: {path.name} is {st.st_size} bytes, the bounded snapshot ceiling is {limit}", size=st.st_size, limit=limit, source=path.name)
+        for ext in ("-journal", "-wal"):
+            f = Path(str(path) + ext)
+            if f.exists() and f.stat().st_size:
+                raise SourceNotQuiescent(f"pending journal: {f.name} holds {f.stat().st_size} bytes the snapshot cannot include", size=f.stat().st_size, source=path.name)
+        return st.st_ino, st.st_size, st.st_ctime_ns
+    before = clean()
+    src = sqlite3.connect(uri + "&immutable=1", uri=True)
+    db = sqlite3.connect(":memory:", isolation_level=None)
+    try:
+        src.backup(db)
+    finally:
+        src.close()
+    if before != clean():
+        db.close()
+        raise SourceChanged("source changed while it was being copied", source=path.name)
+    return db
+
+
+def open_db(path, readonly=False, max_snapshot_bytes=None):
     path = Path(path)
     if readonly:
         # Reconciled from the deployed Ubuntu release (20261228T223517Z): a source database that cannot be opened read-only because of a stale journal is read through a
-        # bounded in-memory snapshot (<= 32 MiB, no pending journal, unchanged while copied); anything else is an error. The source is never written.
+        # bounded in-memory snapshot (<= its ceiling, no pending journal or WAL, unchanged while copied); anything else is a RECOVERABLE SourceUnavailable. The source is never written.
         uri = path.resolve().as_uri() + "?mode=ro"
+        limit = snapshot_limit(path, max_snapshot_bytes)
         db = sqlite3.connect(uri, uri=True, timeout=.3, isolation_level=None)
         try:
             db.execute("SELECT count(*) FROM sqlite_master").fetchone()
@@ -154,25 +238,7 @@ def open_db(path, readonly=False):
             db.close()                                       # also releases the handle when the file is not a database (Windows cannot unlink an open file)
             if not (isinstance(err, sqlite3.OperationalError) and "readonly" in str(err)):
                 raise
-
-            def clean():
-                st = path.stat()
-                if st.st_size > 32 * 1024 ** 2:
-                    raise sqlite3.OperationalError("snapshot limit")
-                for ext in ("-journal", "-wal"):
-                    f = Path(str(path) + ext)
-                    if f.exists() and f.stat().st_size:
-                        raise sqlite3.OperationalError("pending journal")
-                return st.st_ino, st.st_size, st.st_ctime_ns
-            before = clean()
-            src = sqlite3.connect(uri + "&immutable=1", uri=True)
-            db = sqlite3.connect(":memory:", isolation_level=None)
-            try:
-                src.backup(db)
-            finally:
-                src.close()
-            if before != clean():
-                raise sqlite3.OperationalError("source changed")
+            db = snapshot(path, uri, limit)
         db.execute("PRAGMA query_only=ON")
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
