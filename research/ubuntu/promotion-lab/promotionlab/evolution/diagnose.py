@@ -163,10 +163,18 @@ def diagnose_group(kit, effects, decisions, outcomes):
         needs.append(f"at least {80 - cal.get('n', 0)} more settled, confirmable outcomes before a calibration change can be justified")
     if audit["verdict"] == "INSUFFICIENT_EVIDENCE":
         needs.append(audit["reason"])
+    # the same shortfalls as data, so a waiting question can say exactly how far it is from its requirement and what would close the gap (the thresholds themselves are unchanged)
+    shortfall = []
+    if cal["status"] == "INSUFFICIENT_EVIDENCE":
+        shortfall.append(dict(requirement="INDEPENDENT_CALIBRATION_OBSERVATIONS", available=cal.get("n", 0), required=80, missing=max(0, 80 - cal.get("n", 0)),
+                              resolved_by="settled, confirmable outcomes of recorded decisions (one per independent opportunity)"))
+    if audit["verdict"] == "INSUFFICIENT_EVIDENCE":
+        shortfall.append(dict(requirement="CONFIRMABLE_ABSTENTION_OUTCOMES", available=audit["settled_confirmed"], required=MIN_SETTLED, missing=max(0, MIN_SETTLED - audit["settled_confirmed"]),
+                              resolved_by="settled counterfactuals of rejected decisions on the shared simulator's predeclared alternative"))
     quality = "CONFIRMABLE_SETTLED" if samples else "NO_SETTLED_OUTCOMES"
     times = [d["target_ms"] for d in decisions if d.get("target_ms")]
     return dict(root_cause=root, binding_condition=binding, supporting=supporting, contradicting=contradicting, sample_size=evaluated, settled_confirmable=len(samples),
                 period=dict(start_ms=min(times) if times else None, end_ms=max(times) if times else None), assets=assets, regimes=regimes, evidence_quality=quality,
                 calibration=dict((k, v) for k, v in cal.items() if k != "model"), rejection_audit=audit, competing_explanations=competing,
                 why_it_may_be_wrong=["a few dozen decisions from one market period cannot separate a calibration error from an unlucky stretch", "counterfactual outcomes for rejected decisions are model-based, not executions"],
-                needs=needs, single_event_rule="no single winning or losing decision is treated as a pattern")
+                needs=needs, shortfall=shortfall, single_event_rule="no single winning or losing decision is treated as a pattern")
