@@ -12,6 +12,7 @@ from pathlib import Path
 from .. import fusionview as FV
 from ..config import HOUR_MS, digest, dump
 from . import behavior as BH
+from . import knowledge as KN
 from . import diagnose as DG
 from . import store as ST
 from . import taxonomy as TX
@@ -192,6 +193,8 @@ def _handle_group(ctl, kit, sig, members, ctx, effects, dups, decisions, outcome
         for m in members:
             c = ctx[m]
             _remember_failure(db, now, c, plan)
+            if not unavailable:
+                KN.record(db, now, c["changes"], effects[members.index(m)], diag, c["failure"]["classification"], reference=gid)
             if m == rep:
                 done = ST.resolve(db, now, c["failure"]["failure_id"], plan["disposition"], plan["detail"], gid, gen_rid)
             else:
@@ -252,12 +255,12 @@ def _plan(ctl, kit, gid, members, ctx, effects, diag, decisions, outcomes, paren
         return dict(base, disposition="RETAIN_INCUMBENT", detail=dict(reason="the rejected decisions would not have earned money on the predeclared alternative; the rejections look correct", audit=audit))
     if binding != "EXPECTED_VALUE_POSITIVE":
         why = "the remaining binding condition is " + (binding or "not identified") + "; relaxing a threshold is never generated automatically, it is investigated"
-        return dict(base, disposition="COLLECT_MORE_EVIDENCE", detail=dict(reason=why, research_question=f"Is {binding or 'the rejection rule'} too strict, and what would a calibrated alternative show?", needs=diag.get("needs")))
+        return dict(base, disposition="COLLECT_MORE_EVIDENCE", detail=dict(reason=why, research_question=f"Is {binding or 'the rejection rule'} too strict, and what would a calibrated alternative show?", needs=diag.get("needs"), shortfall=diag.get("shortfall")))
     if not kit.has_economics():
         return dict(base, disposition="REQUIRES_NEW_CAPABILITY", detail=dict(reason="the remaining blocker is the expected net return, which only the economics@1 parameters act on, and the loaded Fusion release does not review them",
                                                                            research_question="Is the expected net return per unit notional mis-estimated (probability calibration, payoff or cost)?"))
     if cal.get("status") != "CALIBRATION_SUPPORTED":
-        return dict(base, disposition="COLLECT_MORE_EVIDENCE", detail=dict(reason=cal.get("reason") or "calibration is not supported by the settled evidence", needs=diag.get("needs"),
+        return dict(base, disposition="COLLECT_MORE_EVIDENCE", detail=dict(reason=cal.get("reason") or "calibration is not supported by the settled evidence", needs=diag.get("needs"), shortfall=diag.get("shortfall"),
                                                                            research_question="Is the stated probability mis-calibrated for the realised moves?"))
     # ---- a justified calibration direction exists: find the smallest bounded change that alters decisions ----------------------------------------------------------------
     n_active = db.execute("SELECT count(*) FROM ev_lineage l WHERE l.origin='AUTONOMOUS' AND l.generation>0 AND (SELECT status FROM ev_events e WHERE e.research_id=l.research_id ORDER BY event_id DESC LIMIT 1) IN (%s)"
