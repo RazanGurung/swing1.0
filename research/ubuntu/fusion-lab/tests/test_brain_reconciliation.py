@@ -201,9 +201,9 @@ class Accountability(unittest.TestCase):
 class Migration(unittest.TestCase):
     def test_m007_is_additive_idempotent_and_append_only(self):
         db, ids = world(slots=2, alt_for=0)
-        self.assertEqual(db.execute("SELECT max(version) FROM schema_migrations").fetchone()[0], 7)
+        self.assertEqual(db.execute("SELECT max(version) FROM schema_migrations").fetchone()[0], max(D.MIGRATIONS))
         D.migrate(db, 0)
-        self.assertEqual(db.execute("SELECT count(*) FROM schema_migrations").fetchone()[0], 7)
+        self.assertEqual(db.execute("SELECT count(*) FROM schema_migrations").fetchone()[0], len(D.MIGRATIONS))
         BR.progress(db, ids[0], "REFLECTION", "COMPLETE", "x", 1)
         with self.assertRaises(sqlite3.DatabaseError):
             db.execute("UPDATE brain_learning_progress SET state='PENDING_EVIDENCE'")

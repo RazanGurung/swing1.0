@@ -300,3 +300,64 @@ def reasoning_triggers(db, portfolio_id, *, version=BR.VERSION, limit=5):
         if len(out) >= limit:
             break
     return dict(queue=out, routine_reflections="handled deterministically, never queued", note="the queue selects where reasoning is worth its cost; it calls no model and changes nothing")
+
+
+# ---- the published view (read-only; the dashboard renders this, it computes nothing) --------------------------------------------------------------------------------------
+def learning_overview(db, portfolio_id, now, *, enabled, bridge_enabled=False, version=BR.VERSION):
+    """One document for the Central Brain's learning state. Every number is a count of recorded rows; anything not measurable is None with the reason, never zero."""
+    import brain_bridge as BB
+    import brain_experience as BX
+    import brain_skills as BS
+    c = lambda sql, *a: db.execute(sql, a).fetchone()[0]
+    decisions = c("SELECT count(*) FROM fusion_decisions WHERE portfolio_id=?", portfolio_id)
+    executed = c("SELECT count(*) FROM fusion_decisions WHERE portfolio_id=? AND action='TRADE'", portfolio_id)
+    reflected = c("SELECT count(*) FROM brain_reflections f JOIN fusion_decisions d ON d.decision_id=f.decision_id WHERE d.portfolio_id=? AND f.version=?", portfolio_id, version)
+    kinds = {r[0]: r[1] for r in db.execute("SELECT f.kind,count(*) FROM brain_reflections f JOIN fusion_decisions d ON d.decision_id=f.decision_id WHERE d.portfolio_id=? AND f.version=? GROUP BY f.kind", (portfolio_id, version))}
+    confirmed = c("SELECT count(*) FROM brain_reflections f JOIN fusion_decisions d ON d.decision_id=f.decision_id WHERE d.portfolio_id=? AND f.version=? AND f.evidence_confirmed=1", portfolio_id, version)
+    backlog = BR.backlog(db, portfolio_id, now, version)
+    versions = BS.library(db)
+    states = {}
+    for v in versions:
+        states[v["state"]] = states.get(v["state"], 0) + 1
+    link = BB.linkage(db)
+    alts = c("SELECT count(*) FROM brain_failure_investigations WHERE alternative_proposal_id IS NOT NULL")
+    out = dict(enabled=bool(enabled), challenger_bridge_enabled=bool(bridge_enabled),
+               counts=dict(total_decisions=decisions, executed_trades=executed, rejected_opportunities=decisions - executed, completed_reflections=reflected,
+                           decisions_awaiting_outcomes=backlog["specialist_pending_evidence"] + backlog["specialist_untried"],
+                           profitable_rejected_alternatives=kinds.get("REJECTED_PROFITABLE", 0), avoided_losses=kinds.get("AVOIDED_LOSS", 0),
+                           inconclusive_outcomes=kinds.get("INCONCLUSIVE", 0) + kinds.get("REJECTED_NEUTRAL", 0), decisions_without_a_reflection=decisions - reflected,
+                           specialist_assessments_completed=c("SELECT count(*) FROM brain_specialist_outcomes WHERE version=?", version),
+                           specialist_assessments_pending=None if not backlog["decisions"] else (backlog["specialist_pending_evidence"] + backlog["specialist_untried"]),
+                           research_questions_generated=c("SELECT count(*) FROM brain_questions"), corrections_attempted=len([x for x in link if x["proposal_id"]]) + alts,
+                           failed_corrections_investigated=c("SELECT count(*) FROM brain_failure_investigations"), skills_discovered=len(versions),
+                           skills_under_validation=states.get("PROPOSED", 0) + states.get("INSUFFICIENT_EVIDENCE", 0), skills_independently_validated=states.get("VALIDATED_SHADOW", 0),
+                           skills_suspended_or_retired=states.get("SUSPENDED", 0) + states.get("RETIRED", 0), skills_adopted=None, skills_rolled_back=None),
+               not_measured=dict(skills_adopted="adoption into the active policy requires the frozen promotion protocol and prospective evidence; nothing is adopted by this layer",
+                                 skills_rolled_back="no skill has been adopted, so nothing can have been rolled back"),
+               coverage_and_maturity=dict(learning_coverage=None if not decisions else round(reflected / decisions, 4), evidence_maturity=None if not reflected else round(confirmed / reflected, 4),
+                                          specialist_coverage=None if not backlog["decisions"] else round(backlog["specialist_outcomes_complete"] / backlog["decisions"], 4),
+                                          note="coverage is how many decisions were learned from; maturity is how much of that evidence is reliable. They are different and both are shown"),
+               backlog=backlog, decision_quality=quality_matrix(db, portfolio_id, version), hindsight=hindsight_report(db, portfolio_id, version=version),
+               findings=specialist_findings(db, portfolio_id, version=version), duplication=evidence_duplication(db, portfolio_id, version=version),
+               abstention=BX.abstention_report(db, portfolio_id, version=version), reasoning_queue=reasoning_triggers(db, portfolio_id, version=version),
+               skills=[dict(skill_id=v["skill_id"], version=v["version"], kind=v["kind"], population=v["spec"].get("population", "EXECUTED"), statement=v["spec"]["statement"], state=v["state"],
+                            parent_version=v["parent_version"]) for v in versions[:100]],
+               corrections=dict(linkage=link[:100], failure_investigations=[dict(r) for r in db.execute("SELECT proposal_id,skill_id,depth,failed_state,outcome,alternative_proposal_id FROM brain_failure_investigations ORDER BY at_ms DESC LIMIT 50")]))
+    return out
+
+
+def specialist_view(db, portfolio_id, *, version=BR.VERSION):
+    """Per-specialist accountability for display: forecast quality and its limits, how often Fusion followed or overruled it, and what is not measured."""
+    acc = BR.accountability(db, version=version, min_n=20)
+    return dict(specialists=acc, note="forecast-level accounting for the directional specialists only; the regime, weighting, risk and execution engines produce no directional forecast and are not scored as if they did",
+                version_partition="by specialist name; the forecast model version is not recorded in Fusion's decision inputs")
+
+
+def investigation_view(db, portfolio_id, *, limit=20, version=BR.VERSION):
+    """Recent rejected decisions with their structured investigation, for the decision-level page. Missing, pending and insufficient states are explicit."""
+    out = []
+    for r in db.execute("SELECT decision_id FROM fusion_decisions WHERE portfolio_id=? AND action='NO_TRADE' ORDER BY target_ms DESC LIMIT ?", (portfolio_id, int(limit))):
+        inv = rejection_investigation(db, r["decision_id"], version)
+        if inv:
+            out.append(inv)
+    return dict(items=out, note="questions are ANSWERED from records or OPEN with the reason; nothing missing is shown as zero")

@@ -131,11 +131,112 @@ def abstention_questions(eng, now):
 
 def run(eng, now):
     """The scheduled entry (called from the existing analysis task inside its transaction). Bounded: at most MAX_PER_TICK skills per call; the abstention report only when new rejections were reflected."""
-    out = dict(skills=bridge_skills(eng, now))
+    out = dict(skills=bridge_skills(eng, now), failures=investigate_failures(eng, now))
     n = eng.db.execute("SELECT count(*) FROM brain_reflections f JOIN fusion_decisions d ON d.decision_id=f.decision_id WHERE d.action='NO_TRADE'").fetchone()[0]
     if n - eng.meta("brain_bridge_last_rejections", 0) >= 50:
         out["abstention_questions"] = abstention_questions(eng, now)
         eng.set_meta("brain_bridge_last_rejections", n)
+    return out
+
+
+# ---- investigating a correction that failed ------------------------------------------------------------------------------------------------------------------------------------
+FAILED_STATES = ("REJECTED_WITH_REASON", "INCOMPATIBLE", "DUPLICATE", "EXPIRED")
+MAX_DEPTH = 2                      # a skill's correction may be followed by at most this many materially different alternatives before the incumbent is retained
+CAUSE_RULES = (
+    ("would not alter any", "NO_DECISION_EFFECT", "the change acts on a stage Fusion's recorded decisions never reached: incorrect scope for this pattern, not evidence that the pattern is false"),
+    ("different parent policy", "INTERACTION_WITH_ANOTHER_POLICY", "the active policy changed after the proposal was made; the correction was judged against a policy that no longer exists"),
+    ("identical challenger", "EQUIVALENT_CORRECTION_ALREADY_TRIED", "the same change is already, or was already, a challenger"),
+    ("transfer", "INCOMPATIBLE_EVIDENCE", "the diagnosis came from another engine and too few of Fusion's own decisions would change"),
+    ("outside the protocol bound", "EXCESSIVE_COMPLEXITY_OR_SCOPE", "the proposed value left the protocol's bounds"),
+    ("exceeds", "EXCESSIVE_COMPLEXITY_OR_SCOPE", "the step exceeded the protocol's maximum"),
+    ("validity window", "STALE_PROPOSAL", "the review did not happen before the proposal expired"),
+)
+UNDETERMINABLE = dict(DATA_LEAKAGE="needs the information-availability audit of the proposal's training window", OVERFITTING="needs the walk-forward result, which does not exist for a proposal refused before the experiment",
+                      REGIME_CHANGE="needs matched performance by regime after the change", UNREALISTIC_TRADING_ECONOMICS="needs executed-cost evidence for the changed behaviour",
+                      IMPLEMENTATION_FAILURE="needs a replay of the change through the real decision path")
+
+
+def materially_different(a, b):
+    """Two proposed changes are equivalent unless they touch a different set of parameters, or move a shared parameter in the opposite direction, or by more than a factor of two. A small
+    numerical difference in the same direction on the same parameters is the same hypothesis again."""
+    if set(a) != set(b):
+        return True
+    for k in a:
+        da, db_ = a[k][1] - a[k][0], b[k][1] - b[k][0]
+        if da * db_ < 0:
+            return True
+        if da and db_ and not (0.5 <= abs(da / db_) <= 2.0):
+            return True
+    return False
+
+
+def _failure_state(db, proposal_id):
+    st = CR.proposal_state(db, proposal_id)
+    return st if st in FAILED_STATES else None
+
+
+def _causes(db, proposal_id):
+    r = db.execute("SELECT reason FROM fusion_proposal_events WHERE proposal_id=? ORDER BY event_id DESC LIMIT 1", (proposal_id,)).fetchone()
+    text = (r["reason"] or "").lower() if r else ""
+    found = [dict(cause=c, status="INDICATED", because=why, from_recorded_reason=text[:200]) for needle, c, why in CAUSE_RULES if needle in text]
+    return found or [dict(cause="UNEXPLAINED_FAILURE", status="INDICATED", because="the recorded reason matches no known pattern", from_recorded_reason=text[:200])]
+
+
+def _tried(db, skill_id):
+    """Every set of changes already offered for this skill's lineage, from the stored proposal events."""
+    out = []
+    for r in db.execute("""SELECT p.proposal_id FROM brain_skill_proposals p WHERE p.skill_id=? AND p.proposal_id IS NOT NULL
+                           UNION SELECT alternative_proposal_id FROM brain_failure_investigations WHERE skill_id=? AND alternative_proposal_id IS NOT NULL""", (skill_id, skill_id)):
+        ev = db.execute("SELECT body FROM fusion_proposal_events WHERE proposal_id=? AND state='DISCOVERED' ORDER BY event_id LIMIT 1", (r[0],)).fetchone()
+        if ev and ev["body"]:
+            out.append(json.loads(ev["body"])["canonical"]["changes"])
+    return out
+
+
+def investigate_failures(eng, now, limit=2):
+    """For each failed proposal that came from one of the brain's skills: record what the recorded events do and do not establish, then offer ONE materially different alternative through the same
+    receiver (isolating one parameter of a multi-parameter change; or the same family's other approved parameters), or conclude that the incumbent stays. Bounded by depth and by `limit` per tick;
+    equivalent corrections are never retried. A decision to retain the incumbent is a valid, recorded research outcome."""
+    db = eng.db
+    out = dict(investigated=0, alternatives=0, retained=0)
+    pid, base = CR.current_params(eng)
+    todo = []
+    for r in db.execute("""SELECT proposal_id, skill_id, version, 1 depth FROM brain_skill_proposals WHERE proposal_id IS NOT NULL
+                           UNION ALL SELECT alternative_proposal_id, skill_id, version, depth + 1 FROM brain_failure_investigations WHERE alternative_proposal_id IS NOT NULL"""):
+        if db.execute("SELECT 1 FROM brain_failure_investigations WHERE proposal_id=?", (r["proposal_id"],)).fetchone():
+            continue
+        st = _failure_state(db, r["proposal_id"])
+        if st:
+            todo.append((r["proposal_id"], r["skill_id"], r["version"], r["depth"], st))
+    for proposal_id, skill_id, version, depth, st in todo[:limit]:
+        failed = json.loads(db.execute("SELECT body FROM fusion_proposal_events WHERE proposal_id=? AND state='DISCOVERED' ORDER BY event_id LIMIT 1", (proposal_id,)).fetchone()["body"])["canonical"]["changes"]
+        tried = _tried(db, skill_id)
+        cands = []
+        if len(failed) > 1:
+            cands += [{k: v} for k, v in failed.items()]                 # isolate each parameter: which one, if any, carries the hypothesis
+        spec = json.loads(db.execute("SELECT spec FROM brain_skill_versions WHERE skill_id=? AND version=?", (skill_id, version)).fetchone()["spec"])
+        cat, _ = categorise(spec)
+        for name, direction in A.MUTATIONS.get(cat or "", []):
+            if name not in failed:
+                v = base[name]
+                new = A.clamp(eng.proto, name, v * (1 + direction * eng.proto["learning"]["max_step_fraction"]))
+                if abs(new - v) > 1e-12:
+                    cands.append({name: [v, round(new, 6)]})
+        alt = next((c for c in cands if all(materially_different(c, t) for t in tried + [failed])), None)
+        causes = _causes(db, proposal_id)
+        if alt is None or depth > MAX_DEPTH:
+            outcome = "RETAIN_INCUMBENT" if alt is None and depth <= MAX_DEPTH else "NO_FURTHER_ALTERNATIVE_WITHIN_BUDGET"
+            db.execute("INSERT INTO brain_failure_investigations VALUES(?,?,?,?,?,?,?,?,?,?,?)", (proposal_id, skill_id, version, depth, st, dump(causes), dump(UNDETERMINABLE), outcome, None, None, int(now)))
+            out["retained"] += 1
+        else:
+            digest = db.execute("SELECT spec_digest FROM brain_skill_versions WHERE skill_id=? AND version=?", (skill_id, version)).fetchone()[0]
+            doc = dict(inbox_version=2, proposal_id="C-" + _hex(digest, dump(alt), "alt", depth), target_engine="fusion", source_engine="FUSION", changes=alt, created_ms=int(now), expires_ms=int(now) + TTL_MS,
+                       diagnosis=f"alternative to failed {proposal_id} ({causes[0]['cause']})", question=dict(kind="BRAIN_SKILL_ALTERNATIVE", recurring_pattern=dict(key=f"{digest[:12]}|FUSION", independent=0)),
+                       expected_mechanism=f"the failed correction was [{', '.join(c['cause'] for c in causes)}]; this isolates {', '.join(alt)} as a materially different hypothesis; same receiver, same gates")
+            outcome_, new_id, _s = CR.ingest(eng, doc, now, f"brain-alt:{proposal_id}")
+            db.execute("INSERT INTO brain_failure_investigations VALUES(?,?,?,?,?,?,?,?,?,?,?)", (proposal_id, skill_id, version, depth, st, dump(causes), dump(UNDETERMINABLE), "ALTERNATIVE_OFFERED", new_id, dump(alt), int(now)))
+            out["alternatives"] += 1
+        out["investigated"] += 1
     return out
 
 

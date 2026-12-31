@@ -207,6 +207,7 @@ def run(eng, now, light=False):
                                                               latest_decisions=decisions[:12], open_positions=len(positions), epoch=iso(epoch)),
             "portfolios.json": env(portfolios=pf_rows), "comparison.json": env(**comparison), "positions.json": env(items=positions), "trades.json": env(items=trades), "decisions.json": env(items=decisions),
             "contributions.json": env(**contrib), "leverage.json": env(**leverage), "missed.json": env(**missed_doc), "mistakes.json": env(**mk), "learning.json": env(**learning), "verification.json": env(**ver), "health.json": env(**health), "corrections.json": env(**corr)}
+    docs.update(_brain_docs(eng, db, now, env))
     docs.update(detail)
     docs.update(tdetail)
     out.mkdir(parents=True, exist_ok=True)
@@ -221,6 +222,18 @@ def run(eng, now, light=False):
                     f.unlink(missing_ok=True)
     _write(out / "manifest.json", env(files=sorted(docs), generation=sid))
     return f"published {len(docs)} files snapshot {sid}"
+
+
+def _brain_docs(eng, db, now, env):
+    """The Central Brain's learning state for the dashboard: read-only, computed from recorded rows, and never allowed to stop the rest of the publication."""
+    try:
+        import brain_investigation as BI
+        pf = eng.meta("primary_portfolio_id", "fusion-primary")
+        on = bool(eng.meta("brain_learning_enabled", False))
+        return {"brain.json": env(**BI.learning_overview(db, pf, now, enabled=on, bridge_enabled=bool(eng.meta("brain_challenger_bridge_enabled", False)))),
+                "brain_specialists.json": env(**BI.specialist_view(db, pf)), "brain_investigations.json": env(**BI.investigation_view(db, pf))}
+    except Exception as e:
+        return {"brain.json": env(status="UNAVAILABLE", reason=f"{type(e).__name__}: {str(e)[:200]}", enabled=False)}
 
 
 def _central_curve(eng):

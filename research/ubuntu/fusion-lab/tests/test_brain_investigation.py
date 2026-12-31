@@ -263,3 +263,43 @@ class Triggers(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PublishedView(unittest.TestCase):
+    def test_the_overview_is_counts_with_explicit_unavailable_states(self):
+        db, ids = world(60, 30, skip_alt=lambda k: k % 4 == 0)
+        led = outcomes(db, ids, lambda d: d["slot"] % 2)
+        learn(db, led)
+        o = BI.learning_overview(db, "fusion-primary", NOW, enabled=True)
+        c = o["counts"]
+        self.assertEqual((c["total_decisions"], c["executed_trades"], c["rejected_opportunities"]), (120, 0, 120))
+        self.assertEqual(c["decisions_without_a_reflection"], 30)
+        self.assertEqual(c["completed_reflections"] + c["decisions_without_a_reflection"], 120)
+        self.assertIsNone(c["skills_adopted"])
+        self.assertIn("skills_adopted", o["not_measured"])
+        self.assertNotEqual(o["coverage_and_maturity"]["learning_coverage"], o["coverage_and_maturity"]["evidence_maturity"])
+        self.assertEqual(c["specialist_assessments_completed"], 120 * 6)
+
+    def test_an_empty_database_shows_none_not_zero_for_what_cannot_be_measured(self):
+        db = S.open_world(Path(tempfile.mkdtemp()) / "f.db")
+        o = BI.learning_overview(db, "fusion-primary", NOW, enabled=False)
+        self.assertIsNone(o["coverage_and_maturity"]["learning_coverage"])
+        self.assertIsNone(o["coverage_and_maturity"]["evidence_maturity"])
+        self.assertEqual(o["hindsight"]["verdict"], "INSUFFICIENT_EVIDENCE")
+
+    def test_the_engine_publishes_the_brain_documents_and_a_failure_cannot_stop_publication(self):
+        import json
+        import shutil
+        import publish as PUB
+        from common import decision_time, engine
+        tmp, w = common.make_world(drift=0.0)
+        self.addCleanup(shutil.rmtree, tmp, True)
+        e = engine(tmp, decision_time())
+        e.set_meta("epoch_ms", 0)
+        PUB.run(e, decision_time())
+        d = e.paths.publish
+        brain = json.loads((d / "brain.json").read_text())
+        self.assertEqual(brain["data"]["enabled"], False)
+        self.assertIs(brain["production_activation"], False)
+        self.assertIn("brain_specialists.json", {p.name for p in d.iterdir()})
+        self.assertIn("brain.json", json.loads((d / "manifest.json").read_text())["data"]["files"])

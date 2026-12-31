@@ -178,7 +178,21 @@ def m007():
 IMMUTABLE_V7 = ("brain_learning_progress",)
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006, 7: m007}
+def m008():
+    """Additive: what the Central Brain concluded when a correction derived from one of its skills failed. One row per failed proposal: the causes it could and could not determine from the
+    recorded events, the materially different alternative it offered (if any) or the decision to retain the incumbent. Append-only, so a failure is remembered and the same
+    equivalent correction is never retried."""
+    return """
+    CREATE TABLE brain_failure_investigations(proposal_id TEXT PRIMARY KEY, skill_id TEXT NOT NULL, version INTEGER NOT NULL, depth INTEGER NOT NULL, failed_state TEXT NOT NULL, causes TEXT NOT NULL,
+      not_determined TEXT NOT NULL, outcome TEXT NOT NULL CHECK(outcome IN ('ALTERNATIVE_OFFERED','RETAIN_INCUMBENT','NO_FURTHER_ALTERNATIVE_WITHIN_BUDGET')), alternative_proposal_id TEXT, alternative_changes TEXT,
+      at_ms INTEGER NOT NULL);
+    """
+
+
+IMMUTABLE_V8 = ("brain_failure_investigations",)
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006, 7: m007, 8: m008}
 
 
 def open_db(path, readonly=False):
@@ -200,7 +214,7 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4 if v == 4 else IMMUTABLE_V5 if v == 5 else IMMUTABLE_V6 if v == 6 else IMMUTABLE_V7) + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4 if v == 4 else IMMUTABLE_V5 if v == 5 else IMMUTABLE_V6 if v == 6 else IMMUTABLE_V7 if v == 7 else IMMUTABLE_V8) + "COMMIT;")
     return db
 
 

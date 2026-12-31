@@ -90,6 +90,9 @@ class Bridge(unittest.TestCase):
         self.assertEqual(body["source_engine"], "FUSION")
 
     def test_second_run_offers_nothing_again(self):
+        for _ in range(6):                                         # let the bounded failure investigation reach its end first
+            with D.tx(self.e.db):
+                BB.run(self.e, T)
         before = [rows(self.e, f"SELECT count(*) n FROM {t}")[0]["n"] for t in ("brain_skill_proposals", "brain_questions", "fusion_proposal_events")]
         with D.tx(self.e.db):
             again = BB.run(self.e, T)
@@ -119,6 +122,66 @@ class Bridge(unittest.TestCase):
             self.e.db.execute("DELETE FROM brain_skill_proposals")
 
 
+class FailureInvestigation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp, cls.e = build(1, S.Abstain(missed=MISS))
+        cls.ticks = []
+        for _ in range(8):
+            with D.tx(cls.e.db):
+                cls.ticks.append(BB.run(cls.e, T))
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, True)
+
+    def test_a_failed_correction_is_investigated_with_what_is_and_is_not_determined(self):
+        inv = rows(self.e, "SELECT * FROM brain_failure_investigations ORDER BY at_ms, depth")
+        self.assertTrue(inv)
+        causes = json.loads(inv[0]["causes"])
+        self.assertEqual(causes[0]["cause"], "NO_DECISION_EFFECT")
+        self.assertEqual(causes[0]["status"], "INDICATED")
+        nd = json.loads(inv[0]["not_determined"])
+        self.assertIn("DATA_LEAKAGE", nd)
+        self.assertIn("OVERFITTING", nd)
+        self.assertTrue(all(v for v in nd.values()), "every undetermined cause states what would determine it")
+
+    def test_materially_different_alternatives_are_offered_but_never_an_equivalent_one(self):
+        props = [r["proposal_id"] for r in rows(self.e, "SELECT proposal_id FROM brain_skill_proposals WHERE proposal_id IS NOT NULL")] + \
+                [r["alternative_proposal_id"] for r in rows(self.e, "SELECT alternative_proposal_id FROM brain_failure_investigations WHERE alternative_proposal_id IS NOT NULL")]
+        self.assertGreaterEqual(len(props), 2)
+        changes = [json.loads(rows(self.e, "SELECT body FROM fusion_proposal_events WHERE proposal_id=? AND state='DISCOVERED'", p)[0]["body"])["canonical"]["changes"] for p in props]
+        for i in range(len(changes)):
+            for j in range(i + 1, len(changes)):
+                self.assertTrue(BB.materially_different(changes[i], changes[j]), (changes[i], changes[j]))
+
+    def test_the_chain_is_bounded_and_ends_in_a_recorded_decision(self):
+        inv = rows(self.e, "SELECT * FROM brain_failure_investigations")
+        self.assertLessEqual(len(inv), BB.MAX_DEPTH + 1)
+        self.assertIn(inv[-1]["outcome"], ("RETAIN_INCUMBENT", "NO_FURTHER_ALTERNATIVE_WITHIN_BUDGET"))
+        before = rows(self.e, "SELECT count(*) n FROM fusion_proposal_events")[0]["n"]
+        with D.tx(self.e.db):
+            BB.run(self.e, T)
+        self.assertEqual(rows(self.e, "SELECT count(*) n FROM fusion_proposal_events")[0]["n"], before)
+
+    def test_the_alternatives_went_through_the_same_receiver_and_gates(self):
+        for r in rows(self.e, "SELECT alternative_proposal_id p FROM brain_failure_investigations WHERE alternative_proposal_id IS NOT NULL"):
+            states = [x["state"] for x in rows(self.e, "SELECT state FROM fusion_proposal_events WHERE proposal_id=? ORDER BY event_id", r["p"])]
+            self.assertEqual(states[:2], ["DISCOVERED", "UNDER_REVIEW"])
+
+    def test_materially_different_rule(self):
+        a = {"min_edge": [0.02, 0.018]}
+        self.assertFalse(BB.materially_different(a, {"min_edge": [0.02, 0.0185]}), "the same hypothesis again")
+        self.assertTrue(BB.materially_different(a, {"hurdle_usd": [1.0, 0.9]}))
+        self.assertTrue(BB.materially_different(a, {"min_edge": [0.02, 0.022]}), "opposite direction")
+        self.assertTrue(BB.materially_different(a, {"min_edge": [0.02, 0.012]}), "several times the step")
+        self.assertTrue(BB.materially_different(a, {"min_edge": [0.02, 0.018], "hurdle_usd": [1.0, 0.9]}))
+
+    def test_the_table_is_append_only(self):
+        with self.assertRaises(sqlite3.DatabaseError):
+            self.e.db.execute("DELETE FROM brain_failure_investigations")
+
+
 class AcceptedPath(unittest.TestCase):
     def test_an_accepted_proposal_is_handed_to_the_existing_challenger_start(self):
         tmp, e = build(1, S.Abstain(missed=MISS))
@@ -131,6 +194,10 @@ class AcceptedPath(unittest.TestCase):
         pid = [r for r in BB.linkage(e.db) if r["proposal_id"]][0]["proposal_id"]
         self.assertEqual(CR.proposal_state(e.db, pid), "ACCEPTED_FOR_EXPERIMENT")
         self.assertIn(pid, [p for p, _ in CR.accepted_unstarted(e)])
+        # acceptance for an experiment is not adoption: the active policy, the portfolios and the promotion ledger are untouched, and promotion still needs the frozen protocol's prospective gates
+        self.assertEqual(rows(e, "SELECT policy_id FROM fusion_portfolios WHERE portfolio_id='fusion-primary'")[0]["policy_id"], "primary@1")
+        self.assertEqual(rows(e, "SELECT count(*) n FROM fusion_promotion_requests")[0]["n"], 0)
+        self.assertEqual(rows(e, "SELECT count(*) n FROM fusion_candidates")[0]["n"], 0)
 
 
 class NullAndDisabled(unittest.TestCase):
