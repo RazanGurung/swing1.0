@@ -58,6 +58,7 @@ Branch `feature/jev-autonomous-central-brain`. Local only: no Ubuntu contact, no
 
 * `reasoning_contract.py`: `reasoning-provider-contract-v1`, request/response validation, `ContractProvider` (adapts any injected transport to the provider interface, refuses weights other than the registered digest), and an eight-check `conformance` battery. `reasoning_providers/spool.py`: a file-spool transport with no network capability. `tests/contract_runner.py`: a reference runner as an executable specification (not shipped). Fusion's network isolation is unchanged; there is still no inference service in this repository.
 * `database.py` m005, `brain_reflection.py`, `brain_skills.py`, `brain_learning.py`: post-decision reflection, specialist accountability and persistent skills. Off by default.
+* `brain_experience.py`: point-in-time experience retrieval, packets from real records, reasoning-model reliability accounting (`value_added` is always `NOT_MEASURED`), open-question agenda. Read-only.
 
 ## Codex integration checklist
 

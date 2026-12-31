@@ -18,6 +18,19 @@ The question the project owner asked is whether JEV can look at an outcome, prof
 
 Skills are independent of every reasoning model: replacing, removing or disabling a model changes no skill (tested). Active skills reach a reasoning packet as facts labelled `ACTIVE_SKILL (advisory, shadow only)`; a model may reason about them but cannot create, approve or rewrite one.
 
+## Experience, packets, model accountability and the open-question agenda (`brain_experience.py`, read-only)
+
+* **Point-in-time experience** (`retrieve`). For a decision at time T, the nearest past decisions by number of matching decision-time features (closed vocabulary, no embeddings, no model), counting only outcomes **known by T** (the position had settled, or the abstention's counterfactual existed), never the reflection's own timestamp. The neighbourhood is always shown beside the overall base rate, and fewer than 10 trade outcomes is flagged `INSUFFICIENT` (shown, not trusted).
+* **Evidence packets from real records** (`decision_packet`). `PRE_DECISION` carries specialist forecasts, context, the skills that were active **at that time** (`active_as_of`) and the retrieved experience, and never the outcome; `POST_DECISION_REFLECTION` adds the matured outcome and the measured reflection under their true evidence classes. The packet builder itself refuses to carry a later fact into a pre-decision packet (tested by offering it one).
+* **Reasoning-model accountability** (`model_accountability`). Per `id@digest` and role, from recorded assessments: usable / truncated / malformed rates, downgraded claims, fabricated references, median seconds, and evidence ids only that model pointed at. A replaced model version is accounted separately. `value_added` is **always `NOT_MEASURED`**: whether any model made a decision better needs comparative experiments that are not built, and a count of usable output is not that.
+* **Open-question agenda** (`open_questions`). The reflections' unanswerable questions aggregated by missing input ("no usable 1x counterfactual" for N of M decisions). A gap in the record, not a hypothesis; it runs and proposes nothing.
+
+## Acceptance scenario (`tests/test_brain_acceptance.py`), against the 23-step requirement
+
+Run through `brain_learning.run` only, on seeded synthetic populations. **Demonstrated:** history absorbed by bounded ticks; every resolved decision reflected with open questions; specialists scored (informative ones beat a coin, noise ones do not); a weakness and a strength nobody described discovered and validated on later data; skills matched to new decisions at decision time and their effect measured prospectively on annotated decisions; model replacement changes nothing learned; later deterioration suspends a skill with its whole history kept; a real-then-vanishing pattern is retired rather than left active; and with no signal in the data the system **refuses** (no skill, no fabricated explanation).
+
+**Not demonstrated, because the capability is not built:** a Fusion correction generated from a skill; a first correction failing and being remembered as a *correction*; a materially different alternative correction succeeding; a shadow challenger competing against the frozen incumbent; the independent promotion gate; authorised promotion and rollback of a policy. Skills are advisory here and are not connected to Fusion's existing candidate and promotion lifecycle. Those steps are `NOT_IMPLEMENTED`, not skipped quietly. Also not built: independent directional judgment by Fusion (master phase 7), and the real-data regression cases A-D as investigation fixtures (their historical figures are recorded in the specification as snapshots and nothing here hard-codes them).
+
 ## Enabling and entry points
 
 * Flag: `fusion_meta.brain_learning_enabled` (default absent = off). When on, `analysis.run` calls `brain_learning.run` inside the existing analysis transaction (bounded: at most 50 reflections per tick; mining only when nothing is pending validation and at least 100 new observations have arrived since the last pass), and `Engine.record` annotates new primary decisions. No new scheduler, daemon, unit or database.
@@ -26,7 +39,7 @@ Skills are independent of every reasoning model: replacing, removing or disablin
 
 ## What the tests show, and what they do not
 
-On seeded synthetic populations in Fusion's real schema (87 new tests this increment; Fusion suite 302/302, replay-lab 142/142):
+On seeded synthetic populations in Fusion's real schema (108 new tests across this increment; Fusion suite 323/323, replay-lab 142/142):
 
 * Given a hidden planted structure (one `CAUTION` conjunction, one `STRENGTH` conjunction) the miner proposed **exactly those two** with effects near the planted ones, and nothing redundant. Through the scheduled loop it found and validated them incrementally on later data, then suspended the `CAUTION` skill when its direction reversed.
 * On populations with **no** structure it proposed nothing: 4 populations in the committed test, and 40 further seeds in a one-off check against the final code (0 proposals, 0 validated). That is an estimate of the false-positive rate under this generator, not a guarantee for real markets.
@@ -43,7 +56,7 @@ On seeded synthetic populations in Fusion's real schema (87 new tests this incre
 * A suspended skill is not re-validated automatically; it stays `SUSPENDED` until a person decides (or `retire`).
 * Mining uses all data observed so far as its discovery window, repeated as new evidence arrives. Each pass has its own Holm family, so false proposals accumulate across passes; the one-shot validation and its Bonferroni correction are the protection, and the rate above is the measured consequence under the generator, nothing more.
 * `analysis.run` is the only place the loop runs, and it returns early when the simulation library is unavailable. In that case nothing is reflected until it returns (no data is lost: reflection reads recorded rows).
-* Not wired: skills do not feed decision-time reasoning packets automatically (`packet_facts` exists, but no scheduled packet builder calls it), and nothing yet turns an `OPEN` question into an experiment.
+* Not wired: `decision_packet` exists and is tested, but nothing on a schedule builds packets or calls a model; reasoning stays disabled. Nothing yet turns an `OPEN` question into an experiment.
 
 ## Status
 
@@ -54,6 +67,9 @@ On seeded synthetic populations in Fusion's real schema (87 new tests this incre
 | Skill discovery, one-shot validation, remembered rejection, refinement, suspension | `COMPLETE_AND_TESTED` on synthetic data; `IMPLEMENTED_AWAITING_REAL_EVIDENCE` |
 | Annotation before outcomes, prospective report | `COMPLETE_AND_TESTED`; needs real decisions |
 | Skills influencing decisions | `REQUIRES_EXPLICIT_ACTIVATION` and an approved protocol; `NOT_IMPLEMENTED` by design |
-| Reasoning-model accountability (value added) | `NOT_IMPLEMENTED`: only reliability counts exist; value needs the comparative experiments |
-| Open questions → experiments | `NOT_IMPLEMENTED` |
+| Point-in-time experience retrieval; real-record evidence packets; open-question agenda | `COMPLETE_AND_TESTED` |
+| Reasoning-model reliability accounting | `COMPLETE_AND_TESTED`; real data `IMPLEMENTED_AWAITING_REAL_EVIDENCE` |
+| Reasoning-model value added | `NOT_IMPLEMENTED` (always reported `NOT_MEASURED`); needs the comparative experiments |
+| Open questions → experiments | `NOT_IMPLEMENTED` (agenda only) |
+| Skills → Fusion correction candidates → promotion | `NOT_IMPLEMENTED`; `BLOCKED_BY_EXISTING_CONTRACT` (promotion needs the frozen protocol's gates) |
 | Dashboard / API | `NOT_IMPLEMENTED` |

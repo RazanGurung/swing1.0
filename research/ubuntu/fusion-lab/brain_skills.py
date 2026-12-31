@@ -446,10 +446,22 @@ def prospective_report(db, portfolio_id, *, version=BR.VERSION):
     return out
 
 
-def packet_facts(db, now):
-    """Active skills as evidence facts for a reasoning packet, labelled so a model cannot mistake them for market data or for validated trading rules."""
+def state_at(db, skill_id, version, ms):
+    """The state a skill version was in at time `ms` (None before its first event). Point-in-time: later events are invisible."""
+    r = db.execute("SELECT state FROM brain_skill_events WHERE skill_id=? AND version=? AND at_ms<=? ORDER BY event_id DESC LIMIT 1", (skill_id, version, int(ms))).fetchone()
+    return r["state"] if r else None
+
+
+def active_as_of(db, ms):
+    """Skills that were VALIDATED_SHADOW at time `ms`: what JEV believed then, never what it learned afterwards."""
+    return [dict(skill_id=r["skill_id"], version=r["version"], spec=json.loads(r["spec"])) for r in db.execute("SELECT skill_id,version,spec FROM brain_skill_versions ORDER BY skill_id,version")
+            if state_at(db, r["skill_id"], r["version"], ms) == "VALIDATED_SHADOW"]
+
+
+def packet_facts(db, now, as_of=None):
+    """Active skills as evidence facts for a reasoning packet, labelled so a model cannot mistake them for market data or for validated trading rules. `as_of` makes the set point-in-time."""
     facts = []
-    for s in active(db):
+    for s in (active(db) if as_of is None else active_as_of(db, as_of)):
         facts.append(dict(id=f"skill:{s['skill_id']}.v{s['version']}", source="jev_skill_library", source_ts_ms=int(now), available_ts_ms=int(now), evidence_class="KNOWN_BEFORE_DECISION",
                           quality="GOOD", text=f"ACTIVE_SKILL (advisory, shadow only) {s['spec']['kind']}: {s['spec']['statement']}", value=dict(kind=s["spec"]["kind"])))
     return facts
