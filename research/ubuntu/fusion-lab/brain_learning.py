@@ -12,9 +12,9 @@ LAST_KEY = "brain_last_discovery_observations"
 REDISCOVERY_MIN_NEW = 100
 
 
-def pending_versions(db):
-    return [(r["skill_id"], r["version"]) for r in db.execute("SELECT skill_id,version FROM brain_skill_versions")
-            if BS.state_of(db, r["skill_id"], r["version"]) in ("PROPOSED", "INSUFFICIENT_EVIDENCE")]
+def pending_versions(db, population="EXECUTED"):
+    return [(r["skill_id"], r["version"]) for r in db.execute("SELECT skill_id,version,spec FROM brain_skill_versions")
+            if BS.state_of(db, r["skill_id"], r["version"]) in ("PROPOSED", "INSUFFICIENT_EVIDENCE") and json.loads(r["spec"]).get("population", "EXECUTED") == population]
 
 
 def _meta(db, key, default=0):
@@ -45,23 +45,26 @@ def _run(db, portfolio_id, now, outcome_lookup, base_margin_usd, protocol, refle
     out = dict(reflection=BR.run(db, portfolio_id, now, limit=reflect_limit, outcome_lookup=outcome_lookup, base_margin_usd=base_margin_usd))
     out["validated"] = [list(v) for v in BS.validate(db, portfolio_id, now, protocol=protocol)]
     out["suspended"] = [list(v) for v in BS.monitor(db, portfolio_id, now, protocol=protocol)]
-    if pending_versions(db):
-        out["discovery"] = "SKIPPED_PENDING_VALIDATION"
-        return out
-    obs = BS.observations(db, portfolio_id)
+    # the two populations are learned from independently: executed trades, and rejected opportunities with reliable counterfactuals. Neither needs the other to have any evidence at all.
+    for pop in BS.POPULATIONS:
+        out["discovery" if pop == "EXECUTED" else "discovery_abstained"] = _discover(db, portfolio_id, now, protocol, min_new, pop, out)
+    return out
+
+
+def _discover(db, portfolio_id, now, protocol, min_new, pop, out):
+    if pending_versions(db, pop):
+        return "SKIPPED_PENDING_VALIDATION"
+    obs = BS.observations(db, portfolio_id, population=pop)
     P = dict(BS.PROTOCOL, **(protocol or {}))
     if len(obs) < P["min_dev_n"] + P["min_rest_n"]:
-        out["discovery"] = "SKIPPED_TOO_FEW_OBSERVATIONS"
-        out["observations"] = len(obs)
-        return out
-    if len(obs) < _meta(db, LAST_KEY, 0) + min_new:
-        out["discovery"] = "SKIPPED_NO_NEW_EVIDENCE"
-        out["observations"] = len(obs)
-        return out
+        return "SKIPPED_TOO_FEW_OBSERVATIONS"
+    key = LAST_KEY if pop == "EXECUTED" else LAST_KEY + "_abstained"
+    if len(obs) < _meta(db, key, 0) + min_new:
+        return "SKIPPED_NO_NEW_EVIDENCE"
     cut = max(o["target_ms"] for o in obs)
-    d = BS.discover(db, portfolio_id, now, cut, protocol=protocol)
-    out["discovery"] = dict(tested=d["tested"], proposed=[(p["skill_id"], p["version"]) for p in d["proposed"]], observations=d["observations"])
+    d = BS.discover(db, portfolio_id, now, cut, protocol=protocol, population=pop)
+    res = dict(tested=d["tested"], proposed=[(p["skill_id"], p["version"]) for p in d["proposed"]], observations=d["observations"])
     if not d["proposed"]:
-        out["refinement"] = [(p["skill_id"], p["version"]) for p in BS.refine(db, portfolio_id, now, cut, protocol=protocol)]
-    _set_meta(db, LAST_KEY, len(obs))
-    return out
+        out.setdefault("refinement", []).extend((p["skill_id"], p["version"]) for p in BS.refine(db, portfolio_id, now, cut, protocol=protocol) if p["spec"].get("population", "EXECUTED") == pop)
+    _set_meta(db, key, len(obs))
+    return res

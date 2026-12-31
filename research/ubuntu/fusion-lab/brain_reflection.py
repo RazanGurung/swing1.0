@@ -53,6 +53,7 @@ def decision_features(d, stages=None):
                 leverage_band=None if not lev else ("1-3" if lev <= 3 else "4-8" if lev <= 8 else "9-14" if lev <= 14 else "15-20"),
                 families=("DISAGREE" if dis.get("family_conflict") else "AGREE") if dis else "UNKNOWN",
                 uncertainty=None if u is None else ("LOW" if u < 0.2 else "MID" if u < 0.5 else "HIGH"),
+                reason=(d["no_trade_reason"] or "UNRECORDED") if d["action"] == "NO_TRADE" else None,
                 action=d["action"])
 
 

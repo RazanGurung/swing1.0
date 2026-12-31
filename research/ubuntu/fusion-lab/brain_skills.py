@@ -21,7 +21,9 @@ import brain_reflection as BR
 from reasoning_models import canonical, sha
 
 SKILL_SCHEMA = "brain-skill-v1"
-FEATURES = ("asset", "regime", "side", "leverage_band", "families", "uncertainty")
+FEATURES = ("asset", "regime", "side", "leverage_band", "families", "uncertainty", "reason")
+POPULATIONS = ("EXECUTED", "ABSTAINED")
+ABSTAINED_KINDS = ("REJECTED_PROFITABLE", "AVOIDED_LOSS", "REJECTED_NEUTRAL")
 MEASURE = "return_on_margin"
 B_MS = 4 * 3600 * 1000
 PROTOCOL = dict(min_dev_n=20, min_rest_n=20, min_val_n=30, max_conditions=2, alpha=0.05, min_effect=0.05, resamples=600, block=3, confidence=0.95, embargo_ms=2 * B_MS,
@@ -34,22 +36,29 @@ class SkillError(ValueError):
     pass
 
 
-def make_spec(kind, when, within=None):
-    if kind not in ("CAUTION", "STRENGTH"):
-        raise SkillError("kind must be CAUTION or STRENGTH")
+def make_spec(kind, when, within=None, population="EXECUTED"):
+    if kind not in ("CAUTION", "STRENGTH") or population not in POPULATIONS:
+        raise SkillError("kind must be CAUTION or STRENGTH and population EXECUTED or ABSTAINED")
     for name, d in (("when", when), ("within", within or {})):
         if not isinstance(d, dict) or (name == "when" and not d):
             raise SkillError(f"{name} must be a non-empty mapping" if name == "when" else "within must be a mapping")
         for k, v in d.items():
             if k not in FEATURES or not isinstance(v, (str, int)) or isinstance(v, bool):
                 raise SkillError(f"{k!r} is not an allowed decision-time feature")
-    stmt = ("realised return on margin has been lower than comparable decisions when " if kind == "CAUTION" else "realised return on margin has been higher than comparable decisions when ") + \
-           " and ".join(f"{k}={v}" for k, v in sorted(when.items())) + ("" if not within else " (among decisions with " + " and ".join(f"{k}={v}" for k, v in sorted(within.items())) + ")")
-    return dict(schema=SKILL_SCHEMA, kind=kind, when=dict(sorted(when.items())), within=dict(sorted((within or {}).items())), measure=MEASURE, statement=stmt, advisory_only=True)
+    cond = " and ".join(f"{k}={v}" for k, v in sorted(when.items())) + ("" if not within else " (among decisions with " + " and ".join(f"{k}={v}" for k, v in sorted(within.items())) + ")")
+    if population == "EXECUTED":
+        stmt = ("realised return on margin has been lower than comparable decisions when " if kind == "CAUTION" else "realised return on margin has been higher than comparable decisions when ") + cond
+    else:
+        stmt = ("rejected opportunities were reliably LESS profitable at 1x than comparable rejections (abstention justified) when " if kind == "CAUTION"
+                else "rejected opportunities were reliably MORE profitable at 1x than comparable rejections (missed edge) when ") + cond
+    return dict(schema=SKILL_SCHEMA, kind=kind, population=population, when=dict(sorted(when.items())), within=dict(sorted((within or {}).items())), measure=MEASURE, statement=stmt, advisory_only=True)
 
 
 def spec_digest(spec):
-    return sha(dict(kind=spec["kind"], when=spec["when"], within=spec["within"], measure=spec["measure"]))
+    body = dict(kind=spec["kind"], when=spec["when"], within=spec["within"], measure=spec["measure"])
+    if spec.get("population", "EXECUTED") != "EXECUTED":
+        body["population"] = spec["population"]                       # executed-population digests are unchanged, so existing skills keep their identity
+    return sha(body)
 
 
 def matches(spec_when, feats):
@@ -57,20 +66,23 @@ def matches(spec_when, feats):
 
 
 # ---- observations -------------------------------------------------------------------------------------------------------------------------------------------------
-def observations(db, portfolio_id, *, version=BR.VERSION, after_ms=None, until_ms=None):
-    """One row per resolved, evidence-confirmed trade in the primary portfolio: decision-time features and the realised return on margin. Unconfirmed evidence is excluded (it can
-    neither create nor support a skill) and counted by the caller. Deduplicated on (asset, slot)."""
+def observations(db, portfolio_id, *, version=BR.VERSION, after_ms=None, until_ms=None, population="EXECUTED"):
+    """One row per resolved, evidence-confirmed decision of the requested population in the primary portfolio: decision-time features and the measured return. EXECUTED: realised return on margin of
+    executed trades. ABSTAINED: the 1x return on margin the rejected opportunity would have earned, from a counterfactual that passed the same evidence gate; it needs no executed trade at all.
+    The two populations never mix. Unconfirmed evidence is excluded (it can neither create nor support a skill). Deduplicated on (asset, slot)."""
+    kinds = ("PROFITABLE_TRADE", "LOSING_TRADE", "BREAKEVEN_TRADE") if population == "EXECUTED" else ABSTAINED_KINDS
+    key_y = "return_on_margin" if population == "EXECUTED" else "alternative_return_on_margin"
+    q = ",".join("?" for _ in kinds)
     out, seen = [], set()
-    for r in db.execute("""SELECT d.decision_id,d.asset,d.slot,d.target_ms,f.measures,f.evidence_confirmed FROM brain_reflections f JOIN fusion_decisions d ON d.decision_id=f.decision_id
-                           WHERE d.portfolio_id=? AND f.version=? AND d.action='TRADE' AND f.kind IN ('PROFITABLE_TRADE','LOSING_TRADE','BREAKEVEN_TRADE') ORDER BY d.target_ms, d.decision_id""",
-                        (portfolio_id, version)):
+    for r in db.execute(f"""SELECT d.decision_id,d.asset,d.slot,d.target_ms,f.measures,f.evidence_confirmed FROM brain_reflections f JOIN fusion_decisions d ON d.decision_id=f.decision_id
+                           WHERE d.portfolio_id=? AND f.version=? AND f.kind IN ({q}) ORDER BY d.target_ms, d.decision_id""", (portfolio_id, version, *kinds)):
         if not r["evidence_confirmed"] or (after_ms is not None and r["target_ms"] <= after_ms) or (until_ms is not None and r["target_ms"] > until_ms):
             continue
         key = (r["asset"], r["slot"])
         if key in seen:
             continue
         m = json.loads(r["measures"])
-        y = m.get("return_on_margin")
+        y = m.get(key_y)
         if y is None or not math.isfinite(y):
             continue
         seen.add(key)
@@ -180,12 +192,14 @@ def propose(db, spec, origin, now, evidence, *, parent=None):
     return sid, ver
 
 
-def _live_specs(db):
+def _live_specs(db, population="EXECUTED"):
     """Specifications currently proposed, awaiting evidence, or validated: what the system already believes. New discoveries are judged on what these do not explain."""
     out = []
     for r in db.execute("SELECT skill_id,version,spec FROM brain_skill_versions"):
         if state_of(db, r["skill_id"], r["version"]) in ("PROPOSED", "INSUFFICIENT_EVIDENCE", "VALIDATED_SHADOW"):
-            out.append(json.loads(r["spec"]))
+            sp = json.loads(r["spec"])
+            if sp.get("population", "EXECUTED") == population:
+                out.append(sp)
     return out
 
 
@@ -215,13 +229,13 @@ def _candidates(obs, within, P):
     return out[: P["max_candidates_tested"]], len(pop)
 
 
-def discover(db, portfolio_id, now, dev_cutoff_ms, *, protocol=None, version=BR.VERSION, within=None, parent=None):
+def discover(db, portfolio_id, now, dev_cutoff_ms, *, protocol=None, version=BR.VERSION, within=None, parent=None, population="EXECUTED"):
     """Mine the discovery window [.., dev_cutoff] for decision-time conditions whose realised return differs reliably from comparable decisions. Every candidate tested counts toward the
     Holm correction, so searching more makes passing harder. Survivors must also have a bootstrap interval that excludes zero and an effect of at least `min_effect` of margin.
     Returns the proposals written. Nothing is told to the miner: it does not know which features matter, or whether any do."""
     P = dict(PROTOCOL, **(protocol or {}))
     within = dict(within or {})
-    obs = observations(db, portfolio_id, version=version, until_ms=dev_cutoff_ms)
+    obs = observations(db, portfolio_id, version=version, until_ms=dev_cutoff_ms, population=population)
     cands, popn = _candidates(obs, within, P)
     rows = []
     for w in cands:
@@ -242,7 +256,7 @@ def discover(db, portfolio_id, now, dev_cutoff_ms, *, protocol=None, version=BR.
             finalists.append((abs(eff), w, m, r, p, pa, eff, lo, hi))
     finalists.sort(key=lambda t: (-t[0], canonical(t[1])))
     made = []
-    taken = [dict(sp["within"], **sp["when"]) for sp in _live_specs(db)]          # decisions an existing skill already explains
+    taken = [dict(sp["within"], **sp["when"]) for sp in _live_specs(db, population)]          # decisions an existing skill already explains
     for _a, w, m, r, p, pa, eff, lo, hi in finalists:
         if len(made) >= P["max_proposals_per_run"]:
             break
@@ -257,8 +271,8 @@ def discover(db, portfolio_id, now, dev_cutoff_ms, *, protocol=None, version=BR.
         if (ceff < 0) != (eff < 0) or abs(ceff) < P["min_effect"] or not ((clo > 0) if ceff > 0 else (chi < 0)) or welch_p(cm, cr) > P["alpha"]:
             continue
         kind = "CAUTION" if eff < 0 else "STRENGTH"
-        spec = make_spec(kind, w, within)
-        ev = dict(window="DISCOVERY", dev_cutoff_ms=dev_cutoff_ms, n_match=len(m), n_rest=len(r), mean_match=round(_mean(m), 6), mean_rest=round(_mean(r), 6), effect=round(eff, 6),
+        spec = make_spec(kind, w, within, population)
+        ev = dict(window="DISCOVERY", population=population, dev_cutoff_ms=dev_cutoff_ms, n_match=len(m), n_rest=len(r), mean_match=round(_mean(m), 6), mean_rest=round(_mean(r), 6), effect=round(eff, 6),
                   ci=[round(lo, 6), round(hi, 6)], p_screen=p, p_holm=pa, candidates_tested=len(rows), conditional=dict(n_match=len(cm), n_rest=len(cr), effect=round(ceff, 6), ci=[round(clo, 6), round(chi, 6)]),
                   protocol=P, observations_used=len(obs))
         got = propose(db, spec, "AUTONOMOUS_MINING", now, ev, parent=parent)
@@ -285,7 +299,7 @@ def validate(db, portfolio_id, now, *, protocol=None, version=BR.VERSION):
         spec = get_spec(db, sid, ver)
         prop = json.loads(db.execute("SELECT evidence FROM brain_skill_events WHERE skill_id=? AND version=? AND state='PROPOSED' ORDER BY event_id LIMIT 1", (sid, ver)).fetchone()[0])
         cut = prop["dev_cutoff_ms"] + P["embargo_ms"]
-        obs = observations(db, portfolio_id, version=version, after_ms=cut)
+        obs = observations(db, portfolio_id, version=version, after_ms=cut, population=spec.get("population", "EXECUTED"))
         pop = [o for o in obs if matches(spec["within"], o["features"])]
         hits = [o for o in pop if matches(spec["when"], o["features"])]
         if len(hits) < P["min_val_n"]:
@@ -335,7 +349,7 @@ def refine(db, portfolio_id, now, dev_cutoff_ms, *, protocol=None, version=BR.VE
         if len(spec["within"]) + len(spec["when"]) >= 3:
             continue
         pop = dict(spec["within"], **spec["when"])
-        obs = [o for o in observations(db, portfolio_id, version=version, until_ms=dev_cutoff_ms) if matches(pop, o["features"])]
+        obs = [o for o in observations(db, portfolio_id, version=version, until_ms=dev_cutoff_ms, population=spec.get("population", "EXECUTED")) if matches(pop, o["features"])]
         out.extend(discover_inside(db, obs, spec, pop, now, dev_cutoff_ms, P, (r["skill_id"], r["version"])))
     return out
 
@@ -363,7 +377,7 @@ def discover_inside(db, obs, parent_spec, population, now, dev_cutoff_ms, P, par
                 best.append((abs(eff), w, m, r, eff, lo, hi, p, pa))
     best.sort(key=lambda t: (-t[0], canonical(t[1])))
     for _a, w, m, r, eff, lo, hi, p, pa in best[:1]:
-        child = make_spec(parent_spec["kind"], w, population)
+        child = make_spec(parent_spec["kind"], w, population, parent_spec.get("population", "EXECUTED"))
         ev = dict(window="DISCOVERY", dev_cutoff_ms=dev_cutoff_ms, n_match=len(m), n_rest=len(r), mean_match=round(_mean(m), 6), mean_rest=round(_mean(r), 6), effect=round(eff, 6),
                   ci=[round(lo, 6), round(hi, 6)], p_screen=p, p_holm=pa, candidates_tested=len(rows), refines=dict(skill_id=parent[0], version=parent[1]), protocol=P)
         got = propose(db, child, "AUTONOMOUS_REFINEMENT", now, ev, parent=parent)
@@ -384,7 +398,7 @@ def monitor(db, portfolio_id, now, *, protocol=None, version=BR.VERSION):
             continue
         spec = get_spec(db, r["skill_id"], r["version"])
         ev = json.loads(db.execute("SELECT evidence FROM brain_skill_events WHERE skill_id=? AND version=? AND state='VALIDATED_SHADOW' ORDER BY event_id LIMIT 1", (r["skill_id"], r["version"])).fetchone()[0])
-        obs = observations(db, portfolio_id, version=version, after_ms=ev["validation_end_ms"] + P["embargo_ms"])
+        obs = observations(db, portfolio_id, version=version, after_ms=ev["validation_end_ms"] + P["embargo_ms"], population=spec.get("population", "EXECUTED"))
         m, rest = _split(obs, spec)
         if len(m) < P["monitor_n"] or len(rest) < P["min_rest_n"]:
             continue
@@ -424,24 +438,30 @@ def annotate(db, decision_id, now):
     f = BR.decision_features(d)
     n = 0
     for s in active(db):
-        within = matches(s["spec"]["within"], f)
+        right_kind = (f["action"] == "TRADE") == (s["spec"].get("population", "EXECUTED") == "EXECUTED")
+        within = right_kind and matches(s["spec"]["within"], f)
         hit = within and matches(s["spec"]["when"], f)
         n += db.execute("INSERT OR IGNORE INTO brain_skill_applications VALUES(?,?,?,?,?,?)", (decision_id, s["skill_id"], s["version"], int(bool(hit)), "VALIDATED_SHADOW", int(now))).rowcount
     return n
 
 
 def prospective_report(db, portfolio_id, *, version=BR.VERSION):
-    """For each skill version, outcomes of decisions annotated BEFORE their result existed: matched vs unmatched. Only this is prospective evidence; the validation window is not."""
+    """For each skill version, outcomes of decisions annotated BEFORE their result existed: matched vs unmatched, in the skill's own population. Only this is prospective evidence; the validation
+    window is not."""
     out = {}
-    for s in db.execute("SELECT DISTINCT skill_id,version FROM brain_skill_applications"):
+    for s in db.execute("SELECT DISTINCT skill_id,version FROM brain_skill_applications").fetchall():
+        spec = get_spec(db, s["skill_id"], s["version"])
+        pop = spec.get("population", "EXECUTED")
+        kinds = ("PROFITABLE_TRADE", "LOSING_TRADE", "BREAKEVEN_TRADE") if pop == "EXECUTED" else ABSTAINED_KINDS
+        key_y = "return_on_margin" if pop == "EXECUTED" else "alternative_return_on_margin"
         m, u = [], []
-        for r in db.execute("""SELECT a.matched,f.measures FROM brain_skill_applications a JOIN brain_reflections f ON f.decision_id=a.decision_id AND f.version=?
+        for r in db.execute(f"""SELECT a.matched,f.measures FROM brain_skill_applications a JOIN brain_reflections f ON f.decision_id=a.decision_id AND f.version=?
                                JOIN fusion_decisions d ON d.decision_id=a.decision_id WHERE a.skill_id=? AND a.version=? AND d.portfolio_id=? AND f.evidence_confirmed=1
-                               AND f.kind IN ('PROFITABLE_TRADE','LOSING_TRADE','BREAKEVEN_TRADE') AND a.at_ms <= f.at_ms""", (version, s["skill_id"], s["version"], portfolio_id)):
-            y = json.loads(r["measures"]).get("return_on_margin")
+                               AND f.kind IN ({",".join("?" for _ in kinds)}) AND a.at_ms <= f.at_ms""", (version, s["skill_id"], s["version"], portfolio_id, *kinds)):
+            y = json.loads(r["measures"]).get(key_y)
             if y is not None:
                 (m if r["matched"] else u).append(y)
-        out[f"{s['skill_id']}.v{s['version']}"] = dict(matched_n=len(m), unmatched_n=len(u), matched_mean=None if not m else round(_mean(m), 6), unmatched_mean=None if not u else round(_mean(u), 6),
+        out[f"{s['skill_id']}.v{s['version']}"] = dict(population=pop, matched_n=len(m), unmatched_n=len(u), matched_mean=None if not m else round(_mean(m), 6), unmatched_mean=None if not u else round(_mean(u), 6),
                                                        status="PROSPECTIVE_EVIDENCE" if len(m) >= PROTOCOL["monitor_n"] and len(u) >= PROTOCOL["min_rest_n"] else "INSUFFICIENT_EVIDENCE")
     return out
 

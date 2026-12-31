@@ -160,3 +160,65 @@ def open_questions(db, *, version=BR.VERSION, top=10):
                 agg[k] = agg.get(k, 0) + 1
     rows = [dict(question=q, missing=why, count=n, share_of_reflections=round(n / total, 4)) for (q, why), n in sorted(agg.items(), key=lambda kv: (-kv[1], kv[0]))[:top]]
     return dict(reflections=total, open=rows, note="derived from recorded reflections only; each item is a gap in the record, not a hypothesis")
+
+
+# ---- excessive abstention: investigated from counterfactuals alone ---------------------------------------------------------------------------------------------------------
+def abstention_report(db, portfolio_id, *, version=BR.VERSION, min_n=30, alpha=0.05, min_effect=0.02):
+    """Is Fusion abstaining too much, and where? Works with ZERO completed trades: it reads only rejected opportunities and their counterfactuals, through the same evidence gate as everything else.
+    Per rejection reason: how many were rejected, how many have a reliable counterfactual, the 1x return on margin they would have earned, and whether the stored expectation was positive at the
+    time (a threshold-constrained miss) or not (a correct abstention that happened to be profitable). A reason is an EXCESSIVE_ABSTENTION_CANDIDATE only if its confirmed rejections earned
+    reliably more than `min_effect` of margin, the result survives correction across the reasons examined, and most of them had a positive ex-ante expectation. A candidate is a question for the
+    existing research pipeline, never a change: nothing here lowers a threshold. Rejections without reliable counterfactuals are counted and named as the evidence gap, not guessed."""
+    import math
+    n_trade = db.execute("SELECT count(*) FROM fusion_decisions WHERE portfolio_id=? AND action='TRADE'", (portfolio_id,)).fetchone()[0]
+    n_no = db.execute("SELECT count(*) FROM fusion_decisions WHERE portfolio_id=? AND action='NO_TRADE'", (portfolio_id,)).fetchone()[0]
+    completed = db.execute("""SELECT count(*) FROM fusion_decisions d JOIN fusion_positions p ON p.decision_id=d.decision_id JOIN fusion_position_results x ON x.position_id=p.position_id
+                              WHERE d.portfolio_id=? AND x.status IN ('SETTLED','LIQUIDATED')""", (portfolio_id,)).fetchone()[0]
+    reasons = {}
+    for r in db.execute("SELECT no_trade_reason,count(*) n FROM fusion_decisions WHERE portfolio_id=? AND action='NO_TRADE' GROUP BY no_trade_reason", (portfolio_id,)):
+        reasons[r["no_trade_reason"] or "UNRECORDED"] = dict(rejected=r["n"], reflected=0, confirmed=0, unconfirmed=0, y=[], ev_nonpositive=0, ev_known=0)
+    for r in db.execute("""SELECT d.no_trade_reason,f.kind,f.evidence_confirmed,f.measures FROM brain_reflections f JOIN fusion_decisions d ON d.decision_id=f.decision_id
+                           WHERE d.portfolio_id=? AND d.action='NO_TRADE' AND f.version=?""", (portfolio_id, version)):
+        a = reasons.setdefault(r["no_trade_reason"] or "UNRECORDED", dict(rejected=0, reflected=0, confirmed=0, unconfirmed=0, y=[], ev_nonpositive=0, ev_known=0))
+        a["reflected"] += 1
+        m = json.loads(r["measures"])
+        y = m.get("alternative_return_on_margin")
+        if r["evidence_confirmed"] and y is not None:
+            a["confirmed"] += 1
+            a["y"].append(y)
+            ev = m.get("expected_value_unit")
+            if ev is not None:
+                a["ev_known"] += 1
+                a["ev_nonpositive"] += int(ev <= 0)
+        else:
+            a["unconfirmed"] += 1
+    testable = [k for k, a in reasons.items() if len(a["y"]) >= min_n]
+    k = max(1, len(testable))
+    out = {}
+    for reason, a in sorted(reasons.items()):
+        y, n = a["y"], len(a["y"])
+        row = dict(rejected=a["rejected"], reflected=a["reflected"], confirmed=n, unreliable_counterfactual=a["unconfirmed"], unreflected=max(0, a["rejected"] - a["reflected"]))
+        if n < min_n:
+            row.update(verdict="INSUFFICIENT_EVIDENCE", needed=min_n)
+        else:
+            mean = sum(y) / n
+            var = sum((v - mean) ** 2 for v in y) / (n - 1)
+            z = mean / math.sqrt(var / n) if var > 0 else (math.inf if mean > 0 else -math.inf if mean < 0 else 0.0)
+            p_pos, p_neg = 0.5 * math.erfc(z / math.sqrt(2)), 0.5 * math.erfc(-z / math.sqrt(2))
+            pos_ev = (1 - a["ev_nonpositive"] / a["ev_known"]) if a["ev_known"] else None
+            row.update(mean_return_on_margin=round(mean, 6), share_profitable=round(sum(1 for v in y if v > 0) / n, 4), positive_ev_share=None if pos_ev is None else round(pos_ev, 4),
+                       p_corrected=round(min(1.0, min(p_pos, p_neg) * k), 6))
+            if mean >= min_effect and p_pos * k <= alpha and pos_ev is not None and pos_ev >= 0.5:
+                row["verdict"] = "EXCESSIVE_ABSTENTION_CANDIDATE"
+            elif mean >= min_effect and p_pos * k <= alpha:
+                row["verdict"] = "PROFITABLE_BUT_NEGATIVE_EXPECTATION_AT_THE_TIME"      # the abstention was right ex ante; it needs a forecast-bias argument, not a threshold change
+            elif mean <= -min_effect and p_neg * k <= alpha:
+                row["verdict"] = "ABSTENTION_JUSTIFIED"
+            else:
+                row["verdict"] = "NO_DETECTABLE_COST"
+        out[reason] = row
+    unreliable = sum(a["unconfirmed"] for a in reasons.values()) + sum(max(0, a["rejected"] - a["reflected"]) for a in reasons.values())
+    return dict(decisions=n_trade + n_no, completed_trades=completed, abstentions=n_no, abstention_rate=None if not (n_trade + n_no) else round(n_no / (n_trade + n_no), 4), by_reason=out,
+                evidence_gap=dict(rejections_without_reliable_counterfactual=unreliable, share=None if not n_no else round(unreliable / n_no, 4),
+                                  note="these cannot be learned from; the replay budget or the missing market evidence is the constraint, not the forecasts"),
+                note="a candidate is a research question for the existing pipeline; this report changes no threshold and needs no executed trade")

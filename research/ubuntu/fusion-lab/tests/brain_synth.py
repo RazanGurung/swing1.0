@@ -97,11 +97,54 @@ def populate(db, *, slots, seed, effects=None, start_slot=0, flags=None, frozen_
     return ids
 
 
-def reflect_all(db, now, limit=100000, portfolio="fusion-primary"):
+def reflect_all(db, now, limit=100000, portfolio="fusion-primary", base_margin_usd=100.0):
     import brain_reflection as BR
     with D.tx(db):
-        return BR.run(db, portfolio, now, limit=limit)
+        return BR.run(db, portfolio, now, limit=limit, base_margin_usd=base_margin_usd)
 
 
 def end_ms(slots, start=0):
     return T0 + (start + slots + 1) * B + 4 * B + 1
+
+
+REASONS = ("EDGE_BELOW_THRESHOLD", "NEGATIVE_EV", "RISK_CAP", "UNCERTAINTY_HIGH")
+
+
+class Abstain:
+    """Hidden structure of the rejected-opportunity population: conjunctions that shift the 1x return a rejected opportunity would have earned."""
+    def __init__(self, missed=None, missed_shift=0.10, justified=None, justified_shift=-0.07):
+        self.missed, self.missed_shift, self.justified, self.justified_shift = missed, missed_shift, justified, justified_shift
+
+
+def populate_rejections(db, *, slots, seed, structure=None, start_slot=0, flags=None, assets=("BTC", "ETH"), evidence="POSITION_SPECIFIC_SIMULATION", noise=0.05):
+    """Rejected opportunities only (no executed trade at all) with counterfactuals. Returns decision ids."""
+    rnd = random.Random(seed)
+    structure = structure or Abstain()
+    ids = []
+    with D.tx(db):
+        for s in range(start_slot, start_slot + slots):
+            for asset in assets:
+                reason = rnd.choice(REASONS)
+                regime = rnd.choice(REGIMES)
+                unc = abs(rnd.gauss(0.3, 0.1))
+                p_f = 0.5 + rnd.uniform(-0.12, 0.12)
+                ev = (0.02 if reason == "EDGE_BELOW_THRESHOLD" else -0.01 if reason == "NEGATIVE_EV" else rnd.choice((0.02, -0.02)))
+                conflict = rnd.random() < 0.5
+                feats = dict(asset=asset, regime=regime, side=1 if p_f > 0.5 else -1, leverage_band=None, families="DISAGREE" if conflict else "AGREE",
+                             uncertainty="LOW" if unc < 0.2 else "MID" if unc < 0.5 else "HIGH", reason=reason)
+                y = rnd.gauss(0.0, noise)
+                if structure.missed and hits(structure.missed, feats):
+                    y += structure.missed_shift
+                if structure.justified and hits(structure.justified, feats):
+                    y += structure.justified_shift
+                t = T0 + (s + 1) * B
+                did = f"R-{seed}-{asset}-{s}"
+                stg = dump([dict(stage="DISAGREEMENT_AND_UNCERTAINTY", status="OK", data=dict(family_conflict=conflict)), dict(stage="EXPECTED_VALUE", status="OK", data=dict(ev_unit=ev))])
+                db.execute("INSERT INTO fusion_decisions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                           (did, "fusion-primary", "primary@1", asset, s, t, t - B + 900_000, t - B + 900_000, "PROSPECTIVE_SHADOW", "NO_TRADE", None, 0, None, None, p_f, unc, ev, 0.0, regime, None, None, None, None, reason, stg, "{}"))
+                for m in MEMBERS:
+                    db.execute("INSERT INTO fusion_decision_inputs VALUES(?,?,?,?,?,?,?,?)", (did, m, min(0.95, max(0.05, p_f + rnd.gauss(0, 0.05))), 1, "ELIGIBLE", "NORMAL", 1 / 6, None))
+                fl = flags(feats) if callable(flags) else (flags or [])
+                db.execute("INSERT INTO fusion_counterfactuals VALUES(?,?,?,?,?,?,?)", (did, "NO_TRADE_ALT", 1, y * 100.0, evidence, t + 4 * B, dump(dict(status="SETTLED", flags=fl))))
+                ids.append(did)
+    return ids

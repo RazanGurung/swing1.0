@@ -147,7 +147,22 @@ def m005():
 IMMUTABLE_V5 = ("brain_reflections", "brain_specialist_outcomes", "brain_skills", "brain_skill_versions", "brain_skill_events", "brain_skill_applications")
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005}
+def m006():
+    """Additive: the two links between the Central Brain's skills and the machinery that already exists. brain_skill_proposals records, once per skill version, what happened when the version was
+    offered to the existing correction receiver (a proposal id, or an explicit reason none was made). brain_questions publishes research questions for the existing historical experiment executor
+    to pick up read-only. Both append-only; neither can start anything by itself."""
+    return """
+    CREATE TABLE brain_skill_proposals(skill_id TEXT NOT NULL, version INTEGER NOT NULL, proposal_id TEXT, status TEXT NOT NULL, reason TEXT NOT NULL, category TEXT, at_ms INTEGER NOT NULL,
+      PRIMARY KEY(skill_id, version), FOREIGN KEY(skill_id, version) REFERENCES brain_skill_versions(skill_id, version));
+    CREATE TABLE brain_questions(question_id TEXT PRIMARY KEY, kind TEXT NOT NULL, subject TEXT NOT NULL, hypothesis TEXT NOT NULL, origin TEXT NOT NULL, assets TEXT NOT NULL,
+      incumbent TEXT NOT NULL, challenger TEXT NOT NULL, required_features TEXT NOT NULL, evidence TEXT NOT NULL, source_ref TEXT, at_ms INTEGER NOT NULL);
+    """
+
+
+IMMUTABLE_V6 = ("brain_skill_proposals", "brain_questions")
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006}
 
 
 def open_db(path, readonly=False):
@@ -169,7 +184,7 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4 if v == 4 else IMMUTABLE_V5) + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4 if v == 4 else IMMUTABLE_V5 if v == 5 else IMMUTABLE_V6) + "COMMIT;")
     return db
 
 
