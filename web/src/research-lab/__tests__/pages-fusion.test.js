@@ -17,7 +17,7 @@ const IDS = ['fu_overview', 'fu_compare', 'fu_positions', 'fu_trades', 'fu_decis
 
 describe('central decision fusion pages', () => {
   it('are routable, grouped, and every data key has a fusion endpoint', () => {
-    expect(NAV.some((g) => g.items.some((i) => i.heading === 'Central Decision Fusion'))).toBe(true);
+    expect(NAV.some((g) => g.items.some((i) => i.engine === 'Central Decision Fusion'))).toBe(true);
     for (const id of IDS) {
       expect(PAGES[id], id).toBeTruthy();
       expect(FLAT.some((i) => i.id === id)).toBe(true);

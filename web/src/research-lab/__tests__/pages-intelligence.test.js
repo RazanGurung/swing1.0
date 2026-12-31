@@ -27,7 +27,7 @@ describe('intelligence overview', () => {
   it('is routable and every data key maps to a real endpoint', () => {
     expect(PAGES.intel_overview).toBeTruthy();
     expect(FLAT.some((i) => i.id === 'intel_overview')).toBe(true);
-    expect(NAV.find((g) => g.group === 'Overview').items.some((i) => i.id === 'intel_overview')).toBe(true);
+    expect(NAV.find((g) => g.group === '01 Executive Overview').items.some((i) => i.id === 'intel_overview')).toBe(true);
     for (const k of PAGES.intel_overview.needs) expect(API[k], k).toMatch(/^\/api\/research\//);
   });
   it('renders all five engines and Central without placeholder text', () => {
@@ -98,7 +98,7 @@ describe('intelligence overview', () => {
     expect(NAV.some((g) => /Attribution/.test(g.group) || g.items.some((i) => /Attribution/.test(i.heading || '')))).toBe(false);
   });
   it('covers exactly the five finished engines, each with a navigation group and an overview link', () => {
-    const groups = NAV.flatMap((g) => g.items).map((i) => i.heading).filter(Boolean);
+    const groups = NAV.flatMap((g) => g.items).map((i) => i.engine || i.heading).filter(Boolean);
     for (const g of ['Model Rehabilitation', 'Dynamic Model Weighting', 'Risk & Capital Intelligence', 'Entry & Exit Intelligence', 'Market Regime Intelligence']) expect(groups, g).toContain(g);
     const html = render();
     for (const page of ['rehab_overview', 'wt_overview', 'rk_overview', 'ex_overview', 'mr_overview']) expect(html, page).toContain(`data-rl-go="${page}"`);

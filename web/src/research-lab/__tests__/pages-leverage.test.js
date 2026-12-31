@@ -23,7 +23,7 @@ const IDS = ['lv_overview', 'lv_leverage', 'lv_heatmap', 'lv_margin', 'lv_opps',
 describe('leverage and margin intelligence pages', () => {
   it('are routable, grouped, and every data key has a leverage endpoint', () => {
     expect(IDS).toHaveLength(13);
-    expect(NAV.some((g) => g.items.some((i) => i.heading === 'Leverage & Margin Intelligence'))).toBe(true);
+    expect(NAV.some((g) => g.items.some((i) => i.engine === 'Leverage & Margin Intelligence'))).toBe(true);
     for (const id of IDS) {
       expect(PAGES[id], id).toBeTruthy();
       expect(FLAT.some((i) => i.id === id)).toBe(true);

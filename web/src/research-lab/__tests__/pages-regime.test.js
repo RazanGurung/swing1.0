@@ -16,7 +16,7 @@ const IDS = ['mr_overview', 'mr_timeline', 'mr_transitions', 'mr_models', 'mr_in
 
 describe('market regime intelligence pages', () => {
   it('are routable, grouped, and every data key has a regime endpoint', () => {
-    expect(NAV.some((g) => g.items.some((i) => i.heading === 'Market Regime Intelligence'))).toBe(true);
+    expect(NAV.some((g) => g.items.some((i) => i.engine === 'Market Regime Intelligence'))).toBe(true);
     for (const id of IDS) {
       expect(PAGES[id]).toBeTruthy();
       expect(FLAT.some((i) => i.id === id)).toBe(true);

@@ -28,7 +28,7 @@ const ctx = (over) => ({ api: api(over), now: Date.now(), ui: {} });
 
 describe('trade economics pages', () => {
   it('are routable in one group and every data key is an economics endpoint', () => {
-    expect(NAV.flatMap((g) => g.items).filter((i) => i.heading === 'Trade Economics Intelligence')).toHaveLength(1);
+    expect(NAV.flatMap((g) => g.items).filter((i) => i.engine === 'Trade Economics Intelligence')).toHaveLength(1);
     for (const id of IDS) {
       expect(PAGES[id], id).toBeTruthy();
       expect(FLAT.some((i) => i.id === id)).toBe(true);

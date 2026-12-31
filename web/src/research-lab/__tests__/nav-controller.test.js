@@ -60,7 +60,7 @@ describe('grouped navigation', () => {
     const { lab } = setup();
     lab.open(); await flush(); await flush();
     expect([...document.querySelectorAll('.rl-group-h')].map((b) => b.childNodes[0].textContent)).toEqual(
-      ['Overview', 'Paper Trading', 'Central Intelligence', 'Decision Fusion', 'Models & Engines', 'Research Lab', 'Learning & Evolution', 'Historical Testing', 'Data & System Health']);
+      ['01 Executive Overview', '02 Central Brain', '03 Paper Trading', '04 Specialized Agents', '05 Research & Development', '06 Learning & Evolution', '07 Benchmarks', '08 System Health']);
     expect(document.querySelector('.rl-tab.active').textContent).toBe('Research Command Center');
     expect(text()).toContain('System architecture');
     expect(document.getElementById('rlMenuLabel').textContent).toBe('Research Command Center');
@@ -138,8 +138,8 @@ describe('grouped navigation', () => {
   it('groups collapse and the mobile menu toggles without losing the current page', async () => {
     const { lab } = setup();
     lab.open(); await flush(); await flush();
-    document.querySelector('[data-rl-group="Research Lab"]').click();
-    expect(document.querySelector('[data-rl-group="Research Lab"]').closest('.rl-group').classList.contains('collapsed')).toBe(true);
+    document.querySelector('[data-rl-group="05 Research & Development"]').click();
+    expect(document.querySelector('[data-rl-group="05 Research & Development"]').closest('.rl-group').classList.contains('collapsed')).toBe(true);
     expect(lab.state.tab).toBe('command');
   });
 

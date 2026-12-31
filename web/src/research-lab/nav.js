@@ -73,20 +73,24 @@ const LEGACY_NAV = [
 ];
 
 
-// The Research Lab is organised into nine sections. Engine groups keep their page ids and appear as headed sub-lists inside a section; nothing was removed.
+// V3: the Research Lab is organised around how JEV operates -- one central brain, specialised agents, paper portfolios, research, learning, benchmarks and health.
+// Presentation-layer only: page ids, API routes and data contracts are unchanged, so every V2 link and test keeps working. Every V2 page is still reachable.
 const take = (name) => LEGACY_NAV.find((g) => g.group === name).items;
-const headed = (name) => [{ heading: name }, ...take(name)];
+// A sub-list heading may be shown under its V3 name (the legacy engine name is kept in the title tooltip text of the page itself).
+const headed = (name, shown) => [{ heading: shown || name, engine: name }, ...take(name)];
+const relabel = (items, map) => items.map((it) => (map[it.id] ? { ...it, label: map[it.id] } : it));
 export const NAV = [
-  { group: 'Overview', items: [{ id: 'ux_executive', label: 'Executive Intelligence' }, ...take('Overview')] },
-  { group: 'Paper Trading', items: take('Paper Trading') },
-  { group: 'Central Intelligence', items: take('Central Intelligence') },
-  { group: 'Decision Fusion', items: [{ id: 'ux_decisions', label: 'Decision Explorer' }, ...headed('Central Decision Fusion'), ...headed('Decision Evaluation'), ...headed('Leverage & Margin Intelligence')] },
-  { group: 'Models & Engines', items: [{ id: 'ux_registry', label: 'Engine & Model Registry' }, ...headed('Analytical Models'), ...headed('Model Rehabilitation'), ...headed('Dynamic Model Weighting'),
-    ...headed('Risk & Capital Intelligence'), ...headed('Entry & Exit Intelligence'), ...headed('Market Regime Intelligence')] },
-  { group: 'Research Lab', items: [...take('Research'), ...headed('Trade Economics Intelligence')] },
-  { group: 'Learning & Evolution', items: [{ id: 'ux_lifecycle', label: 'Learning Lifecycle' }, ...headed('Performance & Learning'), ...headed('Autonomous Evolution & Promotion')] },
-  { group: 'Historical Testing', items: [{ id: 'ux_campaign', label: 'Historical Campaign' }, ...headed('Historical Replay & Learning')] },
-  { group: 'Data & System Health', items: [{ id: 'ux_health', label: 'Data & Infrastructure Health' }, ...take('Validation & Infrastructure')] },
+  { group: '01 Executive Overview', items: [{ id: 'ux_executive', label: 'Executive Intelligence' }, ...take('Overview')] },
+  { group: '02 Central Brain', items: [{ id: 'ux_decisions', label: 'Decision Explorer' },
+    { heading: 'JEV Central Brain', engine: 'Central Decision Fusion' }, ...relabel(take('Central Decision Fusion'), { fu_overview: 'Brain Overview', fu_compare: 'Original Central vs JEV Brain', fu_positions: 'Main Portfolio Positions', fu_decisions: 'Decision Intelligence', fu_contrib: 'Specialist Recommendations & Contributions' }),
+    ...headed('Decision Evaluation', 'Decision Review & Evaluation'), ...headed('Trade Economics Intelligence', 'Decision Economics')] },
+  { group: '03 Paper Trading', items: [...take('Paper Trading'), ...headed('Risk & Capital Intelligence', 'Risk & Capital'), ...headed('Leverage & Margin Intelligence', 'Leverage & Margin'), ...headed('Entry & Exit Intelligence', 'Execution Analysis')] },
+  { group: '04 Specialized Agents', items: [{ id: 'ux_registry', label: 'Agent Directory' }, ...headed('Analytical Models', 'Agent Performance'), ...headed('Dynamic Model Weighting', 'Brain Contribution & Weighting'),
+    ...headed('Market Regime Intelligence', 'Market Regime Specialist'), ...headed('Model Rehabilitation', 'Specialist Improvement')] },
+  { group: '05 Research & Development', items: [...take('Research'), { id: 'ux_campaign', label: 'Historical Campaign' }, ...headed('Historical Replay & Learning')] },
+  { group: '06 Learning & Evolution', items: [{ id: 'ux_lifecycle', label: 'Learning Lifecycle' }, ...headed('Performance & Learning'), ...headed('Autonomous Evolution & Promotion', 'Validated Improvements')] },
+  { group: '07 Benchmarks', items: [{ heading: 'Original Central \u2014 Benchmark' }, ...take('Central Intelligence')] },
+  { group: '08 System Health', items: [{ id: 'ux_health', label: 'Data & Infrastructure Health' }, ...take('Validation & Infrastructure')] },
 ];
 
 export const keyOf = (it) => (it.preset ? `${it.id}:${it.preset}` : it.id);

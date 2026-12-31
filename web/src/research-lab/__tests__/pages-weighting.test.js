@@ -16,7 +16,7 @@ const IDS = ['wt_overview', 'wt_weights', 'wt_reliability', 'wt_regimes', 'wt_co
 
 describe('dynamic model weighting pages', () => {
   it('are routable, grouped, and every data key has a weighting endpoint', () => {
-    expect(NAV.some((g) => g.items.some((i) => i.heading === 'Dynamic Model Weighting'))).toBe(true);
+    expect(NAV.some((g) => g.items.some((i) => i.engine === 'Dynamic Model Weighting'))).toBe(true);
     for (const id of IDS) {
       expect(PAGES[id]).toBeTruthy();
       expect(FLAT.some((i) => i.id === id)).toBe(true);
