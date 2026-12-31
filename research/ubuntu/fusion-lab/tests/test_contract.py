@@ -21,7 +21,7 @@ LIM = dict(num_ctx=4096, max_output_tokens=384, timeout_s=120, temperature=0, se
 def gen_req(**over):
     body = dict(model=dict(model="qwen3.5:4b"), system="s", prompt="p", limits=dict(LIM))
     body.update(over)
-    return RC.make_request("generate", body)
+    return RC.make_request("generate", body, key="test-key-0001")
 
 
 class RequestResponse(unittest.TestCase):
@@ -30,6 +30,9 @@ class RequestResponse(unittest.TestCase):
         self.assertEqual(RC.validate_request(r), [])
         self.assertEqual(r["request_id"], gen_req()["request_id"])
         self.assertNotEqual(r["request_id"], gen_req(prompt="q")["request_id"])
+        self.assertEqual(r["request_id"], RC.make_request("generate", dict(model=dict(model="qwen3.5:4b"), system="s", prompt="p", limits=dict(LIM)), key="test-key-0001", meta=dict(issued_ms=5))["request_id"],
+                         "transport metadata is not part of the identity")
+        self.assertNotEqual(r["request_id"], gen_req.__wrapped__(key="test-key-0002")["request_id"] if hasattr(gen_req, "__wrapped__") else RC.make_request("generate", dict(model=dict(model="qwen3.5:4b"), system="s", prompt="p", limits=dict(LIM)), key="test-key-0002")["request_id"])
 
     def test_requests_that_break_the_contract_are_refused(self):
         self.assertTrue(RC.validate_request(dict(gen_req(), contract="other")))
@@ -42,7 +45,8 @@ class RequestResponse(unittest.TestCase):
             RC.make_request("shutdown")
 
     def ok_resp(self, req, **over):
-        r = dict(contract=RC.CONTRACT, request_id=req["request_id"], ok=True, text="{}", truncated=False, input_tokens=3, output_tokens=2, seconds=1.0, peak_mem_mb=10.0, digest="d")
+        r = dict(contract=RC.CONTRACT, request_id=req["request_id"], ok=True, text="{}", truncated=False, input_tokens=3, output_tokens=2, seconds=1.0, peak_mem_mb=10.0, digest="d",
+                 request_digest=RC.request_digest(req), runner_id="r")
         r.update(over)
         return r
 
@@ -96,7 +100,7 @@ class Adapter(unittest.TestCase):
             def handle(self, req):
                 if req["op"] == "generate":
                     self.installed["qwen3.5:4b"] = "sha-REPLACED"
-                    req = dict(req, model=dict(req["model"], digest=None))
+                    return dict(super().handle(dict(req, model=dict(req["model"], digest=None))), request_digest=RC.request_digest(req))
                 return super().handle(req)
         runner = Swapping(INSTALLED, lambda m, s, p, lim: dict(text=answer()))
         did, st, _ = self.deliberate(runner=runner)
@@ -209,13 +213,13 @@ class Conformance(unittest.TestCase):
         r = CRN.ReferenceRunner(INSTALLED, CRN.echo_backend)
         res = RC.conformance(r.handle, "qwen3.5:4b", expect_digest="sha-a")
         self.assertEqual([c["check"] for c in res if not c["passed"]], [], res)
-        self.assertEqual(len(res), 8)
+        self.assertEqual(len(res), 12)
 
     def test_a_lax_but_truthful_runner_is_still_protected_by_the_client_side_digest_check(self):
         class Lax(CRN.ReferenceRunner):
             def handle(self, req):
                 if req["op"] == "generate":
-                    req = dict(req, model=dict(req["model"], digest=None))
+                    return dict(super().handle(dict(req, model=dict(req["model"], digest=None))), request_digest=RC.request_digest(req))
                 return super().handle(req)
         res = RC.conformance(Lax(INSTALLED, CRN.echo_backend).handle, "qwen3.5:4b")
         self.assertEqual([c["check"] for c in res if not c["passed"]], [])      # the adapter, not the runner, refuses weights the identity was not registered under
@@ -234,7 +238,7 @@ class Conformance(unittest.TestCase):
         class Sticky(CRN.ReferenceRunner):
             def handle(self, req):
                 if req["op"] == "release":
-                    return dict(contract=RC.CONTRACT, request_id=req["request_id"], ok=True, released=True)
+                    return dict(self._base(req), released=True)
                 return super().handle(req)
         r = Sticky(INSTALLED, CRN.echo_backend)
         res = RC.conformance(r.handle, "qwen3.5:4b")

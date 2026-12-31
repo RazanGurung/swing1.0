@@ -13,7 +13,7 @@ import reasoning_models as RM
 import reasoning_packet as RP
 from reasoning_models import canonical, sha
 
-DEFERRED = ("DEFERRED_RESOURCE_PRESSURE", "DEFERRED_CRITICAL_WORKLOAD", "DEFERRED_DEADLINE")
+DEFERRED = ("DEFERRED_RESOURCE_PRESSURE", "DEFERRED_CRITICAL_WORKLOAD", "DEFERRED_DEADLINE", "DEFERRED_MODEL_CHANGED", "DEFERRED_ADMISSION", "DEFERRED_PROVIDER_UNAVAILABLE")
 
 
 def register_models(db, usable, cfg, now):
@@ -131,18 +131,22 @@ def _one(db, did, cfg, provider, sampler, clock, packet, m, rnd, others, started
             return "BUDGET_EXHAUSTED"
         now = clock()
         wall_left = lim["max_total_wall_seconds"] - (now - started) / 1000
-        try:
-            resident = [x for x in provider.resident() if x]
-            ok, status = RM.admit(m, sampler(), lim, now, deadline_ms=deadline_ms, critical_busy=critical_busy(), other_resident=resident, wall_left_s=wall_left)
-        except Exception as e:
-            ok, status = False, "DEFERRED_RESOURCE_PRESSURE"
-            _event(db, did, "ADMISSION_ERROR", now, m, role, rnd, status, type(e).__name__)
+        ok, status, detail = _admission(db, did, provider, sampler, lim, m, now, deadline_ms, critical_busy, wall_left)
+        if status == "DEFERRED_MODEL_CHANGED":
+            # the model installed now is not the version this deliberation approved: this model is finished here (recorded, never credited under the old identity); the next deliberation
+            # resolves the new digest as a new identity and starts afresh. The other models are unaffected.
+            _event(db, did, "FAILED", now, m, role, rnd, "DIGEST_MISMATCH", detail)
+            return _persist(db, did, m, role, rnd, "DIGEST_MISMATCH", {}, [detail], now, packet)
         if not ok:
-            _event(db, did, "DEFERRED", now, m, role, rnd, status)
+            _event(db, did, "DEFERRED", now, m, role, rnd, status, detail)
             return status
         _event(db, did, "STARTED", now, m, role, rnd, "STARTED")
         try:
-            out = provider.generate(m, RP.SYSTEM, RP.prompt(packet, role, others), m["num_ctx"], lim["max_output_tokens"], min(lim["max_inference_seconds"], max(1, int(wall_left))))
+            args = (m, RP.SYSTEM, RP.prompt(packet, role, others), m["num_ctx"], lim["max_output_tokens"], min(lim["max_inference_seconds"], max(1, int(wall_left))))
+            if getattr(provider, "accepts_identity", False):
+                out = provider.generate(*args, identity=_identity(db, did, packet, m, role, rnd, assessment_type))
+            else:
+                out = provider.generate(*args)
             err = None
         except RM.InferenceError as e:
             out, err = None, e
@@ -166,6 +170,50 @@ def _one(db, did, cfg, provider, sampler, clock, packet, m, rnd, others, started
             return "OK" if released else "RELEASE_NOT_CONFIRMED"
         if not released:
             return "RELEASE_NOT_CONFIRMED"
+
+
+def _identity(db, did, packet, m, role, rnd, assessment_type):
+    """The immutable description of ONE logical inference. A retransmission after a crash has the same identity, so a runner that already finished it answers from its record; an
+    interrupted attempt does not consume an identity (the next try is the same logical attempt), a finished one does (the next try is a new attempt). The execution guarantee is therefore
+    at-most-one RECORDED result per identity and at-least-once EXECUTION when a worker dies between starting and recording: exactly-once cannot be promised across that window."""
+    c = _counts(db, did)
+    finished = sum(c.get((m["model_key"], rnd, k), 0) for k in ("COMPLETED", "FAILED"))
+    return dict(deliberation_id=did, packet_digest=packet["packet_digest"], model_key=m["model_key"], digest=m["digest"], role=role, round=rnd, assessment_type=assessment_type,
+                prompt_version=RP.PROMPT_VERSION, attempt=finished + 1)
+
+
+def _clear_orphans(provider):
+    """A model JEV's own runner loaded, that no live lease protects, is the leftover of a worker that died: release it, then observe again. Anything else resident (an unrelated workload, or a
+    model another JEV worker is using under a live lease) is never touched: it is returned so admission defers. Providers that cannot say who owns what are treated as having no orphans."""
+    if not hasattr(provider, "resident_state"):
+        return [x for x in provider.resident() if x]
+    st = provider.resident_state()
+    orphans = [x for x in st["models"] if x in st["owned_by_jev"] and x not in st["leased"]]
+    for x in orphans:
+        provider.release(dict(model=x))
+    return [x for x in (provider.resident_state()["models"] if orphans else st["models"]) if x]
+
+
+def _admission(db, did, provider, sampler, lim, m, now, deadline_ms, critical_busy, wall_left):
+    """Everything is observed again, from the runner, immediately before the load. Returns (ok, status, detail). An observation that cannot be made is a deferral, never an assumption:
+    admitting on a guess is the unsafe direction."""
+    try:
+        d = provider.describe(m["model"])
+        if not d or not d.get("available") or d.get("digest") != m["digest"]:
+            return False, "DEFERRED_MODEL_CHANGED", "the installed model is not the approved version (digest changed, model removed or unreadable)"
+        resident = _clear_orphans(provider)
+        ok, status = RM.admit(m, sampler(), lim, now, deadline_ms=deadline_ms, critical_busy=critical_busy(), other_resident=resident, wall_left_s=wall_left)
+        if not ok:
+            return False, status, "resident: " + ",".join(resident) if resident else ""
+        if hasattr(provider, "admit"):
+            a = provider.admit(m, int(m["size_mb"] * RM.MEM_FACTOR + RM.RESERVE_MEM_MB), lim["max_inference_seconds"] + 30)
+            if not a["admitted"]:
+                return False, "DEFERRED_ADMISSION", a["reason"]
+    except RM.InferenceError as e:
+        return False, "DEFERRED_PROVIDER_UNAVAILABLE", f"{e.kind}: {e.detail}"[:200]
+    except Exception as e:
+        return False, "DEFERRED_RESOURCE_PRESSURE", type(e).__name__
+    return True, "ADMITTED", ""
 
 
 def _persist(db, did, m, role, rnd, status, body, issues, now, packet):
