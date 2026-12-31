@@ -20,7 +20,7 @@ const base = () => ({
     hypotheses: { items: [{ id: 'H-000001', title: 'High-volume price expansion', created_at: '2026-12-24T07:07:59Z', originating_model: 'qwen3.5:4b' }] },
     status: { state: 'ok', service: 'online', published: { stage: 'idle' }, counts: { hypotheses_registered: 12, hypotheses_supported: 0, hypotheses_rejected: 0, experiments_completed: 3, experiments_pending: 0, experiments_running: 0 }, freshness: {} },
   },
-  now: NOW, ui: { range: { preset: 'all', from: '', to: '' }, historyFilter: '', collapsed: {} },
+  now: NOW, ui: { range: { preset: 'all', from: '', to: '' }, historyFilter: '', collapsed: {}, ptView: 'central' },
 });
 const render = (id, ctx = base()) => PAGES[id].render(ctx);
 

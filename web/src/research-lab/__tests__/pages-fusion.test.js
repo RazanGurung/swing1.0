@@ -102,16 +102,18 @@ describe('paper trading portfolio selector', () => {
   it('offers Existing Central, Decision Fusion and Portfolio Comparison on the three account pages', () => {
     for (const id of pt) {
       const html = PAGES[id].render({ ...ctx(), api: { ...api(), portfolios: { state: 'unavailable', data: {} }, central: { state: 'unavailable', data: {} } } });
-      for (const label of ['Existing Central', 'Decision Fusion', 'Portfolio Comparison']) expect(html, id).toContain(label);
+      for (const label of ['Original Central', 'JEV Central Brain', 'Portfolio Comparison']) expect(html, id).toContain(label);
       expect(PAGES[id].needs, id).toContain('portfolios');
-      expect(extraNeeds(id, {}), id).toEqual([]);
+      expect(extraNeeds(id, { ptView: 'central' }), id).toEqual([]);
+      expect(extraNeeds(id, {}).length, id).toBeGreaterThan(0);
       expect(extraNeeds(id, { ptView: 'fusion' }).length, id).toBeGreaterThan(0);
     }
   });
-  it('keeps the original page as the default view and swaps in Fusion only when selected', () => {
+  it('defaults to the JEV Central Brain main portfolio and shows Original Central only when selected', () => {
     const base = { portfolios: { state: 'unavailable', data: {} }, central: { state: 'unavailable', data: {} } };
-    const original = PAGES.pt_overview.render({ ...ctx(base), ui: {} });
+    const original = PAGES.pt_overview.render({ ...ctx(base), ui: { ptView: 'central' } });
     expect(original).not.toContain(FUSION_BANNER);
+    expect(PAGES.pt_overview.render({ ...ctx(base), ui: {} })).toContain(FUSION_BANNER);
     const fusion = PAGES.pt_overview.render({ ...ctx(base), ui: { ptView: 'fusion' } });
     expect(fusion).toContain(FUSION_BANNER);
     const cmp = PAGES.pt_trades.render({ ...ctx(base), ui: { ptView: 'compare' } });

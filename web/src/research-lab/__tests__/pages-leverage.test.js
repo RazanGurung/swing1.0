@@ -134,9 +134,8 @@ describe('leverage and margin intelligence pages', () => {
       expect(html).toMatch(/Leverage Research/);
       expect(html).toMatch(/separate from Central and from Fusion/);
     }
-    expect(extraNeeds('pt_overview', { ptView: 'central' })).toEqual([]);
-    expect(extraNeeds('pt_overview', {})).toEqual([]);
+    expect(extraNeeds('pt_overview', {}).length).toBeGreaterThan(0);
     const sel = PAGES.pt_overview.render(ctx({}, { ptView: 'leverage' }));
-    for (const label of ['Existing Central', 'Decision Fusion', 'Portfolio Comparison', 'Leverage Research', 'Dynamic Margin Research', 'Joint Optimization Research']) expect(sel).toContain(label);
+    for (const label of ['Original Central', 'JEV Central Brain', 'Portfolio Comparison', 'Leverage Research', 'Dynamic Margin Research', 'Joint Optimization Research']) expect(sel).toContain(label);
   });
 });

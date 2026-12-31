@@ -30,7 +30,7 @@ const PT_NEEDS = { pt_overview: ['fuOverview', 'fuStatus', 'fuComparison'], pt_p
 const LV_VIEWS = new Set(['leverage', 'margin', 'joint']);
 const SHADOW_NEEDS = { risk: ['rkPortfolios'], execution: ['exPolicies'], economics: ['ecActions'] };
 export function extraNeeds(tab, ui) {
-  const v = ui?.ptView || 'central';
+  const v = ui?.ptView || 'fusion';
   if (SHADOW_VIEWS.has(v)) return PT_NEEDS[tab] ? SHADOW_NEEDS[v] : [];
   if (LV_VIEWS.has(v)) return PT_NEEDS[tab] ? ['lvPortfolios'] : [];
   if (v === 'champions') return PT_NEEDS[tab] ? [...PT_NEEDS[tab], 'pmChampions'] : [];
@@ -251,7 +251,7 @@ const PT_FUSION = { pt_overview: fuOverview, pt_positions: fuPositions, pt_trade
 for (const [id, fusionRender] of Object.entries(PT_FUSION)) {
   const page = PAGES[id];
   const original = page.render;
-  const view = (ctx) => ctx.ui?.ptView || 'central';
+  const view = (ctx) => ctx.ui?.ptView || 'fusion';
   page.render = (ctx) => {
     const v = view(ctx);
     const body = v === 'champions' ? (id === 'pt_overview' ? ptChampions(ctx) : `${ptPolicyStrip(ctx)}${fusionRender(ctx)}`) : v === 'fusion' ? fusionRender(ctx) : v === 'compare' ? ptCompare(ctx) : LV_VIEWS.has(v) ? lvPaper(ctx, v) : SHADOW_VIEWS.has(v) ? ptShadow(ctx, v) : original(ctx);

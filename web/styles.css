@@ -6160,3 +6160,12 @@ tr[data-rl-lvopp]:hover td { background: var(--bg3); }
 .rl-chain-step { border: 1px solid var(--rl-line, rgba(255,255,255,.12)); border-radius: 6px; padding: 8px 10px; min-width: 0; overflow-wrap: anywhere; }
 .rl-chain-off { opacity: .72; border-style: dashed; }
 .rl-stage-n { font-size: 18px; font-variant-numeric: tabular-nums; }
+
+/* V3 homepage: asset assessment panels */
+.rl-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rl-asset { padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
+.rl-asset h4 { margin: 0 0 6px; }
+.rl-dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 0 0 8px; }
+.rl-dl dt { color: var(--text3); }
+.rl-dl dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .rl-grid2 { grid-template-columns: minmax(0, 1fr); } }

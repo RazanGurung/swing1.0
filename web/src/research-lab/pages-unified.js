@@ -3,6 +3,7 @@
 import { esc, na, ABSENT, tile, tiles, sec, note, warn, empty, pill, table, pnlSpan, usd, utc } from './ui-kit.js';
 import { humanize, isNum, fmtInt, NA } from './format.js';
 import { summarizeAccuracy, verdictOf, progressOf } from './campaign-stats.js';
+import { brainHome } from './pages-brain.js';
 
 export const UNIFIED_BANNER = 'READ-ONLY / PAPER RESEARCH / NO REAL FUNDS / MAXIMUM LEVERAGE 20× / SEPARATE SIMULATED PORTFOLIOS ARE NEVER ADDED TOGETHER';
 const go = (page, label) => `<a href="#" data-rl-go="${esc(page)}">${esc(label)}</a>`;
@@ -155,6 +156,7 @@ export function uxExecutive(ctx) {
   const ec = U(ctx.api.ecSummary);
   const lc = U(ctx.api.fuLearning);
   return `${banner()}
+    ${brainHome(ctx)}
     ${sec('Nine questions, answered only from published evidence', table({ id: 'ux-q', rows, cols: [{ key: 'q', label: 'Question' }, { key: 'a', label: 'Assessment', fmt: (r) => r.a, sort: () => '' }, { key: 'e', label: 'Evidence (source, sample size, period)', fmt: (r) => r.e, sort: () => '' }, { key: 'l', label: 'Details', fmt: (r) => r.l, sort: () => '' }] }),
     'An assessment is one of the engines’ own conclusions. "Not established" means no independent verification has met its frozen floors; it does not mean JEV is failing.')}
     ${sec('Paper portfolios', portfolioTable(ctx))}

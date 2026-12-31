@@ -67,15 +67,16 @@ describe('Central Decision Fusion in the controller', () => {
     await flush(); await flush(); await flush();
     expect(text()).toContain('Counterfactuals');
   });
-  it('switches the Paper Trading page between Existing Central, Decision Fusion and the comparison, fetching Fusion only when asked', async () => {
+  it('switches the Paper Trading page between JEV Central Brain (default), Original Central and the comparison', async () => {
     const { lab, calls } = setup();
     await open(lab);
     calls.length = 0;
     await go('pt_positions');
-    expect(calls.some((c) => c.includes('/fusion/'))).toBe(false);
+    expect(calls.some((c) => c.startsWith('/api/research/fusion/positions'))).toBe(true);
+    expect(text()).toContain('AUTONOMOUS PAPER TRADING ONLY');
+    document.querySelector('[data-rl-ptview="central"]').click(); await flush(); await flush();
     expect(text()).toContain('Open simulated positions');
     document.querySelector('[data-rl-ptview="fusion"]').click(); await flush(); await flush();
-    expect(calls.some((c) => c.startsWith('/api/research/fusion/positions'))).toBe(true);
     expect(text()).toContain('AUTONOMOUS PAPER TRADING ONLY');
     document.querySelector('[data-rl-ptview="compare"]').click(); await flush(); await flush();
     expect(text()).toContain('Central versus Fusion');
@@ -91,7 +92,7 @@ describe('Central Decision Fusion in the controller', () => {
     expect(text()).toContain('not available on the running server build');
     document.querySelector('[data-rl-tab="pt_overview"]').click(); await flush(); await flush();
     document.querySelector('[data-rl-ptview="fusion"]').click(); await flush(); await flush();
-    expect(text()).toContain('Existing Central');
+    expect(text()).toContain('Original Central');
     expect(text()).toContain('not available on the running server build');
   });
 });

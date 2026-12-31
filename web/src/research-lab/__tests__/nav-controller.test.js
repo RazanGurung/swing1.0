@@ -45,6 +45,7 @@ describe('older backend build', () => {
     const { lab, calls } = setup({ legacy: true, missing: ['/api/research/portfolios', '/api/research/central', '/api/research/learning', '/api/research/hypothesis-engine'] });
     lab.open(); await flush(); await flush();
     document.querySelector('[data-rl-tab="pt_positions"]').click(); await flush(); await flush();
+    document.querySelector('[data-rl-ptview="central"]').click(); await flush(); await flush();
     expect(calls).toContain('/api/research/paper-trading');
     expect(calls.filter((c) => c === '/api/research/paper-trading').length).toBeGreaterThanOrEqual(1);
     expect(text()).toContain('Open simulated positions');
@@ -71,7 +72,10 @@ describe('grouped navigation', () => {
     lab.open(); await flush(); await flush();
     calls.length = 0;
     document.querySelector('[data-rl-tab="pt_positions"]').click(); await flush(); await flush();
-    expect(calls).toEqual(['/api/research/status', '/api/research/portfolios']);
+    document.querySelector('[data-rl-ptview="central"]').click(); await flush(); await flush();
+    expect(calls).toContain('/api/research/portfolios');
+    expect(calls).not.toContain('/api/research/hypothesis-engine');
+    expect(calls).not.toContain('/api/research/learning');
     expect(text()).toContain('Open simulated positions');
     calls.length = 0;
     document.querySelector('[data-rl-tab="central_contrib"]').click(); await flush(); await flush();
@@ -112,6 +116,7 @@ describe('grouped navigation', () => {
     const { lab, calls } = setup();
     lab.open(); await flush();
     document.querySelector('[data-rl-tab="pt_trades"]').click(); await flush(); await flush();
+    document.querySelector('[data-rl-ptview="central"]').click(); await flush(); await flush();
     expect(text()).toContain('Closed trades');
     const before = calls.length;
     document.querySelector('[data-rl-range="custom"]').click(); await flush();
@@ -126,6 +131,7 @@ describe('grouped navigation', () => {
     const { lab } = setup();
     lab.open(); await flush();
     document.querySelector('[data-rl-tab="pt_overview"]').click(); await flush(); await flush();
+    document.querySelector('[data-rl-ptview="central"]').click(); await flush(); await flush();
     const tbl = document.querySelector('table[data-rl-table="ports"]');
     const firstBefore = tbl.tBodies[0].rows[0].cells[0].textContent;
     const th = [...tbl.tHead.rows[0].cells].find((c) => c.textContent.startsWith('Equity'));
