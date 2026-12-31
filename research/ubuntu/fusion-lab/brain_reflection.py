@@ -233,12 +233,12 @@ def _record(db, d, version, kind, ok, reasons, measures, questions, expl, findin
 
 
 # ---- specialist accountability --------------------------------------------------------------------------------------------------------------------------------
-def record_specialist_outcomes(db, decision_id, now, *, outcome_lookup=None, version=VERSION, loaded=None):
+def record_specialist_outcomes(db, decision_id, now, *, outcome_lookup=None, version=VERSION, loaded=None, resolved=None):
     """One row per specialist per decision once a realised direction exists: what it called, whether that was right, its Brier score, and whether removing it would have flipped the
     fused side. The leave-one-out check re-weights the remaining eligible members and recomputes ONLY the weighted forecast; Fusion's later stages (shrinkage, penalties, constraints)
     are not re-run, so `flips_side` describes the forecast, not a re-simulated decision. Returns the number of rows written."""
     d, ins, pos, res, att, cfs = loaded or _load(db, decision_id)
-    up, src = resolve_outcome(db, d, att, res, outcome_lookup)
+    up, src = resolved if resolved is not None else resolve_outcome(db, d, att, res, outcome_lookup)
     if up is None:
         return 0
     el = [i for i in ins if i["eligible"] and i["weight"] > 0]
@@ -267,12 +267,12 @@ def accountability(db, *, version=VERSION, min_n=20, sources=("LEDGER",)):
     opportunities, so counting them would multiply the same outcome). A specialist with fewer than `min_n` outcomes is reported as INSUFFICIENT, never ranked.
     skill_vs_ensemble compares the specialist's Brier with the fused forecast's on the SAME opportunities; decisive_* count outcomes where removing the specialist flips the fused side."""
     q = ",".join("?" for _ in sources)
-    rows = db.execute(f"""SELECT o.member,o.regime,o.p_original,o.outcome_up,o.correct,o.brier,o.flips_side,o.ensemble_correct,d.p_fused
+    rows = db.execute(f"""SELECT o.member,o.regime,o.p_original,o.outcome_up,o.correct,o.brier,o.flips_side,o.ensemble_correct,d.p_fused,d.asset,d.action,d.side,o.called_up
                           FROM brain_specialist_outcomes o JOIN fusion_decisions d ON d.decision_id=o.decision_id JOIN fusion_portfolios p ON p.portfolio_id=d.portfolio_id
                           WHERE o.version=? AND p.kind='PRIMARY' AND o.eligible=1 AND o.outcome_source IN ({q})""", (version, *sources)).fetchall()
     by = {}
     for r in rows:
-        a = by.setdefault(r["member"], dict(n=0, brier=0.0, ens_brier=0.0, correct=0, dec_ok=0, dec_bad=0, regimes={}))
+        a = by.setdefault(r["member"], dict(n=0, brier=0.0, ens_brier=0.0, correct=0, dec_ok=0, dec_bad=0, regimes={}, assets={}, bins={}, rel={}))
         a["n"] += 1
         a["brier"] += r["brier"]
         if r["p_fused"] is not None:
@@ -286,6 +286,14 @@ def accountability(db, *, version=VERSION, min_n=20, sources=("LEDGER",)):
         g = a["regimes"].setdefault(r["regime"] or "UNKNOWN", [0, 0.0])
         g[0] += 1
         g[1] += r["brier"]
+        ga = a["assets"].setdefault(r["asset"], [0, 0.0, 0])
+        ga[0] += 1; ga[1] += r["brier"]; ga[2] += r["correct"] or 0
+        b = a["bins"].setdefault(min(4, int(r["p_original"] * 5)), [0, 0.0, 0])
+        b[0] += 1; b[1] += r["p_original"]; b[2] += r["outcome_up"]
+        if r["called_up"] is not None:
+            rel = "ABSTAINED_BY_FUSION" if r["action"] == "NO_TRADE" else ("FOLLOWED" if (r["side"] == 1) == bool(r["called_up"]) else "OVERRULED")
+            gr = a["rel"].setdefault(rel, [0, 0])
+            gr[0] += 1; gr[1] += r["correct"] or 0
     out = {}
     for m, a in sorted(by.items()):
         if a["n"] < min_n:
@@ -294,8 +302,127 @@ def accountability(db, *, version=VERSION, min_n=20, sources=("LEDGER",)):
         out[m] = dict(status="MEASURED", n=a["n"], brier=round(a["brier"] / a["n"], 5), baseline_brier=0.25, brier_skill_vs_coin=round(1 - (a["brier"] / a["n"]) / 0.25, 5),
                       brier_minus_ensemble=round((a["brier"] - a["ens_brier"]) / a["n"], 5), hit_rate=round(a["correct"] / a["n"], 4), decisive_correct=a["dec_ok"], decisive_wrong=a["dec_bad"],
                       by_regime={r: dict(n=g[0], brier=round(g[1] / g[0], 5)) for r, g in sorted(a["regimes"].items()) if g[0] >= max(5, min_n // 4)},
+                      by_asset={k: dict(n=g[0], brier=round(g[1] / g[0], 5), hit_rate=round(g[2] / g[0], 4)) for k, g in sorted(a["assets"].items()) if g[0] >= max(5, min_n // 4)},
+                      calibration=[dict(bin=f"{k / 5:.1f}-{(k + 1) / 5:.1f}", n=g[0], mean_forecast=round(g[1] / g[0], 4), observed_up=round(g[2] / g[0], 4)) for k, g in sorted(a["bins"].items()) if g[0] >= 5],
+                      relation_to_fusion={k: dict(n=g[0], hit_rate=round(g[1] / g[0], 4)) for k, g in sorted(a["rel"].items())},
+                      not_measured=dict(shocks="needs a recorded shock definition", incremental_contribution="needs matched experiments, not this accounting", financial_value="needs executable evidence per decision",
+                                        specialist_model_version="the forecast model version is not recorded in Fusion's decision inputs; history is partitioned by specialist name only"),
                       note="forecast-level accounting; it does not by itself show that the specialist added trading value")
     return out
+
+
+# ---- independent completion states and automatic reconciliation ---------------------------------------------------------------------------------------------------------
+RESPONSIBILITIES = ("REFLECTION", "SPECIALIST_OUTCOMES", "OUTCOME_CONSISTENCY")
+RETRY_BASE_MS = 3_600_000               # first retry after an hour, doubling to a day: pending evidence is retried, never skipped forever and never hammered
+RETRY_MAX_MS = 86_400_000
+
+
+def progress(db, decision_id, responsibility, state, reason, now, *, detail=None, next_retry_ms=None):
+    """Append one completion-state event. The current state of a responsibility is its latest event; nothing is ever rewritten."""
+    n = db.execute("SELECT count(*) FROM brain_learning_progress WHERE decision_id=? AND responsibility=?", (decision_id, responsibility)).fetchone()[0]
+    db.execute("INSERT INTO brain_learning_progress(decision_id,responsibility,state,reason,detail,attempt,next_retry_ms,at_ms) VALUES(?,?,?,?,?,?,?,?)",
+               (decision_id, responsibility, state, reason[:300], None if detail is None else json.dumps(detail, sort_keys=True, default=str)[:2000], n + 1, next_retry_ms, int(now)))
+
+
+def _backoff(attempt, now):
+    return int(now + min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** max(0, attempt - 1)))
+
+
+def due_specialist_work(db, portfolio_id, now, version=VERSION, limit=100):
+    """Primary decisions that still lack specialist outcomes and are neither permanently incompatible nor waiting for a retry time. Never-tried decisions come first (oldest first), then retries.
+    A reflection existing or not is irrelevant: this responsibility completes on its own evidence."""
+    return [r["decision_id"] for r in db.execute(
+        """WITH last AS (SELECT decision_id, max(event_id) eid FROM brain_learning_progress WHERE responsibility='SPECIALIST_OUTCOMES' GROUP BY decision_id)
+           SELECT d.decision_id FROM fusion_decisions d
+           LEFT JOIN last l ON l.decision_id=d.decision_id LEFT JOIN brain_learning_progress g ON g.event_id=l.eid
+           WHERE d.portfolio_id=? AND d.target_ms<=?
+             AND NOT EXISTS(SELECT 1 FROM brain_specialist_outcomes s WHERE s.decision_id=d.decision_id AND s.version=?)
+             AND (g.event_id IS NULL OR (g.state='PENDING_EVIDENCE' AND (g.next_retry_ms IS NULL OR g.next_retry_ms<=?)))
+           ORDER BY (g.event_id IS NOT NULL), d.target_ms, d.decision_id LIMIT ?""", (portfolio_id, int(now), version, int(now), int(limit)))]
+
+
+def reconcile(db, portfolio_id, now, *, resolver=None, outcome_lookup=None, limit=100, version=VERSION):
+    """Give every eligible specialist its feedback once a COMPATIBLE outcome exists, whatever Fusion decided and whether or not the decision was ever reflected. Bounded (`limit` decisions
+    per call), idempotent (rows are keyed by decision, member and version), resumable (state is in the database) and honest about why a decision cannot be completed:
+      RESOLVED     -> specialist rows written, COMPLETE
+      PENDING      -> PENDING_EVIDENCE with a retry time (exponential, capped at a day); a stale backlog stays visible
+      INCOMPATIBLE -> INCOMPATIBLE with the reason (mismatched horizon or interval, non-binary or contradictory outcome); never retried, never silently dropped
+      no eligible specialists -> NOT_APPLICABLE
+    Outcomes already attached to an executed position (the evaluator's attribution) are used first; otherwise the resolver matches Central's scored direction to the same opportunity."""
+    out = dict(examined=0, completed=0, rows=0, pending=0, incompatible=0, not_applicable=0)
+    for did in due_specialist_work(db, portfolio_id, now, version, limit):
+        loaded = _load(db, did)
+        d, ins, pos, res, att, cfs = loaded
+        out["examined"] += 1
+        up, src = resolve_outcome(db, d, att, res, outcome_lookup)
+        info = None
+        if up is None and resolver is not None:
+            info = resolver(d)
+            if info["status"] == "RESOLVED":
+                up, src = info["y"], info.get("source", "LEDGER")
+        if up is not None:
+            n = record_specialist_outcomes(db, did, now, version=version, loaded=loaded, resolved=(up, src))
+            if n:
+                progress(db, did, "SPECIALIST_OUTCOMES", "COMPLETE", "SPECIALIST_OUTCOMES_RECORDED", now, detail=dict(rows=n, source=src, scored_ms=(info or {}).get("scored_ms")))
+                out["completed"] += 1
+                out["rows"] += n
+            else:
+                progress(db, did, "SPECIALIST_OUTCOMES", "NOT_APPLICABLE", "NO_ELIGIBLE_SPECIALISTS", now)
+                out["not_applicable"] += 1
+            continue
+        attempt = db.execute("SELECT count(*) FROM brain_learning_progress WHERE decision_id=? AND responsibility='SPECIALIST_OUTCOMES'", (did,)).fetchone()[0] + 1
+        if info is None:
+            progress(db, did, "SPECIALIST_OUTCOMES", "PENDING_EVIDENCE", "NO_OUTCOME_SOURCE", now, next_retry_ms=_backoff(attempt, now))
+            out["pending"] += 1
+        elif info["status"] == "INCOMPATIBLE":
+            progress(db, did, "SPECIALIST_OUTCOMES", "INCOMPATIBLE", "; ".join(info["reasons"]), now)
+            out["incompatible"] += 1
+        else:
+            progress(db, did, "SPECIALIST_OUTCOMES", "PENDING_EVIDENCE", "; ".join(info["reasons"]), now, detail=dict(stale=bool(info.get("stale"))), next_retry_ms=_backoff(attempt, now))
+            out["pending"] += 1
+    return out
+
+
+def check_consistency(db, portfolio_id, now, *, resolver, limit=25, version=VERSION):
+    """Corrected source data must not be silently believed or silently ignored. For a bounded round-robin batch of decisions that already have specialist outcomes, re-resolve the outcome and
+    compare. A difference is recorded (OUTCOME_CONSISTENCY / INCOMPATIBLE with both values): the stored rows stay as they were (append-only) and the conflict is visible in the backlog."""
+    cur = db.execute("SELECT value FROM fusion_meta WHERE key='brain_consistency_cursor'").fetchone()
+    last = json.loads(cur[0]) if cur else ""
+    rows = db.execute("""SELECT d.decision_id, min(s.outcome_up) up_min, max(s.outcome_up) up_max FROM fusion_decisions d JOIN brain_specialist_outcomes s ON s.decision_id=d.decision_id AND s.version=?
+                         WHERE d.portfolio_id=? AND s.outcome_source='LEDGER' AND d.decision_id>? GROUP BY d.decision_id ORDER BY d.decision_id LIMIT ?""", (version, portfolio_id, last, int(limit))).fetchall()
+    out = dict(checked=0, conflicts=0)
+    for r in rows:
+        d = db.execute("SELECT * FROM fusion_decisions WHERE decision_id=?", (r["decision_id"],)).fetchone()
+        info = resolver(d)
+        out["checked"] += 1
+        if info["status"] == "RESOLVED" and info["y"] != r["up_min"] or r["up_min"] != r["up_max"]:
+            progress(db, r["decision_id"], "OUTCOME_CONSISTENCY", "INCOMPATIBLE", "CONFLICTING_REVISION", now, detail=dict(stored=[r["up_min"], r["up_max"]], now=info.get("y")))
+            out["conflicts"] += 1
+    db.execute("INSERT INTO fusion_meta VALUES('brain_consistency_cursor',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps(rows[-1]["decision_id"] if len(rows) == int(limit) else ""),))
+    return out
+
+
+def backlog(db, portfolio_id, now, version=VERSION):
+    """What learning has not finished and why, from recorded states only. Nothing here is a guess: a decision with no state yet is counted as untried, never as complete."""
+    prim = db.execute("SELECT count(*) FROM fusion_decisions WHERE portfolio_id=?", (portfolio_id,)).fetchone()[0]
+    done = db.execute("SELECT count(DISTINCT s.decision_id) FROM brain_specialist_outcomes s JOIN fusion_decisions d ON d.decision_id=s.decision_id WHERE d.portfolio_id=? AND s.version=?", (portfolio_id, version)).fetchone()[0]
+    st = {r[0]: r[1] for r in db.execute(
+        """WITH last AS (SELECT decision_id, max(event_id) eid FROM brain_learning_progress WHERE responsibility='SPECIALIST_OUTCOMES' GROUP BY decision_id)
+           SELECT g.state, count(*) FROM last l JOIN brain_learning_progress g ON g.event_id=l.eid JOIN fusion_decisions d ON d.decision_id=l.decision_id
+           WHERE d.portfolio_id=? AND NOT EXISTS(SELECT 1 FROM brain_specialist_outcomes s WHERE s.decision_id=d.decision_id AND s.version=?) GROUP BY g.state""", (portfolio_id, version))}
+    tried = sum(st.values())
+    reasons = {r[0]: r[1] for r in db.execute(
+        """WITH last AS (SELECT decision_id, max(event_id) eid FROM brain_learning_progress WHERE responsibility='SPECIALIST_OUTCOMES' GROUP BY decision_id)
+           SELECT substr(g.reason,1,60), count(*) FROM last l JOIN brain_learning_progress g ON g.event_id=l.eid JOIN fusion_decisions d ON d.decision_id=l.decision_id
+           WHERE d.portfolio_id=? AND g.state IN ('PENDING_EVIDENCE','INCOMPATIBLE') AND NOT EXISTS(SELECT 1 FROM brain_specialist_outcomes s WHERE s.decision_id=d.decision_id AND s.version=?)
+           GROUP BY substr(g.reason,1,60)""", (portfolio_id, version))}
+    stale = db.execute(
+        """WITH last AS (SELECT decision_id, max(event_id) eid FROM brain_learning_progress WHERE responsibility='SPECIALIST_OUTCOMES' GROUP BY decision_id)
+           SELECT count(*) FROM last l JOIN brain_learning_progress g ON g.event_id=l.eid WHERE g.state='PENDING_EVIDENCE' AND g.detail LIKE '%"stale": true%'""").fetchone()[0]
+    conflicts = db.execute("SELECT count(DISTINCT decision_id) FROM brain_learning_progress WHERE responsibility='OUTCOME_CONSISTENCY' AND state='INCOMPATIBLE'").fetchone()[0]
+    return dict(decisions=prim, specialist_outcomes_complete=done, specialist_pending_evidence=st.get("PENDING_EVIDENCE", 0), specialist_incompatible=st.get("INCOMPATIBLE", 0),
+                specialist_not_applicable=st.get("NOT_APPLICABLE", 0), specialist_untried=max(0, prim - done - tried), stale_pending=stale, outcome_conflicts=conflicts, unresolved_reasons=reasons,
+                note="states are the latest recorded events; a decision with no event yet is untried, not complete")
 
 
 # ---- bounded scheduled entry --------------------------------------------------------------------------------------------------------------------------------------------
@@ -310,7 +437,7 @@ def pending(db, portfolio_id, version=VERSION, limit=50):
            ORDER BY d.target_ms, d.decision_id LIMIT ?""", (portfolio_id, version, int(limit)))]
 
 
-def run(db, portfolio_id, now, *, limit=50, outcome_lookup=None, base_margin_usd=None, version=VERSION):
+def run(db, portfolio_id, now, *, limit=50, outcome_lookup=None, base_margin_usd=None, version=VERSION, resolver=None):
     """Reflect on up to `limit` newly resolved decisions and write their specialist outcomes. Safe to call on every tick: finished decisions are skipped by the query and the database
     refuses duplicates."""
     done, spec, kinds = 0, 0, {}
@@ -322,4 +449,10 @@ def run(db, portfolio_id, now, *, limit=50, outcome_lookup=None, base_margin_usd
         done += 1
         kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
         spec += record_specialist_outcomes(db, did, now, outcome_lookup=outcome_lookup, version=version, loaded=loaded)
-    return dict(reflected=done, specialist_rows=spec, kinds=kinds)
+        progress(db, did, "REFLECTION", "COMPLETE", r["kind"], now)
+    # specialist feedback completes on its own evidence, for every decision, including the ones reflection could never reach (no executed position, no completed alternative)
+    rec = reconcile(db, portfolio_id, now, resolver=resolver, outcome_lookup=outcome_lookup, limit=max(limit, 100), version=version)
+    out = dict(reflected=done, specialist_rows=spec + rec["rows"], kinds=kinds, reconciliation=rec)
+    if resolver is not None:
+        out["consistency"] = check_consistency(db, portfolio_id, now, resolver=resolver, version=version)
+    return out

@@ -138,3 +138,42 @@ def market(feed, books, mech, asset, now, proto):
     elif not out["reason"]:
         out["reason"] = "no valid order-book quote"
     return out
+
+
+# ---- matched directional outcomes ------------------------------------------------------------------------------------------------------------------------------------------
+STALE_AFTER_MS = 3 * 86_400_000
+
+
+def resolve_directional(ledger, d, now):
+    """The realised direction Central scored for the SAME opportunity Fusion decided on, or the exact reason it cannot be used. Read-only.
+
+    Central's scoring semantics (central-lab/central.py): a decision row is keyed (asset, slot) and its `y` is written, together with `scored` (the moment it became known), only when the
+    ML and structure evaluators BOTH report the same binary outcome for that slot and the slot is at least four slots old. `y` is therefore the agreed realised direction of the slot the six
+    frozen member forecasts were issued for; it says nothing about any trade's profit, and an unscored row means the evaluators disagreed or have not finished, not that the move was flat.
+
+    A match requires: the same asset and slot; Fusion's target candle equal to the one that slot implies; Central's decision made inside the slot's own decision interval; a binary `y`; and
+    `scored` no later than `now` (the outcome must have existed at the time the lesson is drawn). Anything else is refused with a reason, never coerced.
+    Returns dict(status, y, source, scored_ms, reasons, stale): status RESOLVED | PENDING (retry later) | INCOMPATIBLE (will never match)."""
+    asset, slot, target = d["asset"], d["slot"], d["target_ms"]
+    if target != (slot + 2) * B:
+        return dict(status="INCOMPATIBLE", y=None, reasons=["HORIZON_MISMATCH: the decision's target candle is not the one its slot implies"], stale=False)
+    try:
+        r = ledger.execute("select at,y,scored from decisions where c=? and i=?", (asset, slot)).fetchone()
+    except sqlite3.Error as e:
+        return dict(status="PENDING", y=None, reasons=[f"LEDGER_UNAVAILABLE: {type(e).__name__}"], stale=False)
+    mature = now // B >= slot + 4
+    stale = now - (slot + 4) * B > STALE_AFTER_MS
+    if r is None:
+        return dict(status="PENDING", y=None, reasons=["NO_CENTRAL_RECORD" if mature else "NOT_MATURE"], stale=stale)
+    at, y, scored = r
+    if not (isinstance(at, (int, float)) and B * (slot + 1) <= at < B * (slot + 2)):
+        return dict(status="INCOMPATIBLE", y=None, reasons=["DECISION_INTERVAL_MISMATCH: Central's decision was not made inside this slot's decision interval"], stale=False)
+    if y is None:
+        return dict(status="PENDING", y=None, reasons=["NOT_YET_SCORED" if mature else "NOT_MATURE"], stale=stale)
+    if y not in (0, 1) or isinstance(y, bool):
+        return dict(status="INCOMPATIBLE", y=None, reasons=[f"NON_BINARY_OUTCOME: {y!r}"], stale=False)
+    if scored is None:
+        return dict(status="PENDING", y=None, reasons=["OUTCOME_AVAILABILITY_UNKNOWN: scored time not recorded"], stale=stale)
+    if scored > now:
+        return dict(status="PENDING", y=None, reasons=["OUTCOME_NOT_AVAILABLE_AT_THIS_TIME"], stale=False)
+    return dict(status="RESOLVED", y=int(y), source="LEDGER", scored_ms=int(scored), reasons=[], stale=False)

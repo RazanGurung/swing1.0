@@ -26,12 +26,12 @@ def _set_meta(db, key, value):
     db.execute("INSERT INTO fusion_meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, json.dumps(value)))
 
 
-def run(db, portfolio_id, now, *, outcome_lookup=None, base_margin_usd=None, protocol=None, reflect_limit=50, min_new_observations=REDISCOVERY_MIN_NEW):
+def run(db, portfolio_id, now, *, outcome_lookup=None, base_margin_usd=None, protocol=None, reflect_limit=50, min_new_observations=REDISCOVERY_MIN_NEW, resolver=None):
     own = not db.in_transaction
     if own:
         db.execute("BEGIN IMMEDIATE")
     try:
-        out = _run(db, portfolio_id, now, outcome_lookup, base_margin_usd, protocol, reflect_limit, min_new_observations)
+        out = _run(db, portfolio_id, now, outcome_lookup, base_margin_usd, protocol, reflect_limit, min_new_observations, resolver)
     except BaseException:
         if own:
             db.execute("ROLLBACK")
@@ -41,8 +41,9 @@ def run(db, portfolio_id, now, *, outcome_lookup=None, base_margin_usd=None, pro
     return out
 
 
-def _run(db, portfolio_id, now, outcome_lookup, base_margin_usd, protocol, reflect_limit, min_new):
-    out = dict(reflection=BR.run(db, portfolio_id, now, limit=reflect_limit, outcome_lookup=outcome_lookup, base_margin_usd=base_margin_usd))
+def _run(db, portfolio_id, now, outcome_lookup, base_margin_usd, protocol, reflect_limit, min_new, resolver=None):
+    out = dict(reflection=BR.run(db, portfolio_id, now, limit=reflect_limit, outcome_lookup=outcome_lookup, base_margin_usd=base_margin_usd, resolver=resolver))
+    out["backlog"] = BR.backlog(db, portfolio_id, now)
     out["validated"] = [list(v) for v in BS.validate(db, portfolio_id, now, protocol=protocol)]
     out["suspended"] = [list(v) for v in BS.monitor(db, portfolio_id, now, protocol=protocol)]
     # the two populations are learned from independently: executed trades, and rejected opportunities with reliable counterfactuals. Neither needs the other to have any evidence at all.

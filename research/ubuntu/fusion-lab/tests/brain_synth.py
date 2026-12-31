@@ -116,8 +116,9 @@ class Abstain:
         self.missed, self.missed_shift, self.justified, self.justified_shift = missed, missed_shift, justified, justified_shift
 
 
-def populate_rejections(db, *, slots, seed, structure=None, start_slot=0, flags=None, assets=("BTC", "ETH"), evidence="POSITION_SPECIFIC_SIMULATION", noise=0.05):
-    """Rejected opportunities only (no executed trade at all) with counterfactuals. Returns decision ids."""
+def populate_rejections(db, *, slots, seed, structure=None, start_slot=0, flags=None, assets=("BTC", "ETH"), evidence="POSITION_SPECIFIC_SIMULATION", noise=0.05, absolute=False, skip_alt=None):
+    """Rejected opportunities only (no executed trade at all) with counterfactuals. Returns decision ids. `absolute=True` gives each decision the real slot number and the target candle that slot
+    implies ((slot+2) x 4h), so Central's ledger can be matched to it; `skip_alt(k)` leaves decision number k without any alternative assessment."""
     rnd = random.Random(seed)
     structure = structure or Abstain()
     ids = []
@@ -137,14 +138,32 @@ def populate_rejections(db, *, slots, seed, structure=None, start_slot=0, flags=
                     y += structure.missed_shift
                 if structure.justified and hits(structure.justified, feats):
                     y += structure.justified_shift
-                t = T0 + (s + 1) * B
+                k = len(ids)
+                slot_no = T0 // B + s if absolute else s
+                t = (slot_no + 2) * B if absolute else T0 + (s + 1) * B
                 did = f"R-{seed}-{asset}-{s}"
                 stg = dump([dict(stage="DISAGREEMENT_AND_UNCERTAINTY", status="OK", data=dict(family_conflict=conflict)), dict(stage="EXPECTED_VALUE", status="OK", data=dict(ev_unit=ev))])
                 db.execute("INSERT INTO fusion_decisions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                           (did, "fusion-primary", "primary@1", asset, s, t, t - B + 900_000, t - B + 900_000, "PROSPECTIVE_SHADOW", "NO_TRADE", None, 0, None, None, p_f, unc, ev, 0.0, regime, None, None, None, None, reason, stg, "{}"))
+                           (did, "fusion-primary", "primary@1", asset, slot_no, t, t - B + 900_000, t - B + 900_000, "PROSPECTIVE_SHADOW", "NO_TRADE", None, 0, None, None, p_f, unc, ev, 0.0, regime, None, None, None, None, reason, stg, "{}"))
                 for m in MEMBERS:
                     db.execute("INSERT INTO fusion_decision_inputs VALUES(?,?,?,?,?,?,?,?)", (did, m, min(0.95, max(0.05, p_f + rnd.gauss(0, 0.05))), 1, "ELIGIBLE", "NORMAL", 1 / 6, None))
                 fl = flags(feats) if callable(flags) else (flags or [])
-                db.execute("INSERT INTO fusion_counterfactuals VALUES(?,?,?,?,?,?,?)", (did, "NO_TRADE_ALT", 1, y * 100.0, evidence, t + 4 * B, dump(dict(status="SETTLED", flags=fl))))
+                if not (skip_alt and skip_alt(k)):
+                    db.execute("INSERT INTO fusion_counterfactuals VALUES(?,?,?,?,?,?,?)", (did, "NO_TRADE_ALT", 1, y * 100.0, evidence, t + 4 * B, dump(dict(status="SETTLED", flags=fl))))
                 ids.append(did)
     return ids
+
+
+def central_ledger(db_rows=()):
+    """An in-memory stand-in for Central's ledger with its real `decisions` shape. Rows are (asset, slot, y, scored_ms[, at_ms]); `at` defaults to the inside of the slot's decision interval."""
+    import sqlite3
+    c = sqlite3.connect(":memory:")
+    c.execute("create table decisions(c,i,at,body,y,scored,primary key(c,i))")
+    for r in db_rows:
+        add_central(c, *r)
+    return c
+
+
+def add_central(c, asset, slot, y, scored, at=None):
+    c.execute("insert or replace into decisions values(?,?,?,?,?,?)", (asset, slot, B * (slot + 1) + 900_000 if at is None else at, "{}", y, scored))
+    c.commit()

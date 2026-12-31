@@ -162,7 +162,23 @@ def m006():
 IMMUTABLE_V6 = ("brain_skill_proposals", "brain_questions")
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006}
+def m007():
+    """Additive: an independent completion state per learning responsibility per decision. A reflection that exists must never stop a missing specialist assessment from being produced later,
+    and a decision whose evidence has not matured must be retried, not skipped forever. Append-only: the current state is the latest event, every earlier attempt stays on record, and a
+    PERMANENT incompatibility (a mismatched horizon, a contradictory outcome) is a recorded reason, not silence."""
+    return """
+    CREATE TABLE brain_learning_progress(event_id INTEGER PRIMARY KEY, decision_id TEXT NOT NULL REFERENCES fusion_decisions,
+      responsibility TEXT NOT NULL CHECK(responsibility IN ('REFLECTION','SPECIALIST_OUTCOMES','OUTCOME_CONSISTENCY')),
+      state TEXT NOT NULL CHECK(state IN ('COMPLETE','PENDING_EVIDENCE','INCOMPATIBLE','NOT_APPLICABLE')), reason TEXT NOT NULL, detail TEXT, attempt INTEGER NOT NULL,
+      next_retry_ms INTEGER, at_ms INTEGER NOT NULL);
+    CREATE INDEX ix_blp ON brain_learning_progress(decision_id, responsibility, event_id);
+    """
+
+
+IMMUTABLE_V7 = ("brain_learning_progress",)
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006, 7: m007}
 
 
 def open_db(path, readonly=False):
@@ -184,7 +200,7 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4 if v == 4 else IMMUTABLE_V5 if v == 5 else IMMUTABLE_V6) + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4 if v == 4 else IMMUTABLE_V5 if v == 5 else IMMUTABLE_V6 if v == 6 else IMMUTABLE_V7) + "COMMIT;")
     return db
 
 
