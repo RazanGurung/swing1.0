@@ -87,4 +87,13 @@ On seeded synthetic populations in Fusion's real schema (108 new tests across th
 | Skill versions -> existing correction receiver (challenger lifecycle) | `COMPLETE_AND_TESTED` to the receiver's verdict; `REQUIRES_EXPLICIT_ACTIVATION`; challenger run itself `PARTIALLY_IMPLEMENTED` here (existing lifecycle, not driven end to end by synthetic data) |
 | Published questions -> existing experiment executor | `COMPLETE_AND_TESTED` against the contract with a fake executor; real replay executor not run; scheduling `NOT_IMPLEMENTED` (Codex integration) |
 | Promotion of anything from a skill | `BLOCKED_BY_EXISTING_CONTRACT` (promotion needs the frozen protocol's gates and prospective evidence) |
-| Dashboard / API | `NOT_IMPLEMENTED` |
+| Provider contract v2 (fresh observations, idempotent inference, sequential admission) | `COMPLETE_AND_TESTED` against the reference runner; `IMPLEMENTED_AWAITING_REAL_EVIDENCE` on Ubuntu (see `PROVIDER_STATE_FRESHNESS.md`) |
+| Specialist outcome reconciliation (automatic, bounded, resumable, backlog) | `COMPLETE_AND_TESTED` (see `SPECIALIST_OUTCOME_RECONCILIATION.md`) |
+| Decision quality vs outcome, rejected-decision investigation, hindsight safeguards | `COMPLETE_AND_TESTED` on synthetic data (see `REJECTED_DECISION_LEARNING.md`) |
+| Failed-correction investigation (materially different alternative or retain incumbent) | `COMPLETE_AND_TESTED`; shadow-challenger run not exercised |
+| Learning data documents (`brain*.json`) | `COMPLETE_AND_TESTED` |
+| LLM deliberation inside the learning loop | `PARTIALLY_IMPLEMENTED`: trigger selector only; not scheduled |
+| Cross-asset harm detection for corrections | `NOT_IMPLEMENTED` |
+| Dashboard pages (Go routes, frontend) | `NOT_IMPLEMENTED`; the data documents exist |
+
+Acceptance report and the twelve explicit answers: `CENTRAL_BRAIN_INTEGRATION_REPAIRS.md`. Ubuntu handoff: `CENTRAL_BRAIN_UBUNTU_HANDOFF.md`.
