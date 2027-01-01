@@ -4,6 +4,7 @@ import { esc, note, warn, pill, table, sec } from './ui-kit.js';
 import { isNum, fmtInt, humanize } from './format.js';
 import { DEPTS, deriveArchitecture, decisionPath, ALL_STATUS_TEXT, asArr, U } from './architecture.js';
 import { lineageStage8, lineageStage9 } from './pages-lifecycle.js';
+import { loopOf } from './closed-loop.js';
 
 export const WF_BANNER = 'READ-ONLY / PAPER RESEARCH / NO REAL FUNDS / THE WORKFLOW OBSERVES JEV; IT CANNOT TRIGGER, ENABLE OR CHANGE ANYTHING';
 
@@ -176,7 +177,7 @@ function inspector(arch, s, ctx) {
   if (!c) return `<aside class="wf-insp" aria-live="polite"><div class="rl-empty"><div class="rl-empty-title">Select a component</div><div class="rl-empty-sub">Choose a box, or use \u201cFind component\u201d, to see its inputs, outputs and the evidence behind each status.</div></div></aside>`;
   const nm = Object.fromEntries(arch.components.map((x) => [x.id, x.name]));
   const conn = (id) => arch.connections.find((x) => x.id === id);
-  const row = (id, dir) => { const x = conn(id); return `<li><strong>${esc(nm[dir === 'in' ? x.from : x.to])}</strong> \u2014 ${esc(x.label)}: ${pill(humanize(txt(x.conn.status)), tone('connected', x.conn.status) === 'good' ? 'good' : tone('connected', x.conn.status) === 'shadow' ? 'active' : 'warn')}<div class="rl-dim">${esc(x.conn.detail)}${x.source.state === 'NOT_TRACED' ? ' (not traced in this audit)' : ''}</div></li>`; };
+  const row = (id, dir) => { const x = conn(id); return `<li><strong>${esc(nm[dir === 'in' ? x.from : x.to])}</strong> \u2014 ${esc(x.label)}: ${pill(humanize(txt(x.conn.status)), tone('connected', x.conn.status) === 'good' ? 'good' : tone('connected', x.conn.status) === 'shadow' ? 'active' : 'warn')}<div class="rl-dim">${esc(x.conn.detail)}${x.source.state === 'NOT_TRACED' ? ' (not traced in this audit)' : ''}${loopOf(id) ? `<br>Design class (from source reading, not a run): ${esc(humanize(loopOf(id).cls))}${loopOf(id).missing && loopOf(id).missing !== 'none' ? ` \u2014 ${esc(loopOf(id).missing)}` : ''}` : ''}</div></li>`; };
   const fam = c.id === 'specialists' ? asArr(U(ctx.api.summary)?.families) : [];
   const dimRow = ([k, , label]) => `<tr><th scope="row">${esc(label)}</th><td>${pill(humanize(txt(c[k].status)), { good: 'good', warn: 'warn', orange: 'warn', bad: 'bad', shadow: 'active', active: 'active', grey: 'neutral' }[tone(k, c[k].status)])}</td><td>${esc(c[k].detail)}</td></tr>`;
   return `<aside class="wf-insp" aria-live="polite"><h3>${esc(c.name)}</h3><p>${esc(c.does)}</p>

@@ -105,3 +105,35 @@ def report(db, now):
                           expires_ms=r["expires_ms"], expired=bool(r["expires_ms"] and r["expires_ms"] <= now), reconsider=r["reconsider"], at_ms=r["at_ms"]))
     return dict(version=VERSION, total=len(rows), by_kind=by, items=items, expired=sum(1 for i in items if i["expired"]), counts_as_trading_improvement=False,
                 adopted_trading_skills=None, note="research knowledge is understanding of why interventions failed; it is not a candidate skill and not an adopted skill, and it is not profit")
+
+
+# ---- knowledge consumption stages (closed-loop integration) ----------------------------------------------------------------------------------------------------------------------
+# DERIVED and read-only. A retained finding going from stored to behaviour-changing is a chain of distinct events; each one needs its own record, and the
+# chain stops at the first stage that has none. Stored is not available, available is not delivered, delivered is not read, read is not applied, applied is
+# not behaviour-changing and behaviour-changing is not improving. Nothing here writes, routes or applies anything.
+STAGES = ("STORED", "AVAILABLE", "DELIVERED", "READ", "APPLIED", "BEHAVIOUR_CHANGING", "IMPROVING")
+LIFECYCLE = ("OBSERVATION", "PATTERN", "SUPPORTED_FINDING", "RESEARCH_GUIDANCE", "POLICY_CANDIDATE", "SHADOW_VALIDATED", "ACTIVE_PAPER_POLICY", "RETIRED", "ROLLED_BACK")
+
+# finding kind -> the consumer it is meant for. An unlisted kind has no stated consumer and is reported as such; it is never routed by guess.
+CONSUMER_OF = {"SPECIALIST_FEEDBACK": "rehabilitation-lab", "LEVERAGE": "fusion-lab (challenger only)", "REGIME": "regime-lab", "EXECUTION": "execution-lab", "ECONOMICS": "economics-lab",
+               "CALIBRATION": "rehabilitation-lab", "RESEARCH_GUIDANCE": "decision-evaluation (question generation)"}
+
+
+def consumption_stage(receipts):
+    """The furthest stage a finding has verifiably reached. `receipts` is the set of stage names for which a record exists. The chain is contiguous: a
+    later receipt without the earlier ones is reported as an inconsistency, not as progress. Returns (stage or None, gaps)."""
+    have = set(receipts or ())
+    reached, gaps = None, []
+    for s in STAGES:
+        if s in have:
+            if reached is None and s != STAGES[0]:
+                gaps.append(f"{s} recorded without {STAGES[0]}")
+            reached = s
+        elif reached is not None and any(t in have for t in STAGES[STAGES.index(s) + 1:]):
+            gaps.append(f"{s} has no record but a later stage does")
+    return reached, gaps
+
+
+def route_of(kind):
+    """The intended consumer for a finding kind, or None. None is reported honestly; a finding is never sent to a guessed consumer."""
+    return CONSUMER_OF.get(kind)
