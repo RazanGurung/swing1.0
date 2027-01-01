@@ -104,6 +104,27 @@ export function integrityOf(api) {
   return d && typeof d === 'object' ? d : null;
 }
 
+/** The closed-loop return path, read only from publications that the new wiring adds. A missing publication is "not published", never zero. */
+export function returnPath(api) {
+  const fb = U(api.rehabLearning)?.specialist_feedback;
+  const rc = U(api.pmKnowledge)?.receipts;
+  const cands = arr(U(api.pmCandidates)?.candidates);
+  const hand = {}; cands.forEach((c) => { const st = c.handoff?.state; if (st) hand[st] = (hand[st] || 0) + 1; });
+  const sum = (o) => Object.values(o || {}).reduce((a, b) => a + (isNum(b) ? b : 0), 0);
+  const fbOk = fb && fb.status === 'AVAILABLE';
+  const num = (ok, n) => (ok ? esc(fmtInt(n)) : na(ABSENT.notPublished));
+  const rows = [
+    ['Specialist feedback received by rehabilitation', num(fbOk, sum(fb?.intake)), 'pieces of feedback given a recorded disposition (routed, excluded or expired)'],
+    ['Feedback that corroborated a model\u2019s own diagnosis', num(fbOk, fb?.consumption?.CORROBORATED || 0), 'it only reorders a model\u2019s own diagnoses; it never opens a cycle'],
+    ['Corroborated feedback that led to a proposed candidate', num(fbOk, fb?.events?.CANDIDATE_PROPOSED || 0), 'the model\u2019s own plan contained the corroborated diagnosis'],
+    ['Corroborated feedback that did not', num(fbOk, fb?.events?.NOT_PROPOSED || 0), 'a reason is recorded for each'],
+    ['Candidates by replay-to-shadow state', cands.length ? esc(Object.entries(hand).map(([k, n]) => `${humanize(k.toLowerCase().replace(/_/g, ' '))} ${n}`).join(', ') || 'none') : na(ABSENT.notPublished), 'derived from the lifecycle history; a prospective observation count is not part of the publication'],
+    ['Findings with a consumer receipt', rc && rc.by_stage ? esc(Object.entries(rc.by_stage).map(([k, n]) => `${humanize(k.toLowerCase().replace(/_/g, ' '))} ${n}`).join(', ') || 'none') : na(ABSENT.notPublished), rc ? (rc.enabled ? 'receipt collection is on' : 'receipt collection is switched off') : ''],
+  ];
+  return sec('Closed-loop return path', table({ id: 'cf-return', rows, cols: [{ key: '0', label: 'Step', fmt: (r) => esc(r[0]) }, { key: '1', label: 'Recorded', fmt: (r) => r[1] }, { key: '2', label: 'Meaning', fmt: (r) => esc(r[2]) }] }),
+    'Read from the rehabilitation learning, promotion knowledge and promotion candidate publications. These exist only where the integration is deployed and switched on; absence is not zero.');
+}
+
 export function uxCorrectionFlow(ctx) {
   const T = transitions(ctx.api);
   const tally = {}; T.forEach((t) => { tally[t.klass] = (tally[t.klass] || 0) + 1; });
@@ -122,6 +143,7 @@ export function uxCorrectionFlow(ctx) {
       ['All research questions / all proposals', `${A.totalQuestions} / ${A.totalProposals}`, `${A.proposalQuestions} distinct question(s) own proposals`],
       ['Proposal ids present in both Decision Evaluation and Fusion publications', A.idMatch === null ? 'Not published' : `${A.idMatch} of ${A.totalProposals}`, 'the two records agree on identities when these match']].map(([k, v, d]) => ({ k, v, d })),
       cols: [{ key: 'k', label: 'Relationship' }, { key: 'v', label: 'Count', num: true, fmt: (r) => esc(String(r.v)) }, { key: 'd', label: 'Meaning' }] })); })()}
+    ${returnPath(ctx.api)}
     ${(() => { const I = integrityOf(ctx.api); const pr = (v) => (isNum(v) ? esc(fmtInt(v)) : na(ABSENT.notPublished)); if (!I) return sec('Evidence integrity', note('No evidence-integrity publication is available. Required fields: registered opportunities, recorded learning examples, usable examples, empty examples, settled scenarios. Where these exist only in operational logs they are not shown.')); const usable = isNum(I.usable_examples) && isNum(I.recorded_examples) && I.recorded_examples > 0 ? `${((I.usable_examples / I.recorded_examples) * 100).toFixed(1)}%` : null; return sec('Evidence integrity', table({ id: 'cf-int', rows: [['Registered opportunities', I.registered_opportunities], ['Recorded learning examples', I.recorded_examples], ['Usable examples', I.usable_examples], ['Empty examples (not usable evidence)', I.empty_examples], ['Settled scenarios (simulations, not independent opportunities)', I.settled_scenarios]].map(([k, v]) => ({ k, v })), cols: [{ key: 'k', label: 'Measure' }, { key: 'v', label: 'Value', num: true, fmt: (r) => pr(r.v) }] }) + note(usable ? `${usable} of the recorded examples are usable. Empty examples are never counted as evidence, and settled scenarios are never counted as independent opportunities.` : 'The usable proportion cannot be computed from the published fields.')); })()}
     ${ev ? sec('Stage counts as published', table({ id: 'cf-stages', rows: arr(ev.stages), cols: [{ key: 's', label: 'Stage', fmt: (s) => esc(humanize(String(s.stage).toLowerCase().replace(/_/g, ' '))) }, { key: 'c', label: 'Count', num: true, fmt: (s) => (isNum(s.count) ? esc(fmtInt(s.count)) : na(ABSENT.notPublished, 'a stage that has not reported is not zero')) }] })) : ''}`;
 }
@@ -150,4 +172,4 @@ export function uxResearchFlow(ctx) {
     ${note('Consulted is not influential: Fusion can read a knowledge policy in every decision and still have no active rule to apply. The number of active rules is shown by the Knowledge Transfer Center.')}`;
 }
 
-export const LC_NEEDS = ['deDecisions', 'fuDecisions', 'lvCoverage', 'deQuestions', 'deLineage', 'deEvolution', 'fuCorrections', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'fuContrib'];
+export const LC_NEEDS = ['rehabLearning', 'pmCandidates', 'deDecisions', 'fuDecisions', 'lvCoverage', 'deQuestions', 'deLineage', 'deEvolution', 'fuCorrections', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'fuContrib'];

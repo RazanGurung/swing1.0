@@ -69,3 +69,20 @@ export function loopSummary(ids) {
   for (const id of ids) { const c = (LOOP[id] || {}).cls || 'UNCLASSIFIED'; out[c] = (out[c] || 0) + 1; }
   return out;
 }
+
+/** The plain-language observability label that combines what the publications show (`status`, from architecture.js) with the design class. The two are different kinds of evidence, so when they
+ *  disagree the label says what is blocking rather than picking the more flattering one. It is a reading, not a measurement. */
+export function labelOf(status, cls) {
+  if (status === 'CONSUMPTION_CONFIRMED') return 'CONNECTED_AND_CONSUMED';
+  if (status === 'SHADOW_ONLY') return 'SHADOW_ONLY';
+  if (status === 'DISCONNECTED') return 'DISCONNECTED';
+  if (status === 'AVAILABLE_UNCONFIRMED') return 'AVAILABLE_NOT_APPLIED';
+  if (status === 'STALE_INPUT') return 'AVAILABLE_NOT_REACHED';
+  if (cls === 'OBSERVABILITY_ONLY') return 'CONTEXT_ONLY';
+  if (cls === 'IMPLEMENTED_DISABLED') return 'CONFIGURED_DISABLED';
+  if (cls === 'CONFIGURED_AWAITING_EVIDENCE') return 'WAITING_FOR_QUALIFICATION';
+  if (cls === 'MISSING_CONSUMER' || cls === 'MISSING_CONTRACT' || cls === 'MISSING_PRODUCER') return 'BLOCKED_BY_MISSING_CAPABILITY';
+  if (cls === 'UNEXERCISED') return 'UNEXERCISED';
+  if (status === 'CONFIGURED' || cls === 'COMPLETE_EXISTING') return 'CONNECTED_NO_ACTIVE_OUTPUT';
+  return 'UNKNOWN';
+}
