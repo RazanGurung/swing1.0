@@ -98,7 +98,7 @@ export const NAV = [
     ...headed('Historical Replay & Learning'), ...headed('Autonomous Evolution & Promotion', 'Validated Improvements', ['pm_knowledge'])] },
   { group: '10 Knowledge & Skills', items: [{ id: 'ux_research_flow', label: 'Research to Knowledge' }, ...only('Central Intelligence', ['knowledge_integration']), ...only('Autonomous Evolution & Promotion', ['pm_knowledge'])] },
   { group: '11 Independent Verification', items: [...only('Validation & Infrastructure', ['verify']), { heading: 'Original Central \u2014 Benchmark' }, ...take('Central Intelligence', ['knowledge_integration'])] },
-  { group: '12 System Health', items: [{ id: 'ux_health', label: 'Data & Infrastructure Health' }, ...only('Overview', ['activity', 'health']), ...only('Validation & Infrastructure', ['models'])] },
+  { group: '12 System Health', items: [{ id: 'ux_health', label: 'Data & Infrastructure Health' }, { id: 'ux_release', label: 'Installed Release' }, ...only('Overview', ['activity', 'health']), ...only('Validation & Infrastructure', ['models'])] },
 ];
 
 export const keyOf = (it) => (it.preset ? `${it.id}:${it.preset}` : it.id);
@@ -123,6 +123,7 @@ export const API = {
   summary: '/api/research/analytical-models/summary', portfolios: '/api/research/portfolios', central: '/api/research/central', hyp: '/api/research/hypothesis-engine',
   learning: '/api/research/learning', ops: '/api/research/ops', validation: '/api/research/model-validation', improvement: '/api/research/model-improvement',
   mlengine: '/api/research/ml-engine', resources: '/api/research/resources', sources: '/api/research/data-sources',
+  release: '/api/research/release/installed',
   rehabSummary: '/api/research/rehabilitation/summary', rehabStatus: '/api/research/rehabilitation/status', rehabModels: '/api/research/rehabilitation/models?limit=200',
   rehabCandidates: '/api/research/rehabilitation/candidates?limit=200', rehabLearning: '/api/research/rehabilitation/learning', rehabPerf: '/api/research/rehabilitation/performance',
   rehabIncidents: '/api/research/rehabilitation/incidents',

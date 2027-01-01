@@ -12,6 +12,7 @@ import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare,
 import { mrOverview, mrTimeline, mrTransitions, mrModels, mrIntegration, mrRisk, mrTrades, mrLearning, mrEvaluation, mrHealth } from './pages-regime.js';
 import { cbLearning, cbReasoning, cbAgents } from './pages-central-brain.js';
 import { wfWorkflow, WF_NEEDS } from './pages-workflow.js';
+import { uxRelease, RELEASE_NEEDS } from './pages-release.js';
 import { uxOverview, OV_NEEDS } from './pages-overview.js';
 import { uxSpecialists, SP_NEEDS } from './pages-specialists.js';
 import { uxCorrectionFlow, uxResearchFlow, LC_NEEDS } from './pages-lifecycle.js';
@@ -172,6 +173,7 @@ export const PAGES = {
   ux_registry: { needs: ['fuStatus', 'fuContrib', 'pmKnowledge', 'summary', 'rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary', 'lvSummary', 'deSummary', 'rpSummary', 'pmSummary', 'ecSummary'], render: uxRegistry },
   ux_campaign: { needs: ['hcSummary', 'hcBatches', 'hcAccuracy', 'rpSummary', 'rpCoverage', 'rpExperiments', 'rpParity'], render: uxCampaign },
   ux_health: { needs: ['fuStatus', 'fuHealth', 'lvCoverage', 'rpCoverage', 'summary', 'rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary', 'lvSummary', 'deSummary', 'rpSummary', 'pmSummary', 'ecSummary'], render: uxHealth },
+  ux_release: { needs: RELEASE_NEEDS, render: uxRelease },
   verify: { needs: ['ops', 'validation', 'learning'], render: verify },
 };
 

@@ -1,0 +1,5 @@
+# Migration Safety
+
+Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written.
+
+`deploy/migration_orchestrator.py` commands: inventory, plan, preflight, backup, rehearse, apply, verify, recover, rollback-plan. Apply requires: a clean checkout at the authorized revision or a verified package; the coordinator lock; every engine `launch.lock` held via flock; sandbox-to-production alias discovery; a backup receipt and a rehearsal receipt bound to revision, plan digest, migration-file digests and schema fingerprints; a final consistent backup after isolation; a per-step result check; an append-only journal and an in-progress marker that blocks a blind retry. Engines additionally refuse pending migrations at startup unless `JEV_REQUIRE_MIGRATION_AUTHORIZATION` is satisfied by a session token. Residual risks: manual launches bypassing launch.sh, unverified sandbox lock names, the Fusion evaluator.db outside the registry, no orchestrated economics migration.

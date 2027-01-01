@@ -1,11 +1,11 @@
 {
   "release_name": "jev-unified-v3",
-  "release_version": "3.0.0-rc1",
-  "release_candidate": "rc1",
-  "source_branch": "release/jev-unified-v3-ubuntu-sync",
+  "release_version": "3.0.0-rc2",
+  "release_candidate": "rc2",
+  "source_branch": "release/jev-unified-v3-rc2",
   "source_revision_resolution": "resolved at packaging time from the branch tip (git rev-parse) and recorded in build-manifest.json; not embedded because this file is part of the commit it would name",
   "source_tree_digest": "resolved at packaging time",
-  "parent_release": "jev-unified-intelligence-v2 (deployed 493692d)",
+  "parent_release": "release/jev-unified-v3-ubuntu-sync (78d739c), itself on RC1 86ff5cd; production baseline jev-unified-intelligence-v2 (493692d)",
   "supported_operating_system": [
     "linux"
   ],
@@ -14,7 +14,7 @@
   ],
   "go_requirements": "see deploy/releases/intelligence-dashboard-v2.json (go 1.26.9, -mod=vendor -trimpath)",
   "python_requirements": "python3 run with -I; standard library only for the orchestrator",
-  "node_requirements": "workstation only, to rebuild web/dist; never on the server",
+  "node_requirements": "Node 22.x, build workstation or CI only, never on the server; the package is built by deploy/package_release.py",
   "runtime_dependencies": [
     "sqlite3 with WAL",
     "systemd user units",
@@ -174,5 +174,9 @@
     "automatic promotion disabled",
     "LLM deliberation disabled"
   ],
-  "acceptance_requirements": "docs/releases/jev-unified-v3/ACCEPTANCE_MATRIX.md (all NOT_RUN_TESTING_FREEZE)"
+  "acceptance_requirements": "docs/releases/jev-unified-v3/ACCEPTANCE_MATRIX.md (all NOT_RUN_TESTING_FREEZE)",
+  "frontend_packaging": "web/dist is NOT tracked. It is built from web/src at the release revision by package_release.py and verified by verify-installed-dist; a tracked or stale bundle is refused.",
+  "manifest_schema": 3,
+  "route_inventory": "deploy/releases/route-inventory-v3.json",
+  "verification_status": "NOT_RUN_TESTING_FREEZE"
 }
