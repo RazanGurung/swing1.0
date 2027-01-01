@@ -163,3 +163,64 @@ def origin_of(db, research_id):
         cands = sorted({c for w in words for c in STORED_TO_CLASSES.get(w, ORIGINS)}, key=ORIGINS.index)
         kind = cands[0] if len(cands) == 1 else None
     return dict(research_id=research_id, kind=kind, candidates=cands, fully_autonomous=not human and "UNKNOWN" not in words, stages=stages)
+
+
+# ---- replay -> shadow hand-off and decision effect (closed-loop integration) ---------------------------------------------------------------------------------------------------
+# DERIVED, read-only readings over states the components already own. They add no stored state, write nothing, and are not called by any run. Nothing here is verified by a run.
+HANDOFF = ("EXPERIMENT_COMPLETED", "EFFECT_CLASSIFIED", "REPLAY_SCREEN_PASSED", "SHADOW_ELIGIBLE", "SHADOW_REQUESTED", "SHADOW_ACCEPTED", "SHADOW_COLLECTING", "SHADOW_COMPLETE")
+# Only these contract phases are reached by a replay. Everything at or after PROSPECTIVE_SHADOW needs prospective records.
+_REPLAY_PHASES = ("EXPERIMENT_REGISTERED", "BEHAVIORAL_SCREEN", "HISTORICAL_SCREEN", "WALK_FORWARD")
+
+# the decision-effect vocabulary the correction engines already write (fusion-lab/correction.py) read against the classes the integration asks for
+EFFECT_CLASSES = ("NO_DECISION_EFFECT", "PARTIAL_DECISION_EFFECT", "FORECAST_EFFECT_ONLY", "UNCERTAINTY_EFFECT_ONLY", "ACTION_CHANGED", "RISK_CHANGED", "EXECUTION_CHANGED", "UNRESOLVED")
+_EFFECT_ALIAS = {"DECISION_EFFECT_CONFIRMED": "ACTION_CHANGED", "NO_DECISION_EFFECT": "NO_DECISION_EFFECT", "PARTIAL_DECISION_EFFECT": "PARTIAL_DECISION_EFFECT"}
+
+
+def decision_effect(record):
+    """Classify what a correction did to the decision it was meant to change. `record` may carry `effect` (an existing word) or the booleans
+    forecast_changed / uncertainty_changed / action_changed / risk_changed / execution_changed. A missing field is UNRESOLVED, never 'no effect'.
+    A changed forecast or uncertainty that did not reach the action is a forecast or uncertainty effect only: it is NOT a change in the decision."""
+    r = record or {}
+    if r.get("effect") in _EFFECT_ALIAS:
+        return _EFFECT_ALIAS[r["effect"]]
+    keys = ("forecast_changed", "uncertainty_changed", "action_changed", "risk_changed", "execution_changed")
+    if any(r.get(k) is None for k in keys):
+        return "UNRESOLVED"
+    if r["action_changed"]:
+        return "ACTION_CHANGED"
+    if r["risk_changed"]:
+        return "RISK_CHANGED"
+    if r["execution_changed"]:
+        return "EXECUTION_CHANGED"
+    if r["forecast_changed"] and r["uncertainty_changed"]:
+        return "PARTIAL_DECISION_EFFECT"
+    if r["forecast_changed"]:
+        return "FORECAST_EFFECT_ONLY"
+    if r["uncertainty_changed"]:
+        return "UNCERTAINTY_EFFECT_ONLY"
+    return "NO_DECISION_EFFECT"
+
+
+def handoff_state(candidate):
+    """Where a replayed candidate stands on the way to prospective shadow. `candidate` is a dict of facts the caller read from existing records:
+    experiment_done, effect (a decision_effect value), screen_passed, shadow_requested, shadow_accepted, shadow_records (int or None), shadow_floor (int or None).
+    Historical success is never counted as prospective evidence: SHADOW_COLLECTING and SHADOW_COMPLETE need `shadow_records`, and nothing else can reach them."""
+    c = candidate or {}
+    if not c.get("experiment_done"):
+        return dict(state=None, reason="no completed experiment")
+    if c.get("effect") in (None, "UNRESOLVED"):
+        return dict(state="EXPERIMENT_COMPLETED", reason="the decision effect is not yet classified")
+    if c["effect"] in ("NO_DECISION_EFFECT", "FORECAST_EFFECT_ONLY", "UNCERTAINTY_EFFECT_ONLY"):
+        return dict(state="EFFECT_CLASSIFIED", reason=f"{c['effect'].lower().replace('_', ' ')}: the decision did not change, so there is nothing to test prospectively", eligible=False)
+    if not c.get("screen_passed"):
+        return dict(state="EFFECT_CLASSIFIED", reason="the replay screen has not passed", eligible=False)
+    if not c.get("shadow_requested"):
+        return dict(state="SHADOW_ELIGIBLE", reason="the replay screen passed; no prospective shadow has been requested", eligible=True)
+    if not c.get("shadow_accepted"):
+        return dict(state="SHADOW_REQUESTED", reason="awaiting the receiver", eligible=True)
+    n, floor = c.get("shadow_records"), c.get("shadow_floor")
+    if n is None:
+        return dict(state="SHADOW_ACCEPTED", reason="accepted; no prospective records exist yet", eligible=True)
+    if floor is not None and n >= floor:
+        return dict(state="SHADOW_COMPLETE", reason=f"{n} prospective records meet the floor of {floor}", eligible=True)
+    return dict(state="SHADOW_COLLECTING", reason=f"{n} prospective record(s); floor {floor if floor is not None else 'not stated'}", eligible=True)
