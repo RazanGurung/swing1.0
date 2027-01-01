@@ -1,5 +1,8 @@
 #!/bin/sh
 set -eu
+# SUPERSEDED by the V3 package flow (package_release.py -> build-intelligence-dashboard.sh -> activate-intelligence-dashboard.sh). It swaps whatever web/dist.next happens to contain, so it could
+# silently install an older frontend. It is refused unless an operator deliberately sets DASH_ALLOW_LEGACY_ACTIVATION=1 for a V2 rehearsal.
+[ "${DASH_ALLOW_LEGACY_ACTIVATION:-}" = 1 ] || { echo "refused: activate-analytical-registry.sh is superseded by the V3 package flow (no verified package identity)" >&2; exit 64; }
 cd /home/rajan/jev-lab/jev
 exec 9>../registry-ops/activation.lock
 flock -n 9 || exit 1
