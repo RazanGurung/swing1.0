@@ -59,7 +59,28 @@ def knowledge(ctl):
                         note="A stage is counted only where the consumer's own record proves it. Stored is not delivered, read, accepted, used, applied, behaviour-changing or improving; research knowledge is never active trading knowledge.")
     except Exception as e:  # noqa: BLE001 - a missing store is reported, not shown as zero
         receipts = dict(status="NOT_AVAILABLE", reason=f"{type(e).__name__}: {str(e)[:120]}")
-    return dict(producers=out, history=hist, receipts=receipts)
+    try:
+        from .evolution import knowledge as KNW2
+        chains = {}
+        for key in [r["key"] for r in q(ctl.db, "SELECT DISTINCT key FROM ev_memory WHERE kind=?", KNW2.RECEIPT)]:
+            stage, gaps = KNW2.consumption_stage({r["outcome"] for r in q(ctl.db, "SELECT outcome FROM ev_memory WHERE kind=? AND key=?", KNW2.RECEIPT, key)})
+            chains[stage or "NONE"] = chains.get(stage or "NONE", 0) + 1
+            if gaps:
+                chains["INCONSISTENT"] = chains.get("INCONSISTENT", 0) + 1
+        receipts["chains"] = chains
+        receipts["unrouted_kinds"] = sorted({r["kind"] for r in q(ctl.db, "SELECT DISTINCT kind FROM ev_knowledge") if KNW2.route_of(r["kind"]) is None})
+    except Exception:  # noqa: BLE001 - optional detail
+        pass
+    try:
+        transfer = dict(paired={r["outcome"]: r["n"] for r in q(ctl.db, "SELECT outcome,count(*) n FROM ev_memory WHERE kind='PAIRED_REPLAY' GROUP BY outcome")},
+                        shadow_requests=ctl.db.execute("SELECT count(*) FROM ev_memory WHERE kind='SHADOW_REQUEST'").fetchone()[0])
+    except Exception as e:  # noqa: BLE001
+        transfer = dict(status="NOT_AVAILABLE", reason=f"{type(e).__name__}")
+    try:
+        fl = flags(ctl)
+    except Exception as e:  # noqa: BLE001
+        fl = dict(status="NOT_AVAILABLE", reason=f"{type(e).__name__}: {str(e)[:100]}")
+    return dict(producers=out, history=hist, receipts=receipts, transfer=transfer, flags=fl)
 
 
 _REPLAYED = ("HISTORICAL_SCREENING", "HISTORICAL_REJECTED", "WALK_FORWARD_TESTING", "WALK_FORWARD_REJECTED", "HOLDOUT_TESTING", "HOLDOUT_REJECTED", "AWAITING_PROSPECTIVE_SHADOW", "PROSPECTIVE_SHADOW_RUNNING",
@@ -73,12 +94,48 @@ def handoff(state, visited, failures, fusion_candidate):
     """The replay-to-shadow reading of one candidate, derived from records this controller already owns (its lifecycle history and failure rows). Publication only: nothing is written and
     no transition is caused. The prospective observation count and the decision-effect classification are not stored here, so they are passed as unknown and the reading says so."""
     seen = set(visited) | {state}
-    effect = "NO_DECISION_EFFECT" if any(f.get("classification") == "NO_BEHAVIORAL_EFFECT" for f in failures) else None
+    effect = CT.decision_effect({"effect": "NO_DECISION_EFFECT"}) if any(f.get("classification") == "NO_BEHAVIORAL_EFFECT" for f in failures) else None   # any other failure says nothing about the decision: it stays UNRESOLVED
     r = CT.handoff_state(dict(experiment_done=bool(seen & set(_REPLAYED)), effect=effect if effect else "UNRESOLVED", screen_passed=bool(seen & set(_SCREENED)),
                               shadow_requested=bool(seen & set(_REQUESTED)), shadow_accepted=bool(seen & set(_ACCEPTED)) and bool(fusion_candidate), shadow_records=None, shadow_floor=None))
     if r.get("state") == "SHADOW_ACCEPTED" and state == "PROSPECTIVE_SHADOW_RUNNING":
         r = dict(r, reason="the challenger is registered with the receiver and running; the prospective observation count is not part of this publication")
     return dict(r, contract=CT.VERSION, effect_known=effect is not None)
+
+
+def flags(ctl):
+    """The activation stage of every switch this integration added, read from the switches themselves. Read-only. A switch that is on without its prerequisite is reported, not corrected."""
+    from .evolution import autonomy as A, knowledge as KNW, paired as PR
+    state = Path(ctl.paths.state)
+    cfg = Path(ctl.paths.rehabilitation_db).parent.parent / "configuration"
+    rows = [dict(stage=1, name="leverage_intake", on=(state / "leverage_intake.enabled").is_file(), does="read leverage research as research-only findings", needs=None),
+            dict(stage=2, name="specialist_feedback", on=(cfg / "specialist_feedback.enabled").is_file(), does="rehabilitation reads specialist feedback (operator switch in rehabilitation's configuration)", needs=None),
+            dict(stage=3, name="knowledge_receipts", on=KNW.enabled(ctl.db), does="record what became of retained findings at their consumers", needs=None),
+            dict(stage=4, name="autonomy", on=A.enabled(ctl.db), does="the bounded historical research cycle", needs=None),
+            dict(stage=5, name="paired_replay", on=(state / PR.SWITCH).is_file(), does="Central-versus-Fusion recorded-decision diagnostics (never prospective evidence)", needs="autonomy"),
+            dict(stage=6, name="shadow_transfer", on=(state / A.SHADOW_SWITCH).is_file(), does="write a retained correction to the Fusion inbox as a proposal", needs="autonomy")]
+    on = {r["name"]: r["on"] for r in rows}
+    for r in rows:
+        r["out_of_sequence"] = bool(r["on"] and r["needs"] and not on.get(r["needs"]))
+    stage = 0
+    for r in sorted(rows, key=lambda x: x["stage"]):
+        if not r["on"] or r["out_of_sequence"]:
+            break
+        stage = r["stage"]
+    mode = ctl.mode()
+    return dict(stage=stage, switches=rows, mode=mode, stage_7="Fusion's own challenger lifecycle runs a transferred proposal in prospective shadow (observed through the candidate hand-off, not a switch here)",
+                stage_8=f"promotion: the mode is {mode}; authorise is {'permitted' if ctl.allows('authorise') else 'not permitted'} in this mode",
+                note="Each switch is an operator action. Everything is off unless its file or setting exists.")
+
+
+def capability_matrix(ctl):
+    """Per candidate type: where it goes, whether a receiver exists, and what each mode permits. Derived from routing and the frozen protocol."""
+    perms = {m: dict(v) for m, v in (ctl.proto.get("mode_permissions") or {}).items()}
+    rows = []
+    for cat in sorted(routing.ROUTES):
+        r = routing.route(cat)
+        rows.append(dict(category=cat, destination=r["destination"], receiver=bool(r["supported"]), blocker=r["blocker"], note=r["note"]))
+    return dict(rows=rows, modes=perms, current_mode=ctl.mode(), generator_qualifier_applier="separate: this controller authorises, Fusion's receiver applies, the independent evaluator qualifies",
+                note="A type with no receiver is recorded as an explicit blocker and is never converted into another parameter change.")
 
 
 def candidates(ctl, fs):
@@ -93,7 +150,7 @@ def candidates(ctl, fs):
                         gate=dict(verdict=gate["verdict"], at_ms=gate["at_ms"], requirements=_j(gate["body"])) if gate else None,
                         failures=[dict(classification=f["classification"], follow_up=f["follow_up"], analysis=_j(f["analysis"])) for f in q(ctl.db, "SELECT * FROM pm_failures WHERE candidate_id=?", cid)]))
     supported, unsupported = routing.supported_types()
-    return dict(candidates=out, supported_types=supported, unsupported_types=unsupported)
+    return dict(candidates=out, supported_types=supported, unsupported_types=unsupported, capability_matrix=capability_matrix(ctl))
 
 
 def champions(ctl, fs):

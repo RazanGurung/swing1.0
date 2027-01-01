@@ -16,6 +16,8 @@ Safeguards that are enforced here and not left to configuration: off unless `aut
 data and before the sealed holdout; a model-level experiment waits while the rehabilitation engine's cooldown, cycle limit or open cycle says so; a failure of any step is an incident that never stops the
 controller's own work."""
 import json
+import sys
+from pathlib import Path
 
 from .. import db as DB
 from ..config import digest, dump
@@ -204,6 +206,48 @@ def next_step(ctl, kit, env, q, hist, limits, wins):
     return ("CLOSE", "STOPPED", "no further materially different alternative exists within the bounds")
 
 
+# ---- replay -> shadow: the transfer ----------------------------------------------------------------------------------------------------------------------------------------------
+SHADOW_SWITCH = "shadow_transfer.enabled"       # operator switch in the lab's state directory; absent means a retained correction is recorded and nothing is transferred
+
+
+def shadow_transfer_enabled(paths):
+    return (Path(paths.state) / SHADOW_SWITCH).is_file()
+
+
+def _shadow_request(ctl, kit, q, last):
+    """A correction the replay RETAINED becomes ONE proposal in the existing Fusion inbox, so that Fusion's own receiver reviews it and its own challenger lifecycle runs it in prospective shadow.
+    This is the same proposal contract and folder the follow-up module already uses; no second channel. The proposal states that its evidence is a historical replay, which confers no prospective credit.
+    Idempotent (the receipt in ev_memory and the file name are both keyed by the proposal id) and never raises into the cycle."""
+    from . import followup as FU
+    db, now = ctl.db, ctl.now
+    try:
+        req = last["request"]
+        changes = (req.get("decision_parameters") or {}).get("changes")
+        resp = last["response"] or {}
+        if not changes or req.get("kind") != "CORRECTION":
+            return dict(status="NOT_APPLICABLE", reason="only a correction with explicit parameter changes can become a proposal")
+        rid = ST.research_id("autonomy", 0, None, ST.parameter_digest(changes))
+        pid = ST.proposal_id(rid)
+        if ST.recall(db, "SHADOW_REQUEST", pid):
+            return dict(status="ALREADY_REQUESTED", proposal_id=pid)
+        try:
+            pol = json.loads((kit.fusion_dir / "protocols" / "correction_policy_v1.json").read_text(encoding="utf-8"))
+            version = pol["proposal"]["accepted_inbox_versions"][0]
+        except (OSError, ValueError, KeyError, IndexError, Unavailable, AttributeError):
+            version = 1
+        n = resp.get("independent_opportunity_count")
+        doc = dict(inbox_version=version, proposal_id=pid, target_engine="fusion", source_engine="FUSION", changes=changes, created_ms=now, expires_ms=now + 60 * 86_400_000,
+                   diagnosis="RETAINED_BY_HISTORICAL_REPLAY", question_id=q["question_id"], independent_opportunities=n, max_leverage=20, status="PROPOSED",
+                   expected_mechanism=("A historical replay found this bounded change net better than the incumbent with an interval above zero. That is a hypothesis for prospective shadow testing: "
+                                       "it confers no prospective credit and no promotion."),
+                   lineage=dict(research_id=rid, experiment_id=last["experiment_id"], generation=1, parent=None, evidence_class="HISTORICAL_REPLAY", behavioral_effect=req.get("decision_parameters", {}).get("behavioral_screen")))
+        FU._publish(Path(ctl.paths.evolution_inbox) / f"{pid}.json", doc)
+        ST.remember(db, now, "SHADOW_REQUEST", pid, "REQUESTED", f"{last['experiment_id']}: retained by replay on {n} independent opportunities; proposal written to the Fusion inbox", None, None, q["question_id"])
+        return dict(status="REQUESTED", proposal_id=pid, experiment_id=last["experiment_id"])
+    except Exception as e:  # noqa: BLE001 - the transfer must never stop the research cycle; the reason is reported
+        return dict(status="ERROR", reason=f"{type(e).__name__}: {str(e)[:160]}")
+
+
 # ---- one pass -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def _attempt(ctl, env, req, executor, limits, out):
     db, now = ctl.db, ctl.now
@@ -251,7 +295,9 @@ def run(ctl, mode=None, env=None, kit=None, limits=None):
         out["recovered"] += 1
         budget -= 1
     qs, status = published_questions(ctl.paths)
-    claim = limits.get("claim")                                                        # optional: a callable that says another, separately recorded investigation already owns a question
+    from . import paired as PR
+    claim = limits.get("claim") or (PR.handles if PR.enabled(ctl.paths) else None)     # the paired replay claims its questions when its own operator switch exists
+    # optional: a callable that says another, separately recorded investigation already owns a question
     if claim:                                                                          # (the Ubuntu paired Central-Fusion recorded-decision replay claims its PARTICIPATION questions this way);
         owned = [q for q in qs if claim(q)]                                            # default None leaves this loop exactly as it was. A claimed question is left open, never closed or failed here.
         qs = [q for q in qs if not claim(q)]
@@ -272,12 +318,16 @@ def run(ctl, mode=None, env=None, kit=None, limits=None):
         if step[0] == "CLOSE":
             ST.remember(db, now, "QUESTION", q["question_id"] + "|" + step[1], step[1], step[2], None, None, q["question_id"])
             out["closed"] += 1
+            if step[1] == "RETAINED" and shadow_transfer_enabled(ctl.paths) and ctl.allows("candidates", mode) and hist:   # like every other proposal: only in a mode that permits candidates
+                out.setdefault("shadow_requests", []).append(_shadow_request(ctl, kit, q, hist[-1]))
         elif step[0] == "WAIT":
             out["waiting"] += 1
         else:
             out["planned"] += 1
             _attempt(ctl, env, step[1], executor, limits, out)
             budget -= 1
+    if PR.enabled(ctl.paths):                                                          # the consumer of the claim: answers the questions the generic executor left open, diagnostic only
+        out["paired"] = PR.run(ctl, mode, sys.modules[__name__], FU)
     return out
 
 

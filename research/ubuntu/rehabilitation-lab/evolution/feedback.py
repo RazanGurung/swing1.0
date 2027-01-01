@@ -196,11 +196,40 @@ def record_outcome(db, now, cycle_id, model_id, planned_codes, note=None):
     return n
 
 
+def lifecycle_of(db, key):
+    """Where one piece of feedback stands, folded from the records through `advance`: ROUTED from intake, CONSUMED and CORROBORATED from consumption, DIAGNOSED because a corroboration
+    names the model's OWN diagnosis, CANDIDATE_PROPOSED from the outcome event. A state is reached only from a recorded row; EXCLUDED and EXPIRED are terminal."""
+    intake = db.execute("SELECT disposition FROM feedback_intake WHERE feedback_key=?", (key,)).fetchone()
+    if not intake:
+        return None
+    if intake[0] in ("EXCLUDED", "EXPIRED"):
+        return advance("CREATED", intake[0])
+    state = advance("CREATED", "ROUTED")
+    cons = [r[0] for r in db.execute("SELECT outcome FROM feedback_consumption WHERE feedback_key=?", (key,))]
+    if cons:
+        state = advance(state, "CONSUMED")
+    if CORROBORATED in cons:
+        state = advance(state, "CORROBORATED")
+        state = advance(state, "DIAGNOSED")
+        if db.execute("SELECT 1 FROM feedback_events WHERE feedback_key=? AND state=?", (key, PROPOSED)).fetchone():
+            state = advance(state, "CANDIDATE_PROPOSED")
+    return state
+
+
 def status(db):
     """Counts for the dashboard. Every number is a count of recorded rows; an absent table is reported as not available, never as zero."""
     try:
         by = lambda sql: {r[0]: r[1] for r in db.execute(sql)}
         return dict(status="AVAILABLE", intake=by("SELECT disposition,count(*) FROM feedback_intake GROUP BY disposition"),
-                    consumption=by("SELECT outcome,count(*) FROM feedback_consumption GROUP BY outcome"), events=by("SELECT state,count(*) FROM feedback_events GROUP BY state"))
+                    consumption=by("SELECT outcome,count(*) FROM feedback_consumption GROUP BY outcome"), events=by("SELECT state,count(*) FROM feedback_events GROUP BY state"),
+                    lifecycle=_fold(db))
     except Exception as e:  # noqa: BLE001 - a missing table is a fact about the deployment, not an error to hide as zero
         return dict(status="NOT_AVAILABLE", reason=str(e)[:120])
+
+
+def _fold(db):
+    out = {}
+    for r in db.execute("SELECT feedback_key FROM feedback_intake"):
+        st = lifecycle_of(db, r[0])
+        out[st] = out.get(st, 0) + 1
+    return out

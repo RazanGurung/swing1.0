@@ -112,12 +112,18 @@ export function returnPath(api) {
   const hand = {}; cands.forEach((c) => { const st = c.handoff?.state; if (st) hand[st] = (hand[st] || 0) + 1; });
   const sum = (o) => Object.values(o || {}).reduce((a, b) => a + (isNum(b) ? b : 0), 0);
   const fbOk = fb && fb.status === 'AVAILABLE';
+  const tr = U(api.pmKnowledge)?.transfer; const fl = U(api.pmKnowledge)?.flags; const cm = U(api.pmCandidates)?.capability_matrix;
   const num = (ok, n) => (ok ? esc(fmtInt(n)) : na(ABSENT.notPublished));
   const rows = [
     ['Specialist feedback received by rehabilitation', num(fbOk, sum(fb?.intake)), 'pieces of feedback given a recorded disposition (routed, excluded or expired)'],
     ['Feedback that corroborated a model\u2019s own diagnosis', num(fbOk, fb?.consumption?.CORROBORATED || 0), 'it only reorders a model\u2019s own diagnoses; it never opens a cycle'],
     ['Corroborated feedback that led to a proposed candidate', num(fbOk, fb?.events?.CANDIDATE_PROPOSED || 0), 'the model\u2019s own plan contained the corroborated diagnosis'],
     ['Corroborated feedback that did not', num(fbOk, fb?.events?.NOT_PROPOSED || 0), 'a reason is recorded for each'],
+    ['Feedback by lifecycle state', fbOk ? esc(Object.entries(fb.lifecycle || {}).map(([k, n]) => `${humanize(String(k).toLowerCase().replace(/_/g, ' '))} ${n}`).join(', ') || 'none') : na(ABSENT.notPublished), 'folded from the recorded rows; a state is reached only from a record'],
+    ['Paired Central-versus-Fusion diagnostics', tr && tr.paired ? esc(Object.entries(tr.paired).map(([k, n]) => `${humanize(k.toLowerCase())} ${n}`).join(', ') || 'none recorded') : na(ABSENT.notPublished), 'recorded-decision replay only; never prospective evidence, never a promotion input'],
+    ['Retained corrections written to the Fusion inbox', tr && isNum(tr.shadow_requests) ? esc(fmtInt(tr.shadow_requests)) : na(ABSENT.notPublished), 'a proposal for Fusion\u2019s own receiver; historical replay confers no prospective credit'],
+    ['Activation stage', fl && isNum(fl.stage) ? esc(`${fl.stage} of 6 switches in sequence${fl.switches.some((x) => x.out_of_sequence) ? '; a switch is on without its prerequisite' : ''}; mode ${fl.mode}`) : na(ABSENT.notPublished), 'each switch is an operator action; everything is off unless it exists'],
+    ['Promotion types with a receiver', cm ? esc(`${cm.rows.filter((x) => x.receiver).length} of ${cm.rows.length}`) : na(ABSENT.notPublished), 'a type with no receiver is an explicit blocker, never converted into another change'],
     ['Candidates by replay-to-shadow state', cands.length ? esc(Object.entries(hand).map(([k, n]) => `${humanize(k.toLowerCase().replace(/_/g, ' '))} ${n}`).join(', ') || 'none') : na(ABSENT.notPublished), 'derived from the lifecycle history; a prospective observation count is not part of the publication'],
     ['Findings with a consumer receipt', rc && rc.by_stage ? esc(Object.entries(rc.by_stage).map(([k, n]) => `${humanize(k.toLowerCase().replace(/_/g, ' '))} ${n}`).join(', ') || 'none') : na(ABSENT.notPublished), rc ? (rc.enabled ? 'receipt collection is on' : 'receipt collection is switched off') : ''],
   ];
