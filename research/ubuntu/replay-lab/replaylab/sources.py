@@ -76,7 +76,7 @@ class CandleSource:
         self.db_path = self.state / "history.sqlite"
         self.venue = venue or "UNRECORDED"
         self.market_type = market_type
-        self.h = history_module(lab_dir)
+        self.h = history_module(lab_dir or self.dir)
         self._hot = None
         self._saved = None
         self._active = None

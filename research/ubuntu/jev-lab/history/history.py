@@ -176,6 +176,34 @@ def discard(name):
     syncdir(STATE)
 
 
+
+# Hyperliquid's historic calendar OHLC bars straddle a skipped 30-day grid
+# point. June-Aug 2021 verified against 92 UTC daily candles per market.
+# Preserve raw times. Fail closed on revisions, holes or different assets.
+MONTH_GRID_SKIP=1625184000000
+MONTH_ANCHORS=(1620000000000,1622592000000,1627776000000)
+MONTH_PRICES={}  # RECOVERY: production OHLC reference excluded. Restore privately before use.
+
+def verified_calendar(k,rows):
+    return k in MONTH_PRICES and all(
+        t in rows and tuple(map(float,rows[t][2:6]))==prices
+        for t,prices in zip(MONTH_ANCHORS,MONTH_PRICES[k]))
+
+def calendar_evidence(db,k):
+    if not active(db):
+        return False
+    name,saved=active(db)
+    rows={t:json.loads(r) for t,r in db.execute(
+        'select t,row from cold where k=? and t between ? and ?',
+        (k,MONTH_ANCHORS[0],MONTH_ANCHORS[-1]))}
+    rows.update(monthly_snapshot(STATE/name,saved).get(k,{}))
+    return verified_calendar(k,rows)
+
+from functools import lru_cache
+@lru_cache(maxsize=1)
+def monthly_snapshot(path,saved):
+    return {key:rows for at,key,rows in read(path) if key in MONTH_PRICES and at==saved}
+
 def coverage(db,k,clock):
     s=step(k)
     live=list(db.execute('select first,last from hot where k=?',(k,)))
@@ -196,6 +224,14 @@ def coverage(db,k,clock):
     closed=clock//s*s-s
     if closed>end:
         gaps.append((end+s,closed))
+    notes={}
+    skip=(MONTH_GRID_SKIP,MONTH_GRID_SKIP)
+    if k in MONTH_PRICES and skip in gaps and calendar_evidence(db,k):
+        gaps.remove(skip)
+        notes=dict(grid_skip_ms=MONTH_GRID_SKIP,
+            verified_calendar_months=['2021-06','2021-07','2021-08'],
+            source_open_ms=list(MONTH_ANCHORS),raw_grid_missing=1,
+            note='Calendar OHLC verified from daily bars. Raw timestamps are not calendar boundaries.')
     limit=(clock-GRACE)//s*s-s
     recent=(clock//s-4999)*s
     missing=sum((b-a)//s+1 for a,b in gaps)
@@ -204,7 +240,7 @@ def coverage(db,k,clock):
     return dict(total=n,hot=hot,cold=n-hot,start=utc(parts[0][0]),through=utc(end+s),
         due=sum((b-a)//s+1 for a,b in due),within_grace=sum(max(0,(b-max(a,limit+s))//s+1) for a,b in gaps),
         missing=missing,beyond_window=old,open_ranges=len(gaps),
-        status='gap' if missing else 'complete',first_gaps=gaps[:8]),due
+        status='gap' if missing else ('source_grid_discontinuity' if notes else 'complete'),first_gaps=gaps[:8],**notes),due
 
 
 def download(k,lo,hi):

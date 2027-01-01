@@ -11,7 +11,7 @@ class FusionUnavailable(Exception):
 
 
 def locate(home, repo_root):
-    for c in (Path(home) / "fusion-lab", Path(repo_root) / "fusion-lab"):
+    for c in (Path(home) / "fusion-lab" / "current", Path(home) / "fusion-lab", Path(repo_root) / "fusion-lab"):   # the ACTIVE release first (deployed layout), then the older locations
         if (c / "pipeline.py").is_file() and (c / "engine.py").is_file():
             return c
     raise FusionUnavailable("fusion-lab was not found; the replay cannot run the real decision pipeline")
