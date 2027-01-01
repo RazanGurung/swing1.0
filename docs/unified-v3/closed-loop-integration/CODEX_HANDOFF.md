@@ -74,3 +74,19 @@ Pushed: `06d6e75` (the contract layer). Later commits on the same branch are loc
 **Existing components reused:** rehabilitation `engine.py`, `feedback.py`, migrations; promotion `controller._evolution`, `intake.ADAPTERS`, `publish.py`, `ev_memory`, `routing.ROUTES`; leverage-lab tables (read-only); the dashboard `architecture.js` and Live Workflow.
 
 **Deployment notes for Codex:** `fusion-lab/launch.sh` gained a read-only rule for `runtime/promotion/requests` (compare with the deployed launcher). Preserve `fusion_predecision.py` and `pre/`. The migration m004 test expectations in `test_feedback_migration.py` were updated, not run.
+
+---
+
+## Update after the Ubuntu source recovery (`recovery/ubuntu-source-20270101`, `8d41d25`)
+
+The recovered files were extracted outside the repository and compared with `diff`; `UBUNTU_SOURCE_RECONCILIATION.md` holds the per-item results. **Nothing was run.**
+
+Ported as reviewed, minimal changes: Decision Evaluation `legacy_inbox` (marker-gated), leverage settlement recovery, regime historical reference (presence-gated), replay resolution fixes, the historical calendar exception structure, and a `claim` hook in the correction executor. Not ported: the paired replay workspace itself, the replay operational scripts, depth producers, research queue, paper-ready, capacity and dashboard deployment files.
+
+Things only you can provide or decide:
+1. `regime-lab/reference.json` (SHA must equal the one pinned in `warm.py`) and the `MONTH_PRICES` verified OHLC reference, from private storage. Until then both are dormant.
+2. Whether the two pinned depth-worker digests in `recovery.py` match the deployed depth worker.
+3. Whether the replay operational scripts (`check_live`, `compare_live`, `frozen_check`, `scheduled.sh`) should be reconciled against this branch's `replaylab` API. That needs an API comparison before porting.
+4. The rehabilitation release was not in the recovery, so whether the deployed rehabilitation contains `feedback.py` is still unknown.
+5. Keep economics OBSERVE_ONLY at deployment; the recovered economics restrictions are a deployment policy and were not ported.
+6. The marker `keep-inbox-v1` yields version 1 only; it does not publish both versions.

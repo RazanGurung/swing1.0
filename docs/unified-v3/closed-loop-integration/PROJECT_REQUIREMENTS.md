@@ -37,7 +37,7 @@ Complete the **return path of learning**: an observation leads to an investigati
 - [x] c16 leverage research as research-only findings (flagged off); transfer into Fusion BLOCKED (no receiver)
 - [x] Fusion launcher: read-only promotion/requests rule added (not compared with deployed)
 - [x] Dashboard: return-path section and observability labels
-- [ ] c25 paired replay: BLOCKED on Ubuntu source
+- [x] c25 paired replay: source compared; `claim` hook added; paired workspace not ported (it stays on Ubuntu)
 - [ ] LLM sequential modes, flag stages 0-8, economics parameter integration: NOT IMPLEMENTED
 - [ ] Caller for identify / attribute / decision_effect / consumption_stage: NOT IMPLEMENTED
 - [ ] Verification: blocked by the testing freeze
