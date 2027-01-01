@@ -114,32 +114,69 @@ def open_db(path, readonly=False):
     return db
 
 
+# Components this module may be authorised to migrate. Promotion serves two independent databases (production and the correction sandbox); the session's database identity tells them apart.
+_GUARD_COMPONENTS = ("decision-evaluation",)
+
+
 def _pending_guard(db, applied, target):
-    """Always-on protection at the migration boundary: an EXISTING database that still needs migrations is never upgraded by an engine start, a direct call or a maintenance command.
-    Only the coordinated migration (deploy/migration_orchestrator.py) authorises it, through a short-lived session file it writes while holding the writer locks. The file is bound to this
-    database's resolved path, the version it is at, the version it must reach, the release revision and an expiry, and the coordinator deletes it when the step ends (success or failure).
-    A new, empty database may always be initialised. Read-only consumers never reach migrate()."""
+    """Always-on protection at the migration boundary. An EXISTING database that needs migrations is never upgraded by an engine start, a direct call or a maintenance command, and a database that
+    has tables but no version is refused as malformed. Only the coordinated migration (deploy/migration_orchestrator.py) authorises a step, and the authorisation must agree with THREE independent records:
+    the session file (random token held only in this process's environment), the context file named by and hashed in the session, and the coordinator's append-only journal (a STEP_AUTHORIZED record naming
+    the same context digest). The context carries the release revision and package identity that the coordinator verified, the sha256 of THIS module's source file, and the database identity (resolved
+    path, device, inode, owner, source and target version) for exactly one component. A present-but-arbitrary revision proves nothing here: it must equal the journaled one. Expired, malformed,
+    foreign or replayed authorisations are refused. The coordinator deletes them when the step ends.
+    A new, empty database may always be initialised; read-only consumers never reach migrate(). This stops accidental and unsupported invocation, not an operator who can edit SQLite or the state directory."""
+    import hashlib
     import json
     import os
+    import re
     import time
-    if not applied or max(applied) >= target:
+    tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+    if applied and max(applied) >= target:
         return
-    token, path = os.environ.get("JEV_MIGRATION_SESSION", ""), os.environ.get("JEV_MIGRATION_SESSION_FILE", "")
-    try:
-        mine = next((os.path.realpath(r[2]) for r in db.execute("PRAGMA database_list") if r[1] == "main"), "")
-        s = json.load(open(path, encoding="utf-8"))
-        ok = (bool(token) and s.get("token") == token and s.get("db") == mine and s.get("from_version") == max(applied)
-              and s.get("target") == target and bool(s.get("revision")) and float(s.get("expires", 0)) > time.time())
-    except (OSError, ValueError, TypeError):
-        ok = False
-    if not ok:
-        msg = "MAINTENANCE_REQUIRED pending database migration (at %s, this release needs %s): not upgrading; run the coordinated migration" % (max(applied), target)
+    if not applied and not tables:
+        return
+    mine = next((os.path.realpath(r[2]) for r in db.execute("PRAGMA database_list") if r[1] == "main"), "")
+    msg = ("MAINTENANCE_REQUIRED pending database migration (at %s, this release needs %s): not upgrading; run the coordinated migration" % (max(applied), target)) if applied else "MAINTENANCE_REQUIRED unversioned database with existing tables: refusing to initialise over it"
+    ok = False
+    if applied:
+        token, path = os.environ.get("JEV_MIGRATION_SESSION", ""), os.environ.get("JEV_MIGRATION_SESSION_FILE", "")
         try:
-            marker = os.path.realpath(db.execute("PRAGMA database_list").fetchone()[2]) + ".maintenance-required"
+            s = json.load(open(path, encoding="utf-8"))
+            d = os.path.dirname(os.path.realpath(path))
+            raw = open(os.path.join(d, os.path.basename(s["context_file"])), "rb").read()
+            csha = hashlib.sha256(raw).hexdigest()
+            c = json.loads(raw.decode("utf-8"))
+            comp = s["component"]
+            e = c["databases"][comp]
+            st = os.stat(mine)
+            own = hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()
+            journaled = False
+            for line in open(os.path.join(d, "migration-journal.jsonl"), "rb").read().split(b"\n"):
+                try:
+                    j = json.loads(line)
+                except ValueError:
+                    continue
+                if j.get("event") == "STEP_AUTHORIZED" and j.get("context_sha256") == csha and j.get("migration_id") == c["migration_id"] and j.get("revision") == c["revision"] and j.get("component") == comp:
+                    journaled = True
+                    break
+            now = time.time()
+            ok = (bool(token) and s.get("token") == token and s.get("format") == 1 and c.get("kind") == "migration-context" and s.get("context_sha256") == csha
+                  and comp in _GUARD_COMPONENTS and list(c["databases"]) == [comp] and list(c["module_sha256"]) == [comp] and c["module_sha256"][comp] == own
+                  and re.fullmatch(r"[0-9a-f]{40}", str(c.get("revision", ""))) is not None and s.get("revision") == c["revision"]
+                  and bool(c.get("package_identity")) and s.get("package_identity") == c["package_identity"] and c.get("purpose") in ("apply", "rehearse")
+                  and s.get("db") == mine and e["path"] == mine and (e["device"], e["inode"], e["uid"]) == (st.st_dev, st.st_ino, st.st_uid)
+                  and s.get("from_version") == max(applied) == e["from_version"] and s.get("target") == target == e["target"]
+                  and float(s.get("expires", 0)) > now and float(c.get("expires", 0)) > now and journaled)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            ok = False
+    if not ok:
+        try:
+            marker = mine + ".maintenance-required"
             if not os.path.exists(marker) or time.time() - os.path.getmtime(marker) > 3600:
                 with open(marker, "w", encoding="utf-8") as f:
                     f.write(msg + "\n")
-        except (OSError, TypeError, IndexError):
+        except OSError:
             pass
         raise RuntimeError(msg)
 
