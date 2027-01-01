@@ -82,6 +82,7 @@ const relabel = (items, map) => items.map((it) => (map[it.id] ? { ...it, label: 
 export const NAV = [
   { group: '01 Executive Overview', items: [{ id: 'ux_executive', label: 'Executive Intelligence' }, ...take('Overview')] },
   { group: '02 Central Brain', items: [{ id: 'ux_decisions', label: 'Decision Explorer' },
+    { heading: 'Brain Intelligence' }, { id: 'cb_learning', label: 'Learning Loop' }, { id: 'cb_reasoning', label: 'Reasoning & Deliberation' }, { id: 'cb_agents', label: 'Specialist Accountability' },
     { heading: 'JEV Central Brain', engine: 'Central Decision Fusion' }, ...relabel(take('Central Decision Fusion'), { fu_overview: 'Brain Overview', fu_compare: 'Original Central vs JEV Brain', fu_positions: 'Main Portfolio Positions', fu_decisions: 'Decision Intelligence', fu_contrib: 'Specialist Recommendations & Contributions' }),
     ...headed('Decision Evaluation', 'Decision Review & Evaluation'), ...headed('Trade Economics Intelligence', 'Decision Economics')] },
   { group: '03 Paper Trading', items: [...take('Paper Trading'), ...headed('Risk & Capital Intelligence', 'Risk & Capital'), ...headed('Leverage & Margin Intelligence', 'Leverage & Margin'), ...headed('Entry & Exit Intelligence', 'Execution Analysis')] },
@@ -136,6 +137,7 @@ export const API = {
   fuStatus: '/api/research/fusion/status', fuOverview: '/api/research/fusion/overview', fuPortfolios: '/api/research/fusion/portfolios', fuComparison: '/api/research/fusion/comparison',
   fuPositions: '/api/research/fusion/positions?limit=200', fuTrades: '/api/research/fusion/trades?limit=200', fuDecisions: '/api/research/fusion/decisions?limit=200',
   fuContrib: '/api/research/fusion/contributions', fuLeverage: '/api/research/fusion/leverage', fuMissed: '/api/research/fusion/missed', fuMistakes: '/api/research/fusion/mistakes',
+  cbBrain: '/api/research/fusion/brain', cbReasoning: '/api/research/fusion/brain-reasoning', cbSpecialists: '/api/research/fusion/brain-specialists',
   fuLearning: '/api/research/fusion/learning', fuCorrections: '/api/research/fusion/corrections', fuVerify: '/api/research/fusion/verification', fuHealth: '/api/research/fusion/health',
   lvSummary: '/api/research/leverage/summary', lvCoverage: '/api/research/leverage/coverage', lvOpps: '/api/research/leverage/opportunities?limit=300',
   lvPerf: '/api/research/leverage/leverage-performance', lvMargin: '/api/research/leverage/margin-performance', lvHeat: '/api/research/leverage/heatmap',

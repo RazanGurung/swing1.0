@@ -10,6 +10,7 @@ import { wtOverview, wtWeights, wtReliability, wtRegimes, wtCompare, wtDiagnosti
 import { exOverview, exEntry, exExit, exReplay, exLeverage, exPolicies, exMissed, exLearning, exEngine } from './pages-execution.js';
 import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare, rkTrades, rkLearning, rkEngine } from './pages-risk.js';
 import { mrOverview, mrTimeline, mrTransitions, mrModels, mrIntegration, mrRisk, mrTrades, mrLearning, mrEvaluation, mrHealth } from './pages-regime.js';
+import { cbLearning, cbReasoning, cbAgents } from './pages-central-brain.js';
 import {
   fuOverview, fuCompare, fuPositions, fuTrades, fuDecisions, fuContrib, fuLeverage, fuMissed, fuMistakes, fuLearning, fuVerify, fuHealth, ptSelector, ptCompare, ptChampions, ptPolicyStrip, FUSION_BANNER,
 } from './pages-fusion.js';
@@ -112,6 +113,9 @@ export const PAGES = {
   fu_missed: { needs: ['fuMissed'], render: fuMissed },
   fu_mistakes: { needs: ['fuMistakes'], render: fuMistakes },
   fu_learning: { needs: ['fuLearning', 'fuCorrections'], render: fuLearning },
+  cb_learning: { needs: ['cbBrain'], render: cbLearning },
+  cb_reasoning: { needs: ['cbReasoning'], render: cbReasoning },
+  cb_agents: { needs: ['cbSpecialists'], render: cbAgents },
   fu_verify: { needs: ['fuVerify'], render: fuVerify },
   fu_health: { needs: ['fuHealth', 'fuStatus'], render: fuHealth },
   lv_overview: { needs: ['lvSummary', 'lvCoverage', 'lvEval', 'lvPerf'], render: lvOverview },
