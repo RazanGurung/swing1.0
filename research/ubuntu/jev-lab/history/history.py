@@ -182,7 +182,47 @@ def discard(name):
 # Preserve raw times. Fail closed on revisions, holes or different assets.
 MONTH_GRID_SKIP=1625184000000
 MONTH_ANCHORS=(1620000000000,1622592000000,1627776000000)
-MONTH_PRICES={}  # RECOVERY: production OHLC reference excluded. Restore privately before use.
+
+# The verified OHLC reference is production market data and is NOT in source control. It is supplied at deployment as a private JSON file
+#   {"prices": {"<COIN>:1M": [[o,h,l,c], [o,h,l,c], [o,h,l,c]], ...}}      one row per anchor in MONTH_ANCHORS, for each market it covers
+# found at $JEV_CALENDAR_REFERENCE, else `calendar_reference.json` beside this module. Anything missing or malformed makes the WHOLE reference unavailable (no partial use), the exception
+# then cannot activate, and `coverage` says so explicitly. An unavailable reference never changes how candles are counted.
+CALENDAR_REFERENCE_ENV='JEV_CALENDAR_REFERENCE'
+CALENDAR_REFERENCE_FILE=Path(__file__).with_name('calendar_reference.json')
+
+def load_calendar_reference(path=None):
+    p=Path(path or os.environ.get(CALENDAR_REFERENCE_ENV) or CALENDAR_REFERENCE_FILE)
+    if not p.is_file():
+        return dict(status='UNAVAILABLE',reason='no calendar reference file is present',prices={})
+    try:
+        raw=json.loads(p.read_text(encoding='utf-8'))['prices']
+        if not isinstance(raw,dict) or not raw:
+            raise ValueError('no markets')
+        out={}
+        for k,rows in raw.items():
+            if not isinstance(k,str) or k.count(':')!=1 or k.split(':')[1] not in STEPS:
+                raise ValueError('bad market key')
+            if not isinstance(rows,list) or len(rows)!=len(MONTH_ANCHORS):
+                raise ValueError('one row per anchor is required')
+            fixed=[]
+            for r in rows:
+                if not isinstance(r,list) or len(r)!=4:
+                    raise ValueError('four prices per anchor are required')
+                r=tuple(float(x) for x in r)
+                if not all(math.isfinite(x) and x>0 for x in r):
+                    raise ValueError('prices must be finite and positive')
+                fixed.append(r)
+            out[k]=tuple(fixed)
+        return dict(status='AVAILABLE',reason=None,prices=out,markets=sorted(out))
+    except (OSError,ValueError,KeyError,TypeError) as e:
+        return dict(status='UNAVAILABLE',reason='the calendar reference is unreadable or invalid: '+type(e).__name__,prices={})
+
+CALENDAR_REFERENCE=load_calendar_reference()
+MONTH_PRICES=dict(CALENDAR_REFERENCE['prices'])
+
+def calendar_reference_status():
+    """What a caller can say about the reference without seeing it: available or not, why not, and which markets it covers."""
+    return dict(status=CALENDAR_REFERENCE['status'],reason=CALENDAR_REFERENCE['reason'],markets=CALENDAR_REFERENCE.get('markets',[]))
 
 def verified_calendar(k,rows):
     return k in MONTH_PRICES and all(
@@ -232,6 +272,9 @@ def coverage(db,k,clock):
             verified_calendar_months=['2021-06','2021-07','2021-08'],
             source_open_ms=list(MONTH_ANCHORS),raw_grid_missing=1,
             note='Calendar OHLC verified from daily bars. Raw timestamps are not calendar boundaries.')
+    extra={}
+    if skip in gaps and not notes:
+        extra=dict(calendar_reference='UNAVAILABLE' if not MONTH_PRICES else 'NOT_VERIFIED_FOR_THIS_MARKET')   # said explicitly; the gap is still counted as a gap
     limit=(clock-GRACE)//s*s-s
     recent=(clock//s-4999)*s
     missing=sum((b-a)//s+1 for a,b in gaps)
@@ -240,7 +283,7 @@ def coverage(db,k,clock):
     return dict(total=n,hot=hot,cold=n-hot,start=utc(parts[0][0]),through=utc(end+s),
         due=sum((b-a)//s+1 for a,b in due),within_grace=sum(max(0,(b-max(a,limit+s))//s+1) for a,b in gaps),
         missing=missing,beyond_window=old,open_ranges=len(gaps),
-        status='gap' if missing else ('source_grid_discontinuity' if notes else 'complete'),first_gaps=gaps[:8],**notes),due
+        status='gap' if missing else ('source_grid_discontinuity' if notes else 'complete'),first_gaps=gaps[:8],**notes,**extra),due
 
 
 def download(k,lo,hi):

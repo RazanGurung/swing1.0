@@ -98,3 +98,4 @@ node_modules/
 
 # Generated, pinned historical reference for the regime engine: restored from authorised private storage, never committed
 research/ubuntu/regime-lab/reference.json
+research/ubuntu/jev-lab/history/calendar_reference.json
