@@ -3,11 +3,12 @@
 import { esc, note, warn, pill, table, sec } from './ui-kit.js';
 import { isNum, fmtInt, humanize } from './format.js';
 import { DEPTS, deriveArchitecture, decisionPath, ALL_STATUS_TEXT, asArr, U } from './architecture.js';
+import { lineageStage8, lineageStage9 } from './pages-lifecycle.js';
 
 export const WF_BANNER = 'READ-ONLY / PAPER RESEARCH / NO REAL FUNDS / THE WORKFLOW OBSERVES JEV; IT CANNOT TRIGGER, ENABLE OR CHANGE ANYTHING';
 
 export const WF_NEEDS = ['fuStatus', 'fuOverview', 'fuHealth', 'fuContrib', 'fuVerify', 'fuDecisions', 'fuMissed', 'fuCorrections', 'fuComparison', 'deSummary', 'deDecisions', 'deQuestions', 'pmSummary', 'pmKnowledge',
-  'ecSummary', 'ecIntegration', 'rgSummary', 'rehabSummary', 'wtSummary', 'rkSummary', 'lvSummary', 'exSummary', 'rpSummary', 'rpCoverage', 'summary', 'central', 'hyp', 'sources', 'cbReasoning'];
+  'ecSummary', 'ecIntegration', 'deLineage', 'deEvolution', 'pmImprovement', 'rgSummary', 'rehabSummary', 'wtSummary', 'rkSummary', 'lvSummary', 'exSummary', 'rpSummary', 'rpCoverage', 'summary', 'central', 'hyp', 'sources', 'cbReasoning'];
 
 const TONE = {
   running: { HEALTHY_IDLE: 'good', RUNNING: 'active', SCHEDULED: 'warn', DEFERRED: 'warn', STALE: 'orange', DEGRADED: 'orange', FAILED: 'bad', DISABLED: 'grey', UNKNOWN: 'grey' },
@@ -117,7 +118,7 @@ function diagram(arch, s, path_) {
     <defs><marker id="wfArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="wf-arrow"/></marker></defs>${bands}${lines}${nodes}</svg></div>`;
 }
 
-function execView(arch, s) {
+export function execView(arch, s) {
   const by = Object.fromEntries(DEPTS.map((d) => [d.id, arch.components.filter((c) => c.dept === d.id)]));
   return `<ol class="wf-exec">${DEPTS.map((d) => {
     const cs = by[d.id];
@@ -188,6 +189,11 @@ function inspector(arch, s, ctx) {
     <div class="wf-nav"><a href="#" data-rl-go="${esc(c.page)}">Open detailed page \u2192</a> <a href="#" data-rl-wf="focus:${esc(c.id)}">Highlight upstream and downstream</a> <a href="#" data-rl-wf="select:">Close</a></div></aside>`;
 }
 
+const lineageCell = (api, de, NR, f) => {
+  if (!de) return `${NR} <span class="rl-dim">LINKAGE_UNVERIFIED: no Decision Evaluation review is linked to this decision, so no downstream record can be attached.</span>`;
+  const r = f(api, de);
+  return `${r.text || ''}${r.missing.length ? `${r.text ? '<br>' : ''}${NR} <span class="rl-dim">Missing: ${r.missing.map((m) => esc(m)).join(' ')}</span>` : ''}`;
+};
 const STAGES = ['Market conditions', 'Specialist recommendations', 'Central Brain assessment', 'Trade management', 'Final decision', 'Outcome', 'Investigation', 'Correction', 'Learning'];
 function journey(ctx, s) {
   const items = asArr(U(ctx.api.fuDecisions)?.items).filter((d) => d.role === 'PRIMARY');
@@ -208,10 +214,10 @@ function journey(ctx, s) {
     [STAGES[4], d.action === 'TRADE' ? `Trade, side ${fact(d.side)}` : `No trade${d.reason ? `: ${esc(d.reason)}` : ''}`],
     [STAGES[5], de ? `${esc(humanize(txt(de.financial_outcome || 'unresolved')))}; realized ${isNum(de.realized_net_usd) ? esc(`$${de.realized_net_usd.toFixed(2)}`) : NR}; quality ${esc(humanize(txt(de.quality || 'not recorded')))}. Linked by portfolio, asset and slot.` : `${NR} <span class="rl-dim">LINKAGE_UNVERIFIED: no Decision Evaluation review matches this portfolio, asset and slot.</span>`],
     [STAGES[6], de ? `Review ${esc(de.review_id)}: ${esc(humanize(txt(de.learning_disposition || 'none')))}` : NR],
-    [STAGES[7], NR],
-    [STAGES[8], NR],
+    [STAGES[7], lineageCell(ctx.api, de, NR, lineageStage8)],
+    [STAGES[8], lineageCell(ctx.api, de, NR, lineageStage9)],
   ];
-  return `${pick}${table({ id: 'wf-journey', rows: rows.map(([a, b]) => ({ a, b })), cols: [{ key: 'a', label: 'Stage' }, { key: 'b', label: 'Recorded evidence', fmt: (r) => r.b }] })}${note('Stages 8 and 9 are not recorded per decision by any publication; they are shown in Autonomous Learning. The matching rule is the canonical portfolio, asset and slot, never a nearby timestamp.')}`;
+  return `${pick}${table({ id: 'wf-journey', rows: rows.map(([a, b]) => ({ a, b })), cols: [{ key: 'a', label: 'Stage' }, { key: 'b', label: 'Recorded evidence', fmt: (r) => r.b }] })}${note('Stages 8 and 9 follow explicit identities only: decision review, the research question that cites it, and the correction proposal linked to that question. The matching rule is the canonical portfolio, asset and slot, never a nearby timestamp.')}`;
 }
 
 export function wfWorkflow(ctx) {

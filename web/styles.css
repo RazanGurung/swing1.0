@@ -6208,3 +6208,6 @@ tr[data-rl-lvopp]:hover td { background: var(--bg3); }
 .wf-pill { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid #6b7280; }
 .wf-pill.wf-t-good { border-color: #22c55e; } .wf-pill.wf-t-warn { border-color: #eab308; } .wf-pill.wf-t-orange { border-color: #f97316; } .wf-pill.wf-t-bad { border-color: #ef4444; } .wf-pill.wf-t-shadow { border-color: #a855f7; }
 @media (max-width: 900px) { .wf-layout { grid-template-columns: 1fr; } .wf-scroll { display: none; } .wf-mobile { display: block; } .wf-controls .wf-grp:nth-child(n+4) { display: none; } }
+.rl-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } @media (max-width: 900px) { .rl-grid-2 { grid-template-columns: 1fr; } }
+.rl-card-plain { border: 1px solid var(--border2, #2a3342); border-radius: 10px; padding: 10px 14px; background: var(--bg2, #0f141c); } .rl-card-plain h3 { margin: 0 0 6px; font-size: 15px; }
+.rl-more { margin-top: 16px; } .rl-more > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }

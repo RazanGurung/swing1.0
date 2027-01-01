@@ -18,6 +18,7 @@ Generated from `web/src/research-lab/nav.js` (this release) against the V3 navig
 | Historical Campaign | `ux_campaign` | 05 Research & Development | 03 AI Research | Historical Campaign |
 | Hypothesis Improvement | `hyp_improve` | 06 Learning & Evolution | 03 AI Research | Hypothesis Improvement |
 | Agent Directory | `ux_registry` | 04 Specialized Agents | 04 Specialist Agents | Agent Directory |
+| Specialist Profiles | `ux_specialists` | (new) | 04 Specialist Agents | Specialist Profiles |
 | Specialist Accountability | `cb_agents` | 02 Central Brain | 04 Specialist Agents | Specialist Accountability |
 | Model Registry | `analytical` | 04 Specialized Agents | 04 Specialist Agents | Model Registry |
 | Statistical Models | `analytical:statistical` | 04 Specialized Agents | 04 Specialist Agents | Statistical Models |
@@ -120,6 +121,7 @@ Generated from `web/src/research-lab/nav.js` (this release) against the V3 navig
 | Mistake Analysis | `mistakes` | 06 Learning & Evolution | 08 Performance Evaluation | Mistake Analysis |
 | Quantitative Metrics | `performance` | 06 Learning & Evolution | 08 Performance Evaluation | Quantitative Metrics |
 | Learning Lifecycle | `ux_lifecycle` | 06 Learning & Evolution | 09 Autonomous Learning | Learning Lifecycle |
+| Correction Pipeline | `ux_correction_flow` | (new) | 09 Autonomous Learning | Correction Pipeline |
 | Learning Loop | `cb_learning` | 02 Central Brain | 09 Autonomous Learning | Learning Loop |
 | Learning History | `history` | 06 Learning & Evolution | 09 Autonomous Learning | Learning History |
 | Replay Overview | `rp_overview` | 05 Research & Development | 09 Autonomous Learning | Replay Overview |
@@ -136,6 +138,7 @@ Generated from `web/src/research-lab/nav.js` (this release) against the V3 navig
 | Automatic Rollback Monitor | `pm_rollback` | 06 Learning & Evolution | 09 Autonomous Learning | Automatic Rollback Monitor |
 | Autonomous Improvement Verification | `pm_improvement` | 06 Learning & Evolution | 09 Autonomous Learning | Autonomous Improvement Verification |
 | Controller Health & Audit | `pm_health` | 06 Learning & Evolution | 09 Autonomous Learning | Controller Health & Audit |
+| Research to Knowledge | `ux_research_flow` | (new) | 10 Knowledge & Skills | Research to Knowledge |
 | Knowledge Integration | `knowledge_integration` | 07 Benchmarks | 10 Knowledge & Skills | Knowledge Integration |
 | Knowledge Transfer Center | `pm_knowledge` | 06 Learning & Evolution | 10 Knowledge & Skills | Knowledge Transfer Center |
 | Independent Verification | `verify` | 08 System Health | 11 Independent Verification | Independent Verification |
@@ -147,6 +150,6 @@ Generated from `web/src/research-lab/nav.js` (this release) against the V3 navig
 | System Health | `health` | 01 Executive Overview | 12 System Health | System Health |
 | LLM Evaluations | `models` | 08 System Health | 12 System Health | LLM Evaluations |
 
-Totals: 142 pages in 12 sections; 1 new; 0 removed.
+Totals: 145 pages in 12 sections; 4 new; 0 removed.
 
 Availability: a page is available when its publications are published. Pages whose engine has not published show the dashboard's standard "unavailable" state; nothing is estimated.

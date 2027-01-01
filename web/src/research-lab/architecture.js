@@ -122,6 +122,8 @@ function usageRuntime(conn, facts) {
     const fb = Object.keys(e.fallbacks || {});
     const stale = fb.some((k) => /STALE/i.test(k));
     if (e.decisions > 0 && e.used > 0) return { status: 'CONSUMPTION_CONFIRMED', detail: `Used in ${e.used} of ${e.decisions} recorded primary decisions${fb.length ? `; fallbacks: ${fb.join(', ')}` : ''}.`, used: e.used, decisions: e.decisions };
+    const ru = facts.rowUsage?.[u];
+    if (e.decisions > 0 && ru && ru.available > 0 && !stale) return { status: 'AVAILABLE_UNCONFIRMED', detail: `Available in ${ru.available} of ${ru.n} listed primary decisions, consulted in ${e.used || 0}${fb.length ? `; fallbacks: ${fb.join(', ')}` : ''}. Available is not consulted.`, used: e.used || 0, decisions: e.decisions, available: ru.available };
     if (e.decisions > 0) return { status: stale ? 'STALE_INPUT' : 'CONFIGURED', detail: `Read by Fusion but used in 0 of ${e.decisions} recorded decisions${fb.length ? ` (${fb.join(', ')})` : ''}.`, used: 0, decisions: e.decisions };
     return { status: 'CONFIGURED', detail: 'No primary decision has been recorded yet.', used: 0, decisions: 0 };
   }
@@ -192,6 +194,18 @@ function improvementOf(c, facts) {
   return { status: 'NOT_EVALUATED', detail: 'No independent evaluation of this component is published.' };
 }
 
+/** Per-engine availability and consultation counted from the per-decision usage rows of the listed primary decisions. Availability is not consultation. */
+export function rowUsageOf(api) {
+  const items = asArr(U(api.fuDecisions)?.items).filter((d) => d.role === 'PRIMARY');
+  if (!items.length) return null;
+  const out = {};
+  for (const d of items) for (const e of asArr(d.engines)) {
+    const r = out[e.engine] || (out[e.engine] = { n: 0, available: 0, used: 0 });
+    r.n += 1; if (e.status === 'AVAILABLE') r.available += 1; if (e.used) r.used += 1;
+  }
+  return out;
+}
+
 /** Collect the runtime facts the derivation reads. Everything is optional. */
 export function factsOf(api) {
   const contrib = U(api.fuContrib);
@@ -204,6 +218,7 @@ export function factsOf(api) {
     verification: U(api.fuVerify),
     promotion: U(api.pmSummary),
     economics: U(api.ecIntegration),
+    rowUsage: rowUsageOf(api),
   };
 }
 

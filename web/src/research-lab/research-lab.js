@@ -493,7 +493,7 @@ export function createResearchLab({
       sortTable(tbl, idx, th.getAttribute('aria-sort') === 'ascending' ? 'desc' : 'asc');
       return;
     }
-    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview],[data-rl-lvctx],[data-rl-lvmetric],[data-rl-lvcell],[data-rl-lvopp],[data-rl-lvpf],[data-rl-lvasset],[data-rl-lvstep],[data-rl-dematrix],[data-rl-dereview],[data-rl-depattern],[data-rl-deproposal],[data-rl-wf]');
+    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview],[data-rl-lvctx],[data-rl-lvmetric],[data-rl-lvcell],[data-rl-lvopp],[data-rl-lvpf],[data-rl-lvasset],[data-rl-lvstep],[data-rl-dematrix],[data-rl-dereview],[data-rl-depattern],[data-rl-deproposal],[data-rl-wf],[data-rl-ui]');
     if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     if (t.dataset.rlMenu !== undefined) { doc.body.classList.toggle('rl-menu-open'); return; }
@@ -502,6 +502,7 @@ export function createResearchLab({
       renderTabs();
       return;
     }
+    if (t.dataset.rlUi) { const i = t.dataset.rlUi.indexOf(':'); const k = t.dataset.rlUi.slice(0, i); const v = t.dataset.rlUi.slice(i + 1); if (/^[a-z]{1,12}$/.test(k)) { state.ui = { ...state.ui, [k]: state.ui[k] === v ? '' : v }; lastPanelSig = ''; render(); } return; }
     if (t.dataset.rlWf !== undefined) { state.ui = { ...state.ui, wf: wfApply(state.ui.wf, t.dataset.rlWf) }; lastPanelSig = ''; render(); return; }
     if (t.dataset.rlTrade) { state.ui = { ...state.ui, exTrade: t.dataset.rlTrade, exTradePolicy: '' }; state.api.exTrade = null; lastPanelSig = ''; render(); refresh({ force: true }); return; }
     if (t.dataset.rlTradePolicy) { state.ui = { ...state.ui, exTradePolicy: t.dataset.rlTradePolicy }; lastPanelSig = ''; render(); return; }

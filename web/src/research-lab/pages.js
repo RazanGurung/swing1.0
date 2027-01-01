@@ -12,6 +12,9 @@ import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare,
 import { mrOverview, mrTimeline, mrTransitions, mrModels, mrIntegration, mrRisk, mrTrades, mrLearning, mrEvaluation, mrHealth } from './pages-regime.js';
 import { cbLearning, cbReasoning, cbAgents } from './pages-central-brain.js';
 import { wfWorkflow, WF_NEEDS } from './pages-workflow.js';
+import { uxOverview, OV_NEEDS } from './pages-overview.js';
+import { uxSpecialists, SP_NEEDS } from './pages-specialists.js';
+import { uxCorrectionFlow, uxResearchFlow, LC_NEEDS } from './pages-lifecycle.js';
 import {
   fuOverview, fuCompare, fuPositions, fuTrades, fuDecisions, fuContrib, fuLeverage, fuMissed, fuMistakes, fuLearning, fuVerify, fuHealth, ptSelector, ptCompare, ptChampions, ptPolicyStrip, FUSION_BANNER,
 } from './pages-fusion.js';
@@ -158,8 +161,11 @@ export const PAGES = {
   ec_mistakes: { needs: ['ecMistakes'], render: ecMistakes },
   ec_challengers: { needs: ['ecChallengers', 'ecComparisons'], render: ecChallengers },
   ec_verify: { needs: ['ecHealth', 'ecProvenance'], render: ecVerify },
-  ux_executive: { needs: ['fuStatus', 'fuHealth', 'fuOverview', 'fuVerify', 'fuLearning', 'fuMistakes', 'fuContrib', 'fuDecisions', 'fuLeverage', 'fuCorrections', 'dePatterns', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'ecSummary', 'ecMistakes', 'ecIntegration',
-    'summary', 'rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary', 'lvSummary', 'deSummary', 'rpSummary'], render: uxExecutive },
+  ux_executive: { needs: [...new Set(['fuStatus', 'fuHealth', 'fuOverview', 'fuVerify', 'fuLearning', 'fuMistakes', 'fuContrib', 'fuDecisions', 'fuLeverage', 'fuCorrections', 'dePatterns', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'ecSummary', 'ecMistakes', 'ecIntegration',
+    'summary', 'rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary', 'lvSummary', 'deSummary', 'rpSummary', ...OV_NEEDS])], render: uxOverview },
+  ux_specialists: { needs: SP_NEEDS, render: uxSpecialists },
+  ux_correction_flow: { needs: LC_NEEDS, render: uxCorrectionFlow },
+  ux_research_flow: { needs: LC_NEEDS, render: uxResearchFlow },
   wf_workflow: { needs: WF_NEEDS, render: wfWorkflow },
   ux_decisions: { needs: ['deSummary', 'deDecisions', 'fuDecisions', 'ecExpectedValue'], render: uxDecisions },
   ux_lifecycle: { needs: ['fuStatus', 'fuCorrections', 'fuLearning', 'fuMistakes', 'dePatterns', 'deQuestions', 'deEvolution', 'rpExperiments', 'pmSummary', 'pmEvidence', 'pmChampions', 'pmRollbacks', 'pmCandidates', 'pmKnowledge', 'ecSummary', 'ecMistakes', 'ecChallengers', 'ecIntegration'], render: uxLifecycle },
