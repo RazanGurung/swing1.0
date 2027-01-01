@@ -95,3 +95,6 @@ research/ubuntu/rehabilitation-lab/**/*.db-shm
 
 # Dependencies are never committed (an accidental copy under web/src was removed)
 node_modules/
+
+# Generated, pinned historical reference for the regime engine: restored from authorised private storage, never committed
+research/ubuntu/regime-lab/reference.json

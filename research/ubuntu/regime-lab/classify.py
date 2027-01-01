@@ -70,7 +70,7 @@ def _direction(z, t):
     return "bullish" if z > t else "bearish" if z < -t else "sideways"
 
 
-def classify_series(bars, params, unknown="unknown"):
+def classify_series(bars, params, unknown="unknown", *, reference=None):
     """bars: list of dict(open_ms, open, high, low, close, volume, observed_ms) sorted by open_ms with unique open_ms.
     Returns one dict per bar (same order). Pure function: no clock, no I/O."""
     p = params
@@ -92,6 +92,11 @@ def classify_series(bars, params, unknown="unknown"):
     brk_prev = None
     for i, b in enumerate(bars):
         avail = max(avail, int(b["observed_ms"]))
+        if reference is not None and b["open_ms"] >= reference[0]:   # pinned, release-fixed historical volatility values join the rank history once, at the cutover; None (the default) changes nothing
+            for value in reference[2]:
+                vol_hist.add(value)
+            avail = max(avail, reference[1])
+            reference = None
         rec = dict(open_ms=b["open_ms"], source_open_ms=b["open_ms"], source_close_ms=b["open_ms"] + B, source_observed_ms=int(b["observed_ms"]),
                    feature_available_ms=avail, classification_start_ms=b["open_ms"] + B, classification_available_ms=avail,
                    algorithm=params.algorithm_id(), confidence_kind="uncalibrated_margin")

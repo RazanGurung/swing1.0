@@ -14,6 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import configuration as C
+import warm
 import consumers as CN
 import database as D
 import evaluate as E
@@ -104,7 +105,7 @@ class Engine:
                         if old != sha:
                             D.incident(self.db, self.now, "BAR_CHANGED_AT_SOURCE", asset, f"open_ms={b['open_ms']}")
             for aid, params in algorithms:
-                rows = classify_series(bars, params)
+                rows = warm.classify(asset, bars, params, self.paths, self.now)
                 have = {r[0]: r[1:] for r in self.db.execute("SELECT open_ms, raw_regime, confirmed_regime, classification_available_ms, provenance, registered_ms FROM regime_classifications WHERE asset=? AND algorithm_id=?", (asset, aid))}
                 with D.tx(self.db):
                     for r, b in zip(rows, bars):

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SOFTWARE_VERSION = "regime-engine-0.1.0"
+SOFTWARE_VERSION = "regime-engine-0.1.0-vol1"
 PROTOCOL_FILE = HERE / "protocols" / "protocol_v1.json"
 MODE = "SHADOW_ONLY"
 PRODUCTION_ACTIVATION = False
