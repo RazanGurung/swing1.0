@@ -8,12 +8,12 @@ import { lineageStage8, lineageStage9 } from './pages-lifecycle.js';
 export const WF_BANNER = 'READ-ONLY / PAPER RESEARCH / NO REAL FUNDS / THE WORKFLOW OBSERVES JEV; IT CANNOT TRIGGER, ENABLE OR CHANGE ANYTHING';
 
 export const WF_NEEDS = ['fuStatus', 'fuOverview', 'fuHealth', 'fuContrib', 'fuVerify', 'fuDecisions', 'fuMissed', 'fuCorrections', 'fuComparison', 'deSummary', 'deDecisions', 'deQuestions', 'pmSummary', 'pmKnowledge',
-  'ecSummary', 'ecIntegration', 'deLineage', 'deEvolution', 'pmImprovement', 'rgSummary', 'rehabSummary', 'wtSummary', 'rkSummary', 'lvSummary', 'exSummary', 'rpSummary', 'rpCoverage', 'summary', 'central', 'hyp', 'sources', 'cbReasoning'];
+  'ecSummary', 'ecIntegration', 'deLineage', 'deEvolution', 'pmImprovement', 'rgHealth', 'wtIntegrations', 'fuCorrections', 'pmSummary', 'rgSummary', 'rehabSummary', 'wtSummary', 'rkSummary', 'lvSummary', 'exSummary', 'rpSummary', 'rpCoverage', 'summary', 'central', 'hyp', 'sources', 'cbReasoning'];
 
 const TONE = {
   running: { HEALTHY_IDLE: 'good', RUNNING: 'active', SCHEDULED: 'warn', DEFERRED: 'warn', STALE: 'orange', DEGRADED: 'orange', FAILED: 'bad', DISABLED: 'grey', UNKNOWN: 'grey' },
   connected: { CONSUMPTION_CONFIRMED: 'good', CONFIGURED: 'warn', AVAILABLE_UNCONFIRMED: 'warn', SHADOW_ONLY: 'shadow', DISCONNECTED: 'orange', STALE_INPUT: 'orange', INCOMPATIBLE: 'bad', UNKNOWN: 'grey' },
-  contributing: { DECISION_CHANGED: 'good', FORECAST_CHANGED: 'good', RISK_CHANGED: 'good', EXECUTION_CHANGED: 'good', RESEARCH_CHANGED: 'good', CONSULTED_NO_OBSERVED_EFFECT: 'warn', SHADOW_ONLY: 'shadow', IGNORED: 'orange', NOT_MEASURABLE: 'grey', INSUFFICIENT_EVIDENCE: 'warn' },
+  contributing: { DECISION_CHANGED: 'good', FORECAST_CHANGED: 'good', UNCERTAINTY_CHANGED: 'warn', RISK_CHANGED: 'good', EXECUTION_CHANGED: 'good', RESEARCH_CHANGED: 'good', CONSULTED_NO_OBSERVED_EFFECT: 'warn', SHADOW_ONLY: 'shadow', IGNORED: 'orange', NOT_MEASURABLE: 'grey', INSUFFICIENT_EVIDENCE: 'warn' },
   improving: { VALIDATED_IMPROVEMENT: 'good', PRELIMINARY_IMPROVEMENT: 'warn', HISTORICAL_IMPROVEMENT: 'warn', INSUFFICIENT_EVIDENCE: 'warn', NO_MEASURABLE_IMPROVEMENT: 'grey', NOT_EVALUATED: 'grey', DETERIORATION: 'bad' },
 };
 const GLYPH = { good: '\u2713', active: '\u25B6', warn: '\u25CF', orange: '\u25B2', bad: '\u2715', grey: '\u25CB', shadow: '\u25C6' };

@@ -13,3 +13,6 @@ Information the dashboard cannot show because no existing publication carries it
 | Specialist-level paper portfolios and matched ablations | not built | Specialist contribution to P&L | Fusion-level ablations only |
 | Decision-level correction and learning lineage | promotion-lab | Decision journey stages 8-9 | shown per pattern, not per decision |
 | Unrealized P&L, full equity series | paper portfolios | Executive portfolio panel | realized P&L and published curves |
+
+## Update after the production reconciliation
+See the evidence table in `CODEX_HANDOFF.md` (20 items). Closed by existing publications: source lists for regime (c02), member records (c07), weighting integration (c06), lineage identities (c23, c24). The paired-effect counts are implemented in this branch (`contributions.effects`) and await a deliberate port to the deployed Fusion.

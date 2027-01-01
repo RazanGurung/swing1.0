@@ -44,7 +44,9 @@ flowchart TD
     Data[Market archive] --> Spec[Specialists]
     Data -.-> Reg[Regime]
     Spec --> Rehab[Rehabilitation] --> Wt[Dynamic Weighting]
-    Hyp[Hypotheses] --> Know[Knowledge policy]
+    Hyp[Hypotheses] --> Know[Knowledge Policy - what Fusion reads]
+    Prom0[Promotion controller] --> Find[Promotion findings - not policy]
+    Find -. unconfirmed transfer .-> Know
     Spec --> Fus[JEV Central Brain / Fusion]
     Wt --> Fus
     Reg --> Fus
@@ -67,11 +69,14 @@ flowchart TD
 
 ## 3. Runtime-confirmed architecture
 
-**Not yet drawn.** It requires production evidence from Ubuntu (Fusion's per-decision engine-usage rows, publication timestamps, scheduler state). The dashboard derives the runtime layer live from publications; this document does not freeze it. Codex supplies the evidence in `CODEX_HANDOFF.md`.
+**Not drawn as a static diagram.** A reconciliation against deployed Ubuntu was performed on 2027-01-01 (see `CODEX_HANDOFF.md`). The dashboard's "Actual system" view derives this layer live; a frozen drawing would go stale.
+
+**Formerly:** It requires production evidence from Ubuntu (Fusion's per-decision engine-usage rows, publication timestamps, scheduler state). The dashboard derives the runtime layer live from publications; this document does not freeze it. Codex supplies the evidence in `CODEX_HANDOFF.md`.
 
 ## What the source audit found that the intended diagram does not show
 - Fusion itself prices every alternative from NO TRADE through 20x and records why each was rejected (`pipeline.py`). Leverage exploration is a parallel research engine; no Fusion module references it.
 - The risk engine can only *lower* Fusion's leverage cap. It is an input, not a later stage.
 - Trade economics exists inside Fusion's expected-value stage as optional parameters that are off unless supplied.
 - The LLM reasoning layer is advisory and is not referenced by the decision path.
-- Specialist feedback into rehabilitation exists but is off unless an operator flag file exists.
+- Specialist feedback into rehabilitation exists in this branch but is off unless an operator flag file exists; the deployed rehabilitation release does not contain it.
+- Fusion's Knowledge Policy (a separate store Fusion reads) and the promotion controller's retained findings are two different things; the transfer between them is unconfirmed.

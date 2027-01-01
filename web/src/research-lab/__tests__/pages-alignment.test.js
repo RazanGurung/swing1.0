@@ -60,6 +60,34 @@ describe('availability is not consultation', () => {
   });
 });
 
+describe('production-shaped evidence (synthetic input, not product values)', () => {
+  const prod = () => {
+    const a = api();
+    a.fuContrib.data.engines = { rehabilitation: { decisions: 68, used: 68, fallbacks: {} }, knowledge: { decisions: 68, used: 68, fallbacks: { EMPTY_POLICY_NO_ACTIVE_RULES: 68 } }, regime: { decisions: 68, used: 40, fallbacks: { REGIME_UNKNOWN: 28 } },
+      weighting: { decisions: 68, used: 0, fallbacks: { CONSERVATIVE_BASELINE: 68 } }, risk: { decisions: 68, used: 0, fallbacks: { NOT_REACHED: 68 } }, execution: { decisions: 68, used: 0, fallbacks: { NOT_REACHED: 68 } } };
+    a.fuContrib.data.effects = { 'fusion-ablation-no-rehabilitation': { kind: 'ABLATION', matched: 68, forecast_changed: 30, uncertainty_changed: 30, action_changed: 0, size_changed: 0 },
+      'fusion-ablation-no-weighting': { kind: 'ABLATION', matched: 68, forecast_changed: 0, uncertainty_changed: 68, action_changed: 0, size_changed: 0 } };
+    a.deHealth = { state: 'ok', data: { health: { state: 'WATCH', findings: [{ code: 'FUSION_ABSTENTION_REPLAY_STALLED', severity: 'WATCH', detail: 'x' }] } }, freshness: { stale: false } };
+    a.evaluation = null; return a;
+  };
+  it('separates consulted, available-but-unused, and influential', () => {
+    const by = Object.fromEntries(deriveArchitecture(prod()).components.map((c) => [c.id, c]));
+    expect(by.rehab.connected.status).toBe('CONSUMPTION_CONFIRMED');
+    expect(by.rehab.contributing.status).toBe('FORECAST_CHANGED');
+    expect(by.weighting.connected.status).not.toBe('CONSUMPTION_CONFIRMED');
+    expect(by.weighting.contributing.detail).toMatch(/fallback path, not a working component/);
+    expect(by.knowledge.contributing.status).toBe('CONSULTED_NO_OBSERVED_EFFECT');
+    expect(by.risk.connected.status).not.toBe('CONSUMPTION_CONFIRMED');
+  });
+  it('application health outranks a healthy timer', () => {
+    expect(deriveArchitecture(prod()).components.find((c) => c.id === 'evaluation').running.status).toBe('DEGRADED');
+  });
+  it('keeps promotion findings and the Fusion knowledge policy as two components', () => {
+    const ids = deriveArchitecture({}).components.map((c) => c.id);
+    expect(ids).toContain('knowledge'); expect(ids).toContain('findings');
+  });
+});
+
 describe('overview and lifecycle pages', () => {
   it('render all six overview sections and the pipelines without unresolved tokens', () => {
     const a = api();

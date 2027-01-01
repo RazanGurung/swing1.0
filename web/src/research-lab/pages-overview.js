@@ -29,6 +29,7 @@ function sectionA(ctx, arch) {
   const crit = arch.components.filter((c) => ['FAILED', 'DEGRADED'].includes(c.running.status)).map((c) => `${c.name}: ${humanize(c.running.status.toLowerCase())}`);
   return `${tiles([
     tile('Components publishing', `${n0(m.publishing)} of ${n0(m.components)}`, 'a fresh publication; not proof a run is in progress', m.publishing ? 'good' : 'neutral'),
+    tile('Degraded by application health', n0(m.degraded), 'a successful timer does not make an application healthy', m.degraded ? 'warn' : 'neutral'),
     tile('Stale or unread publications', n0(m.stale + m.unknown), `of ${m.components}; unread is unknown, not healthy`, m.stale ? 'warn' : 'neutral'),
     tile('Consumption confirmed', `${n0(m.confirmed)} of ${n0(m.connections)}`, 'connections with a decision record', 'neutral'),
     tile('No consumer found', n0(m.disconnected), 'genuine missing integrations', m.disconnected ? 'warn' : 'neutral'),
@@ -53,6 +54,7 @@ function sectionC(ctx) {
   const m = p.metrics || {};
   const open = arr(U(ctx.api.fuPositions)?.items).filter((x) => x.portfolio === ov.primary || x.portfolio_id === ov.primary);
   const primaryDecisions = arr(U(ctx.api.fuDecisions)?.items).filter((d) => d.role === 'PRIMARY');
+  const vs = arr(U(ctx.api.fuComparison)?.windows?.MATCHED_SINCE_START?.comparisons).find((c) => c.subject === ov.primary && c.versus === 'Central');
   const rej = primaryDecisions.filter((d) => d.action !== 'TRADE').length;
   return `${tiles([
     tile('Equity', money(p.equity_usd), `initial ${money(p.initial_equity_usd)}`, 'neutral'),
@@ -62,6 +64,7 @@ function sectionC(ctx) {
     tile('Closed trades', n0(m.resolved ?? m.trades), isNum(m.resolved ?? m.trades) ? 'as reported by the portfolio' : '', 'neutral'),
     tile('Open positions', U(ctx.api.fuPositions) ? n0(open.length) : 'Not published', '', 'neutral'),
     tile('Primary decisions that were no-trade', U(ctx.api.fuDecisions) ? `${n0(rej)} of ${n0(primaryDecisions.length)}` : 'Not published', 'among the listed recent decisions', 'neutral'),
+    tile('Independently matched vs Central', vs ? n0(vs.matched) : 'Not published', vs ? `evaluated opportunities; ${isNum(vs.prospective_weeks) ? vs.prospective_weeks.toFixed(2) : '?'} prospective weeks. Not the same population as the ${n0(primaryDecisions.length)} listed decisions` : 'the independent comparison population differs from the recorded decisions', 'neutral'),
     tile('Average leverage', isNum(m.avg_leverage) ? `${m.avg_leverage.toFixed(1)}\u00d7` : 'Not published', `ceiling ${isNum(m.max_leverage) ? `${m.max_leverage}\u00d7 used` : '20\u00d7'}`, 'neutral')])}
     ${note('Paper portfolio, simulated funds. Separate portfolios are compared on the Paper Trading and Verification pages and are never added together.')}`;
 }
@@ -117,7 +120,7 @@ function sectionF(ctx, arch) {
   for (const g of arch.gaps.filter((x) => x.kind === 'MISSING_INTEGRATION')) push('ACTION', `${arch.components.find((c) => c.id === g.from).name} has no consumer`, g.consequence, 'wf_workflow');
   for (const c of arch.components.filter((x) => x.running.status === 'STALE')) push('ACTION', `${c.name}: stale publication`, c.running.detail, c.page);
   const inc = U(ctx.api.fuHealth)?.unresolved_incidents; if (isNum(inc) && inc > 0) push('ACTION', `${fmtInt(inc)} unresolved Fusion incident(s)`, 'Reported by Fusion health.', 'fu_health');
-  for (const f of arr(U(ctx.api.deHealth)?.health?.findings)) push(/WATCH|WARN/.test(f.severity) ? 'WATCH' : 'ACTION', humanize(String(f.code).toLowerCase().replace(/_/g, ' ')), f.detail, 'de_overview');
+  for (const f of arr(U(ctx.api.deHealth)?.health?.findings)) push(/WATCH|WARN/.test(f.severity) ? 'WATCH' : 'ACTION', humanize(String(f.code).toLowerCase().replace(/_/g, ' ')), `${f.detail}${arr(f.diagnosis).length ? ` ${arr(f.diagnosis).map((x) => x.detail).filter(Boolean).join(' ')}` : ''}`, 'de_overview');
   const inputs = arch.connections.filter((c) => c.conn.status === 'AVAILABLE_UNCONFIRMED' && c.runtime?.usage);
   for (const c of inputs) push('WATCH', `${arch.components.find((x) => x.id === c.from).name}: available but not consulted`, c.conn.detail, 'wf_workflow');
   if (U(ctx.api.fuCorrections)?.promotion_authorised === false) push('WAITING', 'Automatic promotion is not authorised', 'By design until independent validation; not a fault.', 'pm_overview');
@@ -141,4 +144,4 @@ export function uxOverview(ctx) {
 
 export { decisionLineage };
 export const OV_NEEDS = ['fuStatus', 'fuOverview', 'fuHealth', 'fuContrib', 'fuVerify', 'fuDecisions', 'fuPositions', 'fuMissed', 'fuCorrections', 'fuComparison', 'fuLearning', 'fuMistakes', 'fuLeverage', 'deSummary', 'deHealth', 'deQuestions', 'deLineage',
-  'deEvolution', 'dePatterns', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'ecSummary', 'ecMistakes', 'ecIntegration', 'rgCurrent', 'wtCurrent', 'cbReasoning', 'rgSummary', 'rehabSummary', 'wtSummary', 'rkSummary', 'lvSummary', 'exSummary', 'rpSummary', 'rpCoverage', 'summary', 'central', 'hyp', 'sources'];
+  'deEvolution', 'dePatterns', 'deDecisions', 'rgHealth', 'wtIntegrations', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'ecSummary', 'ecMistakes', 'ecIntegration', 'rgCurrent', 'wtCurrent', 'cbReasoning', 'rgSummary', 'rehabSummary', 'wtSummary', 'rkSummary', 'lvSummary', 'exSummary', 'rpSummary', 'rpCoverage', 'summary', 'central', 'hyp', 'sources'];

@@ -22,3 +22,10 @@ Research questions -> corrections, corrections -> replay, replay -> shadow, prom
 
 ## Learning-loop gaps already documented elsewhere
 Forecast accountability feeding rehabilitation, harm detection on the Fusion financial comparison, and independent specialist portfolios are not built (see `docs/unified-v3/ACCEPTANCE_MATRIX.md`).
+
+## Update after the production reconciliation
+- Specialist feedback (c31) is absent from the deployed rehabilitation release: an integration gap in production, present in this branch.
+- Risk and execution were available on many decisions but the decision processing never reached them: connected is not consulted.
+- Weighting had no eligible champion; its ablation differences reflect the conservative baseline, not a working component.
+- Knowledge was consulted with an empty policy; promotion findings are not active knowledge.
+- Correction pipeline: paired replay operates; standard experiment requests are capability-blocked; replay-to-shadow transfer is unproven; no validated improvement exists.

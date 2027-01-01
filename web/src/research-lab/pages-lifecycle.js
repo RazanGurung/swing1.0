@@ -45,8 +45,10 @@ export function decisionLineage(api, review) {
 
 export const lineageStage8 = (api, review) => {
   const L = decisionLineage(api, review);
-  if (!L.proposals.length) return { text: L.questions.length ? `Question ${L.questions.map((q) => esc(q.question_id)).join(', ')} (${L.questions.map((q) => esc(humanize(String(q.status).toLowerCase()))).join(', ')}) cites this review.` : '', missing: L.missing };
-  return { text: L.proposals.map((p) => `Proposal ${esc(p.proposal_id)} (${esc(p.family ? humanize(String(p.family).toLowerCase().replace(/_/g, ' ')) : 'family unpublished')}) is ${esc(humanize(String(lastState(p) || 'unknown').toLowerCase().replace(/_/g, ' ')))}, standing ${esc(humanize(String(p.standing || 'unknown').toLowerCase().replace(/_/g, ' ')))}; via question ${esc(p.question_id)}.`).join('<br>'), missing: [] };
+  if (!L.proposals.length) return { text: L.questions.length ? `Question ${L.questions.map((q) => esc(q.question_id)).join(', ')} (${L.questions.map((q) => esc(humanize(String(q.status).toLowerCase()))).join(', ')}) cites this review in its pattern evidence. That is an association, not causation.` : '', missing: L.missing };
+  const received = new Set(arr(U(api.fuCorrections)?.proposals).map((x) => x.proposal_id || x.id));
+  const rec = (p) => (U(api.fuCorrections) ? (received.has(p.proposal_id) ? ' Received by Fusion\u2019s inbox.' : ' Not listed in Fusion\u2019s corrections publication.') : ' Fusion receipt is not published.');
+  return { text: `<span class="rl-dim">Association through pattern evidence: the question cites this decision review. It does not show this decision caused the proposal.</span><br>` + L.proposals.map((p) => `Proposal ${esc(p.proposal_id)} (${esc(p.family ? humanize(String(p.family).toLowerCase().replace(/_/g, ' ')) : 'family unpublished')}) is ${esc(humanize(String(lastState(p) || 'unknown').toLowerCase().replace(/_/g, ' ')))}, standing ${esc(humanize(String(p.standing || 'unknown').toLowerCase().replace(/_/g, ' ')))}; via question ${esc(p.question_id)}.${rec(p)}`).join('<br>'), missing: [] };
 };
 export const lineageStage9 = (api, review) => {
   const L = decisionLineage(api, review);
@@ -79,6 +81,29 @@ function transitions(api) {
   return T.map((t) => ({ ...t, klass: classify({ count: t.count, disabled: t.disabled, inSource: t.inSource ?? true, published: t.count !== null && t.count !== undefined }) }));
 }
 
+/** How many recorded decisions are associated with research questions through pattern evidence, and whether the two publications agree on proposal identities. */
+export function associationStats(api) {
+  const dec = arr(U(api.fuDecisions)?.items).filter((d) => d.role === 'PRIMARY');
+  const reviews = arr(U(api.deDecisions)?.items).filter((r) => r.source_engine === 'FUSION');
+  const qs = arr(U(api.deQuestions)?.items);
+  const cited = new Set(qs.flatMap((q) => arr(q.body?.decision_references)));
+  const matched = dec.map((d) => reviews.find((r) => r.portfolio_id === d.portfolio && r.asset === d.asset && r.slot === d.slot)).filter(Boolean);
+  const assoc = matched.filter((r) => cited.has(r.review_id));
+  const qIds = new Set(qs.filter((q) => arr(q.body?.decision_references).some((id) => assoc.some((r) => r.review_id === id))).map((q) => q.question_id));
+  const lin = arr(U(api.deLineage)?.items);
+  const props = lin.filter((p) => qIds.has(p.question_id));
+  const fu = new Set(arr(U(api.fuCorrections)?.proposals).map((x) => x.proposal_id || x.id));
+  const both = lin.filter((p) => fu.has(p.proposal_id)).length;
+  return { decisions: dec.length, matched: matched.length, associated: assoc.length, questions: qIds.size, proposals: props.length, totalQuestions: qs.length, totalProposals: lin.length,
+    proposalQuestions: new Set(lin.map((p) => p.question_id).filter(Boolean)).size, idMatch: U(api.fuCorrections) && U(api.deLineage) ? both : null };
+}
+
+/** Evidence integrity. Settled scenarios are simulations, not independent opportunities; empty examples are not usable evidence. Read only if a publication carries it. */
+export function integrityOf(api) {
+  const d = U(api.fuCorrections)?.integrity || U(api.deEvolution)?.integrity || U(api.lvCoverage)?.integrity || null;
+  return d && typeof d === 'object' ? d : null;
+}
+
 export function uxCorrectionFlow(ctx) {
   const T = transitions(ctx.api);
   const tally = {}; T.forEach((t) => { tally[t.klass] = (tally[t.klass] || 0) + 1; });
@@ -88,6 +113,16 @@ export function uxCorrectionFlow(ctx) {
     ${sec('Correction pipeline', table({ id: 'cf', rows: T, cols: [{ key: 'f', label: 'From', fmt: (t) => esc(t.from) }, { key: 't', label: 'To', fmt: (t) => esc(t.to) }, { key: 'k', label: 'Classification', fmt: (t) => cls(t.klass) },
       { key: 'd', label: 'Evidence', fmt: (t) => esc(t.detail) }, { key: 'w', label: 'Detail', fmt: (t) => go(t.where, 'open') }] }),
       'Classification: confirmed = records exist; waiting = the publication reports zero; configured/unconfirmed = the step exists but is not reported; unsupported = no publication can say; missing = no such step in source; disabled = switched off.')}
+    ${(() => { const A = associationStats(ctx.api); return sec('How decisions relate to corrections', table({ id: 'cf-assoc', rows: [
+      ['Primary decisions listed', A.decisions, 'recorded Fusion decisions in the listed window'],
+      ['Matched to a Decision Evaluation review', A.matched, 'by portfolio, asset and slot'],
+      ['Associated with a research question through pattern evidence', A.associated, 'an association; it does not show a decision caused a correction'],
+      ['Distinct questions reached through those decisions', A.questions, ''],
+      ['Proposals belonging to those questions', A.proposals, 'through the question, not the decision'],
+      ['All research questions / all proposals', `${A.totalQuestions} / ${A.totalProposals}`, `${A.proposalQuestions} distinct question(s) own proposals`],
+      ['Proposal ids present in both Decision Evaluation and Fusion publications', A.idMatch === null ? 'Not published' : `${A.idMatch} of ${A.totalProposals}`, 'the two records agree on identities when these match']].map(([k, v, d]) => ({ k, v, d })),
+      cols: [{ key: 'k', label: 'Relationship' }, { key: 'v', label: 'Count', num: true, fmt: (r) => esc(String(r.v)) }, { key: 'd', label: 'Meaning' }] })); })()}
+    ${(() => { const I = integrityOf(ctx.api); const pr = (v) => (isNum(v) ? esc(fmtInt(v)) : na(ABSENT.notPublished)); if (!I) return sec('Evidence integrity', note('No evidence-integrity publication is available. Required fields: registered opportunities, recorded learning examples, usable examples, empty examples, settled scenarios. Where these exist only in operational logs they are not shown.')); const usable = isNum(I.usable_examples) && isNum(I.recorded_examples) && I.recorded_examples > 0 ? `${((I.usable_examples / I.recorded_examples) * 100).toFixed(1)}%` : null; return sec('Evidence integrity', table({ id: 'cf-int', rows: [['Registered opportunities', I.registered_opportunities], ['Recorded learning examples', I.recorded_examples], ['Usable examples', I.usable_examples], ['Empty examples (not usable evidence)', I.empty_examples], ['Settled scenarios (simulations, not independent opportunities)', I.settled_scenarios]].map(([k, v]) => ({ k, v })), cols: [{ key: 'k', label: 'Measure' }, { key: 'v', label: 'Value', num: true, fmt: (r) => pr(r.v) }] }) + note(usable ? `${usable} of the recorded examples are usable. Empty examples are never counted as evidence, and settled scenarios are never counted as independent opportunities.` : 'The usable proportion cannot be computed from the published fields.')); })()}
     ${ev ? sec('Stage counts as published', table({ id: 'cf-stages', rows: arr(ev.stages), cols: [{ key: 's', label: 'Stage', fmt: (s) => esc(humanize(String(s.stage).toLowerCase().replace(/_/g, ' '))) }, { key: 'c', label: 'Count', num: true, fmt: (s) => (isNum(s.count) ? esc(fmtInt(s.count)) : na(ABSENT.notPublished, 'a stage that has not reported is not zero')) }] })) : ''}`;
 }
 
@@ -104,8 +139,8 @@ export function uxResearchFlow(ctx) {
     ['Experiment', stageCount(ev, 'CANDIDATE_POLICY'), 'Candidate policies built from hypotheses', 'de_learning'],
     ['Evaluation', stageCount(ev, 'WALK_FORWARD_VALIDATION'), 'Walk-forward validation stage', 'de_verify'],
     ['Validated finding', U(a.pmImprovement) ? verified : null, 'Independently verified improvements (promotion-lab)', 'pm_improvement'],
-    ['Knowledge memory', U(a.pmKnowledge) ? hist.length : null, 'Findings retained by the knowledge-transfer center', 'pm_knowledge'],
-    ['Intended consumer', null, 'Fusion knowledge policy (by source audit; no runtime record of the intent)', 'wf_workflow'],
+    ['Knowledge memory', U(a.pmKnowledge) ? hist.length : null, 'Research findings retained by the promotion controller (promotion/knowledge.json). This is not the policy Fusion reads', 'pm_knowledge'],
+    ['Intended consumer', null, 'Fusion\u2019s Knowledge Policy (knowledge-lab policy.json, a separate store). Whether a retained finding is ever transferred into it is unconfirmed', 'wf_workflow'],
     ['Actual consumption', kn ? (kn.used || 0) : null, kn ? `Consulted: Fusion read the knowledge policy in ${fmtInt(kn.decisions)} recorded decision(s); used in ${fmtInt(kn.used || 0)}.` : 'No Fusion usage rows', 'wf_workflow'],
     ['Measured contribution', abl ? abl.matched : null, abl ? `Matched ablation without knowledge: ${abl.matched} matched, ${String(abl.conclusion).replace(/_/g, ' ').toLowerCase()}.` : 'No knowledge ablation is published', 'fu_contrib'],
   ].map(([stage, count, what, where], i) => ({ i: i + 1, stage, count, what, where, klass: i === 6 ? 'CONFIGURED_UNCONFIRMED' : classify({ count, published: count !== null && count !== undefined }) }));
@@ -115,4 +150,4 @@ export function uxResearchFlow(ctx) {
     ${note('Consulted is not influential: Fusion can read a knowledge policy in every decision and still have no active rule to apply. The number of active rules is shown by the Knowledge Transfer Center.')}`;
 }
 
-export const LC_NEEDS = ['deQuestions', 'deLineage', 'deEvolution', 'fuCorrections', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'fuContrib'];
+export const LC_NEEDS = ['deDecisions', 'fuDecisions', 'lvCoverage', 'deQuestions', 'deLineage', 'deEvolution', 'fuCorrections', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'fuContrib'];

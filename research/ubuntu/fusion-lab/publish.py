@@ -20,6 +20,37 @@ SCHEMA = 1
 MAX_DETAIL = 80
 
 
+
+def _differs(a, b, tol=1e-9):
+    """True when two recorded numbers differ. A missing value on one side only is a difference; missing on both is not."""
+    if a is None or b is None:
+        return (a is None) != (b is None)
+    return abs(float(a) - float(b)) > tol
+
+
+def _ablation_effects(db, primary):
+    """Paired comparison of every non-primary portfolio with the primary on the same (asset, slot), from decisions already recorded.
+    Counts what a removed or altered component changed: forecast probability, uncertainty, the final action (side or leverage), and position size.
+    Read-only and additive: no decision is generated, and nothing here says the change was good or bad."""
+    cols = "asset, slot, action, side, leverage, margin_usd, p_fused, uncertainty"
+    base = {(r["asset"], r["slot"]): r for r in db.execute(f"SELECT {cols} FROM fusion_decisions WHERE portfolio_id=?", (primary,))}
+    out = {}
+    for p in db.execute("SELECT portfolio_id, kind FROM fusion_portfolios WHERE portfolio_id<>? AND kind IN ('ABLATION','FROZEN','CHALLENGER') ORDER BY portfolio_id", (primary,)):
+        m = dict(kind=p["kind"], matched=0, forecast_changed=0, uncertainty_changed=0, action_changed=0, size_changed=0)
+        for r in db.execute(f"SELECT {cols} FROM fusion_decisions WHERE portfolio_id=?", (p["portfolio_id"],)):
+            b = base.get((r["asset"], r["slot"]))
+            if b is None:
+                continue
+            m["matched"] += 1
+            m["forecast_changed"] += int(_differs(b["p_fused"], r["p_fused"]))
+            m["uncertainty_changed"] += int(_differs(b["uncertainty"], r["uncertainty"]))
+            if (b["action"], b["side"], b["leverage"]) != (r["action"], r["side"], r["leverage"]):
+                m["action_changed"] += 1
+            elif _differs(b["margin_usd"], r["margin_usd"]):
+                m["size_changed"] += 1
+        out[p["portfolio_id"]] = m
+    return out
+
 def iso(ms):
     import datetime as dt
     return None if ms is None else dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -155,6 +186,7 @@ def run(eng, now, light=False):
                                              meaning="positive difference = the full system earned more than the system without this component"))
     for r in db.execute("SELECT member, count(*) n, avg(weight) w, sum(1-eligible) excluded FROM fusion_decision_inputs WHERE decision_id IN (SELECT decision_id FROM fusion_decisions WHERE portfolio_id=?) GROUP BY member", (primary,)):
         contrib["members"][r["member"]] = dict(decisions=r["n"], mean_weight=round(r["w"], 4), excluded=r["excluded"])
+    contrib["effects"] = _ablation_effects(db, primary)
     contrib["note"] = "Contributions are measured by removing one component at a time in a parallel paper portfolio. Interactions between components are not separable; no exact causal attribution is claimed."
 
     # ---- leverage ----------------------------------------------------------------------
