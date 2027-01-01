@@ -5,7 +5,7 @@ Branch `feature/jev-closed-loop-integration`, built from `feature/jev-architectu
 ## What this branch actually contains
 1. `closed-loop.js`: a design classification of all 40 connections (25 COMPLETE_EXISTING, 3 OBSERVABILITY_ONLY, 2 CONFIGURED_AWAITING_EVIDENCE, 4 IMPLEMENTED_DISABLED, 2 PARTIALLY_CONNECTED, 2 MISSING_CONTRACT, 1 MISSING_CONSUMER, 1 NOT_REQUIRED_BY_DESIGN), shown on each connection in the Live Workflow inspector, and `INTEGRATION_COMPLETION_MATRIX.md` generated from it.
 2. Pure, unwired helpers: `rehabilitation-lab/evolution/feedback.py` (identity, attribution, lifecycle), `promotion-lab/.../contract.py` (`decision_effect`, `handoff_state`), `promotion-lab/.../knowledge.py` (`consumption_stage`, `route_of`).
-3. Two written, unrun test files and thirteen documents.
+3. Two written, unrun test files and sixteen documents (the 15 requested plus ACCEPTANCE_SCENARIOS).
 
 It does **not** close any learning loop by itself. The helpers define the contracts that a later, flag-guarded caller must use.
 
