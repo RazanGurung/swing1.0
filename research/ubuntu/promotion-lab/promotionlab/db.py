@@ -264,25 +264,40 @@ def triggers(tables):
                    f"CREATE TRIGGER {t}_no_delete BEFORE DELETE ON {t} BEGIN SELECT RAISE(ABORT,'{t} is append-only'); END;" for t in tables)
 
 
-def _pending_guard(applied, target):
-    """Startup protection, off unless the production launcher sets JEV_REQUIRE_MIGRATION_AUTHORIZATION=1: an EXISTING database that still needs migrations is never upgraded silently by an engine start.
-    The coordinated migration (deploy/migration_orchestrator.py) passes a session token that matches a session file it wrote while holding the engine locks. A new, empty database may always be initialised."""
+def _pending_guard(db, applied, target):
+    """Always-on protection at the migration boundary: an EXISTING database that still needs migrations is never upgraded by an engine start, a direct call or a maintenance command.
+    Only the coordinated migration (deploy/migration_orchestrator.py) authorises it, through a short-lived session file it writes while holding the writer locks. The file is bound to this
+    database's resolved path, the version it is at, the version it must reach, the release revision and an expiry, and the coordinator deletes it when the step ends (success or failure).
+    A new, empty database may always be initialised. Read-only consumers never reach migrate()."""
+    import json
     import os
-    if os.environ.get("JEV_REQUIRE_MIGRATION_AUTHORIZATION") != "1" or not applied or max(applied) >= target:
+    import time
+    if not applied or max(applied) >= target:
         return
     token, path = os.environ.get("JEV_MIGRATION_SESSION", ""), os.environ.get("JEV_MIGRATION_SESSION_FILE", "")
     try:
-        ok = bool(token) and bool(path) and open(path, encoding="utf-8").read().strip() == token
-    except OSError:
+        mine = next((os.path.realpath(r[2]) for r in db.execute("PRAGMA database_list") if r[1] == "main"), "")
+        s = json.load(open(path, encoding="utf-8"))
+        ok = (bool(token) and s.get("token") == token and s.get("db") == mine and s.get("from_version") == max(applied)
+              and s.get("target") == target and bool(s.get("revision")) and float(s.get("expires", 0)) > time.time())
+    except (OSError, ValueError, TypeError):
         ok = False
     if not ok:
-        raise RuntimeError("pending database migration (at %s, this release needs %s): maintenance state, not upgrading silently; run the coordinated migration" % (max(applied), target))
+        msg = "MAINTENANCE_REQUIRED pending database migration (at %s, this release needs %s): not upgrading; run the coordinated migration" % (max(applied), target)
+        try:
+            marker = os.path.realpath(db.execute("PRAGMA database_list").fetchone()[2]) + ".maintenance-required"
+            if not os.path.exists(marker) or time.time() - os.path.getmtime(marker) > 3600:
+                with open(marker, "w", encoding="utf-8") as f:
+                    f.write(msg + "\n")
+        except (OSError, TypeError, IndexError):
+            pass
+        raise RuntimeError(msg)
 
 
 def migrate(db, now_ms):
     have = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'")}
     done = {r[0] for r in db.execute("SELECT version FROM schema_migrations")} if have else set()
-    _pending_guard(done, max(MIGRATIONS))
+    _pending_guard(db, done, max(MIGRATIONS))
     for v, fn in sorted(MIGRATIONS.items()):
         if v not in done:
             db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + triggers(TRIGGERED.get(v, ())) + "COMMIT;")

@@ -47,6 +47,12 @@ REGISTRY = {
     "replay": dict(path="replay-lab/state/replay.db", mech="schema_migrations", target=1, owner="replay-lab", module="replay-lab", kind="none"),
     "economics": dict(path="economics-lab/state/economics.db", mech="eco_meta", target=1, owner="economics-lab", module="economics-lab", kind="none"),
 }
+# Databases that are protected and backed up but have NO registered migration. Read from source (research/ubuntu/fusion-lab/evaluator.py): evaluator.db holds two tables (ev_reports, ev_runs) created with
+# CREATE TABLE IF NOT EXISTS by Fusion's evaluator, which is its only writer (it runs under the fusion launch lock). It has no version table and no schema change in this release, so no schema version is
+# invented for it. Its reports are append-only by UNIQUE(at_ms, subject, versus, window). The correction sandbox references the same production file read-only. Class: NO_SCHEMA_CHANGE + backup required.
+PROTECTED = {
+    "fusion-evaluator": dict(path="fusion-lab/state/evaluator.db", owner="fusion-lab", klass="NO_SCHEMA_CHANGE", lock="fusion", tables=["ev_reports", "ev_runs"]),
+}
 # Paths above are the filenames read from each engine's configuration (state/<name>.db under --root) and the layout is REQUIRES_UBUNTU_VERIFICATION. Fusion's own evaluator.db is NOT in this registry: its schema owner is not established by source reading. The release documents never treat a guessed path as fact: a path that does not exist is reported MISSING and refused.
 # Extra databases (for example the autonomous-correction sandbox copies) are passed with --extra name=path so their identity can be compared with production.
 
@@ -110,6 +116,15 @@ def gather(root, extra):
     return out
 
 
+def gather_protected(root):
+    out = {}
+    for name, e in PROTECTED.items():
+        p = os.path.join(root, e["path"])
+        ident = identity(p)
+        out[name] = dict(component=name, path=p, owner=e["owner"], exists=ident is not None, identity=ident, version="NO_SCHEMA_VERSION", klass=e["klass"])
+    return out
+
+
 def problems(rows, selected=None):
     """Every refusal, with the component that caused it. An empty list is the only state in which apply may proceed."""
     out = []
@@ -154,11 +169,54 @@ MIGRATION_FILES = {
 # rollback classification by reading the migration code (MIGRATION_REGISTER.md / ROLLBACK_COMPATIBILITY_MATRIX.md); never verified by execution
 ROLLBACK_CLASS = {"fusion": "CODE_ROLLBACK_COMPATIBLE_UNVERIFIED", "decision-evaluation": "CODE_ROLLBACK_COMPATIBLE_UNVERIFIED", "rehabilitation": "REQUIRES_DATABASE_RESTORE",
                   "promotion": "REQUIRES_MANUAL_RECONCILIATION", "promotion-sandbox": "REQUIRES_MANUAL_RECONCILIATION", "leverage": "CODE_ROLLBACK_COMPATIBLE_UNVERIFIED"}
-# the existing launchers hold <engine>/locks/launch.lock with `flock -n` (replay: locks/replay.lock); holding the same lock keeps them from starting a writer
-ENGINE_LOCKS = {"fusion": "fusion-lab/locks/launch.lock", "decision-evaluation": "decision-evaluation/locks/launch.lock", "rehabilitation": "rehabilitation-lab/locks/launch.lock",
-                "promotion": "promotion-lab/locks/launch.lock", "leverage": "leverage-lab/locks/launch.lock"}
+# Versioned lock contract. Every lock is the file the production launcher itself flocks; the coordinator takes the same lock, so the launcher's own `flock -n` fails while it is held.
+# Confirmed by Codex against the Ubuntu filesystem (2027-01-01): the correction sandbox lock is correction-shadow-f43e4ce/own.lock (its `run` script: `exec 8>own.lock; flock -n 8 || exit 0`),
+# not a locks/ directory. `launcher` is the file whose text must name the lock, which ties the lock to its owner before it is trusted.
+LOCK_CONTRACT = dict(version=1, locks={
+    "fusion": dict(path="fusion-lab/locks/launch.lock", launcher="fusion-lab/launch.sh", needle="launch.lock", owner="fusion-lab"),
+    "decision-evaluation": dict(path="decision-evaluation/locks/launch.lock", launcher="decision-evaluation/launch.sh", needle="launch.lock", owner="decision-evaluation"),
+    "rehabilitation": dict(path="rehabilitation-lab/locks/launch.lock", launcher="rehabilitation-lab/launch.sh", needle="launch.lock", owner="rehabilitation-lab"),
+    "promotion": dict(path="promotion-lab/locks/launch.lock", launcher="promotion-lab/launch.sh", needle="launch.lock", owner="promotion-lab"),
+    "leverage": dict(path="leverage-lab/locks/launch.lock", launcher="leverage-lab/launch.sh", needle="launch.lock", owner="leverage-lab"),
+    "correction-sandbox": dict(path="correction-shadow-f43e4ce/own.lock", launcher="correction-shadow-f43e4ce/run", needle="own.lock", owner="correction-shadow-f43e4ce"),
+})
 SANDBOX_DIR = "correction-shadow-f43e4ce"
-SANDBOX_SHARED = {"fusion", "rehabilitation", "leverage"}     # the sandbox shares these production files; its writers must be isolated too
+# The sandbox's own tick is the only writer of promotion-sandbox. Its `run` script grants the shared production directories read-only (landlock), so it does not write fusion/rehabilitation/leverage;
+# its lock is still held whenever one of those is migrated or aliased, so no sandbox reader opens a database mid-migration.
+SANDBOX_SHARED = {"fusion", "rehabilitation", "leverage"}
+COMPONENT_LOCKS = {"fusion": ["fusion"], "decision-evaluation": ["decision-evaluation"], "rehabilitation": ["rehabilitation"], "promotion": ["promotion"], "leverage": ["leverage"],
+                   "promotion-sandbox": ["correction-sandbox"]}
+ENGINE_LOCKS = {k: v["path"] for k, v in LOCK_CONTRACT["locks"].items() if k != "correction-sandbox"}   # retained name for callers and documents
+
+
+def resolve_locks(root, components):
+    """Deterministically ordered, verified lock files for the components about to migrate. Refuses (changing nothing) when a lock is absent, aliased, or not named by its launcher.
+    Never creates a lock file: creating one would look like isolation without excluding the real writer."""
+    keys = set()
+    for n in components:
+        keys.update(COMPONENT_LOCKS.get(n, []))
+        if n in SANDBOX_SHARED:
+            keys.add("correction-sandbox")
+    out = []
+    for k in sorted(keys):
+        d = LOCK_CONTRACT["locks"][k]
+        p = os.path.join(root, d["path"])
+        if os.path.islink(p):
+            raise SystemExit("refusing: lock %s (%s) is a symbolic link, so it may not be the launcher's lock" % (d["path"], k))
+        if not os.path.isfile(p):
+            raise SystemExit("refusing: lock %s for %s does not exist; it is not created here. Blocking component: %s (REQUIRES_UBUNTU_VERIFICATION)" % (d["path"], k, d["owner"]))
+        if os.stat(p).st_nlink != 1:
+            raise SystemExit("refusing: lock %s has extra hard links (alias); blocking component: %s" % (d["path"], d["owner"]))
+        try:
+            launcher_text = open(os.path.join(root, d["launcher"]), encoding="utf-8", errors="replace").read()
+        except OSError:
+            raise SystemExit("refusing: launcher %s of %s is missing, so the owner of %s is not established" % (d["launcher"], d["owner"], d["path"]))
+        if d["needle"] not in launcher_text:
+            raise SystemExit("refusing: launcher %s does not name %s; the lock owner is not established" % (d["launcher"], d["path"]))
+        out.append(p)
+    return out
+
+
 STATE_DEFAULT = "jev-lab/releases/migration"
 
 
@@ -328,17 +386,23 @@ def snapshot(rows, out, revision, pdigest):
     return write_receipt(os.path.join(out, "backup-receipt.json"), dict(receipt="backup", revision=revision, plan_digest=pdigest, taken_utc=now_iso(), items=items))
 
 
-def run_migration(name, e, path, src_root, state):
+def run_migration(name, e, path, src_root, state, revision, from_version, target):
+    """One authorised step. The session file is bound to the database's resolved path, its current and target versions and the release revision, expires in 15 minutes,
+    and is removed in `finally`, so a failed step leaves no authorisation behind."""
+    import json as _json
     token = secrets.token_hex(16)
     sess = os.path.join(state, "session-%s.token" % token[:8])
-    with open(sess, "w") as f:
-        f.write(token)
-    os.chmod(sess, 0o600)
-    env = dict(os.environ, JEV_REQUIRE_MIGRATION_AUTHORIZATION="1", JEV_MIGRATION_SESSION=token, JEV_MIGRATION_SESSION_FILE=sess)
+    fd = os.open(sess, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f:
+        _json.dump(dict(token=token, db=os.path.realpath(path), from_version=from_version, target=target, revision=revision, component=name, expires=time.time() + 900), f)
+    env = dict(os.environ, JEV_MIGRATION_SESSION=token, JEV_MIGRATION_SESSION_FILE=sess)
     try:
         return apply_one(name, e, path, src_root, env)
     finally:
-        os.unlink(sess)
+        try:
+            os.unlink(sess)
+        except OSError:
+            pass
 
 
 _SNIPPET = """
@@ -389,7 +453,8 @@ def cmd_rehearse(a, rows, src_root, state):
             if version(c, e["mech"]) != rows[name]["version"]:
                 raise SystemExit("wrong baseline for " + name)
             before = schema_info(c)
-            res = run_migration(name, e, c, src_root, state)
+            st = next(x for x in steps if x["component"] == name)
+            res = run_migration(name, e, c, src_root, state, revision, st["from_version"], st["to_version"])
             after = schema_info(c)
             pres = {t: before["counts"][t] == after["counts"].get(t) for t in before["tables"]}
             ok = res.returncode == 0 and version(c, e["mech"]) == e["target"] and after["integrity"] == "ok" and not after["foreign_key_violations"] and all(pres.values())
@@ -429,12 +494,7 @@ def cmd_apply(a, rows, src_root, state):
             raise SystemExit("refusing: an earlier migration was interrupted (%s). Run `recover` first." % marker)
         selected = set(a.only.split(",")) if a.only else None
         pending0 = [s["component"] for s in plan(rows) if not selected or s["component"] in selected]
-        locks = sorted({os.path.join(a.root, ENGINE_LOCKS[n]) for n in pending0 if n in ENGINE_LOCKS})
-        if any(n in SANDBOX_SHARED or n.startswith("promotion") for n in pending0):
-            sb = sorted(glob.glob(os.path.join(a.root, SANDBOX_DIR, "locks", "*.lock")) + glob.glob(os.path.join(a.root, SANDBOX_DIR, "locks", "launch*")))
-            if not sb:
-                raise SystemExit("refusing: no correction-sandbox lock found, so its writers cannot be isolated (REQUIRES_UBUNTU_VERIFICATION)")
-            locks += sb
+        locks = resolve_locks(a.root, pending0)
         with exclusive(locks):
             rows = gather(a.root, a.extra)                       # re-read every identity and version UNDER the locks
             aliases = discover_aliases(a.root, rows)
@@ -462,7 +522,10 @@ def cmd_apply(a, rows, src_root, state):
                 if not b or (b["device"], b["inode"]) != tuple(rows[s["component"]]["identity"][:2]):
                     raise SystemExit("refusing: the backup receipt does not match the current identity of " + s["component"])
             migration_id = "%s-%s" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), revision[:8])
-            final = snapshot({s["component"]: rows[s["component"]] for s in steps}, os.path.join(state, "final-backup-" + migration_id), revision, pdig)   # consistent, AFTER isolation
+            keep = {s["component"]: rows[s["component"]] for s in steps}
+            if "fusion" in keep:                                  # Fusion is the only writer of evaluator.db and its lock is held: back it up consistently with the final Fusion backup
+                keep.update(gather_protected(a.root))
+            final = snapshot(keep, os.path.join(state, "final-backup-" + migration_id), revision, pdig)   # consistent, AFTER isolation
             with open(marker, "w") as f:
                 json.dump(dict(migration_id=migration_id, revision=revision, steps=steps, final_backup=final["receipt_digest"], started=now_iso()), f)
             journal(state, dict(event="MIGRATION_START", migration_id=migration_id, revision=revision, mode=mode, backup_receipt=bk["receipt_digest"], rehearsal_receipt=rh["receipt_digest"], final_backup=final["receipt_digest"], aliases=aliases))
@@ -470,7 +533,7 @@ def cmd_apply(a, rows, src_root, state):
                 name = s["component"]
                 e = REGISTRY[name]
                 journal(state, dict(event="START", migration_id=migration_id, component=name, database=s["path"], previous_version=s["from_version"], migration_digest=mdig.get(name)))
-                res = run_migration(name, e, s["path"], src_root, state)
+                res = run_migration(name, e, s["path"], src_root, state, revision, s["from_version"], s["to_version"])
                 now_v = version(s["path"], e["mech"])
                 info = schema_info(s["path"])
                 ok = res.returncode == 0 and now_v == e["target"] and info["fingerprint"] == rh["components"][name]["result_fingerprint"] and info["integrity"] == "ok" and not info["foreign_key_violations"]
@@ -552,7 +615,8 @@ def main(argv=None):
     if selected and not selected.issubset(REGISTRY):
         raise SystemExit("unknown component")
     if a.command == "inventory":
-        print(json.dumps(dict(databases=rows, aliases=discover_aliases(a.root, rows)), indent=2, default=str))
+        prot = gather_protected(a.root)
+        print(json.dumps(dict(databases=rows, protected_no_migration=prot, aliases=discover_aliases(a.root, dict(rows, **prot))), indent=2, default=str))
     elif a.command == "plan":
         steps = plan(rows)
         print(json.dumps(dict(steps=steps, total_applications=sum(s["applications"] for s in steps), problems=problems(rows)), indent=2))
@@ -566,7 +630,9 @@ def main(argv=None):
         revision, _ = release_integrity(src_root, a.authorize)
         if problems(rows):
             raise SystemExit("resolve database inventory before backup")
-        print(json.dumps(snapshot(rows, a.out, revision, plan_digest(revision, plan(rows), migration_digests(src_root))), indent=2, default=str))
+        every = dict(rows)
+        every.update(gather_protected(a.root))                 # protected, no-migration databases are backed up in the same receipt
+        print(json.dumps(snapshot(every, a.out, revision, plan_digest(revision, plan(rows), migration_digests(src_root))), indent=2, default=str))
     elif a.command == "rehearse":
         return cmd_rehearse(a, rows, src_root, state)
     elif a.command == "apply":

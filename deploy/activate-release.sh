@@ -22,10 +22,18 @@ command -v flock >/dev/null && { flock -n 9 || { echo "another activation or rol
 
 [ -x "$APP/hyperliquid-server.next" ] && [ -s "$APP/web/dist.next/index.html" ] || { echo "no staged pair (hyperliquid-server.next + web/dist.next)" >&2; exit 1; }
 [ -f "$BK/rollback-manifest.json" ] || { echo "no rollback manifest; stage the release first" >&2; exit 1; }
+[ -f "$BK/package-dir" ] && [ -d "$(cat "$BK/package-dir")/manifest" ] || { echo "no verified package is recorded for this release; the installed-release receipt is mandatory, so activation is refused before anything changes" >&2; exit 1; }
+PKG=$(cat "$BK/package-dir"); RECEIPT_DIR="$RUNTIME/release"
 curl --noproxy '*' -fsS -m 4 "$BASE_URL/healthz" >/dev/null || { echo "the running application is not healthy; refusing to start a swap" >&2; exit 1; }
 candle_window_ok || { echo "outside the safe restart window" >&2; exit 2; }
 rm -rf "$SAVE"; mkdir -p "$SAVE"
 "$PY" -I "$HERE/deployment_state.py" status --journal "$JOURNAL" | grep -q '"state": "STAGED"' || { echo "the deployment journal is not in STAGED; refusing to activate over an unknown or unfinished state" >&2; exit 1; }
+# The receipt of the release being replaced must stop claiming it is active before anything is swapped. A copy is kept so a rollback can put the true statement back.
+rm -rf "$BK/previous-receipt"; mkdir -p "$BK/previous-receipt"
+if [ -f "$RECEIPT_DIR/installed-release.json" ]; then
+  cp -p "$RECEIPT_DIR/installed-release.json" "$RECEIPT_DIR/manifest.json" "$BK/previous-receipt/" || { echo "could not keep the previous receipt; refusing before any change" >&2; exit 1; }
+  "$PY" -I "$HERE/deployment_state.py" receipt-status --out-dir "$RECEIPT_DIR" --status "SUPERSEDED_SWAP_IN_PROGRESS" --detail "release $REL_ID is being activated" >/dev/null || { echo "could not relabel the previous receipt; refusing before any change" >&2; exit 1; }
+fi
 jset ACTIVATING "swap begins" || exit 1
 
 restore() {  # puts the previous binary and web/dist back as a pair and restarts once more
@@ -36,7 +44,9 @@ restore() {  # puts the previous binary and web/dist back as a pair and restarts
   if [ -d "$SAVE/previous-dist" ]; then rm -rf "$SAVE/failed-dist"; [ -d "$APP/web/dist" ] && mv "$APP/web/dist" "$SAVE/failed-dist"; mv "$SAVE/previous-dist" "$APP/web/dist"; fi
   $RESTART >/dev/null 2>&1
   n=0; until curl --noproxy '*' -fsS -m 3 "$BASE_URL/healthz" >/dev/null 2>&1; do n=$((n+1)); [ "$n" -lt "$HTRIES" ] || { echo "previous pair restored but NOT healthy: inspect the service" >&2; jfail MANUAL_RECOVERY_REQUIRED "previous pair restored but not healthy"; return 1; }; sleep 3; done
-  echo "previous pair restored and healthy" >&2; rm -f "$BACKUPS/ACTIVE"; jfail ROLLED_BACK "previous pair restored and healthy"; return 0
+  echo "previous pair restored and healthy" >&2; rm -f "$BACKUPS/ACTIVE"
+  [ -f "$BK/previous-receipt/installed-release.json" ] && cp -p "$BK/previous-receipt/installed-release.json" "$BK/previous-receipt/manifest.json" "$RECEIPT_DIR/" 2>/dev/null
+  jfail ROLLED_BACK "previous pair restored and healthy"; return 0
 }
 REASON=""
 fail() { REASON="$1"; echo "activation failed: $1" >&2; restore; exit 1; }
@@ -55,7 +65,13 @@ case "$(c "$BASE_URL/api/research/economics/summary")" in 401|403) ;; *) fail "t
 case "$(c "$BASE_URL/")" in 200) ;; *) fail "the dashboard page is not served";; esac
 case "$(c -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$BASE_URL/api/market-stream")" in 000|404|5??) fail "the market stream does not answer an upgrade request";; esac
 # The installed frontend must be exactly the packaged one (older hashed assets may remain); a mixed generation fails the activation.
-if [ -f "$BK/package-dir" ]; then "$PY" -I "$HERE/package_release.py" verify-installed-dist --package "$(cat "$BK/package-dir")" --dist "$APP/web/dist" || fail "the installed frontend does not match the packaged release"; fi
-jset ACTIVE "healthy, ready, authentication enforced" || fail "journal refused ACTIVE"
+"$PY" -I "$HERE/package_release.py" verify-installed-dist --package "$PKG" --dist "$APP/web/dist" || fail "the installed frontend does not match the packaged release"
+jset RECEIPT_PENDING "verified: healthy, ready, authentication enforced, frontend digest matches" || fail "journal refused RECEIPT_PENDING"
+# From here the new release is running and verified. A receipt failure is NOT a reason to roll back healthy research services: the journal stays RECEIPT_PENDING (an unfinished state that
+# blocks further deployments and engine starts under the guard) and `sh recover-deployment.sh --release-id ID` publishes the receipt again, idempotently.
 echo "$REL_ID" > "$BACKUPS/ACTIVE"
-echo "activated $REL_ID: healthy, ready, authentication enforced, new routes protected, stream reachable"
+if ! "$PY" -I "$HERE/deployment_state.py" complete --package "$PKG" --out-dir "$RECEIPT_DIR" --journal "$JOURNAL" --app "$APP" --previous-receipt "$BK/previous-receipt/installed-release.json" --engine-identities "$(engine_identities_json)"; then
+  echo "INCOMPLETE: $REL_ID is running and verified, but its installed-release receipt is not confirmed. State stays RECEIPT_PENDING. Run: sh $HERE/recover-deployment.sh --release-id $REL_ID" >&2
+  exit 5
+fi
+echo "activated $REL_ID: healthy, ready, authentication enforced, new routes protected, stream reachable, installed-release receipt verified"

@@ -62,10 +62,8 @@ case "$st" in
 esac
 candle_window_ok || { echo "Outside the safe restart window of the 4h candle; not activating" >&2; exit 3; }
 echo "$REL_ID" > "$BK/activating"
-DASH_ACTIVATE_CONFIRMED=1 ${DASH_ACTIVATE_CMD:-sh "$HERE/activate-release.sh" --release-id "$REL_ID"}
+DASH_ACTIVATE_CONFIRMED=1 ${DASH_ACTIVATE_CMD:-sh "$HERE/activate-release.sh" --release-id "$REL_ID"} || { rc=$?; echo "activation did not complete (exit $rc); the deployment journal records where it stopped. Use recover-deployment.sh or rollback-intelligence-dashboard.sh" >&2; exit "$rc"; }
 integrity > "$BK/integrity-after.txt"
 if cmp -s "$BK/integrity-before.txt" "$BK/integrity-after.txt"; then echo "integrity unchanged"; else echo "WARNING: integrity records differ, see $BK" >&2; diff "$BK/integrity-before.txt" "$BK/integrity-after.txt" >&2 || true; fi
-echo "$REL_ID" > "$BACKUPS/ACTIVE"; rm -f "$BK/activating"
-# The installed-release receipt: written only now that the journal says ACTIVE, into the publication directory the read-only research API already serves.
-if [ -f "$BK/package-dir" ]; then "$PY" -I "$HERE/deployment_state.py" receipt --package "$(cat "$BK/package-dir")" --out-dir "$RUNTIME/release" --journal "$JOURNAL" --app "$APP" --previous-receipt "$RUNTIME/release/installed-release.json" || echo "WARNING: the installed-release receipt could not be written" >&2; fi
+rm -f "$BK/activating"
 echo "activated. Verify with: sh $HERE/verify-intelligence-dashboard.sh --release-id $REL_ID"

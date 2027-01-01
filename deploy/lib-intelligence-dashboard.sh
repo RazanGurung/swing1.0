@@ -29,6 +29,13 @@ PROTECTED="central-lab paper-lab paper-feed evaluation-lab ml-evaluation analyti
 # Durable deployment journal (deploy/deployment_state.py). jset records a state and REFUSES an illegal transition; jfail records ROLLBACK_REQUIRED-style states best-effort and never blocks a rollback.
 JOURNAL=${DASH_JOURNAL:-$BACKUPS/deployment-journal.jsonl}
 jset() { "$PY" -I "${HERE:-$(dirname "$0")}/deployment_state.py" set --journal "$JOURNAL" --state "$1" --detail "${2:-}" >/dev/null || { echo "deployment journal refused state $1" >&2; return 1; }; }
+engine_identities_json() {  # names only (no paths): which engine directories have a `current` link and what it points at
+  "$PY" -I -c 'import json,os,sys;h=sys.argv[1];o={}
+for r in sys.argv[2:]:
+    l=os.path.join(h,r,"current")
+    o[r]=os.path.basename(os.readlink(l)) if os.path.islink(l) else "NOT_INSTALLED_AS_CURRENT_LINK"
+print(json.dumps(o))' "$DASH_HOME" $ENGINE_ROOTS
+}
 jfail() { "$PY" -I "${HERE:-$(dirname "$0")}/deployment_state.py" set --journal "$JOURNAL" --state "$1" --detail "${2:-}" >/dev/null 2>&1 || true; }
 
 now_epoch() { printf '%s' "${DASH_NOW_EPOCH:-$(date -u +%s)}"; }
