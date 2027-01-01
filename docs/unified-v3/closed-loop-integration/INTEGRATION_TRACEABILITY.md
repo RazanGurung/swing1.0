@@ -28,3 +28,24 @@ A capability is **integrated** only when something that already runs calls it. E
 | Regime historical reference | `warm.classify` | `engine.py` | regime engine classify | regime tick | classifications | regime publications | `reference.json` present | PORTED; dormant without the private file |
 | Replay active-release discovery, history fallback | `fusionkit.py`, `sources.py` | replay runs | replay | replay tick | - | - | - | PORTED |
 | Historical calendar exception | `history.coverage` | history collector | history tick | - | coverage notes | - | `MONTH_PRICES` restored privately | PORTED; dormant |
+
+
+## Outstanding-item register (closed-loop integration, latest assignment)
+
+Source-read and compile/syntax-checked only. Nothing here has been executed or tested: the testing freeze is in force. Every new behaviour is off unless its switch exists.
+
+| # | Item | Actual caller | Consumer | Persistent output | Activation condition | Remaining blocker |
+|---|---|---|---|---|---|---|
+| 1 | Replay launcher compatibility | `replay-lab/launch.sh` (inventory, publish, run, parity, compare) | `check_live.py`, `compare_live.py`, `frozen_check.py`, `run.py` | replay-lab's own run records | Operator runs the launcher | Production slot/baseline constants (`124892`, `baseline-abe34a3-`) are hardcoded in `scheduled.sh`; Codex must confirm them |
+| 2 | Private calendar reference | `history.load_calendar_reference` via `coverage` | Historical grid coverage | none; status only, prices never exposed | `$JEV_CALENDAR_REFERENCE` or a `calendar_reference.json` beside the module | The file is private and not in GitHub; Codex supplies it on Ubuntu. Absent means UNAVAILABLE, never zero |
+| 3 | Paired-replay claim consumption | `autonomy.run` (`claim` hook, then `paired.run`) | Central-versus-Fusion diagnostics | `<state>/paired/*.json` and `ev_memory` kind PAIRED_REPLAY | `paired_replay.enabled`, OBSERVE_ONLY, autonomy on | Diagnostic only. Never prospective evidence or a promotion input |
+| 4 | Replay-to-shadow challenger transfer | `autonomy._shadow_request` on a RETAINED close | Fusion's own inbox receiver and challenger lifecycle | inbox proposal plus `ev_memory` kind SHADOW_REQUEST | `shadow_transfer.enabled` and a mode that allows candidates | Historical replay confers no prospective credit; the receiver decides |
+| 5 | Specialist feedback lifecycle | `engine._hypotheses`, `export.learning_doc`, `feedback.lifecycle_of` | Rehabilitation learning document and dashboard | `feedback_events` (migration m004, prepared not run) | `configuration/specialist_feedback.enabled` | Deployed rehabilitation `1.0.0-ea87b4f90820` lacks `feedback.py`; this is an undeployed upgrade |
+| 6 | Knowledge consumption receipts | `controller._evolution` then `knowledge.sync_receipts` | `publish.knowledge` and the return-path page | `ev_memory` kind RECEIPT | `knowledge_receipts_enabled` | Reads the rehabilitation DB read-only; unrouted kinds are listed, not guessed |
+| 7 | Validated leverage challenger | `intake.leverage` | Research-only finding | finding rows | `leverage_intake.enabled` | BLOCKED: Fusion exposes no changeable leverage rule (`routing.ROUTES`) |
+| 8 | Economics parameters | none added | none | none | none | BLOCKED: needs promotion protocol v2; frozen v1 cannot change. Economics stays OBSERVE_ONLY |
+| 9 | Sequential LLM modes with fallback | existing Central Brain reasoning modules | existing | existing | existing flags, off | COMPLETE_EXISTING, reused; live inference stays disabled |
+| 10 | Feature-flag stages | `publish.flags` | `pmKnowledge.flags`, return-path page | none (derived) | always | Switches are operator actions; out-of-sequence is reported, not corrected |
+| 11 | Promotion capability matrix | `publish.capability_matrix` | `pmCandidates.capability_matrix`, return-path page | none (derived) | always | Types without a receiver are explicit blockers |
+| 12 | Helpers without callers | `advance` now called by `lifecycle_of`; `decision_effect` by `publish.handoff`; `consumption_stage`/`route_of` by `publish.knowledge` | as above | as above | as above | `identify`, `attribute`, `replacement_lineage` still have no caller: they need decision-level identity across databases that rehabilitation cannot read |
+| 13 | Dashboard visibility | `returnPath` in `pages-lifecycle.js` | the return-path section | none | page load | The build passed; nothing was viewed in a browser against live data |

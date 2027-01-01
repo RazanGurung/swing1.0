@@ -93,3 +93,8 @@ Things only you can provide or decide:
 
 
 **Manifest update (`62d0b94`)**: 14 deployment-tooling paths were added and nothing else changed, so the ports and the open items above are unchanged. See the addendum in `UBUNTU_SOURCE_RECONCILIATION.md`.
+
+
+## Latest assignment: what Codex must verify
+
+Commits after `2dc9008`: `b32b4fa` (calendar loader), `8cd591a` (replay launcher), `77a29d7` (paired claim, shadow transfer, flag stages, capability matrix), `ade6727` (tests written, not run). See the outstanding-item register in INTEGRATION_TRACEABILITY.md. Implementation is complete for items 1-6, 10-13; items 7 and 8 are blocked by design; item 9 reuses existing code. Nothing was executed. Please run the new tests and migration m004 on a copy, supply the private calendar reference, and confirm the hardcoded replay constants.
