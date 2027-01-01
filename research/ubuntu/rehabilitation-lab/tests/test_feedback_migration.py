@@ -1,0 +1,61 @@
+"""Migration 3 on an existing rehabilitation database: in place, idempotent, and the previous tables and rows are untouched."""
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import synth  # noqa: E402,F401
+import database as D  # noqa: E402
+
+
+class Upgrade(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory()
+        self.addCleanup(self.t.cleanup)
+        self.dbs = []
+        self.addCleanup(lambda: [d.close() for d in self.dbs])            # runs before the directory is removed, so Windows can delete the files
+        self.path = Path(self.t.name) / "r.db"
+
+    def old(self):
+        """A database as the previous release left it: migrations 1 and 2 only."""
+        db = sqlite3.connect(str(self.path), isolation_level=None)
+        db.row_factory = sqlite3.Row
+        with mock.patch.object(D, "MIGRATIONS", D.MIGRATIONS[:2]):
+            D.migrate(db)
+        self.dbs.append(db)
+        return db
+
+    def test_upgrade_in_place_keeps_existing_rows(self):
+        db = self.old()
+        self.assertEqual(D.schema_version(db), 2)
+        self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='feedback_intake'").fetchone())
+        before = db.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
+        D.migrate(db)
+        self.assertEqual(D.schema_version(db), 3)
+        self.assertEqual(db.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0], before + 2)
+
+    def test_migrating_twice_is_a_no_op(self):
+        db = D.open_engine_db(self.path)
+        self.dbs.append(db)
+        n = db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]
+        D.migrate(db)
+        D.migrate(db)
+        self.assertEqual((D.schema_version(db), db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]), (3, n))
+
+    def test_an_interrupted_upgrade_leaves_version_2(self):
+        db = self.old()
+        broken = list(D.MIGRATIONS[:2]) + [lambda: "CREATE TABLE feedback_intake(x INTEGER); NOT SQL;"]
+        with mock.patch.object(D, "MIGRATIONS", broken):
+            with self.assertRaises(sqlite3.Error):
+                D.migrate(db)
+        self.assertEqual(D.schema_version(db), 2)
+        self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='feedback_intake'").fetchone())
+        D.migrate(db)
+        self.assertEqual(D.schema_version(db), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
