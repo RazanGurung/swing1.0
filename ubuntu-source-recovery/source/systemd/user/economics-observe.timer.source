@@ -1,0 +1,9 @@
+[Unit]
+Description=[systemd-run] /home/jev-user/jev-capacity/guard heavy /bin/sh /home/jev-user/economics-lab/current/launch.sh timer
+
+[Timer]
+OnCalendar=*-*-* *:55:02 UTC
+AccuracySec=1s
+Persistent=false
+[Install]
+WantedBy=timers.target

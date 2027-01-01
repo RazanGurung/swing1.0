@@ -1,0 +1,2 @@
+#!/bin/bash
+exec systemd-run --user --pipe --wait --collect --quiet --slice=jevlabs.slice -p CPUQuota=35% -p MemoryMax=350M -p RuntimeMaxSec=100 -p RestrictAddressFamilies=AF_UNIX --working-directory="$PWD" "$HOME/jev-capacity/guard" heavy "$@"

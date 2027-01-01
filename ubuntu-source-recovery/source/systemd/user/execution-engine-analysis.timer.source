@@ -1,0 +1,10 @@
+[Unit]
+Description=[systemd-run] /home/jev-user/jev-capacity/guard heavy /bin/sh /home/jev-user/execution-lab/current/launch.sh timer heavy
+
+[Timer]
+OnCalendar=*:21
+AccuracySec=30s
+RandomizedDelaySec=15s
+Persistent=false
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,16 @@
+from pathlib import Path
+import hashlib
+p=Path('/home/jev-user/central-lab/display.py')
+assert hashlib.sha256(p.read_bytes()).hexdigest()=='ccea2b9ff6374c044531b0de980613505013733d7ec1a036948dfff2eabd6326'
+s=p.read_text().replace('    print(json.dumps(result',"""    # Independent dashboard supplement only. No input to paper execution.
+    try:
+        with open('/home/jev-user/hypothesis-lab/state/report.json','rb') as src:
+            extra=src.read(1048577)
+        if len(extra)<=1048576:
+            report=json.loads(extra)
+            if isinstance(report.get('items'),dict):
+                result['data']['hypothesis_progress']=report
+    except (OSError,ValueError,AttributeError):
+        pass
+    print(json.dumps(result""")
+Path('display-next.py').write_text(s)

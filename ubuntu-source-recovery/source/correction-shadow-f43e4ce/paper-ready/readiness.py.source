@@ -1,0 +1,59 @@
+"""No activation. Check the real controller and receiver using read-only inputs."""
+import json,sys,time,hashlib,datetime
+from pathlib import Path
+from contextlib import closing
+here=Path(__file__).resolve().parent
+base=here.parent
+home=base.parent
+sandbox=base/'sandbox'
+sys.path.insert(0,str(base/'src/promotion-lab'))
+from promotionlab import config,db as DB,fusionview as FV
+from promotionlab.evolution import integrity
+def check(ok,message):
+ if not ok:raise RuntimeError(message)
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def final(w,r,now):
+ return (now>=w['end_ms'] and r['status']=='finalized' and r['compromised'] is False and
+         r['start']==w['start'] and r['end']==w['end'] and r['recorded_interventions']==0 and
+         not r['trial_integrity_errors'] and not r['live_first_attempts']['integrity_errors'] and
+         datetime.datetime.fromisoformat(r['as_of'].replace('Z','+00:00')).timestamp()*1000>=w['end_ms'])
+def inspect():
+ v=home/'jev-lab/verification'
+ check(sha(v/'window.json')=='d6da98f8d37bb2dd00fb6dbd8ac028fbd21a42ffee17d9de9cd204f0639cbabd','window changed')
+ w,r=[json.loads((v/n).read_text()) for n in ('window.json','report.json')]
+ done=final(w,r,int(time.time()*1000))
+ if done:
+  with closing(DB.open_db(v/'observations.db',readonly=True)) as db:
+   rows=db.execute('select report from final').fetchall()
+   check(len(rows)==1 and json.loads(rows[0][0])==r,'final ledger mismatch')
+ proto,pin=config.load_protocol()
+ paths=config.Paths(sandbox/'promotion-lab',sandbox)
+ active=home/'fusion-lab/current'
+ for f in (here/'code/fusion-lab').glob('*.py'):
+  check(sha(f)==sha(active/f.name),'receiver release drift '+f.name)
+ fp=active/'protocols/protocol_v1.json'
+ check(sha(fp)==sha(here/'code/fusion-lab/protocols/protocol_v1.json'),'Fusion protocol drift')
+ f=json.loads(fp.read_text())
+ h=f['hard_limits']
+ check(h['shadow_only'] and not any(h[k] for k in ('production_activation','real_funds','control_over_central')) and h['max_leverage']==20,'paper scope')
+ check(f['learning']['promotion_min_matched']>=100 and f['learning']['promotion_min_weeks']>=16,'Fusion floors')
+ check(FV.receiver_available(paths),'receiver absent')
+ fs=FV.state(paths)
+ with closing(DB.open_db(paths.fusion_db,readonly=True)) as db:
+  row=db.execute("select value from fusion_meta where key='correction_promotion_authorised'").fetchone()
+  check(not row or not json.loads(row[0]),'blanket permission active')
+ with closing(DB.open_db(paths.db,readonly=True)) as db:
+  check(db.execute('select sha from pm_protocols where name=?',(proto['protocol'],)).fetchone()[0]==pin,'protocol mismatch')
+  check(DB.meta(db,'mode','OBSERVE_ONLY')=='OBSERVE_ONLY','controller is not staged')
+  check(not db.execute('select 1 from pm_requests').fetchone(),'existing outbound records')
+  check(all(x['passed'] for x in integrity.gate(db)),'integrity blocking')
+ with closing(DB.open_db(home/'promotion-lab/state/promotion.db',readonly=True)) as db:
+  check(DB.meta(db,'mode','OBSERVE_ONLY')=='OBSERVE_ONLY','other writer')
+ dest=home/'jev-lab/research/runtime/promotion/requests'
+ check(dest.is_dir() and dest.resolve()==dest and not list(dest.glob('*.json')),'receiver queue unsafe or occupied')
+ print('window',r['status'],'verified_final',done,'champion',fs['champion_policy'],'candidates',len(fs['candidates']),'receiver present, both controllers observe only')
+ print('protocol',pin,'promotion',proto['promotion'],'monitoring',proto['monitoring'])
+ print('review digest',sha(v/'report.json') if done else 'WAIT_FOR_FINAL')
+ return done
+if __name__=='__main__':
+ if not inspect():sys.exit(3)

@@ -1,0 +1,74 @@
+"""Inference-only parity against versions already issued, never train on a later label."""
+import sys,json,collections
+from pathlib import Path
+sys.path.insert(0,'/home/jev-user/replay-lab/releases/20261228T223517Z')
+from replaylab import config as C,sources as S,members as M
+from replaylab.access import PointInTime
+p=C.Paths(*sys.argv[1:])
+proto,sha=C.load_protocol()
+src=S.Sources(p)
+gen=src.candles.pin()
+r=M.Reused(p.trackb_ml_dir,p.trackb_structure_dir)
+import sqlite3
+paths=[p.ml_db,p.structure_db,p.fusion_db]
+def identity(path):
+    s=path.stat()
+    if any(Path(str(path)+suffix).exists() for suffix in ('-wal','-journal','-shm')):
+        raise RuntimeError('active SQLite sidecars: defer verification')
+    return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+def stable(path):
+    before=identity(path)
+    con=sqlite3.connect(path.as_uri()+'?mode=ro&immutable=1',uri=True)
+    con.execute('PRAGMA query_only=ON')
+    con.execute('select count(*) from sqlite_master').fetchone()
+    assert identity(path)==before
+    return con
+initial=list(map(identity,paths))
+ml,st,live=map(stable,paths)
+from replaylab import fusionkit as FK
+kit=FK.load(FK.locate(p.home,p.home))
+eng=kit.engine.Engine(p.root/'scratch',p.home,clock=lambda:0)
+A=kit.adapters
+report=[]
+for did,a,i,t in live.execute("select decision_id,asset,slot,decided_ms from fusion_decisions where portfolio_id='fusion-primary' order by slot desc limit 120"):
+ try:
+    pit=PointInTime(src,t,proto)
+    bars=pit.candles(a,'4h',(i-47)*M.BAR,i*M.BAR)
+    assert len(bars)==48 and bars[-1]['open_ms']==i*M.BAR
+    orig=dict(live.execute("select member,p_original from fusion_decision_inputs where decision_id=?",(did,)))
+    m=ml.execute("select v.body,v.v from forecasts f join versions v on v.a=f.a and v.v=f.v where f.a=? and f.i=? and v.created<=f.issued and f.issued<=?",(a,i,t)).fetchone()
+    assert m
+    d=M.MemberProvider._data(bars,r.ml_audit.Bar)
+    pred=r.ml.predict(json.loads(m[0])['models'],r.ml.features(d,i))
+    sd=M.MemberProvider._data(bars,r.st_audit.Bar)
+    x=r.st.describe(M._window(sd,i,48,i+1))
+    vers={'ml':m[1]}
+    for k in M.STRUCTURE_MEMBERS:
+        fit,v=st.execute("select v.fit,v.v from forecasts f join versions v on v.id=f.id and v.v=f.v where f.id=? and f.i=? and v.created<=f.issued and f.issued<=?",(k+'_'+a,i,t)).fetchone()
+        vers[k]=v
+        pred[k]=r.st.predict(json.loads(fit)['model'],x['direction'],*x['groups'][k],False)['detailed']
+    row=live.execute("select stages,policy_id,action,no_trade_reason,side,leverage,p_fused,uncertainty,target_ms from fusion_decisions where decision_id=?",(did,)).fetchone()
+    z={v['n']:v.get('data',{}) for v in json.loads(row[0])}
+    assert (z[6]['fallback']=='UNKNOWN_REGIME' or z[6]['regime']) and not z[11]['tests'] and z[2]['forecasts_issued_ms']<=t
+    ins={'rehabilitation':A.Input('rehabilitation',A.AVAILABLE,data=dict(levels=z[5]['levels'])),'regime':A.Input('regime',A.UNKNOWN_REGIME)}
+    if z[6]['regime']:
+        assert all(v==1 for v in z[8]['regime_factor'].values()),'unsupported learned regime adjustments'
+        ins['regime']=A.Input('regime',A.AVAILABLE,data={'regime':z[6]['regime']})
+    assert set(z[7]['rho_source'].values())=={'PRIOR'} and 'WEIGHTING_MISSING' in z[10]['fallbacks'], 'new learned weights require complete input bundle'
+    ctx=dict(asset=a,slot=i,now=t,target_ms=row[8],issued_ms=z[2]['forecasts_issued_ms'],forecasts=pred,central=z[3],inputs=ins,market=z[12],correlation={},regime_skill={},knowledge=None)
+    rec=kit.pipeline.decide(ctx,row[1],eng.params(row[1]),eng.proto,'fusion-primary')
+    got=[rec[k] for k in ('action','no_trade_reason','side','leverage','p_fused','uncertainty')]
+    ev=rec['stages'][12]['data']['ev_unit']
+    report.append(dict(id=did,match=pred.keys()>=orig.keys() and all(pred[k]==orig[k] for k in M.MEMBERS) and got==list(row[2:8]) and ev==z[13]['ev_unit'],got=got,expected=list(row[2:8]),versions=vers,diff={k:abs(pred[k]-orig[k]) for k in M.MEMBERS}))
+ except Exception as e:
+    if not report: import traceback; traceback.print_exc()
+    report.append(dict(id=did,unverifiable=type(e).__name__+':'+str(e)[:90]))
+assert initial==list(map(identity,paths))
+src.candles.check_generation()
+out=p.reports/'frozen-model-parity.json'
+out.with_suffix('.tmp').write_text(json.dumps(dict(scope='Recorded context, pre-trade through EV rejection only',generation=gen,rows=report,matched=sum(x.get('match',False) for x in report))))
+out.with_suffix('.tmp').replace(out)
+print('exact',sum(x.get('match',False) for x in report));print(len(report),report[:1])
+for k in M.MEMBERS:
+ ds=[v['diff'][k] for v in report if 'diff' in v]
+ print(k,len(ds),sum(d==0 for d in ds),max(ds,default=None))

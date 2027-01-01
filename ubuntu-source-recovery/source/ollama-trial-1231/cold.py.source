@@ -1,0 +1,14 @@
+def cold():
+ check(not cmd('ollama','ps').strip().splitlines()[1:],'shared Ollama busy')
+ check(slots()[0]>100,'priority')
+ for name in pins:
+  f=M/'manifests/registry.ollama.ai/library'/name.replace(':','/')
+  check(digest(f)==pins[name],'pin')
+  for item in json.loads(f.read_text())['layers']:
+   if item['size'] < 100000000:continue
+   with (M/'blobs'/item['digest'].replace(':','-')).open('rb') as a:
+    os.posix_fadvise(a.fileno(),0,0,os.POSIX_FADV_DONTNEED)
+ time.sleep(.5)
+ free=int(next(x for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemFree:')).split()[1])//1024
+ print('cold free',free,flush=True)
+ check(free>4000 and safe(mem(),True),'not enough uncached free memory')

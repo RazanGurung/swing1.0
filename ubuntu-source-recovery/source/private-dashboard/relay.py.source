@@ -1,0 +1,24 @@
+import asyncio
+async def pump(reader,writer):
+    try:
+        while data:=await reader.read(65536):
+            writer.write(data)
+            await writer.drain()
+        writer.write_eof()
+    except (ConnectionError,OSError):
+        writer.close()
+async def relay(reader,writer):
+    remote=None
+    try:
+        upstream,remote=await asyncio.wait_for(asyncio.open_connection("192.0.2.1",5001),5)
+        await asyncio.gather(pump(reader,remote),pump(upstream,writer))
+    except (TimeoutError,OSError):
+        pass
+    finally:
+        writer.close()
+        if remote: remote.close()
+async def main():
+    server=await asyncio.start_server(relay,'127.0.0.1',15471)
+    async with server:
+        await server.serve_forever()
+asyncio.run(main())

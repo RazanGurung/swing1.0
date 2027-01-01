@@ -1,0 +1,53 @@
+"""Build inactive cutover files only. Does not change a mode, timer or live inbox."""
+from pathlib import Path
+import subprocess
+out=Path(__file__).resolve().parent
+base=out.parent
+s=(base/'dispatch.py').read_text()
+def change(a,b):
+ global s
+ if s.count(a)!=1:raise RuntimeError(a)
+ s=s.replace(a,b)
+change('task=sys.argv[1]',"""task=sys.argv[1]
+if task!='tick' or not __debug__:raise RuntimeError('paper runner requires normal guarded tick')""")
+change("assert ctl.mode()=='OBSERVE_ONLY' and not ctl.allows('candidates')","""assert ctl.mode() in ('AUTOMATIC_PAPER_PROMOTION','ROLLBACK_ONLY')
+queue=live/'jev-lab/research/runtime/promotion/requests'
+assert queue.resolve()==queue and queue.is_dir()
+ctl.paths.requests=queue
+# The frozen gate is always applied. On a failed census block authorisation while retaining rollback.
+native_integrity=ctl._integrity
+native_eval=ctl.evaluate_promotions
+clean=False
+def checked(mode):
+ global clean
+ result=native_integrity(mode)
+ clean=result.get('enabled') is True and result.get('unavailable')==[]
+ return result
+def guarded(fs,reports,mode):
+ if not clean:return dict(evaluated=0,issued=0,blocked={'INTEGRITY_UNAVAILABLE':1})
+ return native_eval(fs,reports,mode)
+ctl._integrity=checked
+ctl.evaluate_promotions=guarded""")
+change(" assert not db.execute('select 1 from pm_requests').fetchone()"," assert out['mode']==ctl.mode()")
+change(" if task=='tick':exec((base/'paired_entry.py').read_text())",""" if task=='tick':
+  import paired_paper
+  print('paired replay',paired_paper.run(ctl,A,F,src,base))""")
+change("sys.path.insert(0,str(src/'promotion-lab'))","sys.path[:0]=[str(base/'paper-ready'),str(src/'promotion-lab')]")
+pair=(base/'paired_v1.py').read_text()
+assert "assert ctl.mode()=='OBSERVE_ONLY'" in pair
+pair=pair.replace("assert ctl.mode()=='OBSERVE_ONLY'","assert ctl.mode() in ('AUTOMATIC_PAPER_PROMOTION','ROLLBACK_ONLY')")
+# Keep the original analysis identity, refuse drift.
+import hashlib
+pin=hashlib.sha256((base/'paired_v1.py').read_bytes()).hexdigest()
+pair=pair.replace('key=digest([Path(__file__).read_text(),cs,fs])',f"""original=base/'paired_v1.py'
+ assert hashlib.sha256(original.read_bytes()).hexdigest()=='{pin}'
+ key=digest([original.read_text(),cs,fs])""")
+for name,code in [('paper_tick.py',s),('paired_paper.py',pair)]:
+ compile(code,name,'exec');(out/name).write_text(code)
+run=(base/'run').read_text()
+run=run.replace('exec /usr/bin/setpriv','''queue="$HOME/jev-lab/research/runtime/promotion/requests"
+[[ "$1" == tick && "$(realpath "$queue")" == "$queue" && -d "$queue" ]]
+args+=(--landlock-rule "path-beneath:read-file,read-dir,write-file,make-reg,remove-file,truncate,refer:$queue")
+exec /usr/bin/setpriv''').replace('queue="$HOME/','queue="/home/jev-user/').replace('$PWD/dispatch.py','$PWD/paper-ready/paper_tick.py')
+(out/'run.staged').write_text(run)
+subprocess.run(['bash','-n',str(out/'run.staged')],check=True)

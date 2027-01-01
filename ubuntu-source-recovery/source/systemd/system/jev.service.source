@@ -1,0 +1,25 @@
+[Unit]
+Description=JEV Quantitative Research Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jev-user
+WorkingDirectory=/home/jev-user/jev-lab/jev
+# Host environment omitted
+# Host environment omitted
+# Host environment omitted
+# Host environment omitted
+# Host environment omitted
+# Host environment omitted
+ExecStartPre=/usr/bin/test ! -e /home/jev-user/jev-lab/jev/hyperliquid_key.txt
+ExecStart=/home/jev-user/jev-lab/jev/hyperliquid-server
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=120
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

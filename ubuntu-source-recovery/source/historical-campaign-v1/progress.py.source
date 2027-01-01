@@ -1,0 +1,22 @@
+import json,collections,statistics
+from pathlib import Path
+p=json.load(open('plan.json'))
+files=list(range(p['first'],p['stop_exclusive'],p['width']))
+rows=[];counts=collections.Counter();done=0
+for s in files:
+ f=Path(f'{s}.json')
+ if not f.exists():break
+ batch=json.loads(f.read_text())
+ assert batch['source']==Path('input.sha').read_text()
+ assert batch['first']==s and len(batch['scores'])==2*(batch['last']-s+1)
+ counts.update(batch['stats'])
+ rows.extend(batch['scores'])
+ done+=1
+def stats(x):
+ alt=[v['alternative']['conservative'] for v in x if v['action']=='NO_TRADE' and v['alternative'] and v['alternative']['status']=='SETTLED_BOUNDED']
+ b=[v['brier'] for v in x if v['brier'] is not None]
+ return dict(n=len(x),trades=sum(r['action']=='TRADE' for r in x),brier=statistics.mean(b) if b else None,abstentions=collections.Counter(r['reason'] for r in x if r['action']=='NO_TRADE'),alternatives=len(alt),positive=sum(v>0 for v in alt),sum_1x_usd=round(sum(alt),4))
+summary=dict(batches=done,total=len(files),all_portfolios=counts,primary=stats(rows),assets={a:stats([v for v in rows if v['asset']==a]) for a in ['BTC','ETH']},limitations='Independent overlapping $500 scenarios, not portfolio returns. No funding, order book or intrabar path. Historical discovery only.')
+print(json.dumps(summary))
+Path('status.tmp').write_text(json.dumps(summary,indent=2))
+Path('status.tmp').replace('status.json')

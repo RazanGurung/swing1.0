@@ -1,0 +1,14 @@
+from orchestration import investigator_candidate as v
+import sqlite3,json
+with sqlite3.connect((v.ROOT/"storage/jev_orchestrator.db").as_uri()+'?mode=ro',uri=True) as db:
+    db.row_factory=sqlite3.Row
+    event=dict(db.execute("SELECT * FROM market_events WHERE id=5 AND status='failed' AND symbol='BTC'").fetchone())
+record=dict(event_id=5,model=v.MODEL,prompt_version=v.VERSION,created_at=v.now(),run_id=v.uuid4().hex,status='failed')
+try:
+    record['hypotheses']=v.investigate(event,record)
+    record['status']='structure_valid'
+except Exception as exc:
+    record['error']=str(exc)
+    raise
+finally:
+    with (v.ROOT/'drafts/retry-event5-v3.json').open('x') as f: json.dump(record,f,indent=2)

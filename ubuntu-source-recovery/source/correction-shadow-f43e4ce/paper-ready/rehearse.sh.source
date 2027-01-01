@@ -1,0 +1,13 @@
+set -eu
+cd "$HOME/correction-shadow-f43e4ce"
+d="$PWD/paper-ready"
+p="$PWD/scratch/paper-rehearsal"
+mkdir "$p"
+mkdir "$p/scratch"
+cp -a sandbox "$p/"
+for x in src paper-ready pair_route.py paired_v1.py sensitivity.py integrity_adapter.py leverage_review.py census_guard.py;do ln -s "$PWD/$x" "$p/$x";done
+mkdir -p "$p/queue"
+sed -e "s|cd .*correction-shadow-f43e4ce.*|cd $p|" -e "s|queue=.*|queue=$p/queue|" -e 's|/paper-ready/paper_tick.py|/exercise.py|' "$d/run.staged" > "$d/exercise-run"
+sed -e "s|queue=live/.*|queue=base/'queue'|" -e 's|live=base.parent|live=base.parent.parent|' -e "/^assert ctl.mode() in/i assert base.name=='paper-rehearsal' and ctl.mode()=='OBSERVE_ONLY'\nctl.mode=lambda:'AUTOMATIC_PAPER_PROMOTION'" "$d/paper_tick.py" > "$p/exercise.py"
+sed 's@paper-ready/check-run@paper-ready/exercise-run@' "$d/unit" > "$d/exercise-unit"
+bash "$d/exercise-unit" tick

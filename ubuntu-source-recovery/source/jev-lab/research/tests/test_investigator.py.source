@@ -1,0 +1,66 @@
+import io
+import json
+import unittest
+import tempfile
+import sqlite3
+from pathlib import Path
+from unittest.mock import patch
+from orchestration import investigate_event_v1 as inv
+
+
+class Investigation(unittest.TestCase):
+    def setUp(self):
+        self.event = dict(id=123, symbol='BTC', detector_version='expansion_v1',
+            observed_at_ms=10000,detected_at_ms=11000,
+            evidence_json=json.dumps(dict(timeframe='4h',price_change_pct=3,
+            relative_volume=2,direction='up')))
+        self.pair = [dict(title='Proposal', claim=claim, measurement='Directional response',
+              test='Compare event with baseline', falsifier='Opposite effect',
+              required_data=['candles'], test_spec=dict(family='directional_response',
+              metric=metric, comparison='event_vs_baseline', expected_effect='higher',
+              horizon_hours=24,inputs=['candles','volume','forward_outcomes']))
+              for claim,metric in [('More continuation','continuation_rate'),
+                                   ('More reversals','reversal_rate')]]
+
+    def generate(self, reason='stop'):
+        raw=dict(done_reason=reason,message=dict(content=json.dumps(dict(hypotheses=self.pair))))
+        with patch.object(inv,'research_context',return_value=[]), patch.object(
+                inv.urllib.request,'urlopen',return_value=io.BytesIO(json.dumps(raw).encode())):
+            return inv.investigate(self.event,{})
+
+    def test_reject_invalid(self):
+        with self.assertRaisesRegex(ValueError,'Truncated'):
+            self.generate('length')
+        self.pair[0]['title']='H1'
+        with self.assertRaisesRegex(ValueError,'numerical'):
+            self.generate()
+        self.pair[0]['title']='Proposal'
+        self.pair[0]['claim']=self.pair[1]['claim']
+        with self.assertRaisesRegex(ValueError,'Duplicate'):
+            self.generate()
+
+    def test_register_once(self):
+        pair=self.generate()
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            db=root/'test.db'
+            with sqlite3.connect(db) as conn:
+                conn.executescript("""CREATE TABLE evidence(id INTEGER PRIMARY KEY,source,
+                source_reference,symbol,timeframe,observed_at,available_at,data_json);
+                CREATE TABLE hypotheses(id INTEGER PRIMARY KEY,title,hypothesis,rationale,
+                falsification_criteria,model,prompt_version,status);""")
+            with patch.object(inv,'ROOT',root), patch.object(inv,'RESEARCH_DB',db):
+                args=(self.event,pair,root/'fixture.json')
+                self.assertEqual(inv.register(*args),[1,2])
+                with self.assertRaisesRegex(ValueError,'already registered'):
+                    inv.register(*args)
+            self.assertEqual(conn.execute('SELECT count(*) FROM evidence').fetchone()[0],1)
+            self.assertEqual(conn.execute("SELECT count(*) FROM hypotheses WHERE status='proposed'").fetchone()[0],2)
+            conn.close()
+
+    def test_baseline_review(self):
+        from orchestration.experiment_planner_v1 import review_reason
+        for desc in ('low volume up-candles','Lower-volume candles'):
+            self.assertTrue(review_reason(dict(test=desc)))
+        self.assertTrue(review_reason(dict(review_status='needs_review')))
+        self.assertIsNone(review_reason(dict(test='Compare with nontriggered candles')))

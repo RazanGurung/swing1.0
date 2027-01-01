@@ -1,0 +1,56 @@
+import os,sys,json,time,subprocess,urllib.request
+from pathlib import Path
+if not __debug__ or Path(__file__)!=Path('/inner.py') or os.getenv('OLLAMA_MODELS')!='/models' or Path('/home/jev-user').exists():raise SystemExit('private namespace required')
+model=sys.argv[1]
+url='http://127.0.0.1:11434'
+def call(route,data=None,timeout=3):
+ req=urllib.request.Request(url+route,data=None if data is None else json.dumps(data).encode(),headers={'Content-Type':'application/json'})
+ with urllib.request.urlopen(req,timeout=timeout) as r:return json.load(r)
+if model=='test':
+ import socket;time.sleep(1.5)
+ s=socket.socket();s.bind(('127.0.0.1',11434))
+ assert not Path('/home/jev-user').exists() and not Path('/dev/dri').exists()
+ assert os.statvfs('/models').f_flag & os.ST_RDONLY and Path('/usr/local/bin/ollama').is_file()
+ print(json.dumps({'test':'network and mounts OK','net':os.readlink('/proc/self/ns/net')}))
+ sys.exit()
+p=subprocess.Popen(['/usr/local/bin/ollama','serve'],stdout=subprocess.DEVNULL,stderr=open('/tmp/startup.log','w'))
+def rss():
+ high=0
+ for d in Path('/proc').glob('[0-9]*'):
+  try:
+   if 'ollama' in (d/'comm').read_text():
+    high+=int(next(x for x in (d/'status').read_text().splitlines() if x.startswith('VmHWM:')).split()[1])
+  except (OSError,StopIteration): pass
+ return round(high/1024)
+import threading
+high=[0]
+def sample():
+ while True:
+  high[0]=max(high[0],rss());time.sleep(.25)
+threading.Thread(target=sample,daemon=True).start()
+try:
+ for i in range(40):
+  if p.poll() is not None:raise RuntimeError('private server startup failed')
+  try:call('/api/version');break
+  except OSError:time.sleep(.25)
+ else:raise TimeoutError('startup')
+ if call('/api/ps')['models']:raise RuntimeError('unexpected residency')
+ prompt='E1 and E2 both cover the SAME 40 events. Outcomes unknown. Return only JSON: unique (number of distinct events), proven (boolean: is profit established?).'
+ start=time.monotonic()
+ r=call('/api/generate',dict(model=model,prompt=prompt,format='json',think=False,stream=False,keep_alive=0,options=dict(num_ctx=1024,use_mmap=True,num_predict=28,num_thread=1,num_gpu=0,temperature=0)),71)
+ for i in range(20):
+  if not call('/api/ps')['models']:break
+  time.sleep(.25)
+ else:raise RuntimeError('release unconfirmed')
+ try:
+  a=json.loads(r['response'])
+  ok=a.get('unique')==40 and a.get('proven') is False 
+ except Exception:ok=False
+ print(json.dumps(dict(model=model,seconds=round(time.monotonic()-start,2),runner_hwm_mib=high[0],answer=r.get("response","")[:750],tokens=r.get('eval_count'),load_ns=r.get('load_duration'),done=r.get('done_reason'),format_check=ok,unloaded=True)))
+finally:
+ for line in Path('/tmp/startup.log').read_text().splitlines():
+  if 'mmap' in line.lower() or 'weights' in line.lower():print(line[:240],file=sys.stderr,flush=True)
+ p.terminate()
+ try:p.wait(3)
+ except subprocess.TimeoutExpired:p.kill();p.wait()
+

@@ -1,0 +1,6 @@
+[Unit]
+Description=Collect JEV candles when the snapshot changes
+[Path]
+PathChanged=%h/jev-lab/runtime/candle-snapshot.json.gz
+[Install]
+WantedBy=default.target

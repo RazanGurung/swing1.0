@@ -1,0 +1,63 @@
+import sys,os,threading,json,tempfile,time,http.server
+from pathlib import Path
+sys.path[:0]=['/code','/code/fusion-lab']
+import reasoning_contract as C,bridge as B
+from reasoning_providers.spool import SpoolTransport
+assert Path('/private-probe').exists() and not Path('/home/jev-user').exists()
+calls=[];resident=[]
+class Mock(http.server.BaseHTTPRequestHandler):
+ def log_message(self,*args):pass
+ def reply(self,obj):
+  self.send_response(200);self.end_headers();self.wfile.write(json.dumps(obj).encode())
+ def do_GET(self):
+  if self.path=='/api/tags':return self.reply(dict(models=[dict(name=k,digest=v['digest']) for k,v in B.inventory.items()]))
+  assert self.path=='/api/ps'
+  self.reply(dict(models=[dict(name=k) for k in resident]))
+ def do_POST(self):
+  assert self.path=='/api/generate'
+  d=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+  assert not resident and not d['stream'] and not d['think'] and not d['keep_alive']
+  calls.append(d['model'])
+  n=d['options']['num_predict']
+  self.reply(dict(response='{"say":"ok"}' if n>=12 else '{"say":',done_reason='stop' if n>=12 else 'length',eval_count=min(n,12),prompt_eval_count=20))
+server=http.server.HTTPServer(('127.0.0.1',11434),Mock)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+provider=B.PrivateProvider()
+def respond(q):
+ base=dict(contract=C.CONTRACT,request_id=q['request_id'])
+ def fail(code):return dict(base,ok=False,error=dict(kind=code,detail='test'))
+ if C.validate_request(q):return fail('BAD_REQUEST')
+ op=q['op'];m=q.get('model',{});name=m.get('model')
+ if op=='resident':return dict(base,ok=True,models=provider.resident())
+ if op=='describe':return dict(base,ok=True,**(provider.describe(name) if name in B.inventory else dict(available=False)))
+ if op=='release':return dict(base,ok=True,released=provider.release(m))
+ if name not in B.inventory:return fail('MODEL_NOT_INSTALLED')
+ have=provider.describe(name)['digest']
+ if m.get('digest')!=have:return fail('DIGEST_MISMATCH')
+ l=q['limits']
+ r=provider.generate(m,q['system'],q['prompt'],l['num_ctx'],l['max_output_tokens'],l['timeout_s'])
+ return dict(base,ok=True,digest=have,peak_mem_mb=None,**r)
+for name,inv in B.inventory.items():
+ with tempfile.TemporaryDirectory() as t:
+  def serve(_):
+   for f in Path(t,'requests').glob('*.json'):
+    dest=Path(t,'responses',f.name)
+    if dest.exists():continue
+    q=json.loads(f.read_text())
+    assert f.stem==C.request_id(q['op'],{k:v for k,v in q.items() if k not in ('contract','request_id','op')})
+    tmp=dest.with_suffix('.tmp');tmp.write_text(json.dumps(respond(q)));tmp.replace(dest)
+  x=SpoolTransport(t,sleep=serve)
+  results=C.conformance(x,name,expect_digest=inv['digest'])
+  print(name,[(r['check'],r['passed']) for r in results])
+  assert len(results)==8 and all(r['passed'] for r in results),results
+  for f in Path(t,'requests').glob('*.json'):
+   q=json.loads(f.read_text())
+   if q['op']=='generate':assert x(q)==json.loads(Path(t,'responses',f.name).read_text())
+  assert calls.count(name)==2
+  # Can a later residency check see a state change?
+  p=C.ContractProvider(x)
+  assert not p.resident()
+  resident.append(name)
+  print('same spool sees new resident?',bool(p.resident()))
+  resident.clear()
+server.shutdown();server.server_close()

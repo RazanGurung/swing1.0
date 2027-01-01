@@ -1,0 +1,30 @@
+from pathlib import Path
+import shutil
+root=Path('web/src/research-lab')
+def patch(name,*pairs):
+    f=root/name
+    s=f.read_text()
+    for a,b in pairs:
+        assert s.count(a)==1,a
+        s=s.replace(a,b)
+    f.write_text(s)
+shutil.copyfile('ml-learning.js',root/'ml-learning.js')
+shutil.copyfile('ml-learning.test.js',root/'__tests__/ml-learning.test.js')
+patch('render.js',("  ['intelligence', 'Intelligence Performance'],","  ['intelligence', 'Intelligence Performance'],\n  ['mllearning', 'ML Improvement'],"))
+patch('research-lab.js',("const PAGE_SIZE = 25;","import { mlLearning } from './ml-learning.js';\nconst PAGE_SIZE = 25;"),
+    ("tab === 'paper' || tab === 'intelligence'","tab === 'paper' || tab === 'intelligence' || tab === 'mllearning'"),
+    ("      case 'paper': return renderPaper(state.paper);","      case 'mllearning': return mlLearning(state.paper, now());\n      case 'paper': return renderPaper(state.paper);"))
+p=Path('state/display-before.py')
+s=p.read_text()
+assert s.count('    print(json.dumps(result')==1
+Path('display-next.py').write_text(s.replace('    print(json.dumps(result',"""    # Independent model evaluation is presentation-only.
+    try:
+        with open('/home/jev-user/ml-evaluation/state/report.json','rb') as src:
+            raw=src.read(524289)
+        if len(raw)<=524288:
+            data=json.loads(raw)
+            if isinstance(data.get('items'),list):
+                result['data']['ml_learning']=data
+    except (OSError,ValueError,AttributeError):
+        pass
+    print(json.dumps(result"""))

@@ -1,0 +1,17 @@
+import os,pathlib
+app=pathlib.Path(os.environ['APP'])
+s=(app/'frozen_check.py').read_text().replace('str(Path(__file__).resolve().parent)',repr(str(app))).replace('report=[]','''from replaylab import fusionkit as FK
+kit=FK.load(FK.locate(p.home,p.home))
+eng=kit.engine.Engine(p.root/'scratch',p.home,clock=lambda:0)
+A=kit.adapters
+report=[]''').replace('    report.append(dict(id=did,versions=vers,diff=', '''    row=live.execute("select stages,policy_id,action,no_trade_reason,side,leverage,p_fused,uncertainty,target_ms from fusion_decisions where decision_id=?",(did,)).fetchone()
+    z={v['n']:v['data'] for v in json.loads(row[0])}
+    assert z[6]['fallback']=='UNKNOWN_REGIME' and not z[11]['tests'] and z[2]['forecasts_issued_ms']<=t
+    ins={'rehabilitation':A.Input('rehabilitation',A.AVAILABLE,data=dict(levels=z[5]['levels'])),'regime':A.Input('regime',A.UNKNOWN_REGIME)}
+    ctx=dict(asset=a,slot=i,now=t,target_ms=row[8],issued_ms=z[2]['forecasts_issued_ms'],forecasts=pred,central=z[3],inputs=ins,market=z[12],correlation={},regime_skill={},knowledge=None)
+    rec=kit.pipeline.decide(ctx,row[1],eng.params(row[1]),eng.proto,'fusion-primary')
+    got=[rec[k] for k in ('action','no_trade_reason','side','leverage','p_fused','uncertainty')]
+    ev=rec['stages'][12]['data']['ev_unit']
+    report.append(dict(id=did,match=got==list(row[2:8]) and ev==z[13]['ev_unit'],got=got,expected=list(row[2:8]),versions=vers,diff=''')
+s=s.replace('except (AssertionError,ValueError,KeyError,TypeError) as e:', 'except Exception as e:').replace('print(len(report)',"print('exact',sum(x.get('match',False) for x in report));print(len(report)")
+pathlib.Path('audit.py').write_text(s)

@@ -1,0 +1,13 @@
+[Unit]
+Description=[systemd-run] /home/jev-user/jev-capacity/guard light /home/jev-user/campaign-export-v2/run
+
+[Service]
+RuntimeMaxSec=28s
+MemoryMax=100663296
+CPUQuota=10.00%
+Nice=19
+NoNewPrivileges=yes
+UMask=0077
+Slice=jevlabs.slice
+ExecStart=
+ExecStart="/home/jev-user/jev-capacity/guard" "light" "/home/jev-user/campaign-export-v2/run"

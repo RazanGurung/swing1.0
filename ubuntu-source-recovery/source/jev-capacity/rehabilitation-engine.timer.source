@@ -1,0 +1,10 @@
+[Unit]
+Description=JEV Rehabilitation every five minutes
+[Timer]
+OnCalendar=*:3/5
+AccuracySec=30s
+RandomizedDelaySec=15s
+Persistent=true
+Unit=rehabilitation-engine.service
+[Install]
+WantedBy=timers.target

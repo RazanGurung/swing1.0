@@ -1,0 +1,23 @@
+#!/bin/bash
+set -eu
+umask 077
+d=$HOME/decision-evaluation
+exec 8>"$d/locks/launch.lock"
+flock -n 8
+old=$(readlink "$d/current")
+test "$old" = "$d/releases/0.1.0-e6d0820d1057-diag2"
+new="$d/releases/493692d-lineage-inbox1"
+test ! -e "$new"
+cp -a lineage493 "$new"
+touch "$d/configuration/keep-inbox-v1"
+pub="$HOME/jev-lab/research/runtime/decision-evaluation"
+cp -a "$pub" before-publish
+ln -s "$new" "$d/current-1231"
+mv -Tf "$d/current-1231" "$d/current"
+if python3 -IB line.py publish && diff -qr before-publish/research-inbox "$pub/research-inbox"; then
+ echo 'published, inbox unchanged'
+else
+ ln -s "$old" "$d/old-1231"
+ mv -Tf "$d/old-1231" "$d/current"
+ exit 1
+fi

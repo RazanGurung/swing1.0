@@ -1,0 +1,15 @@
+[Unit]
+Description=[systemd-run] /home/jev-user/jev-capacity/guard light /bin/sh /home/jev-user/leverage-lab/current/launch.sh timer observer
+
+[Service]
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20.00%
+MemoryMax=268435456
+TasksMax=8
+TimeoutStartSec=3min 20s
+NoNewPrivileges=yes
+UMask=0077
+Slice=jevlabs.slice
+ExecStart=
+ExecStart="/home/jev-user/jev-capacity/guard" "light" "/bin/sh" "/home/jev-user/leverage-lab/current/launch.sh" "timer" "observer"

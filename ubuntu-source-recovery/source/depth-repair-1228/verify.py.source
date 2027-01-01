@@ -1,0 +1,48 @@
+import sqlite3,json,collections,hashlib,math
+from pathlib import Path
+def read(p):
+ d=sqlite3.connect(Path(p).resolve().as_uri()+'?mode=ro',uri=True,timeout=.25)
+ d.row_factory=sqlite3.Row
+ d.execute('pragma query_only=on')
+ return d
+ids=json.loads(Path('depth-repair-1228/cohort.json').read_text())
+assert len(ids)==len(set(ids))==2458
+ledger=read('leverage-lab/state/leverage.db')
+depth=read('depth-paper-v1/state/shadow.sqlite')
+feed=read('paper-feed/state/feed.db')
+bridge=read('depth-evidence-v1/state/bridge.sqlite')
+for db in [ledger,depth,bridge]:
+ assert db.execute('pragma quick_check').fetchone()[0]=='ok'
+assert not ledger.execute('pragma foreign_key_check').fetchone()
+sql="""select q.scenario_id,q.state,q.reason,r.*,s.spec,s.leverage,s.margin_usd,o.asset,o.horizon_ms,o.target_ms from leverage_settlement_queue q join leverage_scenario_specs s using(scenario_id) join leverage_opportunities o using(opportunity_id) left join leverage_scenario_results r using(scenario_id) where q.scenario_id in (select value from json_each(?))"""
+rows=ledger.execute(sql,(json.dumps(ids),)).fetchall()
+assert len(rows)==2458
+counter=collections.Counter()
+digest=hashlib.sha256()
+for r in sorted(rows,key=lambda x:x['scenario_id']):
+ sid=r['scenario_id']
+ if r['state']=='PENDING':
+  counter['pending']+=1;continue
+ assert r['state']=='DONE' and r['final']==1 and r['evidence']=='PARTIAL_EVIDENCE' and math.isfinite(r['net_pnl_usd']) and r['net_pnl_usd']>=-r['margin_usd']-1e-7 and 1<=r['leverage']<=20
+ m=json.loads(r['detail'])['recovery']
+ assert not m['prospective'] and m['method']==r['reason']
+ digest.update(json.dumps(tuple(r)).encode())
+ if r['reason']=='LATE_FUNDING_ACCOUNTING':
+  assert m['receipts']
+  for f in m['receipts']:
+   assert f['source']<=f['exit_clock']<f['received']<=r['settled_ms'] and f['exit_clock']==r['exit_ms']
+   assert feed.execute('select 1 from rates where c=? and h=? and source=? and rate=? and seen=?',(r['asset'],f['hour'],f['source'],f['rate'],f['received'])).fetchone()
+  counter['funding']+=1
+ else:
+  x=depth.execute('select * from results where scenario_id=?',(sid,)).fetchone()
+  b=json.loads(x['details'])
+  assert x['net']==r['net_pnl_usd'] and x['status']==r['status'] and x['prospective']==0 and x['baseline']=='UNRESOLVED'
+  assert b['spec_hash']==hashlib.sha256(r['spec'].encode()).hexdigest() and b['book_hash']==m['book_hash']
+  assert b['source']<=b['seen']<=r['target_ms'] and r['entry_ms']==r['target_ms']
+  counter[x['quality']]+=1
+print(counter,digest.hexdigest())
+print('due',ledger.execute("select count(*) from leverage_settlement_queue where state='PENDING' and due_ms<=unixepoch()*1000").fetchone()[0])
+print('depth',tuple(depth.execute("select * from runs order by start desc limit 1").fetchone()))
+print('bridge',tuple(bridge.execute("select * from ticks order by at desc limit 1").fetchone()))
+print('incidents',ledger.execute('select count(*) from leverage_incidents').fetchone()[0])
+

@@ -1,0 +1,14 @@
+def rss():
+ high=0
+ for d in Path('/proc').glob('[0-9]*'):
+  try:
+   if 'ollama' in (d/'comm').read_text():
+    high+=int(next(x for x in (d/'status').read_text().splitlines() if x.startswith('VmHWM:')).split()[1])
+  except (OSError,StopIteration): pass
+ return round(high/1024)
+import threading
+high=[0]
+def sample():
+ while True:
+  high[0]=max(high[0],rss());time.sleep(.25)
+threading.Thread(target=sample,daemon=True).start()

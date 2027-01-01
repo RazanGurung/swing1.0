@@ -1,0 +1,37 @@
+import sqlite3,json,zlib,sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import margin as m
+H=m.H
+f,b=[sqlite3.connect(':memory:') for i in range(2)]
+f.executescript('create table marks(c,t,mark,oracle,maximum);create table rates(c,h,source,seen,rate);')
+b.execute('create table books(coin,bucket,t,seen,bid,ask,depth)')
+e=dict(at=H-1000,px=100)
+def risk(side=1,n=H+5000):
+    return m.evaluate(f,b,'BTC',e,side,100,n)
+f.execute('insert into marks values("BTC",?,100,101,40)',(H-100,))
+f.execute('insert into marks values("BTC",?,100,102,40)',(H+1000,))
+assert risk()['blocked']
+f.execute('insert into rates values("BTC",?,?,?,?)',(H,H+10,H+2000,.001))
+assert risk()['funding_usd']==-10.1 and risk(-1)['funding_usd']==10.1
+assert risk()==risk() and risk(n=H+1000)['blocked']
+f.execute('update rates set rate=-.001')
+assert risk()['funding_usd']==10.1
+assert risk(n=H+50000)['blocked']
+f.execute('update rates set rate=0')
+assert abs(risk()['liquidation_px']-95.05/.9875)<1e-7
+assert abs(risk(-1)['liquidation_px']-104.95/1.0125)<1e-7
+f.execute('insert into marks values("BTC",?,96,101,40)',(H+2500,))
+depth=zlib.compress(json.dumps([[dict(px=96,sz=50),dict(px=95.9,sz=80)],[dict(px=96.1,sz=200)]]).encode(),wbits=-15)
+b.execute('insert into books values("BTC",?,?,?,?,?,?)',(H//5000,H+3000,H+3050,96,96.1,depth))
+assert risk()['reason']=='book liquidation' and -420<risk()['pnl']<-410
+assert 'pnl' not in risk(-1)
+b.execute('delete from books')
+assert risk()['blocked']
+f.execute('update marks set mark=110 where t=?',(H+2500,))
+assert risk(-1)['reason']=='backstop liquidation' and risk(-1)['pnl']==-500
+f.execute('update marks set mark=100')
+f.execute('delete from marks')
+b.execute('insert into books values("BTC",?,?,?,?,?,?)',(H//5000,H,H,98,100,depth))
+assert risk()['payments'][0]['price']==99
+print('PASS funding signs, oracle, replay, missing/stale, thresholds, depth, backstop, midpoint')

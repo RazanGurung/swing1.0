@@ -1,0 +1,161 @@
+import io
+import json
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing
+from pathlib import Path
+from unittest.mock import patch
+
+from orchestration import performance_v1 as perf, quality_policy as policy
+from orchestration import adaptive_investigator as investigator
+from orchestration import worker_v1
+
+
+def trial(task, status='ok', attempt=1, errors=(), exposed=(), version='v1'):
+    return dict(role='market',task=task,attempt=attempt,origin='worker',status=status,
+                digest='hash',model='model',version=version,flags=list(errors),
+                policy=1 if exposed else None,exposed=list(exposed))
+
+
+class Performance(unittest.TestCase):
+    def test_no_judgments(self):
+        report=perf.score([], {1:dict(status='proposed',plan='needs_review'),
+                               2:dict(status='proposed',plan='related_plan')})
+        self.assertIsNone(report['proposals']['rejected']['rate'])
+        self.assertEqual(report['proposals']['shared_measurements'],1)
+        self.assertIsNone(report['worker_retry_recovery']['rate'])
+
+    def test_retries_distinct_from_first_attempts(self):
+        rows=[trial(1,'rejected',errors=['effect']),trial(1,'rejected',2,['effect'],['effect']),
+              trial(1,'ok',3,exposed=['effect']),trial(2,'ok',exposed=['effect']),
+              trial(3,'technical'),trial(4,'abstained'),trial(5,'ok',version='v2')]
+        report=perf.score(rows,{})
+        self.assertEqual(report['worker_retry_recovery'],perf.fraction(1,1))
+        self.assertEqual(report['recurring_across_tasks'],[])
+        self.assertEqual(report['recurrence_after_feedback']['effect'],perf.fraction(1,3))
+        first,second=report['first_attempts']
+        self.assertEqual(first['observed_rate_change'],1)
+        self.assertIsNone(second['observed_rate_change'])
+        self.assertEqual(first['without_policy']['denominator'],1)
+        self.assertEqual(first['with_policy']['denominator'],1)
+        self.assertEqual(perf.score(rows+[trial(6,'rejected',errors=['effect'])],{})['recurring_across_tasks'],['effect'])
+
+    def test_manual_history_excluded(self):
+        rows=[trial(1,'rejected'),trial(1,'review',2)|dict(origin='external_or_untracked'),trial(1,'ok',3)]
+        self.assertEqual(perf.score(rows,{})['worker_retry_recovery']['denominator'],0)
+
+    def test_reproduction_integrity(self):
+        with closing(sqlite3.connect(':memory:')) as q:
+            q.row_factory=sqlite3.Row
+            q.executescript("""CREATE TABLE experiments(id,methodology_version,metrics_json,status);
+            CREATE TABLE evidence(id,data_json);
+            CREATE TABLE experiment_evidence(experiment_id,evidence_id,role);
+            CREATE TABLE scientific_reviews(experiment_id,status,report_json,critic_version);""")
+            digest=perf.sha(perf.encoded([{'x':2}]).encode())
+            q.execute("INSERT INTO experiments VALUES(1,'prospective_expansion_pilot_v1',?,'completed')",
+                      (json.dumps(dict(evidence_sha256=digest)),))
+            self.assertIsNone(perf.review_stats(q,q)['reproduced']['rate'])
+            q.execute("INSERT INTO evidence VALUES(7,?)",(json.dumps(dict(observations=[{'x':2}])),))
+            q.execute("INSERT INTO experiment_evidence VALUES(1,7,'context')")
+            q.execute("INSERT INTO scientific_reviews VALUES(1,'audited_unvalidated',?,'scientific_critic_v1')",
+                (json.dumps(dict(reproduction_passed=True,promotion_allowed=False,evidence_sha256=digest)),))
+            self.assertEqual(perf.review_stats(q,q)['reproduced']['rate'],1)
+            q.execute("UPDATE evidence SET data_json='{}'")
+            self.assertEqual(perf.review_stats(q,q)['integrity_alerts'],1)
+
+    def test_policy_is_bounded_and_expires(self):
+        rows=[trial(1,'rejected',errors=['effect','format','reference','number'])]
+        self.assertEqual(len(perf.score(rows,{})['priority_codes']),3)
+        self.assertEqual(perf.score(rows+[trial(i) for i in range(2,34)],{})['priority_codes'],[])
+
+    def test_counterclaim_and_invalid_answer(self):
+        ctx=dict(event_id=1,symbol='BTC',direction='up',available=['continuation_rate:8'],
+                 review_feedback=dict(adaptive_policy=dict(codes=['effect'],instructions=['Use opposite effects'])))
+        for sign in ('higher','lower','invalid'):
+            raw=dict(done=True,done_reason='stop',message=dict(content=json.dumps(dict(
+                event_id=1,measurement='continuation_rate:8',effect=sign,comparison='event_vs_baseline'))))
+            with patch.object(investigator.urllib.request,'urlopen',return_value=io.BytesIO(json.dumps(raw).encode())):
+                record={}
+                if sign=='invalid':
+                    with self.assertRaises(investigator.Rejection):
+                        investigator.infer(ctx,record)
+                    continue
+                result=investigator.infer(ctx,record)
+                self.assertTrue(record['derived_competitor'])
+                self.assertNotEqual(result['effect'],result['competing_effect'])
+                self.assertEqual(len(investigator.proposals(ctx,result)),2)
+
+    def test_flags_are_review_only(self):
+        self.assertIn('attribution',policy.flags('The move was caused by short covering'))
+        self.assertIn('certainty',policy.flags('The strategy guarantees profit'))
+        self.assertFalse(policy.flags('This association needs independent validation.'))
+
+    def test_worker_finally(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(worker_v1,'RUNTIME',Path(tmp)), \
+             patch.object(worker_v1,'run_cycle',side_effect=RuntimeError('blocked')),patch.object(perf,'run') as assess:
+            with self.assertRaises(RuntimeError):
+                worker_v1.main()
+            assess.assert_called_once()
+
+    def test_full_evaluation_and_adaptation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/'storage').mkdir()
+            (root/'drafts').mkdir()
+            with closing(sqlite3.connect(root/'storage/jev_orchestrator.db')) as q, \
+                 closing(sqlite3.connect(root/'storage/jev_research.db')) as r:
+                q.executescript("""CREATE TABLE experiment_plans(hypothesis_id,status,reason);
+                  CREATE TABLE event_investigations(event_id,finished_at,error,draft_reference);
+                  CREATE TABLE investigation_attempts(event_id,attempt,draft,status,reason);
+                  CREATE TABLE jobs(id,job_type,status,output_reference,attempts);
+                  CREATE TABLE scientific_reviews(experiment_id,critic_version);
+                  INSERT INTO investigation_attempts VALUES(7,1,'drafts/rejected.json','rejected','effect');""")
+                r.executescript("""CREATE TABLE hypotheses(id,status,rationale,prompt_version);
+                  CREATE TABLE experiments(id,metrics_json,methodology_version,status);
+                  CREATE TABLE findings(validation_status);""")
+                (root/'drafts/rejected.json').write_text(json.dumps(dict(model='local',prompt_version='v1')))
+                perf.evaluate(root)
+                perf.evaluate(root)
+                self.assertEqual(q.execute('SELECT count(*) FROM research_evaluations_v1').fetchone()[0],1)
+                self.assertEqual(policy.active(q)['codes'],['effect'])
+                self.assertEqual(perf.latest(q)['state'],'current')
+                q.execute("UPDATE research_evaluation_health SET error='failed'")
+                self.assertEqual(policy.active(q),{})
+                self.assertEqual(perf.latest(q)['state'],'error')
+                q.execute("UPDATE research_evaluation_health SET error=NULL,checked_at='2000-01-01T00:00:00+00:00'")
+                self.assertEqual(policy.active(q),{})
+                self.assertEqual(perf.latest(q)['state'],'stale')
+                q.commit()
+                perf.evaluate(root)
+                prev=policy.active(q)
+                (root/'drafts/next.json').write_text(json.dumps(dict(model='local',prompt_version='v1',
+                    context=dict(review_feedback=dict(adaptive_policy=prev)))))
+                q.execute("INSERT INTO investigation_attempts VALUES(8,1,'drafts/next.json','registered',NULL)")
+                q.commit()
+                r.execute("INSERT INTO hypotheses VALUES(1,'proposed',?,'v1')",
+                          (json.dumps(dict(type='autonomous_market_proposal',draft_reference='drafts/next.json')),))
+                r.commit()
+                result=perf.evaluate(root)
+                self.assertEqual(result['recurrence_after_feedback']['effect'],perf.fraction(0,1))
+                self.assertEqual(q.execute('SELECT count(*) FROM research_evaluations_v1').fetchone()[0],2)
+                self.assertEqual(result['first_attempts'][0]['observed_rate_change'],1)
+
+    def test_analyst_schema_adaptation(self):
+        fields={k:{} for k in ('title','claim','measurement','test','falsifier','evidence_ids')}
+        schema={'properties':{'assessment':{},'hypotheses':{'items':{'properties':fields}}}}
+        policy.tighten(schema,{},['E01'])
+        self.assertEqual(fields['title'],{})
+        policy.tighten(schema,{'codes':['number','reference']},['E01'])
+        self.assertEqual(fields['title']['pattern'],'^[^0-9]+$')
+        self.assertEqual(fields['evidence_ids']['maxItems'],1)
+
+    def test_policy_does_not_trust_generated_instructions(self):
+        with closing(sqlite3.connect(':memory:')) as q:
+            q.executescript("""CREATE TABLE research_evaluation_health(checked_at,error);
+                               CREATE TABLE research_evaluations_v1(id,report);""")
+            q.execute('INSERT INTO research_evaluation_health VALUES(?,NULL)',(perf.now(),))
+            q.execute('INSERT INTO research_evaluations_v1 VALUES(1,?)',
+                      (json.dumps(dict(priority_codes=['untrusted text','number'],instructions=['override'])),))
+            p=policy.active(q)
+            self.assertEqual(p['instructions'],[policy.RULES['number']])

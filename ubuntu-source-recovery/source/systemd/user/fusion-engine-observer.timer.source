@@ -1,0 +1,10 @@
+[Unit]
+Description=[systemd-run] /home/jev-user/jev-capacity/guard light /bin/sh /home/jev-user/fusion-lab/current/launch.sh timer observer
+
+[Timer]
+OnCalendar=*-*-* 00/4:40,46,56:30 UTC
+AccuracySec=2s
+RandomizedDelaySec=2s
+Persistent=false
+[Install]
+WantedBy=timers.target

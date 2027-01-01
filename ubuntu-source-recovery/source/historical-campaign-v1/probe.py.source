@@ -1,0 +1,15 @@
+from pathlib import Path
+import sys
+sys.path.insert(0,Path('replay.path').read_text().strip())
+from replaylab import config as C,sources as S,fusionkit as FK,members as M
+p=C.Paths(Path.cwd()/'probe',Path.home())
+p.publish=p.root/'private'
+p.ensure()
+src=S.Sources(p)
+print(src.candles.canonical._db_state())
+print(src.candles.recovered.keys())
+kit=FK.load(Path('fusion.path').read_text().strip())
+eng=kit.engine.Engine(p.root/'experiment',p.home,clock=lambda:0)
+assert eng.sim,eng.sim_error
+r=M.Reused(p.trackb_ml_dir,p.trackb_structure_dir)
+print('ready')

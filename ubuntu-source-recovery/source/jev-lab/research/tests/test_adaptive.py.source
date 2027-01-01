@@ -1,0 +1,159 @@
+from contextlib import closing
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from orchestration import adaptive_investigator as a
+from orchestration import experiment_planner_v1 as planner
+
+
+class Adaptive(unittest.TestCase):
+    def setUp(self):
+        temp=tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root=Path(temp.name)
+        (root/'drafts').mkdir()
+        db=root/'research.db'
+        for module in (a,a.registry,planner):
+            self.enterContext(patch.object(module,'ROOT',root))
+            self.enterContext(patch.object(module,'RESEARCH_DB',db))
+        self.r=sqlite3.connect(db)
+        self.addCleanup(self.r.close)
+        self.r.executescript("""CREATE TABLE evidence(id INTEGER PRIMARY KEY,source,source_reference,
+            symbol,timeframe,observed_at,available_at,data_json);
+            CREATE TABLE hypotheses(id INTEGER PRIMARY KEY,title,hypothesis,rationale,
+            falsification_criteria,model,prompt_version,status);
+            CREATE TABLE findings(id,conclusion,validation_status);""")
+        self.q=sqlite3.connect(':memory:')
+        self.addCleanup(self.q.close)
+        self.q.row_factory=sqlite3.Row
+        self.q.executescript("""CREATE TABLE market_events(id INTEGER PRIMARY KEY, detector_version,
+            symbol,observed_at_ms,detected_at_ms,status,evidence_json);
+            CREATE TABLE event_investigations(event_id,error);
+            CREATE TABLE experiment_plans(hypothesis_id INTEGER PRIMARY KEY,status,canonical_key,
+            plan_json,reason,created_at);""")
+        self.enterContext(patch.object(planner,'connect',return_value=self.q))
+        self.add_event(1)
+        self.valid=dict(event_id=1,measurement='continuation_rate:8',effect='higher',
+                        competing_effect='lower',comparison='event_vs_baseline')
+
+    def add_event(self,i):
+        self.q.execute("""INSERT INTO market_events VALUES(?,'expansion_v1','BTC',1000,2000,
+            'research_pending',?)""",(i,json.dumps(dict(direction='up',price_change_pct=3,
+            relative_volume=2,triggered=True,collection_delay_ms=1))))
+        self.q.commit()
+
+    def cycle(self,*answers):
+        with patch.object(a,'infer',side_effect=answers) as mock:
+            a.run(self.q)
+            return mock
+
+    def state(self):
+        return self.q.execute('SELECT status FROM market_events WHERE id=1').fetchone()[0]
+
+    def test_feedback_and_duplicate(self):
+        self.cycle(dict(self.valid,competing_effect='higher'))
+        self.assertEqual(self.state(),'research_pending')
+        run=self.cycle(self.valid)
+        self.assertIn(a.LESSONS['effect'],run.call_args.args[0]['feedback'])
+        planner.main()
+        self.assertEqual(self.cycle().call_count,0)
+        self.assertEqual(self.r.execute('select count(*) from hypotheses').fetchone()[0],2)
+        self.assertEqual(sorted(x[0] for x in self.q.execute('select status from experiment_plans')),
+                         ['related_plan','waiting_data'])
+        self.add_event(2)
+        run=self.cycle(dict(self.valid,event_id=2,measurement='abstain'))
+        self.assertNotIn('continuation_rate:8',run.call_args.args[0]['available'])
+        self.assertEqual(self.cycle().call_count,0)
+
+    def test_limit(self):
+        for answer in [TimeoutError(),dict(self.valid,event_id=9),dict(self.valid,comparison='low volume')]:
+            self.cycle(answer)
+        self.assertEqual(self.state(),'needs_review')
+        self.assertEqual(self.cycle().call_count,0)
+        self.assertEqual(self.r.execute('select count(*) from hypotheses').fetchone()[0],0)
+        self.assertEqual([x[0] for x in self.q.execute('select reason from investigation_attempts order by attempt')],
+                         ['transport','source','baseline'])
+
+    def test_interruption_after_commit(self):
+        with patch.object(a,'finish',side_effect=RuntimeError),self.assertRaises(RuntimeError):
+            self.cycle(self.valid)
+        self.assertEqual(self.cycle().call_count,0)
+        self.assertEqual(self.state(),'hypotheses_proposed')
+        self.assertEqual(self.r.execute('select count(*) from hypotheses').fetchone()[0],2)
+
+    def test_interruption_before_commit(self):
+        with patch.object(a.registry,'register',side_effect=RuntimeError),self.assertRaises(RuntimeError):
+            self.cycle(self.valid)
+        self.cycle(self.valid)
+        self.assertEqual(self.state(),'hypotheses_proposed')
+        self.assertEqual(self.q.execute('select count(*) from investigation_attempts').fetchone()[0],2)
+
+    def test_legacy_review(self):
+        self.q.execute("insert into event_investigations values(1,'Unapproved numerical restatement')")
+        self.q.execute("update market_events set status='hypotheses_proposed'")
+        row=self.q.execute('select * from market_events').fetchone()
+        ctx=dict(event_id=1,symbol='BTC',direction='up',available=['continuation_rate:8'])
+        pair=a.proposals(ctx,self.valid)
+        a.registry.register(row,pair,a.ROOT/'drafts/original.json')
+        for i in (1,2):
+            self.q.execute("insert into experiment_plans values(?,'needs_review',NULL,'{}','Low volume control',NULL)",(i,))
+        run=self.cycle(self.valid)
+        self.assertIn(a.LESSONS['baseline'],run.call_args.args[0]['feedback'])
+        self.assertEqual(self.q.execute('select attempt from investigation_attempts').fetchone()[0],3)
+        self.assertEqual(self.r.execute('select count(*) from evidence').fetchone()[0],1)
+        self.assertEqual(self.r.execute('select count(*) from hypotheses').fetchone()[0],4)
+        self.assertEqual(self.cycle().call_count,0)
+
+
+class Feedback(unittest.TestCase):
+    def test_numeric_guard(self):
+        from orchestration.research_feedback import check_prose
+        check_prose("See E01",['E01'])
+        for statement in ["See E02", "gain 8 percent", "E01 is 3"]:
+            with self.assertRaises(ValueError):
+                check_prose(statement,['E01'])
+
+    def test_comparison(self):
+        from orchestration.research_feedback import check_contrast
+        h=dict(test_spec=dict(comparison='event_vs_baseline',family='directional_response',
+                               expected_effect='lower'),claim='lower reversal rate',
+               falsifier='higher reversal rate',test='event versus baseline')
+        check_contrast(h)
+        for change in [dict(test='against low-volume controls'),dict(claim='higher reversal rate'),
+                       dict(falsifier='lower reversal rate')]:
+            with self.assertRaises(ValueError):
+                check_contrast(h|change)
+
+    def test_retry_ledger(self):
+        from orchestration import worker_v1 as w, queue_v1 as q
+        from orchestration.research_feedback import lessons
+        with tempfile.TemporaryDirectory() as tmp, patch.object(q,'QUEUE_DB',Path(tmp)/'test.db'):
+            with closing(q.connect()) as conn, conn:
+                conn.execute("""INSERT INTO jobs(job_key,job_type,experiment_id,status,created_at)
+                    VALUES('analysis-v4:101','general_analysis',101,'pending','test')""")
+            for i in range(1,4):
+                job=w.claim()
+                self.assertEqual(w.reject_draft(job,w.DraftRejected("Disallowed numerical restatement",
+                    f'drafts/{i}.json')),i<3)
+            self.assertIsNone(w.claim())
+            with closing(q.connect()) as conn, conn:
+                self.assertEqual(conn.execute("SELECT count(*) FROM analysis_attempts").fetchone()[0],3)
+                self.assertEqual(conn.execute("SELECT status FROM jobs").fetchone()[0],'failed')
+                self.assertIn('evidence IDs',lessons(conn,101)['corrections'][0])
+
+    def test_critic_retrieval(self):
+        from orchestration.research_feedback import lessons
+        q=sqlite3.connect(':memory:')
+        self.addCleanup(q.close)
+        q.execute('CREATE TABLE scientific_reviews(experiment_id,critic_version,status,reviewed_at,report_json)')
+        for i,state in enumerate(['failed','audited_unvalidated']):
+            review=dict(reproduction_passed=True,promotion_allowed=False,metric='continuation_rate',
+                        statistics=dict(event_n=6,baseline_n=50,event_blocks=3,successful_resamples=1810))
+            q.execute('INSERT INTO scientific_reviews VALUES(?,?,?,?,?)',
+                      (i,'scientific_critic_v1',state,'test',json.dumps(review)))
+        records=lessons(q)['review_diagnostics']
+        self.assertEqual([r['experiment_id'] for r in records],[1])
+        self.assertTrue(records[0]['exploratory_only'])

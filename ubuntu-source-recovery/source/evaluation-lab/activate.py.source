@@ -1,0 +1,53 @@
+from pathlib import Path
+import re,shutil,os,subprocess,json
+dest=Path('../jev-lab/jev/web/dist')
+stage=Path('web/dist')
+backup=Path('state/ui-before')
+def deps(root):
+    todo=['index.html']
+    seen={}
+    while todo:
+        f=todo.pop()
+        if f in seen:continue
+        s=(root/f).read_text()
+        seen[f]=re.sub(r'-[A-Z0-9]{8}\.(js|css)',r'.\1',s)
+        for g in re.findall(r'[-a-zA-Z0-9]+-[A-Z0-9]{8}\.(?:js|css)',s):
+            path=g if (root/g).exists() else 'chunks/'+g
+            if (root/path).exists():todo.append(path)
+    return seen
+def normalized(root):
+    return {re.sub(r'-[A-Z0-9]{8}\.', '.',f):s for f,s in deps(root).items()}
+a,b=map(normalized,(dest,stage))
+assert len(a)>=26 and a.keys()==b.keys()
+assert [f for f in a if a[f]!=b[f]]==['chunks/research-lab.js']
+assert 'Independent study updated' in b['chunks/research-lab.js']
+assert json.load(open('../jev-lab/research/runtime/publish/paper_trading.json'))['data']['hypothesis_progress']['tests']>=6
+assert 'Intelligence Performance' in b['chunks/research-lab.js']
+assert len(json.load(open('../jev-lab/research/runtime/publish/paper_trading.json'))['data']['intelligence_evaluation']['board'])==10
+src=Path('web/src/research-lab')
+live=dest.parent/'src/research-lab'
+for f in ['research-lab.js','render.js']:
+    assert (live/f).read_bytes()==(Path('../hypothesis-lab/web/src/research-lab')/f).read_bytes()
+for f in ['evaluation.js','__tests__/evaluation.test.js']:assert not (live/f).exists()
+backup.mkdir()
+for f in ['evaluation.js','__tests__/evaluation.test.js','render.js','research-lab.js']:
+    if (live/f).exists():shutil.copy2(live/f,backup/f)
+    shutil.copy2(src/f,backup/('new-'+Path(f).name))
+    os.replace(backup/('new-'+Path(f).name),live/f)
+shell=['index.html'+ext for ext in ('','.gz','.br')]
+for f in shell:shutil.copy2(dest/f,backup/f)
+for f in deps(stage):
+    if f=='index.html':continue
+    for ext in ('','.gz','.br'):
+        file=f+ext
+        if not (stage/file).exists():continue
+        if (dest/file).exists():
+            if not ext:assert (dest/file).read_bytes()==(stage/file).read_bytes()
+            continue
+        shutil.copy2(stage/file,dest/file)
+for f in shell:
+    assert (dest/f).read_bytes()==(backup/f).read_bytes()
+    tmp=backup/('new-'+f)
+    shutil.copy2(stage/f,tmp)
+    os.replace(tmp,dest/f)
+print('Only Research Lab module changed after normalizing content hashes. Previous assets retained.')

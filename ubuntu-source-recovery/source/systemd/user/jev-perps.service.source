@@ -1,0 +1,12 @@
+[Unit]
+Description=JEV research perps collection
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/jev-lab/research
+ExecStart=%h/jev-lab/.venv/bin/python -m ingestion.collect_perps_v1
+TimeoutStartSec=45s
+TimeoutStopSec=5s
+Nice=10
+UMask=0077
+NoNewPrivileges=yes

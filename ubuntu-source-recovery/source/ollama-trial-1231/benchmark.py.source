@@ -1,0 +1,169 @@
+import signal,os,sys,time,subprocess,json,hashlib,sqlite3,fcntl,shutil,datetime
+from pathlib import Path
+D=Path(__file__).resolve().parent
+H=D.parent
+M=Path('/usr/share/ollama/.ollama/models')
+V=H/'jev-lab/verification'
+pins={'qwen3.5:4b':'e0b8c85c75aad2573ff49bec177ebb1013772fba665a53d64c04266439a2222d','phi4-mini:3.8b':'b9db5daa27583d278796ac1fceaa934d09d09b3688a82e5889d089535b8c7a38','qwen3.5:2b':'ae1e257587aba65399b17e22000128fae7d5e9ae02ecc300cb9106c461eaf494'}
+def check(v,msg):
+ if not v:raise RuntimeError(msg)
+def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def final(proof):
+ w=V/'window.json';r=V/'report.json'
+ check(digest(w)=='d6da98f8d37bb2dd00fb6dbd8ac028fbd21a42ffee17d9de9cd204f0639cbabd','window drift')
+ a=json.loads(w.read_text());b=json.loads(r.read_text())
+ check(time.time()*1000>=a['end_ms'] and b['status']=='finalized','Track A still protected')
+ check(not b['compromised'] and not b['recorded_interventions'] and not b['trial_integrity_errors'] and not b['live_first_attempts']['integrity_errors'] and b['end']==a['end'] and a['start']==b['start'],'review integrity')
+ db=sqlite3.connect((V/'observations.db').as_uri()+'?mode=ro',uri=True)
+ rows=db.execute('select report from final').fetchall();db.close()
+ check(len(rows)==1 and json.loads(rows[0][0])==b,'final ledger mismatch')
+ check(proof==digest(r),'review final report first')
+def models():
+ for name,pin in pins.items():
+  f=M/'manifests/registry.ollama.ai/library'/name.replace(':','/')
+  check(digest(f)==pin,'manifest changed '+name)
+  doc=json.loads(f.read_text())
+  for item in doc['layers']+[doc['config']]:
+   b=M/'blobs'/item['digest'].replace(':','-')
+   check(b.stat().st_size==item['size'] and os.access(b,os.R_OK),'missing weights')
+def cmd(*a):return subprocess.check_output(a,text=True,timeout=4)
+def mem():
+ return int(next(x for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:')).split()[1])//1024
+def swaps():
+ return sum(int(x.split()[1]) for x in Path('/proc/vmstat').read_text().splitlines() if x.startswith('pswp'))
+def paging():
+ return {r.split()[0]:int(r.split()[1]) for r in Path('/proc/vmstat').read_text().splitlines() if r.startswith('pswp')}
+def health():
+ import urllib.request
+ with urllib.request.build_opener(urllib.request.ProxyHandler({})).open("http://192.0.2.1:5001/health",timeout=1) as r:
+  d=json.load(r)
+ check(d.get("ready") and d.get("api_healthy") and d.get("market_websocket"),"dashboard stop")
+def pressure():
+ return float(Path('/proc/pressure/memory').read_text().split()[1].split('=')[1])
+def safe(room,start):
+ return room>= (4500 if start else 1536) and pressure()<0.5 and (not start or os.getloadavg()[0]<2)
+def slots():
+ gaps=[]
+ for scope,patterns in [(['--user'],['*.timer']),([],['jev*.timer'])]:
+  data=json.loads(cmd('systemctl',*scope,'list-timers','--all','--no-pager','--output=json',*patterns))
+  names={t['unit'] for t in data}
+  needed={'jev-perps.timer','rehabilitation-engine.timer','fusion-engine-observer.timer'} if scope else {'jev-market-collector.timer','jev-research-worker.timer'}
+  check(needed<=names,'missing critical timers')
+  for t in data:
+   name=t['unit']
+   if name.startswith(('launchpad','jev-research-publisher','risk-engine-observer','execution-engine-observer','campaign-report','fusion-engine-positions','weighting-observer','analytical-registry-export','decision-evaluation-evaluate','depth-paper-shadow','depth-evidence-shadow','leverage-engine-settlement','leverage-engine-observer')):continue
+   if not t.get('next'):continue
+   gaps.append((int(t['next']/1e6-time.time()),name))
+  active=cmd('systemctl',*scope,'list-units','--state=active,activating','--no-legend','--no-pager','--plain',*(['*.service'] if scope else ['jev*.service']))
+  if any(t['activates'] in active for t in data if t['unit'] in names and (t['unit'] in needed or any(g[1]==t['unit'] for g in gaps))):return (0,'active priority service')
+ return min(gaps)
+def cold():
+ check(not cmd('ollama','ps').strip().splitlines()[1:],'shared Ollama busy')
+ check(slots()[0]>100,'priority')
+ for name in pins:
+  f=M/'manifests/registry.ollama.ai/library'/name.replace(':','/')
+  check(digest(f)==pins[name],'pin')
+  for item in json.loads(f.read_text())['layers']:
+   if item['size'] < 100000000:continue
+   with (M/'blobs'/item['digest'].replace(':','-')).open('rb') as a:
+    os.posix_fadvise(a.fileno(),0,0,os.POSIX_FADV_DONTNEED)
+ time.sleep(.5)
+ free=int(next(x for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemFree:')).split()[1])//1024
+ print('cold free',free,flush=True)
+ check(free>4000 and safe(mem(),True),'not enough uncached free memory')
+
+def trial(name,proof):
+ test=name=='test'
+ if not test:
+  check(name in pins,'unknown model')
+  final(proof);models()
+  check(safe(mem(),True) and slots()[0]>100 and shutil.disk_usage(H).free>20*1024**3,'deferred')
+  check(len(cmd('ollama','ps').strip().splitlines())==1,'shared Ollama busy')
+  cold()
+ unit='reasoning-probe-'+str(os.getpid())+'-'+str(time.time_ns())+'.service'
+ opts=['CPUQuota=100%','CPUWeight=10','Nice=19','MemoryMax=4G','MemoryHigh=3600M','MemorySwapMax=0','TasksMax=64','IOSchedulingClass=idle','RuntimeMaxSec=85','TimeoutStopSec=4','KillMode=control-group','OOMPolicy=kill','UMask=0077']
+ args=['systemd-run','--user','--quiet','--collect','--wait','--pipe','--unit='+unit,'--slice=reasoningprobe.slice']+['--property='+v for v in opts]
+ args+=['/usr/bin/bwrap','--die-with-parent','--unshare-net','--unshare-pid','--unshare-ipc','--ro-bind','/usr','/usr','--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64','--proc','/proc','--dev','/dev','--tmpfs','/tmp','--ro-bind','/sys/devices/system/cpu','/sys/devices/system/cpu','--ro-bind',str(M),'/models','--ro-bind',str(D/'inner.py'),'/inner.py','--chdir','/tmp','--clearenv']
+ for k,v in dict(PATH='/usr/local/bin:/usr/bin',HOME='/tmp',OLLAMA_HOST='127.0.0.1:11434',OLLAMA_MODELS='/models',OLLAMA_NOPRUNE='true',OLLAMA_NO_CLOUD='1',OLLAMA_MAX_LOADED_MODELS='1',OLLAMA_NUM_PARALLEL='1',OLLAMA_KEEP_ALIVE='0',OMP_NUM_THREADS='2',OPENBLAS_NUM_THREADS='1',GOMAXPROCS='2').items():args+=['--setenv',k,v]
+ args+=['/usr/bin/python3','-IBS','/inner.py',name]
+ base=paging();health();before=swaps();low=mem();peak=0;cpu=0;start=time.monotonic()
+ p=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+ cg=Path('/sys/fs/cgroup')/Path('/proc/self/cgroup').read_text().strip().split('::')[-1].lstrip('/')
+ def stop():subprocess.run(['systemctl','--user','stop',unit],timeout=10,check=False)
+ try:
+  path=None;last=0
+  while p.poll() is None:
+   time.sleep(.5 if not test else .05)
+   if p.poll() is not None:break
+   if path is None:
+    loc=cmd('systemctl','--user','show',unit,'-p','ControlGroup','--value').strip()
+    if not loc:
+     check(time.monotonic()-start<5,'no control group');continue
+    check(loc.endswith('/'+unit),'wrong group')
+    path=Path('/sys/fs/cgroup')/loc.lstrip('/')
+   try:
+    peak=max(peak,int((path/'memory.peak').read_text()))
+    cpu=max(cpu,int((path/'cpu.stat').read_text().split()[1]))
+    check((path/'memory.swap.max').read_text().strip()=='0' and int((path/'memory.max').read_text())==4294967296 and (path/'cpu.max').read_text().split()[0]==(path/'cpu.max').read_text().split()[1],'resource caps')
+   except FileNotFoundError:
+    if not path.exists():break
+    raise
+   low=min(low,mem())
+   if not test:
+    now=paging()
+    if path.exists():
+     stats=dict(line.split() for line in (path/'memory.stat').read_text().splitlines());print(name,round(time.monotonic()-start,1),stats['anon'],stats['file'],low,now,pressure(),file=open('samples','a'))
+    pin=now['pswpin']-base['pswpin'];pout=now['pswpout']-base['pswpout']
+    check(safe(low,False) and pin<=4096 and pout<=256 and pin+16*pout<=4352 and time.monotonic()-start<80, f'guard {low=} {pin=} {pout=} {peak=} psi={pressure()}')
+    if path.exists() and (path/'memory.swap.current').exists():check(int((path/'memory.swap.current').read_text())==0,'probe swap')
+    
+    if time.monotonic()-last>5:
+     health();check(slots()[0]>15 and len(cmd('ollama','ps').strip().splitlines())==1,'priority stop')
+     last=time.monotonic()
+  out,err=p.communicate(timeout=8)
+  check(p.returncode==0,'probe failed '+err[-360:])
+  data=json.loads(out)
+  check(peak>0,'no accounting')
+  if test:check(data['net']!=os.readlink('/proc/self/ns/net'),'network not isolated')
+  return dict(result=data,peak_mib=round(peak/1048576),cpu_seconds=round(cpu/1e6,2),lowest_available_mib=low,baseline=base,after=paging(),swap_pages=swaps()-before,elapsed=round(time.monotonic()-start,1))
+ finally:
+  if p.poll() is None:stop()
+def interrupted(*args):
+ raise InterruptedError('cancelled')
+def main():
+ signal.signal(signal.SIGTERM,interrupted)
+ models()
+ if sys.argv[1:]==['check']:
+  print('manifests OK; available MiB',mem(),'next priority',slots(),flush=True)
+  print(trial('test',None))
+  return
+ check(len(sys.argv)==3 and sys.argv[1]=='run','use check or run REVIEWED_FINAL_DIGEST')
+ proof=sys.argv[2];final(proof)
+ with (H/'ollama-benchmark-prep/benchmark.lock').open('a') as lock:
+  fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+  report=D/('results-'+proof+'.jsonl')
+  done={json.loads(line)['result']['model'] for line in report.read_text().splitlines()} if report.exists() else set()
+  until=time.monotonic()+3600
+  for name in reversed(pins):
+   if name in done:continue
+   while True:
+    check(time.monotonic()<until,'deferred: no safe window, resume later')
+    if safe(mem(),True) and slots()[0]>100:
+     with (H/'jev-capacity/heavy.lock').open('r') as heavy:
+      try:fcntl.flock(heavy,fcntl.LOCK_EX|fcntl.LOCK_NB)
+      except BlockingIOError:pass
+      else:
+       start=time.time()
+       try:result=trial(name,proof)
+       except Exception as e:
+        with (D/'stops.jsonl').open('a') as f:f.write(json.dumps(dict(model=name,start=start,reason=str(e)[:300]))+'\n')
+        raise
+       result.update(start=start,manifest=pins[name],end=time.time())
+       with report.with_suffix('.tmp').open('w') as f:
+        if report.exists():f.write(report.read_text())
+        f.write(json.dumps(result)+'\n');f.flush();os.fsync(f.fileno())
+       report.with_suffix('.tmp').replace(report)
+       print(result,flush=True);break
+    time.sleep(4)
+if __name__=='__main__':main()
+

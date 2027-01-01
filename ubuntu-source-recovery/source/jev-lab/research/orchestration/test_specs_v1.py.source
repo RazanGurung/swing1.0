@@ -1,0 +1,86 @@
+FIELDS = {
+    "family": [
+        "directional_response",
+        "trend_regime",
+        "volatility_regime",
+        "market_microstructure",
+        "fundamental",
+        "novel"
+    ],
+    "metric": [
+        "mean_directional_return",
+        "continuation_rate",
+        "reversal_rate",
+        "other"
+    ],
+    "comparison": [
+        "event_vs_baseline",
+        "up_vs_down",
+        "regime_comparison",
+        "other"
+    ],
+    "expected_effect": [
+        "higher",
+        "lower",
+        "different",
+        "unspecified"
+    ],
+    "horizon_hours": [4, 8, 24, 48]
+}
+
+INPUTS = [
+    "candles",
+    "volume",
+    "forward_outcomes",
+    "trend",
+    "volatility",
+    "cvd",
+    "open_interest",
+    "funding",
+    "liquidations",
+    "order_book",
+    "news",
+    "other"
+]
+
+PROPERTIES = {
+    name: {"enum": values}
+    for name, values in FIELDS.items()
+}
+
+PROPERTIES["inputs"] = {
+    "type": "array",
+    "minItems": 1,
+    "items": {"enum": INPUTS}
+}
+
+TEST_SPEC_SCHEMA = {
+    "type": "object",
+    "properties": PROPERTIES,
+    "required": list(FIELDS) + ["inputs"],
+    "additionalProperties": False
+}
+
+
+def validate_spec(spec):
+
+    if not isinstance(spec, dict):
+        raise ValueError("Invalid test specification")
+
+    if set(spec) != set(FIELDS) | {"inputs"}:
+        raise ValueError("Unexpected specification fields")
+
+    for key, values in FIELDS.items():
+        if spec[key] not in values:
+            raise ValueError(f"Invalid parameter: {key}")
+
+    inputs = spec["inputs"]
+
+    if not isinstance(inputs, list) or not inputs:
+        raise ValueError("Missing data inputs")
+
+    if not all(
+        isinstance(x, str) and x in INPUTS
+        for x in inputs
+    ):
+        raise ValueError("Invalid data inputs")

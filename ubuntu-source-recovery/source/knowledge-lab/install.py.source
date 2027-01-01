@@ -1,0 +1,24 @@
+from pathlib import Path
+import os,hashlib,shutil,fcntl,sqlite3
+central=Path('/home/jev-user/central-lab')
+pin={'central.py':'59e2b19ad6466cbe74f6af2b537d8982fd156cac2d78f7074d6f906bfed96136','execution.py':'2e36afd3489c145b3db326f523da774159ee880a819b2613e9be4e43de69d797','launch.sh':'721ad1e3b180885e54d1b994bc777014e9bba81c105d1455bca100a26704b28a','display.py':'0040576a79fde956df066814b2c673deaaaef913a09da1366fc3bdafbab885ca'}
+lock=(central/'state/run.lock').open('a')
+fcntl.flock(lock,fcntl.LOCK_EX)
+for p,h in pin.items():assert hashlib.sha256((central/p).read_bytes()).hexdigest()==h
+assert not (central/'bridge.py').exists()
+old=Path('state/pre-knowledge')
+old.mkdir(mode=0o700)
+for p in pin:shutil.copy2(central/p,old/p)
+sqlite3.connect('file:'+str(central/'state/ledger.db')+'?mode=ro',uri=True).backup(sqlite3.connect(old/'ledger.db'))
+src=(central/'display.py').read_text()
+assert src.count("    a['Central sizing']")==1
+Path('display.py').write_text(src.replace("    a['Central sizing']", """    a['Knowledge integration']=c.get('knowledge',{'status':'awaiting refresh'})
+    a['Central sizing']"""))
+for name in ['central.py','bridge.py','execution.py','display.py','launch.sh']:
+    source=Path(name if name!='launch.sh' else 'central.sh')
+    if name.endswith('.py'):compile(source.read_bytes(),name,'exec')
+    dest=central/(name+'.next-knowledge')
+    shutil.copyfile(source,dest)
+    dest.chmod(0o700 if name=='launch.sh' else 0o600)
+for name in ['bridge.py','execution.py','central.py','launch.sh','display.py']:
+    os.replace(central/(name+'.next-knowledge'),central/name)

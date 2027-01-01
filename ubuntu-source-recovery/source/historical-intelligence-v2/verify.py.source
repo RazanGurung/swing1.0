@@ -1,0 +1,46 @@
+from pathlib import Path
+import json,hashlib,collections,statistics,random,math
+R=Path(__file__).resolve().parent
+A=R.parent/'historical-campaign-v1'
+def J(p):return json.loads(p.read_text())
+def digest(x):return hashlib.sha256(json.dumps(x,sort_keys=True,allow_nan=False).encode()).hexdigest()
+D=J(R/'summary.json');files=sorted(R.glob('week-*.json'))
+assert len(files)==42
+batches=[];rows=[];seen=set();cls=collections.Counter()
+for n,f in enumerate(files):
+ w=J(f);batches.append(w);i=122142+42*n
+ assert digest(w['rows'])==w['checksum']
+ old=J(A/f'{i}.json')
+ assert old['source']==D['source']
+ for a,fit in w['training'].items():
+  assert fit['n']==max(0,i-16-122142) and (not fit['n'] or fit['last']==i-17)
+  cls.update(fit['classes'].values())
+ for r,x in zip(w['rows'],old['scores'],strict=True):
+  k=(r['asset'],r['slot'])
+  assert k==(x['asset'],x['slot']) and k not in seen and r['y']==x['up']
+  assert abs(sum(r["weights"].values())-1)<1e-7 and all(v>=0 for v in r["weights"].values())
+  seen.add(k);rows.append(r)
+  assert abs(r['arms']['missing']['p']-x['p'])<1e-10
+  for a,z in r['arms'].items():
+   assert 0<=z['lev']<=20 and ('low' in z)==bool(z['lev'])
+   if a!='missing':assert z['fallbacks']==r['arms']['full']['fallbacks']
+assert len(seen)==3472
+print('verified',len(seen),D['usage'],D['regime_ready'],cls)
+print('risk constraints',collections.Counter(tuple(r['caps']) for r in rows if 'risk' in r['used']).most_common(5))
+print('weight fallback',collections.Counter(r['weight_fallback'] for r in rows))
+for a in ['BTC','ETH']:
+ print(a,[(k,v['trades'],v['changed_action']) for k,v in D['assets'][a].items()])
+rng=random.Random(121)
+for k,v in D['arms'].items():
+ b=[J0['summary']['arms'][k] for J0 in batches]
+ dif=[(m['matched']*m['full_brier_gain'],m['matched']) for m in b]
+ q=[]
+ for _ in range(2000):
+  x,y=map(sum,zip(*rng.choices(dif,k=len(dif))))
+  q.append(x/y)
+ q.sort()
+ assert v['matched']==len(rows)
+ assert abs(statistics.mean((r['arms'][k]['p']-r['y'])**2 for r in rows)-v['brier'])<1e-10
+ assert sum(r['arms'][k]['lev']>0 for r in rows)==v['trades']
+ print(k,v['trades'],v['changed_action'],v['changed_probability'],round(v['brier'],8),round(v['full_brier_gain'],8),round(q[49],8),round(q[1949],8),round(v['low'],2),round(v['high'],2))
+

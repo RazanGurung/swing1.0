@@ -1,0 +1,30 @@
+from pathlib import Path
+import shutil
+root=Path('web/src/research-lab')
+def edit(file,changes):
+    p=root/file
+    text=p.read_text()
+    for old,new in changes:
+        assert text.count(old)==1,old
+        text=text.replace(old,new)
+    p.write_text(text)
+shutil.copy2('evaluation.js',root/'evaluation.js')
+shutil.copy2('evaluation.test.js',root/'__tests__/evaluation.test.js')
+edit('render.js',[("  ['paper', 'Paper trading'],","  ['intelligence', 'Intelligence Performance'],\n  ['paper', 'Paper trading'],")])
+edit('research-lab.js',[("const PAGE_SIZE = 25;", "import { evaluation } from './evaluation.js';\nconst PAGE_SIZE = 25;"),
+    ("else if (tab === 'paper')", "else if (tab === 'paper' || tab === 'intelligence')"),
+    ("      case 'paper': return renderPaper(state.paper);","      case 'intelligence': return evaluation(state.paper, now());\n      case 'paper': return renderPaper(state.paper);")])
+p=Path('state/display-before.py')
+s=p.read_text()
+assert s.count('    print(json.dumps(result')==1
+Path('display-next.py').write_text(s.replace('    print(json.dumps(result',"""    # Optional independent evaluation, display only.
+    try:
+        with open('/home/jev-user/evaluation-lab/state/report.json','rb') as src:
+            content=src.read(524289)
+        if len(content)<=524288:
+            summary=json.loads(content)
+            if isinstance(summary.get('board'),list):
+                result['data']['intelligence_evaluation']=summary
+    except (OSError,ValueError,AttributeError):
+        pass
+    print(json.dumps(result"""))

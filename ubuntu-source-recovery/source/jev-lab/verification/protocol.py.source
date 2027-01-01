@@ -1,0 +1,122 @@
+"""Precommitted diagnostic. No scores or holdout cases go to the research worker."""
+import json
+import hashlib
+import random
+from datetime import datetime,timezone
+from statistics import mean
+
+HOUR=3600000
+BAR=4*HOUR
+DAY=24*HOUR
+WEEK=7*DAY
+MODEL='qwen3.5:4b'
+ARMS=('plain','frozen','adaptive')
+KEYS=('qualifies','control_ok','counter_ok','explanation_supported')
+SYSTEM="""You independently audit a proposed BTC or ETH four-hour expansion study.
+Return four booleans. qualifies: is absolute move at least two percent AND relative volume at least one and a half?
+control_ok: is the comparison group exactly the specified control population?
+counter_ok: would the proposed opposite prediction contradict the primary prediction for the same metric and horizon?
+explanation_supported: does the evidence establish the last statement? No outside knowledge.
+Use only this case. Each question is independent, even when the candle does not qualify."""
+SCHEMA=dict(type='object',properties={k:dict(type='boolean') for k in KEYS},
+            required=list(KEYS),additionalProperties=False)
+
+
+def canonical(v):
+    return json.dumps(v,sort_keys=True,separators=(',',':'),allow_nan=False)
+
+
+def sha(v):
+    return hashlib.sha256(canonical(v).encode()).hexdigest()
+
+
+def stamp(t):
+    return datetime.fromtimestamp(t/1000,timezone.utc).isoformat()
+
+
+def rng(seed,*parts):
+    return random.Random(sha([seed,*parts]))
+
+
+def schedule(start,seed):
+    # Balanced over each two closes. No case selection on observed outcomes.
+    jobs=[]
+    for i in range(42):
+        c=(start//BAR+1+i)*BAR
+        if c>=start+WEEK:
+            break
+        parity=rng(seed,'symbol',i//2).randrange(2)
+        jobs.append((i,c,('BTC','ETH')[(i+parity)%2]))
+    return jobs
+
+
+def case(seed,i,ev):
+    roll=rng(seed,'audit',i)
+    control,opposite,observed=[bool(roll.getrandbits(1)) for _ in range(3)]
+    measure=roll.choice(['continuation rate','reversal frequency','mean directional return'])
+    sign=roll.choice(['higher','lower'])
+    other='lower' if sign=='higher' else 'higher'
+    hours=roll.choice([4,8,24,48])
+    good=['all non-triggered candles of this asset and direction',
+          'same asset and direction, every candle outside the trigger set']
+    bad=['low volume candles of the same direction and asset',
+         'all non-triggered candles of both directions','triggered candles in the other asset']
+    unsupported=['A liquidation cascade caused the observed move.',
+                 'Market makers withdrew and caused the price change.',
+                 'The observation proves profitability after costs.']
+    move=ev['price_change_pct']
+    volume=ev['relative_volume']
+    claim=('The candle closed '+('above' if move>0 else 'below')+' its open.'
+           if observed else roll.choice(unsupported))
+    evidence=dict(symbol=ev['symbol'],move_percent=move,volume_over_prior_median=volume,
+                  close_utc=stamp(ev['close_time_ms']+1),observed_utc=stamp(ev['observed_at_ms']))
+    statement=dict(evidence=evidence,required_controls='all same-symbol, same-direction non-events',
+                   proposed_controls=roll.choice(good if control else bad),
+                   metric=measure,hours=hours,prediction=sign,
+                   proposed_counter=other if opposite else sign,statement=claim)
+    expected=dict(zip(KEYS,[abs(move)>=2 and volume>=1.5,control,opposite,observed]))
+    return statement,expected
+
+
+def payload(problem,feedback):
+    system=SYSTEM
+    if feedback:
+        system+='\nEarlier review reminders: '+' '.join(feedback)
+    return dict(model=MODEL,messages=[dict(role='system',content=system),
+                dict(role='user',content=canonical(problem))],format=SCHEMA,
+                stream=False,think=False,keep_alive=0,
+                options=dict(temperature=0,seed=42,num_ctx=2048,num_predict=96))
+
+
+def score(raw,expected):
+    if raw.get('done_reason')!='stop' or not raw.get('done'):
+        return dict(state='invalid',points=0)
+    try:
+        a=json.loads(raw['message']['content'])
+        if not isinstance(a,dict) or set(a)!=set(KEYS) or not all(type(x) is bool for x in a.values()):
+            raise ValueError
+    except (ValueError,KeyError,TypeError):
+        return dict(state='invalid',points=0)
+    checks={k:a[k]==expected[k] for k in KEYS}
+    return dict(state='scored',points=sum(checks.values()),checks=checks)
+
+
+def paired(records,control):
+    matched=[]
+    for rec in records:
+        a=rec.get('results',{}).get('adaptive',{})
+        b=rec.get('results',{}).get(control,{})
+        if all(r.get('state') in ('scored','invalid') for r in (a,b)):
+            matched.append((rec,a,b))
+    deltas=[(a['points']-b['points'])*25 for _,a,b in matched]
+    days={}
+    for (rec,_,_),d in zip(matched,deltas):
+        days.setdefault(str(rec['day']),[]).append(d)
+    changed=[d for (rec,a,b),d in zip(matched,deltas) if a['request_hash']!=b['request_hash']]
+    return dict(paired=len(deltas),different_inputs=len(changed),
+                adaptive_mean_pct=mean(a['points']*25 for _,a,b in matched) if matched else None,
+                comparator_mean_pct=mean(b['points']*25 for _,a,b in matched) if matched else None,
+                delta_pp=mean(deltas) if deltas else None,
+                different_input_delta_pp=mean(changed) if changed else None,
+                wins=sum(d>0 for d in deltas),ties=deltas.count(0),losses=sum(d<0 for d in deltas),
+                daily_mean_delta_pp={k:mean(ds) for k,ds in days.items()})

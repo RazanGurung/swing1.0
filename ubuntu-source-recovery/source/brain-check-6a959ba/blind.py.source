@@ -1,0 +1,16 @@
+import sys,tempfile
+from pathlib import Path
+sys.path[:0]=['/code/fusion-lab','/code/fusion-lab/tests']
+import brain_synth as S,brain_learning as L,brain_skills as B
+for label,seed in [('signal',871243),('null',163279),('reverse',498257),('unconfirmed',765174)]:
+ db=S.open_world(Path(tempfile.mkdtemp())/'d.db')
+ def target(k,asset,s,y,r):
+  if label=='null':return y
+  delta=.143 if asset=='BTC' else -.124
+  return y+(-delta if label=='reverse' and s>=200 else delta)
+ S.populate_rejections(db,slots=320,seed=seed,y_override=target,evidence='PARTIAL_EVIDENCE' if label=='unconfirmed' else 'POSITION_SPECIFIC_SIMULATION')
+ for i in range(16):
+  z=L.run(db,'fusion-primary',S.T0+10**10+i,base_margin_usd=100)
+  if not z['reflection']['reflected'] and i>1:break
+ print(label,len(B.observations(db,'fusion-primary',population='ABSTAINED')),[(x['kind'],x['spec']['when'],x['state']) for x in B.library(db)][:10],flush=True)
+ db.close()

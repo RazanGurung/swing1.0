@@ -1,0 +1,48 @@
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from ingestion import collect_perps_v1 as p
+from ingestion.coverage_v1 import perps, candles, STEP, BAR
+
+
+class Coverage(unittest.TestCase):
+    def test_failure_restart_gap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'test.db'
+            db = sqlite3.connect(path)
+            db.execute('CREATE TABLE collector_metadata(key,value)')
+            db.execute("INSERT INTO collector_metadata VALUES ('perps_first_slot_ms',?)",(STEP,))
+            db.commit()
+            def pair(t):
+                return dict.fromkeys(p.SYMBOLS,dict(asOfMs=t,oi=10,funding=0,markPx=5))
+            p.record(db,pair(STEP),STEP+1)
+            p.record(db,pair(STEP),STEP+2)
+            self.assertEqual(perps(db,STEP+60000)['duplicate_assets_24h'],2)
+            p.record(db,None,2*STEP+100,'fetch_error')
+            self.assertEqual(p.health(path,2*STEP+200)['status'],'unavailable')
+            self.assertTrue(perps(db,2*STEP+60000)['latest_due_missing'])
+            db.close()
+            db = sqlite3.connect(path)
+            self.addCleanup(db.close)
+            p.record(db,pair(4*STEP),4*STEP+3)
+            stats = perps(db,4*STEP+60000)
+            self.assertEqual(stats['missing_intervals'],2)
+            self.assertEqual(stats['failed_polls_24h'],1)
+            self.assertFalse(stats['latest_due_missing'])
+            self.assertEqual(p.health(path,4*STEP+4)['status'],'online')
+            self.assertEqual(p.health(path,4*STEP+4)['stored_versions'],4)
+            p.record(db,{'BTC':pair(5*STEP)['BTC']},5*STEP+2)
+            self.assertTrue(perps(db,5*STEP+60000)['latest_due_missing'])
+
+    def test_candle_boundary(self):
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.executescript("""CREATE TABLE collector_metadata(key,value);
+            INSERT INTO collector_metadata VALUES ('collector_started_at_ms',1);
+            CREATE TABLE candle_observations(symbol,open_time_ms,close_time_ms,
+                       prospective,timeframe,observed_at_ms);""")
+        for symbol,delay in [('BTC',1800000),('BTC',1800001),('ETH',1800001)]:
+            db.execute("INSERT INTO candle_observations VALUES (?,0,?,1,'4h',?)",
+                       (symbol,BAR-1,BAR+delay))
+        self.assertEqual(candles(db,2*BAR+1800000),dict(timely_candles=1,missing_intervals=2))

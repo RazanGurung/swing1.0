@@ -1,0 +1,30 @@
+from promotionlab.evolution import studies as S,integrity as I
+from promotionlab import db as DB
+import hashlib
+def direct(root):
+ from promotionlab.config import Paths
+ p=Paths(root/'promotion-lab',root)
+ paths=[p.db,p.decision_evaluation_db,p.leverage_db]
+ def hashes():return [hashlib.sha256(f.read_bytes()).hexdigest() for f in paths]
+ before=hashes()
+ r=sp.run([sys.executable,'-IBS',str(src/'promotion-lab/run.py'),'--root',str(root/'promotion-lab'),'--home',str(root),'integrity'],capture_output=True,text=True)
+ if r.returncode:raise RuntimeError(r.stderr[-500:])
+ doc=json.loads(r.stdout)
+ assert hashes()==before
+ print('dry',root.name,doc['writes'],[(k,c['raw'],c['unique_observations'],c['independent'],c['reported']) for k,c in doc['census'].items() if c['available']])
+ print('findings',[f['kind'] for f in doc['findings']])
+ for path,query in [(p.decision_evaluation_db,'select count(*),count(distinct review_id) from decision_evaluations'),(p.leverage_db,"select count(*),sum(json(cells) not in ('{}','[]')),sum(json(cells) in ('{}','[]')) from leverage_learning_examples")]:
+  con=DB.open_db(path,readonly=True)
+  if path==p.decision_evaluation_db:
+   rows=con.execute('select review_id,'+','.join(I._DE_COLS)+' from decision_evaluations').fetchall();print('independent tuple counts',len(rows),len(set(map(tuple,rows))))
+  print(path.name,tuple(con.execute(query).fetchone()));con.close()
+direct(live)
+with DB.tx(db):
+ keys=[]
+ for cls,n in [(S.CampaignV1,'historical-campaign-v1'),(S.IntelligenceV2,'historical-intelligence-v2')]:
+  s=cls(live/n,sealed_from=123894)
+  items={(r['asset'],r['slot']) for r in s.opportunities()}
+  assert items and max(i for a,i in items)<123894
+  keys.append(items);S.register(db,ctl.now,s)
+ print('historical',*[len(x) for x in keys],len(keys[0]&keys[1]),len(keys[0]|keys[1]))
+direct(home)

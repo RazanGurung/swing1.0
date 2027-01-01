@@ -1,0 +1,30 @@
+"""Future manual cutover only. Requires reviewed final report, reviewed manifest and working deployed receiver."""
+import sys,subprocess,fcntl
+sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parent))
+from readiness import *
+from promotionlab.controller import Controller
+def main():
+ check(__debug__,'normal python required')
+ with (base/'own.lock').open('r') as lock:
+  fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+  check(inspect(),'Track A not finalized and clean')
+  manifest=here/'manifest.sha256'
+  check(len(sys.argv)==4 and sys.argv[1]=='--approve-fusion-paper-only','manual approval missing')
+  check(sys.argv[2]==sha(home/'jev-lab/verification/report.json') and sys.argv[3]==sha(manifest),'review mismatch')
+  subprocess.run(['sha256sum','--quiet','-c',str(manifest)],cwd=base,check=True)
+  check((here/'passed').read_text().strip()=='23/23','rehearsal missing')
+  ctl=Controller(sandbox/'promotion-lab',sandbox)
+  check(ctl.mode()=='OBSERVE_ONLY','wrong prior mode')
+  run=base/'run'
+  backup=here/'run.before-paper'
+  check(run.read_bytes()==backup.read_bytes(),'launcher drift')
+  nxt=here/'pending-run'
+  nxt.write_bytes((here/'run.staged').read_bytes())
+  try:
+   ctl.set_mode('AUTOMATIC_PAPER_PROMOTION','operator','reviewed final and deployment '+sys.argv[2]+' '+sys.argv[3],track_a_verified=True,deployment_verified=True)
+   nxt.replace(run)
+  except BaseException:
+   if ctl.mode()!='OBSERVE_ONLY':ctl.set_mode('OBSERVE_ONLY','operator','cutover aborted')
+   raise
+  print('Paper mode enabled for the existing timer. No forced tick.')
+if __name__=='__main__':main()

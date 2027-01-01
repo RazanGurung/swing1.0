@@ -1,0 +1,30 @@
+import json,sqlite3,hashlib,collections,math
+from pathlib import Path
+def ro(path):
+ d=sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True,timeout=.2)
+ d.row_factory=sqlite3.Row
+ d.execute('pragma query_only=on')
+ return d
+ids=set(json.loads(Path('depth-repair-1228/cohort.json').read_bytes()))
+l=ro('leverage-lab/state/leverage.db')
+learned=set()
+for r in l.execute('select cells from leverage_learning_examples'):
+ for v in json.loads(r[0]).values(): learned.add(v[2])
+print('canonical learning cell overlap',len(ids&learned))
+assert not ids&learned
+s=ro('depth-paper-v1/state/shadow.sqlite')
+b=ro('depth-evidence-v1/state/bridge.sqlite')
+m=ro('market-archive/state/events.db')
+a=collections.Counter()
+for r in s.execute("select * from results"):
+ if r['scenario_id'] not in ids:continue
+ x=json.loads(r['details'])
+ if (r['asset'],r['target']) not in a:
+  row=m.execute('select t,seen,depth from books where coin=? and bucket between ? and ? and seen<=? order by bucket desc limit 1',(r['asset'],(r['target']-90000)//5000,r['target']//5000,r['target'])).fetchone()
+  assert row[0]==x['source'] and row[1]==x['seen'] and hashlib.sha256(row[2]).hexdigest()==x['book_hash']
+ a[r['asset'],r['target']]+=1
+print('book cohorts',a)
+print('bridge',list(map(tuple,b.execute('select * from ticks order by at desc limit 2'))))
+print('all queue',list(map(tuple,l.execute("select state,count(*),sum(due_ms<=unixepoch()*1000) from leverage_settlement_queue group by 1"))))
+print('cohort',list(map(tuple,l.execute("""select r.status,q.reason,r.evidence,count(*),sum(r.flags like '%PATH_COVERAGE_GAP%'),sum(r.net_pnl_usd is null),sum(r.liquidated)
+from leverage_settlement_queue q left join leverage_scenario_results r using(scenario_id) where q.scenario_id in (select value from json_each(?)) group by 1,2,3""",(json.dumps(list(ids)),)))))

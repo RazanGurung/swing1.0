@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$HOME/correction-shadow-f43e4ce"
+exec 8>own.lock
+flock -n 8 || exit 0
+export TMPDIR="$PWD/scratch" HOME="$PWD/sandbox"
+args=()
+for dir in /usr "$PWD/src" "$PWD"; do args+=(--landlock-rule "path-beneath:read-file,read-dir:$dir"); done
+for f in /etc/ld.so.cache /dev/null /proc/meminfo /proc/loadavg /proc/self/status /proc/self/stat; do args+=(--landlock-rule "path-beneath:read-file:$f"); done
+for dir in sandbox scratch; do args+=(--landlock-rule "path-beneath:write-file,make-reg,make-dir,remove-file,remove-dir,truncate,refer:$PWD/$dir"); done
+if [[ "$1" != tests && "$1" != extra ]]; then
+ if [[ "$1" == audit ]];then for d in historical-campaign-v1 historical-intelligence-v2; do args+=(--landlock-rule "path-beneath:read-file,read-dir:/home/jev-user/$d");done;fi
+ for d in jev-lab/research/runtime/leverage-intelligence decision-evaluation/state promotion-lab/state fusion-lab/state central-lab/state leverage-lab/state rehabilitation-lab/state depth-evidence-v1/state jev-lab/history jev-lab/research/runtime/replay jev-lab/verification hl-history-20261228 trackb-ml trackb-structure market-archive/state paper-feed/state; do args+=(--landlock-rule "path-beneath:read-file,read-dir:/home/jev-user/$d");done
+fi
+exec /usr/bin/setpriv --no-new-privs --landlock-access fs --landlock-rule path-beneath:execute:/usr "${args[@]}" /usr/bin/python3 -IBS "$PWD/dispatch.py" "$1"

@@ -1,0 +1,9 @@
+[Unit]
+Description=[systemd-run] /home/jev-user/jev-capacity/guard light /bin/sh /home/jev-user/depth-evidence-v1/launch.sh
+
+[Timer]
+OnCalendar=*-*-* *:39:29 UTC
+AccuracySec=1s
+Persistent=false
+[Install]
+WantedBy=timers.target

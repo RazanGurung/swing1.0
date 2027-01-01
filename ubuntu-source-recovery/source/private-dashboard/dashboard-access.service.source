@@ -1,0 +1,15 @@
+[Unit]
+Description=Private dashboard access via Tailscale userspace
+[Service]
+ExecStart=%h/private-dashboard/start
+WorkingDirectory=%h/private-dashboard
+Restart=always
+RestartSec=20
+Nice=10
+MemoryMax=256M
+CPUQuota=25%
+TasksMax=64
+NoNewPrivileges=true
+UMask=0077
+[Install]
+WantedBy=default.target

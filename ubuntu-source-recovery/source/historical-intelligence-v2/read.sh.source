@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$HOME/historical-intelligence-v2"
+exec /usr/bin/setpriv --no-new-privs --landlock-access fs --landlock-rule path-beneath:read-file,read-dir,execute:/usr --landlock-rule path-beneath:read-file:/etc/ld.so.cache --landlock-rule path-beneath:read-file:/dev/null --landlock-rule path-beneath:read-file,read-dir:"$HOME" --landlock-rule path-beneath:write-file,make-reg,remove-file,truncate,refer,read-file,read-dir:"$PWD" /usr/bin/python3 -IBSu study_wal.py

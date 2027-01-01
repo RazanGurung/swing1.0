@@ -1,0 +1,129 @@
+import sqlite3,json,time,sys,urllib.request,math,datetime as dt,fcntl,os,hashlib
+from pathlib import Path
+from decimal import Decimal
+os.umask(0o077)
+base=Path(__file__).resolve().parent
+lock=open(base/'lock','a')
+fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+H=3600000
+def now():return time.time_ns()//1000000
+def stamp(s):return int(dt.datetime.fromisoformat(s).timestamp()*1000)
+root=Path.home()/'jev-lab/history/state'
+def ro(path):return sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=.2)
+def rates():
+ d=ro(Path.home()/'paper-feed/state/feed.db')
+ try:return {(c,h):(t,rate) for c,h,t,rate in d.execute('select c,h,source,rate from rates')}
+ finally:d.close()
+def request(p):
+ for i in range(4):
+  time.sleep(.72 if not i else 3**i)
+  try:
+   req=urllib.request.Request('https://api.hyperliquid.xyz/info',json.dumps(p).encode(),headers={'Content-Type':'application/json'})
+   with urllib.request.urlopen(req,timeout=10) as f:
+    assert f.geturl()==req.full_url
+    body=f.read(2000000)
+    assert len(body)<2000000
+    result=json.loads(body)
+    assert type(result)==list
+    return result,now(),hashlib.sha256(body).hexdigest()
+  except urllib.error.HTTPError as e:
+   if e.code not in [429,500,502,503,504] or i==3:raise
+  except (TimeoutError,urllib.error.URLError):
+   if i==3:raise
+d=sqlite3.connect(base/'history.sqlite')
+d.executescript("""
+CREATE TABLE IF NOT EXISTS bars(k TEXT,t INTEGER,row TEXT NOT NULL,retrieved_ms INTEGER,prospective INTEGER DEFAULT 0 CHECK(prospective=0),PRIMARY KEY(k,t)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS funding(c TEXT,t INTEGER,h INTEGER,rate TEXT,premium TEXT,retrieved_ms INTEGER,live_rule_exception INTEGER,prospective INTEGER DEFAULT 0 CHECK(prospective=0),PRIMARY KEY(c,t)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS funding_hour ON funding(c,h);
+CREATE TABLE IF NOT EXISTS pages(k TEXT,start INTEGER,stop INTEGER,received INTEGER,added INTEGER,at INTEGER,digest TEXT,next_ms INTEGER,PRIMARY KEY(k,start,stop)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS verified(k TEXT PRIMARY KEY,cutoff INTEGER,matched INTEGER,at INTEGER);
+""")
+def norm(r):return tuple(Decimal(str(z)) for z in r)
+def insert(table,values):
+ cur=d.execute('insert into '+table+' values('+','.join('?' for v in values)+') on conflict do nothing',values)
+ if cur.rowcount:return 1
+ if table=='bars':
+  prev=d.execute('select row from bars where k=? and t=?',values[:2]).fetchone()
+  assert norm(json.loads(prev[0]))==norm(json.loads(values[2]))
+ else:assert d.execute('select rate,premium from funding where c=? and t=?',values[:2]).fetchone()==values[3:5]
+ return 0
+def candles():
+ import gzip
+ st=json.loads((root/'status.json').read_text())
+ path=root/st['pin']
+ assert path.parent==root and path.name.startswith('pin-')
+ targets=['ETH:4h']+[c+':'+i for i in ['8h','1d','1w'] for c in ['BTC','ETH']]
+ targets=[k for k in targets if not d.execute("select 1 from verified where k=?",(k,)).fetchone()]
+ if not targets:return
+ fields='tTohlcvn'
+ hot={}
+ with gzip.open(path) as f:
+  assert json.loads(next(f))['savedAtMs']==stamp(st['snapshot'])
+  for line in f:
+   if b'"BTC"' not in line and b'"ETH"' not in line:continue
+   x=json.loads(line);k=x['coin']+':'+x['interval']
+   if k in targets:hot[k]={r[0]:r for r in zip(*(x[z] for z in fields),strict=True)}
+ for k in targets:
+  c,i=k.split(':');step={'4h':4,'8h':8,'1d':24,'1w':168}[i]*H
+  first=stamp(st['series'][k]['start'])
+  if d.execute('select 1 from verified where k=? and cutoff=?',(k,first)).fetchone():continue
+  start=stamp('2023-01-05T00:00:00+00:00') if i=='1w' else stamp('2023-01-01T00:00:00+00:00')
+  end=first+7*step-1
+  arr,at,digest=request(dict(type='candleSnapshot',req=dict(coin=c,interval=i,startTime=start,endTime=end)))
+  canonical=ro(root/'history.sqlite')
+  cold={t:json.loads(r) for t,r in canonical.execute('select t,row from cold where k=?',(k,))}
+  canonical.close()
+  existing={**hot[k],**cold}
+  assert min(existing)==first and stamp(json.loads((root/'status.json').read_text())['series'][k]['start'])==first
+  valid=[];matched=0
+  for x in arr:
+   r=[x[z] for z in fields];t,T,o,h,l,cl,v,n=r
+   assert x['s']==c and x['i']==i and start<=t<=end and t%step==0 and T==t+step-1
+   o,h,l,cl,v=map(float,(o,h,l,cl,v))
+   assert all(map(math.isfinite,[o,h,l,cl,v])) and 0<l<=min(o,cl)<=max(o,cl)<=h and type(n)==int and n>=0 and v>=0
+   if t>=first:
+    assert norm(existing[t])==norm(r),(k,t)
+    matched+=1
+   elif n>0 and v>0:valid.append(r)
+  assert matched==7 and valid and [r[0] for r in valid]==list(range(valid[0][0],first,step))
+  with d:
+   n=sum(insert('bars',(k,r[0],json.dumps(r,separators=(',',':')),at,0)) for r in valid)
+   d.execute('insert into pages values(?,?,?,?,?,?,?,?)',(k,start,end,len(arr),n,at,digest,first))
+   d.execute('insert into verified values(?,?,?,?)',(k,first,matched,at))
+  print(k,n,matched,flush=True)
+def fund(c):
+ k=c+':funding'
+ live=rates();first=min(h for a,h in live if a==c)
+ if d.execute('select 1 from verified where k=? and cutoff=?',(k,first)).fetchone():return
+ stop=first-1
+ check,at,sha=request(dict(type='fundingHistory',coin=c,startTime=first,endTime=first+6*H-1))
+ assert len(check)==6
+ for x in check:
+  t=x['time'];assert x['coin']==c and live[c,t//H*H]==(t,float(x['fundingRate']))
+ cursor=stamp('2021-12-28T00:00:00+00:00')
+ for i in range(100):
+  if cursor>stop:break
+  prev=d.execute('select next_ms from pages where k=? and start=? and stop=?',(k,cursor,stop)).fetchone()
+  if prev:cursor=prev[0];continue
+  arr,at,sha=request(dict(type='fundingHistory',coin=c,startTime=cursor,endTime=stop))
+  last=cursor-1;added=0
+  with d:
+   for x in arr:
+    t=x['time'];h=t//H*H;rate=x['fundingRate'];premium=x.get('premium')
+    assert x['coin']==c and last<t<=stop and (c,h) not in live and math.isfinite(float(rate)) and (premium is None or math.isfinite(float(premium)))
+    last=t
+    added+=insert('funding',(c,t,h,str(rate),None if premium is None else str(premium),at,int(t-h>60000 or abs(float(rate))>.005),0))
+   nxt=last+1 if arr else stop+1
+   d.execute('insert into pages values(?,?,?,?,?,?,?,?)',(k,cursor,stop,len(arr),added,at,sha,nxt))
+  cursor=nxt
+  if i%10==0:print(c,i,cursor,flush=True)
+ assert cursor>stop and d.execute('select max(h) from funding where c=?',(c,)).fetchone()[0]==first-H
+ with d:d.execute('insert or ignore into verified values(?,?,?,?)',(k,first,len(check),now()))
+ print(c,'funding complete',flush=True)
+for fn in [candles,lambda:fund('BTC'),lambda:fund('ETH')]:
+ try:fn()
+ except Exception:
+  import traceback;traceback.print_exc()
+print('verified',list(d.execute('select k,matched from verified')))
+assert d.execute('select count(*) from verified').fetchone()[0]==9
+

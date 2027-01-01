@@ -1,0 +1,15 @@
+import sys,time,json,sqlite3
+from pathlib import Path
+h=Path.home()
+sys.path.insert(0,str(h/'leverage-lab/current'))
+from simlib import Sim
+from supplemental_marks import supplement
+s=Sim(h,h/'central-lab')
+d=sqlite3.connect((h/'leverage-lab/state/leverage.db').as_uri()+'?mode=ro',uri=True)
+now=int(time.time()*1000)
+with s.feeds(h/'paper-feed/state/feed.db',h/'market-archive/state/events.db') as (feed,books):
+ supplement(feed,h,now)
+ m=s.market(feed,books)
+ for c,t,sp,entry,rule,hz,n in d.execute("select asset,target_ms,spec,entry_plan,exit_policy,horizon_ms,count(*) from leverage_settlement_queue join leverage_scenario_specs using(scenario_id) join leverage_opportunities using(opportunity_id) where state='PENDING' and due_ms<=? group by asset,target_ms order by target_ms",(now,)).fetchall():
+  r=s.settlement.simulate(s.spec(**json.loads(sp)),m,json.loads(entry)['tranches'],s.rule(json.loads(rule)),hz,now,provenance='HISTORICAL_RECONSTRUCTION')
+  print(c,t,n,r.status,r.flags)

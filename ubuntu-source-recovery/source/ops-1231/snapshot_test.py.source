@@ -1,0 +1,30 @@
+import sys,sqlite3,tempfile
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path.home()/'correction-shadow-f43e4ce/src/promotion-lab'))
+from promotionlab import db
+real=sqlite3.connect
+def force(filename,*args,**kw):
+ if 'mode=ro' in str(filename) and 'immutable' not in filename:
+  class Stub:
+   def execute(self,*a):raise sqlite3.OperationalError('readonly')
+   def close(self):pass
+  return Stub()
+ return real(filename,*args,**kw)
+with tempfile.TemporaryDirectory(dir='.') as d,patch.object(sqlite3,'connect',force):
+ p=Path(d).absolute()/'leverage.db'
+ c=real(p);c.execute('create table demo(x)');c.close()
+ with p.open('ab') as f:f.truncate(34*1024**2)
+ r=db.open_db(p,readonly=True)
+ assert r.execute('pragma query_only').fetchone()[0]==1
+ assert r.execute('select count(*) from demo').fetchone()[0]==0
+ r.close()
+ def refused(f,why):
+  try:db.open_db(f,readonly=True)
+  except sqlite3.OperationalError as ex:assert why in str(ex);return
+  raise AssertionError
+ w=Path(str(p)+'-wal');w.write_bytes(b'1');refused(p,'pending journal');w.unlink()
+ o=p.with_name('other.db');p.rename(o);refused(o,'snapshot limit');o.rename(p)
+ with p.open('ab') as f:f.truncate(129*1024**2)
+ refused(p,'snapshot limit')
+ print('PASS 34MiB read-only, WAL refusal, unrelated bound, leverage bound')

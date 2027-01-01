@@ -1,0 +1,32 @@
+from pathlib import Path
+import os,sys,sqlite3,json
+h=Path.home()
+w=Path.cwd()
+prod=sys.argv[1]=='publish'
+root=h if prod else w/'trial'
+sys.path.insert(0,str(h/'decision-evaluation/current' if prod else w/'lineage493'))
+import engine,lineage,publish
+src=h/'decision-evaluation/state/evaluation.db'
+def backup(dest):
+ a=sqlite3.connect(src.as_uri()+'?mode=ro',uri=True,timeout=1)
+ b=sqlite3.connect(dest);a.backup(b);a.close()
+ assert b.execute('pragma quick_check').fetchone()[0]=='ok'
+ b.close()
+if not prod:
+ d=root/'decision-evaluation/state'
+ d.mkdir(parents=True,exist_ok=True)
+ backup(d/'evaluation.db')
+else:
+ backup(w/'before-lineage.db')
+e=engine.Engine(root/'decision-evaluation',root)
+e.paths.fusion_db=h/'fusion-lab/state/fusion.db'
+print(lineage.sync(e,e.now))
+print(lineage.root_causes(e,e.now))
+result=publish.run(e,e.now)
+print(result)
+doc=json.loads((e.paths.publish/'lineage.json').read_text())
+assert doc['snapshot_id']==result['snapshot_id']
+print('lineage',len(doc['data']['items']),doc['data']['standing_counts'])
+assert e.db.execute('pragma quick_check').fetchone()[0]=='ok'
+assert not e.db.execute('pragma foreign_key_check').fetchall()
+e.db.close()

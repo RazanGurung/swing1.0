@@ -1,0 +1,39 @@
+import os,sys,subprocess as sp,pathlib,sqlite3,shutil,time,json
+P=pathlib.Path
+base=P.cwd()
+src=base/'src'
+home=base/'sandbox'
+live=base.parent
+task=sys.argv[1]
+if task=='extra':exec((base/'extras.py').read_text());sys.exit(0)
+if task=='tests':
+ os.chdir(src/'promotion-lab')
+ sys.path[:0]=[str(P.cwd()),str(P.cwd()/'tests')]
+ import unittest
+ unittest.main(module=None,argv=['test','-v','test_evidence_integrity','test_integrity'])
+if task=='init':
+ for name,db in [('decision-evaluation','evaluation.db'),('promotion-lab','promotion.db')]:
+  f=live/name/'state'/db
+  dest=home/name/'state'/db
+  backup=home/(db+'.original')
+  if not backup.exists():
+   tmp=backup.with_suffix('.tmp')
+   def signature():
+    assert all(not P(str(f)+suffix).exists() for suffix in ('-wal','-journal'))
+    st=f.stat()
+    return st.st_ino,st.st_size,st.st_mtime_ns
+   sig=signature()
+   shutil.copyfile(f,tmp)
+   assert signature()==sig
+   b=sqlite3.connect(tmp.as_uri()+'?mode=ro&immutable=1',uri=True)
+   assert b.execute('pragma quick_check').fetchone()==('ok',)
+   b.close();tmp.replace(backup)
+  if not dest.exists():shutil.copyfile(backup,dest)
+sys.path.insert(0,str(src/'promotion-lab'))
+from promotionlab.controller import Controller
+from promotionlab.evolution import autonomy as A,followup as F,executor as EX
+ctl=Controller(home/'promotion-lab',home)
+db=ctl.db
+assert ctl.mode()=='OBSERVE_ONLY' and not ctl.allows('candidates')
+exec((base/'integrity_adapter.new').read_text())
+print(shadow_leverage(dict(paths=ctl.paths)))

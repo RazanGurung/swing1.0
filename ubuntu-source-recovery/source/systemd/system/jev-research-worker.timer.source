@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule JEV Autonomous Research Worker
+
+[Timer]
+OnCalendar=*-*-* *:00/30:00
+Persistent=true
+AccuracySec=30s
+Unit=jev-research-worker.service
+
+[Install]
+WantedBy=timers.target

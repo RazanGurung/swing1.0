@@ -1,0 +1,40 @@
+from pathlib import Path
+import sys,os,json,threading,http.server
+sys.path[:0]=['/code','/code/fusion-lab','/code/fusion-lab/tests']
+assert Path('/private-probe').exists() and not Path('/home/jev-user').exists()
+import test_reasoning as T,bridge as B
+calls=[];state={'loaded':None,'drift':False}
+class Mock(http.server.BaseHTTPRequestHandler):
+ def log_message(self,*a):pass
+ def reply(self,d):
+  self.send_response(200);self.end_headers();self.wfile.write(json.dumps(d).encode())
+ def do_GET(self):
+  if self.path=='/api/tags':return self.reply(dict(models=[dict(name=n,digest='changed' if state['drift'] else x['digest']) for n,x in B.inventory.items()]))
+  assert self.path=='/api/ps'
+  m=state['loaded'];state['loaded']=None
+  self.reply(dict(models=[dict(name=m)] if m else []))
+ def do_POST(self):
+  assert self.path=='/api/generate' and not state['loaded']
+  b=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+  assert b['think'] is False and b['keep_alive']==0 and b['options']['num_thread']==2 and b['format']=='json'
+  state['loaded']=b['model'];calls.append(b['model'])
+  self.reply(dict(response=T.answer(),done_reason='stop',eval_count=100,prompt_eval_count=300))
+server=http.server.HTTPServer(('127.0.0.1',11434),Mock)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+p=B.PrivateProvider();c=B.config()
+assert not c['enabled'];c['enabled']=True
+state['drift']=True
+assert not T.RM.roster(c,p)[0] and not calls
+state['drift']=False
+t=T.Base();t.setUp()
+try:
+ packet=T.packet(purpose='POST_DECISION_REFLECTION')
+ did,status=t.go(p,pk=packet,c=c)
+ s=t.synth(did)
+ print('mock',status,calls,[(a['status'],a['issues']) for a in T.RR.assessments(t.db,did)])
+ assert status=='COMPLETE' and calls==[m['model'] for m in c['models']]
+ assert not s['usable_for_decision'] and not s['body']['influences_decision']
+ T.RR.run(t.db,did,c,p,lambda:T.GOOD,t.clock)
+ assert len(calls)==3
+ print('repeat, drift, delayed unload and no influence OK')
+finally:t.tearDown();server.shutdown();server.server_close()

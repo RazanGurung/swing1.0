@@ -1,0 +1,27 @@
+from promotionlab.evolution import integrity as EI
+from types import SimpleNamespace
+def shadow_leverage(ctx):
+ census=EI.census_leverage(ctx)
+ if not census['available']:return census
+ result=sp.check_output([sys.executable,'-IBS',str(base/'leverage_review.py')],text=True,timeout=40)
+ summary=json.loads(result.splitlines()[-1])
+ st=ctl.paths.leverage_db.stat()
+ assert [st.st_ino,st.st_size,st.st_ctime_ns]==summary['source']
+ d=census['detail']
+ assert d['examples_recorded']==summary['recorded'] and d['usable']<=summary['usable']<=summary['recorded']
+ d['recovered']+=summary['usable']-d['usable']
+ d['empty']=summary['recorded']-summary['usable']
+ census['independent']=d['usable']=summary['usable']
+ d['shadow_supplements']=summary['supplements']
+ return census
+def live_census():
+ c=EI.census_decision_evaluation(dict(paths=SimpleNamespace(decision_evaluation_db=live/'decision-evaluation/state/evaluation.db')))
+ print('upstream DE census',c.get('raw'),c.get('unique_observations'),c.get('independent'))
+EI.register_provider('leverage',shadow_leverage)
+live_census()
+sys.path.insert(0,str(base))
+from census_guard import verified_census
+raw_census=EI.take_census
+def require_sources(ctx):
+ return verified_census(raw_census(ctx))
+EI.take_census=require_sources

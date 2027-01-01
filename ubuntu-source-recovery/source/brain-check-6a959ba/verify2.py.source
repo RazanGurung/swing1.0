@@ -1,0 +1,23 @@
+import sys,json,tempfile
+from pathlib import Path
+sys.path[:0]=['/code/fusion-lab','/code/fusion-lab/tests']
+import contract_runner as R,reasoning_contract as C
+from reasoning_providers.spool import SpoolTransport
+inv={k:v['digest'] for k,v in json.load(open('/code/inventory.json')).items()}
+for name,digest in inv.items():
+ m=dict(model=name,digest=digest)
+ for mode in ['idle','restart','busy','lease-required']:
+  if mode!='restart':root=Path(tempfile.mkdtemp())
+  r=R.ReferenceRunner(inv,R.echo_backend,runner_id=mode,lease_dir=root/'leases',require_lease=mode=='lease-required')
+  t=SpoolTransport(root,sleep=lambda _:r.serve_spool(root))
+  owner=C.ContractProvider(r.handle)
+  if mode=='busy':assert owner.admit(m,64,30)['admitted']
+  res=C.conformance(t,name,expect_digest=digest)
+  print(name,mode,sum(x['passed'] for x in res),[list(x.values())[0] for x in res if not x['passed']],r.generations, 'lease',owner.resident_state()['leased'])
+  if mode=='idle':
+   c=C.ContractProvider(t)
+   r.res=[];assert not c.resident()
+   r.res=[name];assert c.resident()==[name]
+ r=R.ReferenceRunner(inv,R.echo_backend)
+ a,b=C.ContractProvider(r.handle),C.ContractProvider(r.handle)
+ print('acquire,competing,other release,competing again',a.admit(m,64,30)['admitted'],b.admit(m,64,30)['admitted'],b.release(m),b.admit(m,64,30)['admitted'])

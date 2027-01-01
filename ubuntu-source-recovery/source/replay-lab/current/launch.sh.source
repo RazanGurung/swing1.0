@@ -1,0 +1,21 @@
+#!/bin/sh
+# One bounded replay task:   launch.sh <trigger: timer|manual|boot> <task: inventory|publish>
+#   inventory  light  audit the canonical stores (read-only) and record one immutable coverage run.
+#   publish    light  atomically publish the read-only summary for the Research Lab.
+# `run` (an experiment) is deliberately NOT a timer task yet: it needs an explicit experiment id and slot range and, when scheduled, must go through the shared heavy guard.
+# HISTORICAL RESEARCH ONLY. Read-only access to every market store; write access only to the replay lab's own state and its publish folder.
+set -eu
+home=${REPLAY_HOME:-/home/jev-user}
+root=${REPLAY_ROOT:-$home/replay-lab}
+app=$root/current
+trigger=${1:-timer}
+task=${2:-inventory}
+case "$task" in inventory|publish|run|parity|compare) ;; *) echo "task must be inventory or publish" >&2; exit 64;; esac
+mkdir -p "$root/state" "$root/locks" "$root/logs" "$home/jev-lab/research/runtime/replay"
+cd "$app"
+exec 8>"$root/locks/replay.lock"
+flock -n 8 || exit 75
+shift 2
+if [ "$task" = compare ]; then exec python3 -IBS "$app/compare_live.py" "$root" "$home" "$1"; fi
+if [ "$task" = parity ]; then exec python3 -IBS "$app/check_live.py" "$root" "$home"; fi
+exec python3 -IBS "$app/run.py" "$task" --root "$root" --home "$home" "$@"

@@ -1,0 +1,26 @@
+import http.client as c,json,hashlib,pathlib,re
+host='dashboard.example.invalid'
+def get(port,url,code=200,h={},method='GET'):
+ co=c.HTTPConnection('127.0.0.1',port,timeout=10)
+ co.request(method,url,headers={'Host':host,**h})
+ r=co.getresponse();b=r.read();co.close()
+ assert r.status==code,(port,url,r.status,code)
+ return b,r
+root=pathlib.Path.home()/'jev-lab/releases/intelligence-dashboard/493692d/web/dist'
+for p in (15472,15473):
+ b,r=get(p,'/')
+ print(p,len(b),r.getheader('X-JEV-Dashboard'),hashlib.sha256(b).hexdigest()[:12])
+ if p==15473:
+  assert b==(root/'index.html').read_bytes()
+  for x in re.findall(r'"/dist/([^"]+)"',b.decode()):
+   assert get(p,'/dist/'+x)[0]==(root/x).read_bytes()
+ get(p,'/readyz')
+ get(p,'/api/research/status',401)
+ get(p,'/',403,{'Origin':'https://invalid.example'})
+ get(p,'/',403,{'Host':'invalid.example'})
+for url in ('/api/research/fusion/summary','/api/research/promotion/summary','/api/research/campaign/summary'):
+ get(15473,url,401)
+get(15473,'/api/research/fusion/summary',405,{'Origin':'https://'+host},'POST')
+get(15473,'/dist/../index.html',400)
+assert get(15472,'/config.js')[0]==get(15473,'/config.js')[0]
+print('shell, asset, host, origin, method, auth and backend pass')

@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$HOME/correction-shadow-f43e4ce"
+exec systemd-run --user --collect --unit="integrity-check-$1" --slice=jevlabs.slice -p MemoryMax=400M -p CPUQuota=40% -p RestrictAddressFamilies=AF_UNIX -p Nice=19 -p IOSchedulingClass=idle -p TasksMax=12 -p UMask=0077 -p RuntimeMaxSec=420 -p NoNewPrivileges=yes -p 'SystemCallFilter=~@mount @reboot @swap @debug' -p SystemCallErrorNumber=EPERM "${@:2}" "$HOME/jev-capacity/guard" heavy /bin/bash "$PWD/run" "$1"

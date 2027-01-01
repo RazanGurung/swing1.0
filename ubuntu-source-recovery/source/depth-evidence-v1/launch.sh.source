@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd /home/jev-user/depth-evidence-v1
+exec /usr/bin/setpriv --no-new-privs --landlock-access fs \
+ --landlock-rule path-beneath:read-file,read-dir,execute:/usr \
+ --landlock-rule path-beneath:read-file:/etc/ld.so.cache \
+ --landlock-rule path-beneath:read-file:/dev/null \
+ --landlock-rule path-beneath:read-file,read-dir:$PWD \
+ --landlock-rule path-beneath:write-file,make-reg,remove-file,truncate,refer,read-file,read-dir:$PWD/state \
+ --landlock-rule path-beneath:read-file,read-dir:/home/jev-user/depth-paper-v1 \
+ --landlock-rule path-beneath:read-file,read-dir:/home/jev-user/leverage-lab/releases \
+ --landlock-rule path-beneath:read-file,read-dir:/home/jev-user/leverage-lab/state \
+ --landlock-rule path-beneath:read-file,read-dir:/home/jev-user/decision-evaluation/releases \
+ --landlock-rule path-beneath:read-file,read-dir:/home/jev-user/decision-evaluation/state \
+ --landlock-rule path-beneath:read-file,read-dir:/home/jev-user/fusion-lab/state \
+ /usr/bin/python3 -IBS "$PWD/bridge.py"

@@ -1,0 +1,39 @@
+"""Staged transport adapter. No entry point or engine import."""
+import json,time,urllib.request
+from pathlib import Path
+import reasoning_models as RM
+from reasoning_providers.ollama import OllamaProvider
+root=Path(__file__).parent
+inventory=json.loads((root/'inventory.json').read_text())
+def config():
+ c=json.loads(json.dumps(RM.DEFAULT_CONFIG))
+ c['enabled']=False
+ c['limits'].update(max_input_tokens=1536,max_output_tokens=160,max_inference_seconds=130)
+ for m in c['models']:
+  inv=inventory[m['model']]
+  m.update(digest=inv['digest'],num_ctx=2048,size_mb=max(m['size_mb'],(inv['bytes']+999999)//1000000))
+ return RM.check_config(c)
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+ def redirect_request(self,*a,**k):return None
+class PrivateProvider(OllamaProvider):
+ def __init__(self):
+  if not Path('/private-probe').exists() or Path('/home/jev-user').exists():raise RuntimeError('private probe only')
+  super().__init__('http://127.0.0.1:11434',urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect()))
+ def describe(self,name):
+  d=super().describe(name)
+  if name not in inventory or d.get('digest')!=inventory[name]['digest']:raise RM.InferenceError('DIGEST_MISMATCH')
+  return d
+ def _call(self,path,body=None,timeout=10):
+  if path not in ('/api/tags','/api/ps','/api/generate'):raise ValueError('route')
+  if path=='/api/generate':
+   if not body or body['model'] not in inventory or body['options']['num_ctx']!=2048 or not 1<=body['options']['num_predict']<=160 or timeout>130:raise RM.InferenceError('BUDGET')
+   self.describe(body['model'])
+   if self.resident():raise RM.InferenceError('BUSY')
+   body['think']=False
+   body['options'].update(num_thread=2,num_gpu=0)
+  return super()._call(path,body,timeout)
+ def release(self,m):
+  for _ in range(10):
+   if not self._call('/api/ps',timeout=1)['models']:return True
+   time.sleep(.2)
+  return False

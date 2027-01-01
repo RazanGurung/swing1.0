@@ -1,0 +1,10 @@
+[Unit]
+Description=JEV supplemental research budget
+[Slice]
+CPUQuota=100%
+CPUWeight=10
+MemoryAccounting=yes
+MemoryHigh=1408M
+MemoryMax=1664M
+MemorySwapMax=128M
+TasksMax=96

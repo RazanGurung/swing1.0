@@ -1,0 +1,44 @@
+"""One diagnostic challenger. Fit only on earlier weeks. Never issue orders or change Fusion."""
+import json,statistics,hashlib,os,sys
+from pathlib import Path
+root=Path('learning')
+root.mkdir(exist_ok=True)
+plan=json.load(open('plan.json'))
+rule={'version':'pooled-bias-1','target':'direction of target open to second close','loss':'Brier','prior_zero_bias_samples':168,'absolute_cap':0.02,'gap_slots':16,'first_week':'observed before rule creation, excluded from scoring','scope':'EXPLORATORY_CANDLE_ONLY'}
+def canonical(x):return json.dumps(x,sort_keys=True,allow_nan=False).encode()
+def commit(path,obj):
+    raw=canonical(obj)
+    if path.exists():
+        assert path.read_bytes()==raw, 'committed evidence changed'
+    else:
+        temp=path.with_suffix('.tmp')
+        temp.write_bytes(raw)
+        os.link(temp,path)
+        temp.unlink()
+commit(root/'rule.json',rule)
+history=[];scores=[]
+for lo in range(plan['first'],plan['stop_exclusive'],plan['width']):
+    batch=Path(f'{lo}.json')
+    if history:
+        training=[(x['slot'],x['asset'],x['up'],x['p']) for x in history if x['slot']<lo-rule['gap_slots'] and x['p'] is not None]
+        bias=sum(y-p for _,_,y,p in training)/(len(training)+rule['prior_zero_bias_samples'])
+        cap=rule['absolute_cap']
+        adj=min(cap,max(-cap,bias))
+        prereg=root/f'prediction-{lo}.json'
+        if batch.exists() and not prereg.exists():raise RuntimeError('unregistered week')
+        commit(prereg,dict(first_slot=lo,fit_n=len(training),last_fit_slot=max((r[0] for r in training),default=None),training_digest=hashlib.sha256(canonical(training)).hexdigest(),adjustment=adj))
+    if not batch.exists():break
+    data=json.loads(batch.read_text())
+    if history:
+        pairs=[((x['up']-x['p'])**2,(x['up']-min(1,max(0,x['p']+adj)))**2) for x in data['scores'] if x['p'] is not None]
+        if pairs:
+            score=dict(slot=lo,n=len(pairs),adjustment=adj,baseline=statistics.mean(x for x,y in pairs),challenger=statistics.mean(y for x,y in pairs))
+            scores.append(score)
+            commit(root/f'score-{lo}.json',score)
+    history.extend(data['scores'])
+n=sum(r['n'] for r in scores)
+summary=dict(weeks=len(scores),n=n,lower_brier_weeks=sum(r['challenger']<r['baseline'] for r in scores),paired_brier_reduction=sum((r['baseline']-r['challenger'])*r['n'] for r in scores)/n if n else None,verdict='EXPLORATORY_ONLY')
+tmp=root/'summary.tmp'
+tmp.write_bytes(canonical(summary))
+tmp.replace(root/'summary.json')
+print(summary)

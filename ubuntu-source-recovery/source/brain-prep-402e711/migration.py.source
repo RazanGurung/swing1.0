@@ -1,0 +1,25 @@
+import sys,sqlite3,time,hashlib
+from pathlib import Path
+sys.path.insert(0,'/code/fusion-lab')
+import database as D
+p=Path('/input/fusion.db')
+def snapshot():
+ assert p.stat().st_size<32*1024*1024
+ assert all(not f.exists() or not f.stat().st_size for f in (Path(str(p)+'-wal'),Path(str(p)+'-journal')))
+ return p.stat().st_ino,p.stat().st_mtime_ns,hashlib.sha256(p.read_bytes()).hexdigest()
+initial=snapshot()
+source=sqlite3.connect(p.as_uri()+'?mode=ro&immutable=1',uri=True)
+db=sqlite3.connect(':memory:',isolation_level=None)
+source.backup(db);source.close()
+assert initial==snapshot()
+db.execute('pragma foreign_keys=on')
+def state():
+ return {t:hashlib.sha256(repr(db.execute('select * from "'+t+'" order by rowid').fetchall()).encode()).hexdigest() for t, in db.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' and name!='schema_migrations'")}
+a=state()
+print('initial',db.execute('select version from schema_migrations').fetchall())
+D.migrate(db,int(time.time()*1000));b=state()
+D.migrate(db,int(time.time()*1000))
+assert b==state() and all(b[k]==v for k,v in a.items())
+assert db.execute('pragma quick_check').fetchone()[0]=='ok' and not db.execute('pragma foreign_key_check').fetchall()
+assert initial==snapshot()
+print('unchanged',len(a),'added',sorted(b.keys()-a.keys()),'decisions',db.execute('select count(*) from fusion_decisions').fetchone()[0])

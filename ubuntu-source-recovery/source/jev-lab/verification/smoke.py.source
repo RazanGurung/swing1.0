@@ -1,0 +1,8 @@
+import verify as v
+import time
+from protocol import *
+e=dict(symbol='TEST',price_change_pct=-2.1,relative_volume=1.21,close_time_ms=12345678,observed_at_ms=12345999)
+question,expected=case('dry_run',0,e)
+print('smoke',question,expected,flush=True)
+raw=v.ollama('chat',payload(question,[]))
+print(raw.get('model'),raw.get('done_reason'),score(raw,expected))

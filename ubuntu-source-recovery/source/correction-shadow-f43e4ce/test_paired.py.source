@@ -1,0 +1,30 @@
+import paired_v1 as p
+from types import SimpleNamespace as NS
+from unittest import TestCase,main
+class Verify(TestCase):
+ def setUp(self):
+  self.c=dict(asset='BTC',slot=1,target_ms=p.B*3,decided_ms=p.B*2,decision='long',verified=True,status='already exposed',p=.53)
+  self.f=dict(asset='BTC',slot=1,target_ms=p.B*3,decided_ms=p.B*2+1,registered_ms=p.B*2+1,policy_id='primary@1',provenance='PROSPECTIVE_SHADOW',action='NO_TRADE',decision_id='d',no_trade_reason='cost',p_fused=.52)
+  self.k=NS(fusion_protocol=lambda:{},correction=NS(decision_path=lambda *_:dict(original=[dict(name='cost',passes=False)])))
+ def test_duplicate(self):
+  with self.assertRaises(ValueError):p.unique([self.f,self.f])
+ def test_missing(self):
+  self.assertEqual(p.summarize([self.c],[dict(self.f,asset='ETH')],self.k)[1],[])
+ def test_causality(self):
+  for field in ('registered_ms','decided_ms','target_ms'):
+   self.assertFalse(p.frozen(self.c,dict(self.f,**{field:3*p.B+1})))
+ def test_signal_is_not_fill(self):
+  d,g,_=p.summarize([self.c],[self.f],self.k)
+  self.assertEqual(d['orders'],{'already exposed':1})
+  self.assertEqual(d['failed'],{'cost':1})
+ def test_reconstruction_mismatch(self):
+  self.assertFalse(p.summarize([dict(self.c,verified=False)],[self.f],self.k)[1])
+ def test_unrelated_questions(self):
+  for k,v in [('policy','central'),('engine','CENTRAL')]:
+   self.assertTrue(p.handles(dict(scan='PARTICIPATION',cell=[[k,v]])))
+   self.assertFalse(p.handles(dict(scan='TRADES',cell=[[k,v]])))
+  self.assertFalse(p.handles(dict(scan='PARTICIPATION',cell=[['asset','BTC']])))
+ def test_trade_not_in_gap(self):
+  _,g,a=p.summarize([self.c],[dict(self.f,action='TRADE')],self.k)
+  self.assertEqual((len(g),len(a)),(0,1))
+main()

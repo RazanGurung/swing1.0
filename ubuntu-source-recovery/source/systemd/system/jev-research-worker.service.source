@@ -1,0 +1,13 @@
+[Unit]
+Description=JEV Autonomous Research Worker
+After=ollama.service
+
+[Service]
+Type=oneshot
+User=jev-user
+WorkingDirectory=/home/jev-user/jev-lab/research
+ExecStart=/home/jev-user/jev-lab/.venv/bin/python -m orchestration.worker_v1
+Nice=10
+TimeoutStartSec=360
+NoNewPrivileges=true
+UMask=0077

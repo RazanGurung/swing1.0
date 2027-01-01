@@ -1,0 +1,45 @@
+package main
+
+import (
+	"io"
+	"log"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"strings"
+	"time"
+)
+
+const host = "dashboard.example.invalid"
+const external = "https://" + host
+const upstream = "http://192.0.2.1:5001"
+
+func main() {
+	u, _ := url.Parse(upstream)
+	p := &httputil.ReverseProxy{ErrorLog: log.New(io.Discard, "", 0), Rewrite: func(q *httputil.ProxyRequest) {
+		q.SetURL(u)
+		if q.In.Header.Get("Origin") == external {
+			q.Out.Header.Set("Origin", upstream)
+		}
+		for k := range q.Out.Header {
+			if strings.HasPrefix(strings.ToLower(k), "tailscale-") {
+				q.Out.Header.Del(k)
+			}
+		}
+	}, ModifyResponse: func(r *http.Response) error {
+		if r.Header.Get("Access-Control-Allow-Origin") == upstream {
+			r.Header.Set("Access-Control-Allow-Origin", external)
+		}
+		return nil
+	}}
+	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		o := r.Header.Values("Origin")
+		if r.Host != host || len(o) > 1 || (len(o) == 1 && o[0] != external) || (len(o) == 0 && (r.Method != "GET" && r.Method != "HEAD" || r.Header.Get("Upgrade") != "")) {
+			http.Error(w, "origin not allowed", 403)
+			return
+		}
+		p.ServeHTTP(w, r)
+	})
+	s := http.Server{Addr: "127.0.0.1:15472", Handler: h, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 90 * time.Second}
+	log.Fatal(s.ListenAndServe())
+}

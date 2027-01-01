@@ -1,0 +1,293 @@
+import fcntl
+import json
+import hashlib
+import math
+import os
+import sqlite3
+import sys
+import time
+import urllib.request
+from collections import Counter
+from contextlib import closing
+from pathlib import Path
+from statistics import median
+
+import frozen_policy
+import shadow
+from protocol import (MODEL, ARMS, DAY, HOUR, BAR, WEEK, canonical, sha, stamp, rng,
+                      schedule, case, payload, score, paired)
+
+HERE=Path(__file__).resolve().parent
+LAB=HERE.parent/'research'
+CONFIG=HERE/'window.json'
+LEDGER=HERE/'observations.db'
+REPORT=HERE/'report.json'
+
+
+def ms():
+    return time.time_ns()//1000000
+
+
+def readonly(name):
+    db=sqlite3.connect((LAB/'storage'/('jev_'+name+'.db')).as_uri()+'?mode=ro',uri=True,timeout=3)
+    db.row_factory=sqlite3.Row
+    db.execute('PRAGMA query_only=ON')
+    return db
+
+
+def store(path,value):
+    tmp=path.with_suffix('.part')
+    with tmp.open('w') as f:
+        f.write(json.dumps(value,indent=2,allow_nan=False)+'\n')
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp,path)
+
+
+def ollama(endpoint,data=None):
+    req=urllib.request.Request('http://127.0.0.1:11434/api/'+endpoint,
+        data=None if data is None else json.dumps(data,allow_nan=False).encode(),headers={'Content-Type':'application/json'})
+    with urllib.request.urlopen(req,timeout=135 if data else 5) as r:
+        return json.load(r)
+
+
+def model_id():
+    return next(m['digest'] for m in ollama('tags')['models'] if m['name']==MODEL)
+
+
+def files():
+    paths=[]
+    for name in ('agents','orchestration','ingestion','memory','quant'):
+        paths.extend((LAB/name).rglob('*.py'))
+    paths.extend(HERE.glob('*.py'))
+    paths.append(HERE/'PROTOCOL.md')
+    for d in (Path('/etc/systemd/system'),Path.home()/'.config/systemd/user'):
+        paths.extend(p for p in d.glob('jev-*') if p.is_file())
+        paths.extend(d.glob('jev-*.d/*.conf'))
+    return {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
+
+
+def metrics(q):
+    ev=q.execute("""SELECT id,report FROM research_evaluations_v1 ORDER BY id DESC LIMIT 1""").fetchone()
+    h=q.execute('SELECT checked_at,error FROM research_evaluation_health').fetchone()
+    return dict(evaluation_id=ev[0],checked_at=h[0],evaluation_error=h[1],
+                attempts=q.execute('SELECT count(*) FROM investigation_attempts').fetchone()[0],
+                reviews=q.execute('SELECT count(*) FROM scientific_reviews').fetchone()[0],
+                outcomes=q.execute('SELECT count(*) FROM event_outcomes WHERE prospective_eligible=1').fetchone()[0],
+                plans=dict(q.execute('SELECT status,count(*) FROM experiment_plans GROUP BY status')),
+                policy=frozen_policy.active(q))
+
+
+def init():
+    if CONFIG.exists() or LEDGER.exists():
+        raise RuntimeError('Existing window cannot be reset')
+    with closing(readonly('orchestrator')) as q:
+        baseline=metrics(q)
+        if not baseline['policy']:
+            raise RuntimeError('Initial policy is unavailable')
+    cfg=dict(version=1,seed=os.urandom(16).hex(),model=MODEL,digest=model_id(),
+             worker_baseline=baseline,files=files(),ollama=ollama('version')['version'])
+    start=ms()
+    cfg.update(start_ms=start,end_ms=start+WEEK,start=stamp(start),end=stamp(start+WEEK))
+    with closing(sqlite3.connect(LEDGER)) as db,db:
+        db.executescript("""CREATE TABLE seal(hash TEXT);
+            CREATE TABLE checks(at INTEGER PRIMARY KEY,state TEXT,details TEXT);
+            CREATE TABLE trials(slot INTEGER PRIMARY KEY,started INTEGER,finished INTEGER,
+                state TEXT,record TEXT,hash TEXT);
+            CREATE TABLE interventions(at INTEGER,description TEXT);
+            CREATE TABLE shadow(event INTEGER PRIMARY KEY,started INTEGER,finished INTEGER,
+                status TEXT,record TEXT,hash TEXT);
+            CREATE TABLE final(report TEXT);""")
+        db.execute('INSERT INTO seal VALUES(?)',(sha(cfg),))
+        db.execute("INSERT INTO interventions VALUES(?,?)",(start,'Initial freeze and start'))
+    store(CONFIG,cfg)
+    print(cfg['start'],cfg['end'],sha(cfg))
+
+
+def fresh_case(q,c,symbol,until):
+    e=q.execute("""SELECT * FROM market_events WHERE detector_version='expansion_v1'
+            AND symbol=? AND open_time_ms=? AND detected_at_ms<?""",(symbol,c-BAR,until)).fetchone()
+    if not e:
+        return None
+    ev=json.loads(e['evidence_json'])
+    if 'triggered' not in ev or ev.get('direction') not in ('up','down'):
+        return None
+    if not (ev['symbol']==symbol and ev['close_time_ms']+1==c and
+            c<=ev['observed_at_ms']==e['observed_at_ms']<=min(c+1800000,e['detected_at_ms'])):
+        raise ValueError('event integrity')
+    with closing(readonly('market')) as m:
+        bar=m.execute("""SELECT * FROM candle_observations WHERE symbol=? AND timeframe='4h'
+            AND open_time_ms=? AND content_sha256=? AND prospective=1 AND observed_at_ms=?""",
+            (symbol,c-BAR,ev['candle_sha256'],e['observed_at_ms'])).fetchone()
+    if not bar or len(ev['baseline_volume_values'])!=20:
+        raise ValueError('source mismatch')
+    move=(float(bar['close'])/float(bar['open'])-1)*100
+    vol=float(bar['volume'])/median(ev['baseline_volume_values'])
+    if not (math.isclose(move,ev['price_change_pct']) and math.isclose(vol,ev['relative_volume'])
+            and move!=0 and ev['triggered']==(abs(move)>=2 and vol>=1.5)):
+        raise ValueError('feature mismatch')
+    return ev,e['id']
+
+
+def reserve(db,record):
+    body=canonical(record)
+    with db:
+        db.execute("INSERT INTO trials VALUES(?,?,NULL,'running',?,?)",
+                   (record['slot'],ms(),body,sha(record)))
+
+
+def finish(db,rec,state):
+    with db:
+        db.execute("UPDATE trials SET finished=?,state=?,record=?,hash=? WHERE slot=? AND state='running'",
+                   (ms(),state,canonical(rec),sha(rec),rec['slot']))
+
+
+def compare(cfg,db,slot,close,ev,event_id,policy):
+    problem,expected=case(cfg['seed'],slot,ev)
+    order=list(ARMS)
+    rng(cfg['seed'],'order',slot).shuffle(order)
+    prompts=dict(plain=[],frozen=cfg['worker_baseline']['policy']['instructions'],
+                 adaptive=policy.get('instructions',[]))
+    rec=dict(slot=slot,day=1+(close-cfg['start_ms'])//DAY,close=stamp(close),
+             event_id=event_id,source_hash=sha(ev),problem=problem,expected=expected,
+             policy=policy,order=order,results={})
+    reserve(db,rec)
+    cache={}
+    for arm in order:
+        if arm=='adaptive' and not policy:
+            rec['results'][arm]={'state':'no_policy'}
+            continue
+        request=payload(problem,prompts[arm])
+        key=sha(request)
+        if key in cache:
+            rec['results'][arm]=dict(cache[key],same_request=True)
+            continue
+        if ms()+145000>=cfg['end_ms'] or ms()%(HOUR//2)>25*60000:
+            rec['results'][arm]={'state':'time_limit'}
+            continue
+        try:
+            raw=ollama('chat',request)
+            if raw.get('model')!=MODEL or model_id()!=cfg['digest']:
+                raise ValueError('model drift')
+            result=dict(score(raw,expected),request_hash=key,raw=raw,request=request)
+        except ValueError:
+            raise
+        except Exception as exc:
+            result=dict(state='technical',error=type(exc).__name__,request_hash=key)
+        cache[key]=result
+        rec['results'][arm]=result
+    complete=all(v['state'] in ('scored','invalid') for v in rec['results'].values())
+    finish(db,rec,'complete' if complete else 'partial')
+
+
+def report(db,cfg,at):
+    trials=[]
+    problems=[]
+    for slot,state,text,checksum in db.execute('SELECT slot,state,record,hash FROM trials ORDER BY slot'):
+        row=json.loads(text)
+        if sha(row)!=checksum:
+            problems.append(slot)
+        elif state in ('complete','partial'):
+            trials.append(row)
+    checks=dict(db.execute('SELECT state,count(*) FROM checks GROUP BY state'))
+    last=db.execute('SELECT at,details FROM checks ORDER BY at DESC LIMIT 1').fetchone()
+    interventions=db.execute('SELECT count(*) FROM interventions WHERE at>?',(cfg['start_ms'],)).fetchone()[0]
+    due=[i for i,c,s in schedule(cfg['start_ms'],cfg['seed']) if c<min(at,cfg['end_ms'])]
+    absent=sorted(set(due)-{t['slot'] for t in trials})
+    drift=any(checks.get(x) for x in ('drift','integrity','seal_error'))
+    shadows=shadow.summary(db)
+    gaps=[json.loads(x[0]).get('gap_seconds',0) for x in db.execute('SELECT details FROM checks')]
+    max_gap=max(gaps,default=0)
+    return dict(longest_check_gap_seconds=max_gap,live_first_attempts=shadows,start=cfg['start'],end=cfg['end'],as_of=stamp(at),
+        status='finalized' if at>=cfg['end_ms'] else 'observing',
+        compromised=bool(problems or drift or interventions or shadows["integrity_errors"]),checks=checks,
+        trial_integrity_errors=problems,recorded_interventions=interventions,
+        latest=json.loads(last[1]) if last else None,scheduled_closes=len(due),
+        pending_or_missing=absent,trial_states=dict(db.execute('SELECT state,count(*) FROM trials GROUP BY state')),
+        arm_states={a:dict(Counter(r['results'][a]['state'] for r in trials)) for a in ARMS},
+        vs_plain=paired(trials,'plain'),vs_start_policy=paired(trials,'frozen'),
+        interpretation='Exploratory paired diagnostic. Equal requests share one result. No independent improvement claim from unchanged policy, format compliance or sparse cases. No automatic promotion.')
+
+
+def tick():
+    cfg=json.loads(CONFIG.read_text())
+    at=ms()
+    with closing(sqlite3.connect(LEDGER.as_uri()+'?mode=rw',uri=True)) as db:
+        done=db.execute('SELECT report FROM final').fetchone()
+        if done:
+            store(REPORT,json.loads(done[0]))
+            return
+        if db.execute('SELECT hash FROM seal').fetchone()[0]!=sha(cfg):
+            with db:
+                db.execute("INSERT INTO checks VALUES(?,?,?)",(at,'seal_error',canonical({'state':'seal_error'})))
+            raise ValueError('seal_error')
+        with db:
+            db.execute("UPDATE shadow SET status='interrupted',finished=? WHERE status='running'",(at,))
+            db.execute("UPDATE trials SET state='interrupted',finished=? WHERE state='running'",(at,))
+        detail={'checked_at':stamp(at)}
+        state='ok'
+        try:
+            prev=db.execute('SELECT max(at) FROM checks').fetchone()[0] or cfg['start_ms']
+            detail['gap_seconds']=(at-prev)//1000
+            changed=files()
+            diff=[Path(k).name for k in sorted(set(changed)|set(cfg['files'])) if changed.get(k)!=cfg['files'].get(k)]
+            detail['changed_files']=diff
+            if diff or model_id()!=cfg['digest'] or ollama('version')['version']!=cfg['ollama']:
+                state='drift'
+            with closing(readonly('orchestrator')) as q:
+                detail['worker']=metrics(q)
+                detail['worker']['review_queue']=dict(q.execute('SELECT status,count(*) FROM jobs GROUP BY status'))
+                detail['worker']['events']=dict(q.execute('SELECT status,count(*) FROM market_events GROUP BY status'))
+                detail['worker']['assessment']=json.loads(q.execute('SELECT report FROM research_evaluations_v1 ORDER BY id DESC LIMIT 1').fetchone()[0])['first_attempts']
+                detail['worker']['latest_health']=json.loads((LAB/'runtime/publish/status.json').read_text())['generated_at']
+                detail['worker']['eligible_live_attempts']=q.execute('''SELECT count(*) FROM investigation_attempts a
+                    JOIN market_events e ON e.id=a.event_id WHERE a.attempt=1 AND a.status!='running'
+                    AND e.open_time_ms+14400000>=? AND e.detected_at_ms>=? AND e.detected_at_ms<?
+                    AND a.started_at>=? AND a.finished_at<?''',
+                    (cfg['start_ms'],cfg['start_ms'],min(at,cfg['end_ms']),cfg['start'],stamp(min(at,cfg['end_ms'])))).fetchone()[0]
+                policy=detail['worker']['policy']
+                if state=='ok' and at<cfg['end_ms'] and at%(HOUR//2)<18*60000:
+                    with (LAB/'runtime/research-worker.lock').open('r') as lock:
+                        fcntl.flock(lock,fcntl.LOCK_SH|fcntl.LOCK_NB)
+                    free=int(next(x for x in Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:')).split()[1])
+                    if free<4200000 or ollama('ps')['models']:
+                        state='deferred'
+                    elif (row:=shadow.pending(q,db,cfg,at)) is not None and at+155000<cfg['end_ms']:
+                        shadow.run(row,db,LAB,ollama,ms,model_id,cfg['digest'])
+                    else:
+                        for i,c,sym in schedule(cfg['start_ms'],cfg['seed']):
+                            if not c<at<=c+BAR or db.execute('SELECT 1 FROM trials WHERE slot=?',(i,)).fetchone():
+                                continue
+                            item=fresh_case(q,c,sym,at)
+                            if item:
+                                compare(cfg,db,i,c,*item,policy)
+                                break
+        except BlockingIOError:
+            state='deferred'
+        except Exception as exc:
+            state='integrity' if isinstance(exc,ValueError) else 'unavailable'
+            detail['error']=type(exc).__name__
+        detail['state']=state
+        with db:
+            db.execute('INSERT INTO checks VALUES(?,?,?)',(at,state,canonical(detail)))
+        summary=report(db,cfg,ms())
+        if summary['status']=='finalized':
+            with db:
+                db.execute('INSERT INTO final VALUES(?)',(canonical(summary),))
+        store(REPORT,summary)
+        print(summary['status'],state,summary['trial_states'])
+        if state in ('drift','integrity','unavailable'):
+            raise SystemExit(1)
+
+
+if __name__=='__main__':
+    with (HERE/'verify.lock').open('a') as handle:
+        fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if sys.argv[1:]==['start']:
+            init()
+        elif sys.argv[1:]!=['tick']:
+            raise SystemExit('Specify start or tick')
+        tick()
+        if sys.argv[1:]==['tick'] and json.loads(REPORT.read_text())['status']=='finalized':
+            import subprocess
+            subprocess.run(['systemctl','--user','disable','--now','jev-verification.timer'],check=True)

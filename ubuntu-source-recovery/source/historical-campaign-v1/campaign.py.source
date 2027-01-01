@@ -1,0 +1,78 @@
+import sys,json,time,hashlib,os,fcntl,tempfile,collections
+from pathlib import Path
+R=Path(__file__).resolve().parent
+lock=open(R/'batch.lock','a')
+fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+app=Path((R/'replay.path').read_text().strip())
+fusion=Path((R/'fusion.path').read_text().strip())
+sys.path.insert(0,str(app))
+from replaylab import config as C,db as D,sources as S,members as M,runner as RN,fusionkit as FK,bounded as L
+H=Path.home()
+B=M.BAR
+start=1726430400000//B+1
+sealed=start+int(5003*.8)
+first=start+2250
+stop=sealed-12-4
+width=42
+def digest(obj):return hashlib.sha256(json.dumps(obj,sort_keys=True).encode()).hexdigest()
+def save(path,obj):
+ t=path.with_suffix('.tmp')
+ t.write_text(json.dumps(obj,sort_keys=True,allow_nan=False))
+ t.replace(path)
+def fingerprint():
+ files=[*app.glob('replaylab/*.py'),*fusion.glob('*.py'),H/'trackb-ml/ml/engine.py',H/'trackb-ml/ml/design.json',H/'trackb-ml/moves.py',H/'trackb-structure/structure.py',H/'trackb-ml/audit.py',H/'trackb-structure/audit.py',Path(__file__)]
+ return digest({str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in files})
+proto,sha=C.load_protocol()
+plan=dict(first=first,stop_exclusive=stop,source_start=start,sealed_from=sealed,embargo=12,width=width,protocol=sha,code=fingerprint(),mode='historical discovery only; independent weekly refits; no production feedback; 1x USD500 original side, candle bounds')
+planfile=R/'plan.json'
+if planfile.exists():assert json.loads(planfile.read_text())==plan
+else:save(planfile,plan)
+parts=list(range(first,stop,width))
+todo=[s for s in parts if not (R/f'{s}.json').exists()]
+if not todo:sys.exit()
+lo=todo[0];hi=min(stop,lo+width)-1
+print('batch',lo,hi,'remaining',len(todo),flush=True)
+work=Path(tempfile.mkdtemp(dir=R,prefix=f'b{lo}-'))
+p=C.Paths(work,H)
+p.publish=work/'private'
+p.ensure()
+db=D.open_db(p.db)
+D.migrate(db,int(time.time()*1000))
+src=S.Sources(p)
+gen=src.candles.pin()
+rows={}
+for a in ('BTC','ETH'):
+ x=list(src.candles.rows(a,'4h',start*B,(stop+2)*B))
+ assert [r['open_ms'] for r in x]==[i*B for i in range(start,stop+3)]
+ assert all(r['close_ms']==r['open_ms']+B-1 for r in x)
+ rows[a]=x
+src.candles.check_generation()
+key=digest({a:[[r[k] for k in ('open_ms','o','h','l','c','v','n')] for r in x] for a,x in rows.items()})
+pin=R/'input.sha'
+if pin.exists():assert pin.read_text()==key
+else:pin.write_text(key)
+class Cache:
+ generation={'id':key}
+ def rows(self,asset,interval,start_ms=None,end_ms=None):
+    assert interval=='4h' and end_ms is not None and end_ms<sealed*B
+    i=0 if start_ms is None else max(0,(start_ms+B-1)//B-start)
+    return rows[asset][i:max(0,end_ms//B-start+1)]
+src.candles=Cache()
+p.feed_db=work/'no-intrabar'
+kit=FK.load(fusion)
+provider=M.MemberProvider(M.Reused(p.trackb_ml_dir,p.trackb_structure_dir))
+exp=RN.Experiment(p,src,proto,sha,kit,db,f'week-{lo}',p.experiments/f'week-{lo}',provider)
+assert exp.horizon_bars==2
+out=exp.run(lo,hi)
+assert out['finished'] and not out['stats']['forecasts_unavailable'],str(next(iter(exp.fc.values())))[:600]
+assert out['stats']['level3']==0
+scores=[]
+for a,i,side,act,reason,pf in exp.eng.db.execute("select asset,slot,side,action,no_trade_reason,p_fused from fusion_decisions where portfolio_id='fusion-primary' order by slot,asset"):
+ bars=src.candles.rows(a,'4h',(i+2)*B,(i+3)*B)
+ assert len(bars)==2
+ y=int(bars[-1]['c']>bars[0]['o'])
+ scores.append(dict(asset=a,slot=i,side=side,action=act,reason=reason,p=pf,brier=(pf-y)**2 if pf is not None else None,up=y,alternative=L.estimate(side,1,500,20,bars,proto).to_dict() if side in (-1,1) else None))
+assert len(scores)==2*(hi-lo+1)
+res=dict(first=lo,last=hi,source=key,work=work.name,stats=out['stats'],chain=out['chain'],scores=scores,summary=exp.summary(),models={a:exp.fc[a,lo]['members'] for a in rows})
+save(R/f'{lo}.json',res)
+print(res['stats'],flush=True)

@@ -1,0 +1,79 @@
+import unittest,sqlite3,json,tempfile
+from pathlib import Path
+import common, fusion_predecision as bridge
+import test_pipeline as T
+
+class Check(unittest.TestCase):
+    def setUp(self):
+        temp=tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path=Path(temp.name)/'execution.db'
+        self.c=T.ctx()
+        self.t=self.c['now']
+        self.c['market'].update(capacity=3,mark_ms=self.t,quote_ms=self.t)
+        self.db=sqlite3.connect(self.path)
+        self.addCleanup(self.db.close)
+        self.db.executescript('CREATE TABLE simulations(policy_id,asset,start_ms,exit_ms,net_pnl_usd,evidence,approximate,simulated_ms); CREATE TABLE exec_policies(policy_id,entry_cfg,exit_cfg);')
+        for pid,e,x in [('adaptive_execution@1',dict(kind='adaptive',pool=['delay'],baseline='base'),dict(kind='adaptive',pool=['exit'],baseline='base')),('base',dict(kind='immediate'),dict(kind='central')),('delay',dict(kind='delay',delay_ms=300000),{}),('exit',{},dict(kind='risk_budget'))]:
+            self.db.execute('insert into exec_policies values(?,?,?)',(pid,json.dumps(e),json.dumps(x)))
+        for i in range(15):
+            for pid in ['base','delay','exit']:
+                self.db.execute('insert into simulations values(?,?,?,?,?,?,?,?)',(pid,'BTC',i,self.t-2,int(pid!='base'),'PROSPECTIVE_SHADOW_EXECUTION',0,self.t-1))
+        self.db.commit()
+
+    def items(self):
+        return bridge.prepare(self.c,T.PRIMARY,'fusion-primary',self.path,lambda:self.t,{})
+    def test_selection(self):
+        items=self.items()
+        for k,(v,b) in items.items():
+            self.assertTrue(v.ok,b)
+            self.c['inputs'][k]=v
+        r=T.run(self.c)
+        self.assertEqual(r['action'],'TRADE')
+        self.assertEqual(sum(x['used'] for x in r['engine_usage'] if x['engine'] in ('risk','execution')),2)
+        self.assertIn('delay',str(r['plan']))
+        self.assertIn('risk_budget',str(r['plan']))
+    def test_time_filter(self):
+        for expr in ['simulated_ms='+str(self.t+1),'exit_ms='+str(self.t),'approximate=1',"evidence='PARTIAL_EVIDENCE'"]:
+            self.db.execute('update simulations set simulated_ms=?,exit_ms=?,approximate=0,evidence="PROSPECTIVE_SHADOW_EXECUTION"',(self.t-1,self.t-2))
+            self.db.execute('update simulations set '+expr+" where policy_id='base'")
+            self.db.commit()
+            r=self.items()['execution'][0]
+            self.assertEqual((r.data['entry_policy'],r.data['exit_policy']),('immediate','central'))
+    def test_no_future_risk(self):
+        for dt in (1,-120001):
+            self.c['market']['quote_ms']=self.t+dt
+            self.assertFalse(self.items()['risk'][0].ok)
+    def test_cap(self):
+        self.c['market']['capacity']=.001
+        self.c['inputs']['risk']=self.items()['risk'][0]
+        self.assertEqual(T.run(self.c)['action'],'NO_TRADE')
+        self.assertEqual(T.run(self.c,dict(T.PRIMARY,use_risk_engine=False))['action'],'TRADE')
+    def test_missing(self):
+        self.path=self.path.with_name('absent')
+        self.assertFalse(self.items()['execution'][0].ok)
+        self.assertFalse(self.path.exists())
+
+    def test_observer(self):
+        import test_engine as te,shutil
+        from unittest.mock import patch
+        tmp,w=common.make_world(drift=0.0)
+        self.addCleanup(shutil.rmtree,tmp)
+        te.prime(w)
+        dest=tmp/'home/execution-lab/state'
+        dest.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(self.path,dest/'execution.db')
+        eng=common.engine(tmp,te.NOW)
+        eng.set_meta('epoch_ms',0)
+        eng.clock=lambda:te.NOW+12
+        with patch.object(common.E,'now_ms',eng.clock):
+            out=eng.observe()
+            self.assertEqual(len(out['decisions']),16)
+            self.assertFalse(eng.observe()['decisions'])
+        rows=common.rows(eng,"select * from fusion_input_snapshots where snapshot_id like 'pre1-%'")
+        self.assertEqual(len(rows),24)
+        for row in rows:
+            self.assertEqual(row['status'],'AVAILABLE',row)
+            self.assertEqual(row['asof_ms'],te.NOW+12)
+            self.assertNotIn('frozen',row['detail'])
+        self.assertEqual(len(common.rows(eng,"select * from fusion_decisions where decided_ms=?",te.NOW+12)),14)

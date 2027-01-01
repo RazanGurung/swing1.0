@@ -1,0 +1,62 @@
+import sys,sqlite3,time,hashlib
+from pathlib import Path
+sys.path.insert(0,'/code/fusion-lab')
+import database as D
+p=Path('/input/fusion.db')
+def snapshot():
+ assert p.stat().st_size<32*1024*1024
+ assert all(not f.exists() or not f.stat().st_size for f in (Path(str(p)+'-wal'),Path(str(p)+'-journal')))
+ return p.stat().st_ino,p.stat().st_mtime_ns,hashlib.sha256(p.read_bytes()).hexdigest()
+initial=snapshot()
+source=sqlite3.connect(p.as_uri()+'?mode=ro&immutable=1',uri=True)
+db=sqlite3.connect(':memory:',isolation_level=None)
+source.backup(db);source.close()
+assert initial==snapshot()
+db.execute('pragma foreign_keys=on')
+def state():
+ return {t:hashlib.sha256(repr(db.execute('select * from "'+t+'" order by rowid').fetchall()).encode()).hexdigest() for t, in db.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' and name!='schema_migrations'")}
+a=state()
+print('initial',db.execute('select version from schema_migrations').fetchall())
+D.migrate(db,int(time.time()*1000));b=state()
+D.migrate(db,int(time.time()*1000))
+assert b==state() and all(b[k]==v for k,v in a.items())
+assert db.execute('pragma quick_check').fetchone()[0]=='ok' and not db.execute('pragma foreign_key_check').fetchall()
+assert initial==snapshot()
+print('unchanged',len(a),'added',sorted(b.keys()-a.keys()),'decisions',db.execute('select count(*) from fusion_decisions').fetchone()[0])
+import brain_learning as BL,brain_skills as BS,brain_reflection as BR,json
+db.row_factory=sqlite3.Row
+pid=BL._meta(db,'primary_portfolio_id','fusion-primary')
+print('primary',pid,'migration',db.execute('select max(version) from schema_migrations').fetchone()[0])
+def report(sql):
+ print([tuple(r) for r in db.execute(sql)])
+report("select portfolio_id,action,count(*) from fusion_decisions where portfolio_id='fusion-primary' group by 1,2")
+report("select kind,count(*) from fusion_counterfactuals where decision_id in (select decision_id from fusion_decisions where portfolio_id='fusion-primary') group by 1")
+import central_view as cv, collections
+p=Path('/central/ledger.db');frozen=snapshot()
+central=sqlite3.connect(p.as_uri()+'?mode=ro&immutable=1',uri=True)
+now=int(time.time()*1000)
+res=lambda d:cv.resolve_directional(central,d,now)
+print(collections.Counter(res(d)['status'] for d in db.execute('select * from fusion_decisions where portfolio_id=?',(pid,))))
+for i in range(4):
+ result=BL.run(db,pid,now+i,base_margin_usd=json.load(open('protocols/protocol_v1.json'))['account']['base_margin_usd'],resolver=res)
+ print('pass',i,str(result)[:480])
+report('select kind,evidence_confirmed,count(*) from brain_reflections group by 1,2')
+report('select member,count(*),count(distinct decision_id) from brain_specialist_outcomes group by 1')
+report('select count(*) from brain_skills')
+report("select name from sqlite_master where name like 'brain_%' and type='table'")
+assert frozen==snapshot()
+p=Path('/input/fusion.db');assert initial==snapshot()
+import brain_experience as BX
+print('abstention result',str(BX.abstention_report(db,pid))[:700])
+print('learning inputs',len(BS.observations(db,pid,population='ABSTAINED')),result['discovery_abstained'])
+print('performance',str(BR.accountability(db))[:430])
+print('questions',db.execute('select count(*) from brain_questions').fetchone()[0])
+import brain_investigation as BI
+print('findings',BI.specialist_findings(db,pid))
+print('hindsight',str(BI.hindsight_report(db,pid))[:420])
+print('scores',[(k,v['hit_rate'],v['brier']) for k,v in BR.accountability(db).items()])
+inv=[BI.rejection_investigation(db,r[0]) for r in db.execute("select decision_id from fusion_decisions where portfolio_id=? and action='NO_TRADE'",(pid,))]
+print('coverage',len(inv),sum(bool(i['judgement']) for i in inv),sum(bool(i['competing_explanations']) for i in inv))
+print('questions',str(inv[0]['questions'])[:290])
+print('source unchanged',initial==snapshot())
+report('select member,sum(eligible),count(*) from brain_specialist_outcomes group by 1')

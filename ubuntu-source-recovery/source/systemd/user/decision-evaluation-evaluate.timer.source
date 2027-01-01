@@ -1,0 +1,10 @@
+[Unit]
+Description=[systemd-run] /home/jev-user/jev-capacity/guard light /bin/sh /home/jev-user/decision-evaluation/current/launch.sh timer evaluate
+
+[Timer]
+OnCalendar=*-*-* *:13,43:40 UTC
+AccuracySec=2s
+RandomizedDelaySec=2s
+Persistent=false
+[Install]
+WantedBy=timers.target

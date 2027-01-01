@@ -1,0 +1,38 @@
+"""One-off offline calibration of the historical volatility rank reference."""
+import sys,time,json,math,hashlib
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import configuration as C,sources
+home=Path.home()
+sys.path.insert(0,str(home/'jev-lab/history'))
+import history
+now=lambda:time.time_ns()//1000000
+live,issues=sources.read_bars(home/'jev-lab/research/storage/jev_market.db',0,now())
+assert not issues,issues
+proto,_=C.load_protocol()
+out={}
+with sources.read_only(history.STATE/'history.sqlite') as db:
+    name,stamp=history.active(db)
+    for saved,key,data in history.read(history.STATE/name):
+        if key not in ('BTC:4h','ETH:4h'): continue
+        a=key.split(':')[0]
+        end=live[a][0]['open_ms']
+        assert end<=saved==stamp and saved<=now()
+        prefix=[data[t] for t in range(end-540*C.B,end,C.B)]
+        assert len(prefix)==540
+        prices=[float(x[5]) for x in prefix]
+        returns=[math.log(y/x) for x,y in zip(prices,prices[1:])]
+        dist={}
+        for w in (21,42,84):
+            windows=[returns[i-w:i] for i in range(w,len(returns)+1)]
+            dist[str(w)]=sorted(math.sqrt(sum(x*x for x in r)/w) for r in windows if any(r))
+            assert len(dist[str(w)])>=180
+        out[a]=dict(start=prefix[0][0],end=end,cutover=live[a][-1]['open_ms']+C.B,source_saved=saved,
+            digest=C.sha(C.dump(prefix).encode()),volatility=dist)
+        print(a,len(live[a]),end,out[a]['cutover'],[len(x) for x in dist.values()])
+assert set(out)==set(C.ASSETS)
+stamp=now()
+assert all(x['cutover']+C.B>stamp for x in out.values())
+raw=C.dump(dict(available=stamp,assets=out,origin='HISTORICAL_FEATURE_ONLY'))
+with open('reference.json','x') as f:f.write(raw)
+print(C.sha(raw.encode()))

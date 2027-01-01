@@ -1,0 +1,18 @@
+[Unit]
+Description=[systemd-run] /home/jev-user/jev-capacity/guard heavy /bin/bash /home/jev-user/correction-shadow-efe62e8/run tick
+
+[Service]
+MemoryMax=419430400
+CPUQuota=40.00%
+RestrictAddressFamilies=AF_UNIX
+Nice=19
+IOSchedulingClass=idle
+TasksMax=12
+UMask=0077
+RuntimeMaxSec=7min
+NoNewPrivileges=yes
+SystemCallFilter=~@mount @reboot @swap @debug
+SystemCallErrorNumber=1
+Slice=jevlabs.slice
+ExecStart=
+ExecStart="/home/jev-user/jev-capacity/guard" "heavy" "/bin/bash" "/home/jev-user/correction-shadow-efe62e8/run" "tick"

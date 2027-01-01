@@ -1,0 +1,17 @@
+from promotionlab.evolution import rehab
+kit=F.kit_for(ctl.paths)
+print('bounds',list(kit.tunable_bounds()))
+print('decisions',len(F.FV.decisions(ctl.paths)))
+print('outcomes',len(F.FV.outcomes(ctl.paths)))
+standing=rehab.standings(ctl.paths.rehabilitation_db,ctl.now)
+print('rehab',standing.get('reason'),[(m,d['asset'],d['blocked']) for m,d in standing['models'].items()])
+env=A.default_environment(ctl,kit)
+print('provider',type(env.factory()).__name__)
+print('windows',A.windows(A.LIMITS))
+decisions=F.FV.decisions(ctl.paths)
+print('policy',set(r['policy_id'] for r in decisions))
+import collections
+for k,v in kit.economics_core.DEFAULTS.items():
+ if v:
+  effect=F.BH.effect(kit,{k:[v,v*(.875 if k.endswith('cost_scale') or k=='loss_scale' else 1.125)]},decisions)
+  print(k,effect['by_classification'],effect['remaining_blockers'])

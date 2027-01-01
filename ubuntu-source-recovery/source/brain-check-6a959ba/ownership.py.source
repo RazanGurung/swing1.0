@@ -1,0 +1,21 @@
+import sys,tempfile,json
+sys.path[:0]=['/code/fusion-lab','/code/fusion-lab/tests']
+import contract_runner as R,reasoning_contract as C
+from reasoning_models import InferenceError
+m='qwen3.5:4b'
+inv={m:json.load(open('/code/inventory.json'))[m]['digest']}
+model={'model':m,'digest':inv[m]}
+for mode in ('memory','external','release','orphan'):
+ room=[6000]
+ r=R.ReferenceRunner(inv,R.echo_backend,require_lease=True,memory_mb=lambda:room[0],resident=[m] if mode=='orphan' else [])
+ a,b=C.ContractProvider(r.handle),C.ContractProvider(r.handle)
+ if mode=='orphan':
+  assert a.resident_state()['owned_by_jev']==[m] and a.release(model) and not a.resident()
+  print('orphan cleared');continue
+ assert a.admit(model,3000,60)['admitted']
+ if mode=='memory':room[0]=600
+ if mode=='external':r.res.append('unrelated')
+ if mode=='release':print('nonholder release',b.release(model))
+ try:a.generate(model,'json','answer',2048,64,60)
+ except InferenceError as e:print(mode,e.kind)
+ print(mode,'generated',r.generations,'resident',r.res)

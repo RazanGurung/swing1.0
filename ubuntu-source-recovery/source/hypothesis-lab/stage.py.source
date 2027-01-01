@@ -1,0 +1,30 @@
+from pathlib import Path
+import shutil
+root=Path('web/src/research-lab')
+def patch(file,pairs):
+    p=root/file
+    s=p.read_text()
+    for a,b in pairs:
+        assert s.count(a)==1,a
+        s=s.replace(a,b)
+    p.write_text(s)
+shutil.copyfile('progress.js',root/'progress.js')
+patch('research-lab.js',[("      l.resp = resp;", """      if (tab === 'hypotheses') {
+        try {
+          const extra = await apiGet('/api/research/paper-trading', { signal });
+          resp.independent = extra?.data?.hypothesis_progress ?? null;
+        } catch (err) {
+          if (signal?.aborted) throw err;
+          resp.independent = null;
+        }
+      }
+      l.resp = resp;""")])
+patch('render.js',[("export function renderHypothesis(h, openIds) {","""import { overview as studyOverview, badge as studyBadge, details as studyDetails } from './progress.js';
+export function renderHypothesis(h, openIds) {"""),
+("    section('Testable claim',","    studyDetails(h.independent),\n    section('Testable claim',"),
+("    <span class=\"rl-card-title\">${esc(h.title", "    ${studyBadge(h.independent)}<span class=\"rl-card-title\">${esc(h.title"),
+("=> listWrap(resp, 'hypotheses', renderHypothesis, openIds);","""=> {
+  const report=resp?.independent;
+  return (resp ? studyOverview(report) : '') + listWrap(resp, 'hypotheses',
+    (h, ids) => renderHypothesis({...h, independent:report?.items?.[h.id]}, ids), openIds);
+};""")])

@@ -1,0 +1,39 @@
+import unittest
+
+from quant.metrics import classification_metrics, trade_metrics
+
+
+class TestMetrics(unittest.TestCase):
+
+    def test_classification(self):
+        result = classification_metrics(
+            tp=12, fp=8, tn=72, fn=8
+        )
+
+        self.assertAlmostEqual(result["accuracy"], 0.84)
+        self.assertAlmostEqual(result["precision"], 0.60)
+        self.assertAlmostEqual(result["recall"], 0.60)
+        self.assertAlmostEqual(result["f1"], 0.60)
+
+    def test_trade_expectancy(self):
+        result = trade_metrics(
+            [1.9] * 40 + [-1.1] * 60
+        )
+
+        self.assertAlmostEqual(result["win_rate"], 0.40)
+        self.assertAlmostEqual(result["expectancy_r"], 0.10)
+        self.assertAlmostEqual(result["total_return_r"], 10.0)
+
+    def test_empty_data(self):
+        self.assertIsNone(trade_metrics([])["expectancy_r"])
+        self.assertIsNone(
+            classification_metrics(0, 0, 0, 0)["accuracy"]
+        )
+
+    def test_invalid_counts(self):
+        with self.assertRaises(ValueError):
+            classification_metrics(-1, 0, 0, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

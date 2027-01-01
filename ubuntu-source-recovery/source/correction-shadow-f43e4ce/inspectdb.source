@@ -1,0 +1,5 @@
+import sqlite3,json,sys
+from pathlib import Path
+for p,queries in [('promotion-lab/state/promotion.db',["select count(*),classification from pm_failures group by 2","select disposition,count(*) from ev_resolutions group by 1","select disposition,substr(detail,1,235) from ev_resolutions where disposition not like '%DUPLICATE%' limit 3","select status,error,substr(summary,-502) from pm_runs order by started_ms desc limit 1","select kind,substr(detail,1,200) from pm_incidents order by at_ms desc limit 2","select count(*) from pm_requests","select status,count(*) from ev_experiment_results group by 1"]),('decision-evaluation/state/evaluation.db',["select status,count(*) from correction_proposals group by 1","select state,count(*) from proposal_events group by 1","select count(*) from discoveries","select count(*) from question_resolutions","select count(*) from research_questions","select count(*) from decision_reviews"])]:
+ db=sqlite3.connect('file:sandbox/'+p+'?mode=ro&immutable=1',uri=True)
+ for query in queries:print(query.split(' from ')[1].split()[0],db.execute(query).fetchall())

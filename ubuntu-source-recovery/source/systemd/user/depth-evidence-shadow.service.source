@@ -1,0 +1,18 @@
+[Unit]
+Description=[systemd-run] /home/jev-user/jev-capacity/guard light /bin/sh /home/jev-user/depth-evidence-v1/launch.sh
+
+[Service]
+RuntimeMaxSec=1min 25s
+TimeoutStopSec=5s
+Nice=19
+CPUQuota=10.00%
+MemoryMax=167772160
+TasksMax=5
+IOSchedulingClass=idle
+UMask=0077
+NoNewPrivileges=yes
+SystemCallFilter=~@network-io @mount @reboot @swap @debug
+SystemCallErrorNumber=1
+Slice=jevlabs.slice
+ExecStart=
+ExecStart="/home/jev-user/jev-capacity/guard" "light" "/bin/sh" "/home/jev-user/depth-evidence-v1/launch.sh"

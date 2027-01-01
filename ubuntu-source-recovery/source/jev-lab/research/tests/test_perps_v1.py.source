@@ -1,0 +1,57 @@
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from ingestion import collect_perps_v1 as p
+
+
+class Perps(unittest.TestCase):
+    def setUp(self):
+        self.row = dict(asOfMs=100, oi=200, funding=0.00125,
+                        markPx=10, dayNtlVlm=0, change="-1.20")
+        self.data = dict.fromkeys(p.SYMBOLS, self.row)
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
+
+    def test_units_and_time(self):
+        p.record(self.db, self.data, 120)
+        self.assertIsNone(p.as_of(self.db, "BTC", 119))
+        self.assertEqual(p.as_of(self.db, "BTC", 120)[3:8], (200, .0000125, 10, 0, -1.2))
+        self.assertIsNone(p.as_of(self.db, "BTC", p.TTL+101))
+        self.row.update(asOfMs=101, funding=0)
+        self.assertEqual(p.record(self.db, self.data, 122)["BTC"], "inserted")
+
+    def test_bad(self):
+        for data in [None, [], {}, {"data":self.data}]:
+            self.assertEqual(p.record(self.db, data, 120)["BTC"], "missing_asset")
+        for field, value in [("oi",None),("markPx",0),("oi",True),
+                             ("funding","NaN"),("oi",float("inf")),("asOfMs",121)]:
+            with self.assertRaises(ValueError):
+                p.normalize(dict(self.row, **{field:value}), 120)
+        self.assertEqual(p.record(self.db,self.data,p.TTL+101)["BTC"],"stale")
+
+    def test_restart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"test.db"
+            db = sqlite3.connect(path)
+            p.record(db,self.data,120)
+            db.close()
+            db = sqlite3.connect(path)
+            try:
+                self.assertEqual(p.record(db,self.data,130)["ETH"],"duplicate")
+                self.assertEqual(p.as_of(db,"ETH",130)[2],120)
+                self.assertEqual(p.health(path,130)["stored_versions"],2)
+                self.assertEqual(p.health(path,p.TTL+101)["status"],"stale")
+                self.row["oi"] = 100
+                self.assertEqual(p.record(db,self.data,140)["BTC"],"conflict")
+                self.assertEqual(p.health(path,140)["status"],"unavailable")
+            finally:
+                db.close()
+
+    @patch.object(p.time,"sleep")
+    @patch.object(p,"urlopen",side_effect=TimeoutError)
+    def test_timeout(self, request, sleep):
+        self.assertEqual(p.fetch(),(None,"fetch_error"))
+        self.assertEqual(request.call_count,2)
+

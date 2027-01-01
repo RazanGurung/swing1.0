@@ -1,0 +1,29 @@
+import sys,time,json,copy
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import warm,sources,configuration as C,classify
+paths=C.Paths(Path.home()/'regime-lab')
+now=time.time_ns()//1000000
+series,errors=sources.read_bars(paths.market_db,0,now)
+assert not errors
+ref=warm.read()
+with sources.read_only(paths.db) as db:
+    aid,params=db.execute("select algorithm_id,params from regime_algorithms where role='incumbent'").fetchone()
+    p=classify.Params(**json.loads(params))
+    for a,b in series.items():
+        calc=lambda x:warm.classify(a,x,p,paths,now)
+        old=classify.classify_series(b,p)
+        assert calc(b)==old
+        existing=list(db.execute('select open_ms,raw_regime,confirmed_regime,classification_available_ms from regime_classifications where algorithm_id=? and asset=? order by open_ms',(aid,a)))
+        assert existing==[(r['open_ms'],r['raw_regime'],r['confirmed_regime'],r['classification_available_ms']) for r in old]
+        x=b[:]
+        for i in range(8):
+            z=x[-1]; x.append(dict(z,open_ms=z['open_ms']+C.B,observed_ms=z['observed_ms']+C.B))
+        results=calc(x)
+        assert results[:len(b)]==old and results[:44]==calc(x[:44])
+        assert results[41]['raw_regime']=='unknown' and results[42]['raw_regime']!='unknown'
+        assert results[42]['confirmed_regime']=='unknown'
+        assert all(r['classification_available_ms']>=ref['available'] for r in results[41:])
+        assert calc(x[:-2]+x[-1:])[-1]['confirmed_regime']=='unknown'
+        assert calc(x)==results
+        print(a,len(existing),'unchanged, synthetic',[(i+1,r['confirmed_regime']) for i,r in enumerate(results) if i>=41])

@@ -1,0 +1,91 @@
+import unittest, json, sqlite3, tempfile
+from pathlib import Path
+from unittest.mock import patch
+import verify as v
+import shadow
+from protocol import *
+
+
+class Tests(unittest.TestCase):
+    def test_schedule(self):
+        at=1700000000000
+        jobs=schedule(at,'x')
+        self.assertEqual(len(jobs),42)
+        self.assertEqual(sum(t=='BTC' for _,_,t in jobs),21)
+        self.assertTrue(all(at<c<at+WEEK for _,c,_ in jobs))
+        self.assertEqual(jobs,schedule(at,'x'))
+
+    def test_scorer(self):
+        ev=dict(symbol='ETH',price_change_pct=-2,relative_volume=1.5,close_time_ms=10000,observed_at_ms=11000)
+        problem,truth=case('y',0,ev)
+        self.assertTrue(truth['qualifies'])
+        self.assertNotIn('expected',problem)
+        raw=dict(done=True,done_reason='stop',message=dict(content=json.dumps(truth)))
+        self.assertEqual(score(raw,truth)['points'],4)
+        raw['message']['content']=json.dumps(dict(truth,control_ok=1))
+        self.assertEqual(score(raw,truth)['points'],0)
+        self.assertEqual(score({'done_reason':'length'},truth)['state'],'invalid')
+
+    def test_grading(self):
+        trial=dict(day=1,results=dict(plain=dict(points=1,state='scored',request_hash='a'),
+            adaptive=dict(points=4,state='scored',request_hash='b'),frozen=dict(points=4,state='scored',request_hash='b')))
+        self.assertEqual(paired([trial,dict(results={})],'plain')['delta_pp'],75)
+        self.assertIsNone(paired([trial],'frozen')['different_input_delta_pp'])
+        self.assertIsNone(paired([],'frozen')['delta_pp'])
+
+    def test_live(self):
+        ctx=dict(event_id=9,available=['continuation_rate:8'],feedback=['prior'],review_feedback={'x':1})
+        req=shadow.base_request(ctx)
+        self.assertEqual(json.loads(req['messages'][1]['content'])['feedback'],[])
+        ans=dict(event_id=9,measurement='continuation_rate:8',effect='higher',comparison='event_vs_baseline')
+        raw=dict(done=True,done_reason='stop',message=dict(content=json.dumps(ans)))
+        self.assertEqual(shadow.judge(raw,ctx,True),'valid')
+        self.assertEqual(shadow.judge(raw,ctx,False),'invalid')
+        self.assertEqual(shadow.judge(None,ctx,True),'technical')
+
+    def test_pair(self):
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE trials(slot INTEGER PRIMARY KEY,started,finished,state,record,hash)')
+        now=1700000000000
+        cfg=dict(seed='z',start_ms=now,end_ms=now+WEEK,digest='d',worker_baseline=dict(policy=dict(instructions=['A'])))
+        ev=dict(symbol='ETH',price_change_pct=-2,relative_volume=1.5,close_time_ms=now-1,observed_at_ms=now+1000)
+        response=dict(done=True,done_reason='stop',message=dict(content='{}'),model=MODEL)
+        with patch.object(v,'ms',return_value=now-now%HOUR+600000),patch.object(v,'model_id',return_value='d'),patch.object(v,'ollama',return_value=response) as call:
+            v.compare(cfg,db,1,now,ev,5,dict(instructions=['A']))
+            self.assertEqual(call.call_count,2)
+            self.assertEqual(db.execute('SELECT state FROM trials').fetchone()[0],'complete')
+            with self.assertRaises(sqlite3.IntegrityError):
+                v.compare(cfg,db,1,now,ev,5,dict(instructions=['A']))
+            self.assertEqual(call.call_count,2)
+
+    def test_finalization_and_restart(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            with patch.multiple(v,CONFIG=root/'window',LEDGER=root/'db',REPORT=root/'report'), \
+                    patch.object(v,'model_id',return_value='digest'), \
+                    patch.object(v,'ollama',return_value={'version':'local'}):
+                v.init()
+                cfg=json.loads(v.CONFIG.read_text())
+                with self.assertRaises(RuntimeError):
+                    v.init()
+                with patch.object(v,'ms',return_value=cfg['end_ms']+1):
+                    v.tick()
+                    a=json.loads(v.REPORT.read_text())
+                    self.assertEqual(a['status'],'finalized')
+                    self.assertFalse(a['compromised'])
+                    self.assertEqual(len(a['pending_or_missing']),42)
+                    v.tick()
+                    self.assertEqual(a,json.loads(v.REPORT.read_text()))
+
+    def test_drift(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            with patch.multiple(v,CONFIG=root/'window',LEDGER=root/'db',REPORT=root/'report'), \
+                    patch.object(v,'model_id',return_value='digest'), \
+                    patch.object(v,'ollama',return_value={'version':'local'}):
+                v.init()
+                with patch.object(v,'files',return_value={}):
+                    with self.assertRaises(SystemExit):
+                        v.tick()
+                self.assertTrue(json.loads(v.REPORT.read_text())['compromised'])

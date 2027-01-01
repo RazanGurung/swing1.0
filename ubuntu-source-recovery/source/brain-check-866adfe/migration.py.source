@@ -1,0 +1,64 @@
+import sys,sqlite3,time,hashlib
+from pathlib import Path
+sys.path.insert(0,'/code/fusion-lab')
+import database as D
+p=Path('/input/fusion.db')
+def snapshot():
+ assert p.stat().st_size<32*1024*1024
+ assert all(not f.exists() or not f.stat().st_size for f in (Path(str(p)+'-wal'),Path(str(p)+'-journal')))
+ return p.stat().st_ino,p.stat().st_mtime_ns,hashlib.sha256(p.read_bytes()).hexdigest()
+initial=snapshot()
+source=sqlite3.connect(p.as_uri()+'?mode=ro&immutable=1',uri=True)
+db=sqlite3.connect(':memory:',isolation_level=None)
+source.backup(db);source.close()
+assert initial==snapshot()
+db.execute('pragma foreign_keys=on')
+def state():
+ return {t:hashlib.sha256(repr(db.execute('select * from "'+t+'" order by rowid').fetchall()).encode()).hexdigest() for t, in db.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' and name!='schema_migrations'")}
+a=state()
+print('initial',db.execute('select version from schema_migrations').fetchall())
+D.migrate(db,int(time.time()*1000));b=state()
+D.migrate(db,int(time.time()*1000))
+assert b==state() and all(b[k]==v for k,v in a.items())
+assert db.execute('pragma quick_check').fetchone()[0]=='ok' and not db.execute('pragma foreign_key_check').fetchall()
+assert initial==snapshot()
+print('unchanged',len(a),'added',sorted(b.keys()-a.keys()),'decisions',db.execute('select count(*) from fusion_decisions').fetchone()[0])
+import brain_learning as BL,brain_skills as BS,brain_reflection as BR,json
+db.row_factory=sqlite3.Row
+pid=BL._meta(db,'primary_portfolio_id','fusion-primary')
+print('primary',pid,'migration',db.execute('select max(version) from schema_migrations').fetchone()[0])
+def report(sql):
+ print([tuple(r) for r in db.execute(sql)])
+report("select portfolio_id,action,count(*) from fusion_decisions where portfolio_id='fusion-primary' group by 1,2")
+report("select kind,count(*) from fusion_counterfactuals where decision_id in (select decision_id from fusion_decisions where portfolio_id='fusion-primary') group by 1")
+for i in range(2):
+ print('pass',i,BL.run(db,pid,int(time.time()*1000),base_margin_usd=json.load(open('protocols/protocol_v1.json'))['account']['base_margin_usd']))
+report('select kind,evidence_confirmed,count(*) from brain_reflections group by 1,2')
+report('select member,count(*) from brain_specialist_outcomes group by 1')
+print('skill inputs',len(BS.observations(db,pid)),'skills',db.execute('select count(*) from brain_skills').fetchone()[0])
+print('accountability',str(BR.accountability(db))[:320])
+assert initial==snapshot()
+print('source digest unchanged')
+import brain_experience as BE,collections
+now=int(time.time()*1000)
+p=Path('/central/ledger.db')
+frozen=snapshot()
+central=sqlite3.connect(p.as_uri()+'?mode=ro&immutable=1',uri=True)
+out={};reflected=set();packets=collections.Counter()
+for r in db.execute('select decision_id,asset,slot,target_ms,decided_ms from fusion_decisions where portfolio_id=?',(pid,)):
+ did,a,i,t,at=r
+ v=central.execute('select y,scored from decisions where c=? and i=?',(a,i)).fetchone()
+ if v and v[0] in (0,1) and t==(i+2)*14400000 and at<t and v[1] and t<v[1]<=now:out[did]=v[0]
+ if db.execute('select 1 from brain_reflections where decision_id=?',(did,)).fetchone():
+  reflected.add(did)
+  try:
+   packet=BE.decision_packet(db,did,now,purpose='POST_DECISION_REFLECTION',expires_ms=now+600000,max_input_tokens=1536)
+   packets['built']+=1
+   if 'outcome:result' in str(packet.get('facts',[])):packets['outcome']+=1
+  except Exception as ex:packets[str(ex)[:80]]+=1
+central.close();assert frozen==snapshot()
+print('direction matches',len(out),'reflected matches',len(reflected&out.keys()),'packets',packets)
+print('lookup on retry',BL.run(db,pid,now,outcome_lookup=out.get)['reflection'])
+print('separate backfill simulation',sum(BR.record_specialist_outcomes(db,did,now,outcome_lookup=out.get) for did in reflected&out.keys()))
+report("select member,count(*) from brain_specialist_outcomes group by 1")
+report("select d.asset,r.kind,count(*) from brain_reflections r join fusion_decisions d using(decision_id) group by 1,2")

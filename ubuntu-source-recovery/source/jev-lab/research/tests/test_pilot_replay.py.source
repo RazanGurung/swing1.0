@@ -1,0 +1,112 @@
+"""Run the installed deterministic pipeline on isolated schema-only copies."""
+import sqlite3
+import json
+import subprocess
+import tempfile
+import unittest
+import sys
+import shutil
+import hashlib
+from pathlib import Path
+from contextlib import closing
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Replay(unittest.TestCase):
+    def test_pilot(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        base = Path(temp.name)
+        (base/'storage').mkdir()
+        for folder in ('orchestration','quant'):
+            (base/folder).mkdir()
+            for src in (ROOT/folder).glob('*.py'):
+                shutil.copyfile(src,base/folder/src.name)
+        def schema(name):
+            path = 'storage/jev_'+name+'.db'
+            db = sqlite3.connect(base/path)
+            self.addCleanup(db.close)
+            with closing(sqlite3.connect((ROOT/path).as_uri()+'?mode=ro',uri=True)) as src:
+                for sql, in src.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"):
+                    db.execute(sql)
+            return db
+        m,q,r = map(schema, ('market','orchestrator','research'))
+        bar = 14400000
+        start = 120000*bar
+        csv = 'symbol,open_time_ms,volume\n'+''.join(f'BTC,{start-i*bar},100\n' for i in range(1,21))
+        (base/'candles_4h.csv').write_text(csv)
+        (base/'manifest.json').write_text(json.dumps(dict(snapshot_time_ms=start,
+            dataset_sha256=hashlib.sha256(csv.encode()).hexdigest())))
+        def run(module, clock):
+            code = f'import time,sys,runpy; time.time_ns=lambda:{clock*1000000}; sys.argv=["test","."]; runpy.run_module("orchestration.{module}_v1",run_name="__main__")'
+            result = subprocess.run([sys.executable,'-B','-E','-c',code],cwd=base,
+                                    capture_output=True,text=True,timeout=20)
+            self.assertEqual(result.returncode,0,result.stderr)
+        run('prospective_pilot',start-1)
+        for i in range(37):
+            t = start+i*bar
+            event = i%5==0
+            m.execute('INSERT INTO candle_observations VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                      ('BTC','4h',t,t+bar-1,'100','104','99','103' if event else '101',
+                       '200' if event else '100',10,str(i),t+bar+1000,t+bar+500,1))
+            m.commit()
+            run('detect_events',t+bar+2000)
+        for rep in range(2):
+            for module in ('measure_outcomes','prospective_pilot','scientific_critic'):
+                run(module,start+38*bar)
+        self.assertEqual(q.execute('select count(*) from market_events').fetchone()[0],37)
+        self.assertEqual(q.execute('select horizon_hours,count(*) from event_outcomes where prospective_eligible=1 group by 1 order by 1').fetchall(),[(4,36),(8,35),(24,31),(48,25)])
+        reports=r.execute('select metrics_json from experiments').fetchall()
+        self.assertEqual(len(reports),1)
+        group=json.loads(reports[0][0])['results'][0]
+        self.assertEqual((group['event']['sample_size'],group['baseline']['sample_size']),(5,20))
+        reviews=q.execute('select status,report_json from scientific_reviews').fetchall()
+        self.assertEqual(len(reviews),1)
+        self.assertEqual(reviews[0][0],'audited_unvalidated',reviews)
+        self.assertFalse(json.loads(reviews[0][1])['promotion_allowed'])
+        # Reuse only this temporary history to test planning, cutoff, duplicate
+        # proposals and unsupported capabilities, without starting any model.
+        for metric in ['mean_directional_return','continuation_rate','reversal_rate',
+                       'continuation_rate','other']:
+            spec = dict(family='directional_response',metric=metric,
+                        comparison='event_vs_baseline',expected_effect='higher',
+                        horizon_hours=24,inputs=['forward_outcomes'] if metric!='other' else ['funding'])
+            rationale=dict(type='autonomous_experiment_proposal',experiment_id=1,
+                           scope=dict(symbol='BTC',direction='up'),test_spec=spec)
+            r.execute("""INSERT INTO hypotheses(title,hypothesis,rationale,falsification_criteria)
+                         VALUES('fixture','fixture',?,'fixture')""",(json.dumps(rationale),))
+        r.commit()
+        for _ in range(2):
+            run('experiment_planner',start+2*bar)
+            run('catalog_executor',start+38*bar)
+            run('scientific_critic',start+38*bar)
+        states=dict(q.execute('select status,count(*) from experiment_plans group by status'))
+        self.assertEqual(states,dict(completed=3,related_plan=1,waiting_capability=1))
+        reviews=q.execute('select status,report_json from scientific_reviews').fetchall()
+        self.assertEqual(len(reviews),4)
+        for status,review in reviews:
+            self.assertEqual(status,'audited_unvalidated',review)
+            self.assertFalse(json.loads(review)['promotion_allowed'])
+        for payload, in r.execute("""SELECT data_json FROM evidence JOIN experiment_evidence
+                ON evidence.id=experiment_evidence.evidence_id WHERE experiment_id>1"""):
+            self.assertTrue(all(x['open_time_ms']>=start+2*bar for x in json.loads(payload)['observations']))
+        # A changed observation must fail an independent re-audit.
+        evidence_id,payload=r.execute("""SELECT id,data_json FROM evidence JOIN experiment_evidence
+            ON evidence.id=experiment_evidence.evidence_id WHERE experiment_id=1""").fetchone()
+        altered=json.loads(payload)
+        altered['observations'][0]['directional_return_pct'] += 1
+        r.execute('UPDATE evidence SET data_json=? WHERE id=?',(json.dumps(altered),evidence_id))
+        r.commit()
+        code = """import sqlite3
+from orchestration.scientific_critic_v1 import audit_prospective
+db=sqlite3.connect('storage/jev_research.db')
+db.row_factory=sqlite3.Row
+try:
+    audit_prospective(db.execute('SELECT * FROM experiments WHERE id=1').fetchone())
+except ValueError as exc:
+    assert str(exc)=='Evidence checksum mismatch'
+else:
+    raise AssertionError('Accepted altered observations')
+"""
+        subprocess.run([sys.executable,'-B','-E','-c',code],cwd=base,check=True,timeout=10)

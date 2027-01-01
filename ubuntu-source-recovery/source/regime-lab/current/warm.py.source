@@ -1,0 +1,21 @@
+"""Release-pinned, historical feature reference. No archive access during scheduled ticks."""
+import json
+from pathlib import Path
+import configuration as C
+from classify import classify_series
+SHA='c1de27ff9a32c67ae38dbb9400148c019a9d4ea1f18012a647e3182d1854efd6'
+def read():
+    raw=Path(__file__).with_name('reference.json').read_bytes()
+    if C.sha(raw)!=SHA: raise ValueError('regime reference checksum mismatch')
+    return json.loads(raw)
+
+def classify(asset,bars,params,paths,now):
+    if paths.root.resolve()!=Path('/home/jev-user/regime-lab'):
+        return classify_series(bars,params)
+    ref=read()
+    meta=ref['assets'][asset]
+    if bars[0]['open_ms']!=meta['end']:
+        raise ValueError('live series boundary moved; review pinned reference')
+    values=meta['volatility'][str(params.trend_window)]
+    if now<ref['available']: return classify_series(bars,params)
+    return classify_series(bars,params,reference=(meta['cutover'],ref['available'],values))

@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+cd "$HOME/brain-prep-402e711"
+exec systemd-run --user --unit=reasoning-contract-check --wait --pipe --collect --slice=jevlabs.slice -p CPUQuota=25% -p MemoryMax=220M -p Nice=19 -p RuntimeMaxSec=60 -p TasksMax=12 "$HOME/jev-capacity/guard" light /usr/bin/bwrap --unshare-net --unshare-pid --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp --dir /private-probe --ro-bind "$PWD" /code --chdir /code/fusion-lab --clearenv --setenv HOME /tmp --setenv PATH /usr/bin -- /usr/bin/python3 -IBS "$@"

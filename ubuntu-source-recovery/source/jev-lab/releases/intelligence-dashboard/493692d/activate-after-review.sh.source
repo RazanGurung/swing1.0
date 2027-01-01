@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+umask 022
+cd "$HOME/jev-lab/releases/intelligence-dashboard/493692d"
+exec 8>activation.lock
+flock -n 8 || exit 1
+python3 -I - <<'PY'
+from pathlib import Path
+import json,time
+r=json.loads((Path.home()/'jev-lab/verification/report.json').read_text())
+if r['status']!='finalized' or time.time()<1798737841 or r.get('compromised') is not False or r.get('latest',{}).get('changed_files')!=[]:
+ raise SystemExit('Stop: Track A has not finalized cleanly. No application changes.')
+PY
+test "${1:-}" = --reviewed || { echo 'Review the final verification report and deployment warnings first.'; exit 2; }
+sha256sum -c SHA256SUMS
+sha256sum --quiet -c assets.sha256
+(cd rollback && sha256sum -c SHA256SUMS)
+app="$HOME/jev-lab/jev"
+cmp "$app/hyperliquid-server" rollback/hyperliquid-server
+cmp "$app/hyperliquid-server.next" rollback/hyperliquid-server.next
+tar -C "$app/web" -df rollback/web.tar
+./research-compat -dir "$HOME/jev-lab/research/runtime/publish"
+rc=0
+sh deploy/preflight-intelligence-dashboard.sh --release-id 493692d --compat-bin "$PWD/research-compat" >activation-preflight.log || rc=$?
+cat activation-preflight.log
+case "$(tail -1 activation-preflight.log)" in SAFE_TO_ACTIVATE|ACTIVATION_REQUIRES_REVIEW) ;; *) exit 2;; esac
+if grep '^WARN' activation-preflight.log | grep -vE '^WARN[[:space:]]+worktree[[:space:]]'; then echo 'Additional warnings need review'; exit 2; fi
+sudo -v
+sudo -n /usr/bin/systemctl is-active jev
+sh deploy/activate-intelligence-dashboard.sh --release-id 493692d --activate --acknowledge-review
+sh deploy/verify-intelligence-dashboard.sh --release-id 493692d

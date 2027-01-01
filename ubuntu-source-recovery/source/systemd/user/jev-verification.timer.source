@@ -1,0 +1,9 @@
+[Unit]
+Description=Check JEV verification window away from worker starts
+[Timer]
+OnActiveSec=25s
+OnCalendar=*-*-* *:08,38:00 UTC
+AccuracySec=1s
+Persistent=true
+[Install]
+WantedBy=timers.target

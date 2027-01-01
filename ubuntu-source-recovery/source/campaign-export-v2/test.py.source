@@ -1,0 +1,22 @@
+import sys,json,tempfile,hashlib
+sys.path.insert(0,'.')
+import export as e
+with tempfile.TemporaryDirectory(dir='.') as t:
+ p=e.Path(t)
+ def put(n,d):(p/n).write_bytes(e.encode(d))
+ put('plan.json',dict(first=30,width=2,stop_exclusive=34,embargo=12,sealed_from=50,source_start=1))
+ (p/'input.sha').write_text('a'*64)
+ def batch(i):
+  return dict(first=i,last=i+1,source='a'*64,scores=[dict(asset=a,slot=j,p=.5,up=1) for a in ['BTC','ETH'] for j in (i,i+1)])
+ assert e.generate(p)['summary']['batches_complete']==0
+ def reject():
+  try:e.generate(p)
+  except ValueError:return
+  raise AssertionError
+ put('32.json',batch(32));reject()
+ bad=batch(30);bad['scores'][-1]=bad['scores'][0];put('30.json',bad);reject()
+ put('30.json',batch(30)); d=e.generate(p);assert d['accuracy']['rows']==[]
+ e.publish(p/'pub',d)
+ for k,v in e.read(p/'pub/manifest.json')['data']['files'].items():assert hashlib.sha256((p/'pub'/k).read_bytes()).hexdigest()==v
+ put('30.json',dict(batch(30),source='b'*64));reject()
+ print('empty, out-of-order, duplicate, missing score, digests, source drift passed')

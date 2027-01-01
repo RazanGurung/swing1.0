@@ -1,0 +1,30 @@
+import sys,tempfile,unittest,json
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).parent))
+import benchmark as b
+from unittest.mock import patch
+class Tests(unittest.TestCase):
+ def test_memory(self):
+  self.assertFalse(b.safe(4499,True))
+  self.assertFalse(b.safe(1279,False))
+ def test_pressure(self):
+  with patch.object(b,'pressure',return_value=1):self.assertFalse(b.safe(6000,False))
+ def test_deadline(self):
+  with patch.object(b,'final'),patch.object(b,'models'),patch.object(b,'safe',return_value=True),patch.object(b,'slots',return_value=(60,'collector')),patch.object(b.subprocess,'Popen') as start:
+   with self.assertRaisesRegex(RuntimeError,'deferred'):b.trial(next(iter(b.pins)),'fixture')
+   start.assert_not_called()
+ def test_resume(self):
+  with tempfile.TemporaryDirectory() as t:
+   d=Path(t);(d/'ollama-benchmark-prep').mkdir();(d/'jev-capacity').mkdir();(d/'jev-capacity/heavy.lock').touch()
+   calls=[]
+   def fake(name,proof):
+    calls.append(name)
+    if len(calls)==2:raise InterruptedError('planted')
+    return dict(result=dict(model=name))
+   with patch.object(b,'D',d),patch.object(b,'H',d),patch.object(b,'models'),patch.object(b,'final'),patch.object(b,'safe',return_value=True),patch.object(b,'slots',return_value=(500,'')),patch.object(b,'trial',fake),patch.object(sys,'argv',['benchmark','run','fixture']):
+    with self.assertRaises(InterruptedError):b.main()
+    b.main();b.main()
+    a,c,e=reversed(b.pins)
+    self.assertEqual(calls,[a,c,c,e])
+    self.assertEqual(len((d/'results-fixture.jsonl').read_text().splitlines()),3)
+unittest.main()

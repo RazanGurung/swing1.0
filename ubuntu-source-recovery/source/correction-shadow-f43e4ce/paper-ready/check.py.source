@@ -1,0 +1,6 @@
+import sys,os,unittest
+from pathlib import Path
+root=Path(__file__).parent
+os.chdir(root/'code'/'promotion-lab')
+sys.path[:0]=[str(Path.cwd()),str(Path.cwd()/'tests')]
+unittest.main(module=None,argv=['verify','-v','test_e2e'])

@@ -1,0 +1,218 @@
+"""Offline matched opportunity diagnostics only. No portfolio or promotion writes."""
+from pathlib import Path
+import os,sys,json,hashlib,sqlite3,math,time,collections,fcntl,statistics
+from types import SimpleNamespace as NS
+R=Path(__file__).resolve().parent
+H=Path.home()
+A=H/'historical-campaign-v1'
+J=lambda p:json.loads(p.read_text())
+sha=lambda b:hashlib.sha256(b).hexdigest()
+def digest(x):return sha(json.dumps(x,sort_keys=True,allow_nan=False).encode())
+lock=open(R/'private.lock','a')
+fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+def path(name):
+ return (H/(name+'-lab')/'current').resolve()
+def use(folder):
+ for n in ('configuration','stats'):sys.modules.pop(n,None)
+ sys.path.insert(0,str(folder))
+def protocol(folder):return J(folder/'protocols/protocol_v1.json')
+reg,reh,wgt,exe=map(path,['regime','rehabilitation','weighting','execution'])
+fus=Path((A/'fusion.path').read_text().strip())
+rep=Path((A/'replay.path').read_text().strip())
+use(reg)
+import classify
+use(reh)
+from diagnostics.eligibility import assess
+use(wgt)
+from weighting import ensemble
+use(exe)
+from policies import catalog
+use(rep)
+from replaylab import config,sources,bounded
+use(fus)
+import pipeline,adapters,fusion_predecision as pre
+P=protocol(fus); params=P['policies']['primary@1']; members=P['decision']['model_members']
+wp=protocol(wgt);hp=protocol(reh);gp=classify.Params.from_protocol(protocol(reg))
+rp,ph=config.load_protocol()
+plan=J(A/'plan.json')
+assert ph==plan['protocol'] and plan['width']==42
+start=plan['source_start'];stop=plan['stop_exclusive'];B=P['bar_ms']
+delay=rp['availability']['candle_available_delay_ms']
+assert stop+3<=plan['sealed_from']-plan['embargo']
+weeks=list(range(plan['first'],stop,42))
+assert len(weeks)==42
+assets=['BTC','ETH']
+def publish(name,x):
+ p=R/name
+ tmp=p.with_suffix('.part')
+ tmp.write_text(json.dumps(x,sort_keys=True,allow_nan=False))
+ os.replace(tmp,p)
+def pin(name,x):
+ if (R/name).exists():assert J(R/name)==x,name
+ else:publish(name,x)
+files=[Path(__file__),A/'plan.json',A/'input.sha']
+for base in (reg,reh,wgt,exe,fus,rep):
+ files.extend(p for p in base.rglob('*') if p.suffix in ('.py','.json') and 'tests' not in p.parts)
+pin('frozen.json',{str(p):sha(p.read_bytes()) for p in files})
+src=sources.Sources(config.Paths(R,H)).candles
+src.pin()
+bars={a:list(src.rows(a,'4h',start*B,(stop+2)*B)) for a in assets}
+src.check_generation()
+key=digest({a:[[r[k] for k in ('open_ms','o','h','l','c','v','n')] for r in x] for a,x in bars.items()})
+assert key==(A/'input.sha').read_text()
+labels={}
+for a,x in bars.items():
+ z=[dict(open_ms=r['open_ms'],open=r['o'],high=r['h'],low=r['l'],close=r['c'],volume=r['v'],observed_ms=r['open_ms']+B+delay) for r in x[:stop-start]]
+ seq=classify.classify_series(z,gp)
+ for cut in [plan['first']-start+1]:
+  assert classify.classify_series(z[:cut],gp)[-1]==seq[cut-1]
+ labels[a]=seq
+# No position-specific observations in this archive. Run actual selector against an empty eligible set.
+ep=pre.protocol('execution')
+lib={r['policy_id']:r for r in catalog.library(ep)}
+mem=sqlite3.connect(':memory:')
+mem.execute('create temp table eligible(asset,start_ms,policy_id,net_pnl_usd,exit_ms,approximate,evidence)')
+mem.execute('create table exec_policies(policy_id,entry_cfg,exit_cfg)')
+for k,v in lib.items():mem.execute('insert into exec_policies values(?,?,?)',(k,json.dumps(v['entry_cfg']),json.dumps(v['exit_cfg'])))
+pol=dict(zip(['entry_cfg','exit_cfg'],mem.execute("select entry_cfg,exit_cfg from exec_policies where policy_id='adaptive_execution@1'").fetchone()))
+for a in assets:
+ en,ex,why=pre.decide.resolve_configs(mem,ep,pol,plan['first']*B,a)
+ assert en['kind']=='immediate' and ex['kind']=='central'
+ assert all(t['n']==0 for v in why.values() for t in v['table'].values())
+def history(lo):
+ d=J(A/f'{lo}.json')
+ assert d['source']==key and d['first']==lo and d['last']==min(stop,lo+42)-1
+ db=A/d['work']/'state/experiments'/f'week-{lo}'/'state/fusion.db'
+ assert db.resolve().is_relative_to(A) and db.is_file()
+ wal=Path(str(db)+'-wal')
+ assert not wal.exists() or not wal.stat().st_size
+ c=sqlite3.connect(db.as_uri()+'?mode=ro&immutable=1',uri=True)
+ q="""select asset,slot,decided_ms,target_ms,json_extract(stages,'$[8].data.original'),json_extract(stages,'$[11].data'),p_fused from fusion_decisions where portfolio_id='fusion-primary' order by slot,asset"""
+ out=[]
+ for a,i,t,target,fc,m,p in c.execute(q):
+  assert (i+1)*B+delay<=t<target==(i+2)*B
+  assert (i,a)==(lo+len(out)//2,assets[len(out)%2])
+  label=labels[a][i-start]
+  assert label['classification_available_ms']<=t
+  x=json.loads(fc); market=json.loads(m)
+  assert set(x)==set(members) and all(0<=v<=1 for v in x.values())
+  assert math.isclose(market['mark'],bars[a][i-start]['c'])
+  ins={k:dict(p=v,v='weekly-refit-v1',issued=(i+1)*B+delay) for k,v in x.items()}
+  out.append(dict(asset=a,slot=i,at=t,target=target,inputs=ins,market=market,regime=label['confirmed_regime'],orig=p))
+ c.close()
+ assert len(out)==len(d['scores'])==2*(d['last']-lo+1)
+ return out
+def outcome(r):
+ i=r['slot']-start
+ return bars[r['asset']][i+2:i+4]
+def mature(r):
+ b=outcome(r)
+ return dict(r,y=int(b[-1]['c']>b[0]['o']))
+def fit(a,lo,past):
+ train=[mature(x) for x in past if x['asset']==a and x['slot']<lo-16]
+ assert all((r['slot']+4)*B+delay<lo*B for r in train)
+ levels={};classes={};skill={}
+ for m in members:
+  obs=[NS(slot=r['slot'],p=r['inputs'][m]['p'],base=.5,y=r['y']) for r in train]
+  stream=NS(labeled=obs,opps=obs,model_id=a+'-'+m,version=1,decision=None,existing_verdict=None,supported=True)
+  cls=assess(stream,hp,lo*B,{})['classification']
+  classes[m]=cls
+  levels[m]=P['rehabilitation_levels']['classification_map'][cls]
+  group=collections.defaultdict(list)
+  for r in train:group[r['regime']].append((r['inputs'][m]['p']-r['y'])**2)
+  for g,v in group.items():skill[g,m]=(len(v),sum(v)/len(v))
+ return train[::-1],levels,classes,skill
+def limits(r):
+ # Reuse risk hard constraints without inventing a liquidity observation.
+ p=pre.protocol('risk');m=r['market'];acc=P['account'];E=acc['initial_equity_usd'];M=acc['base_margin_usd']
+ lim=pre.limits.Limits(p,E,0,0,0,pre.state.level_for(0,p['drawdown']['enter']))
+ budget=min(lim.max_trade_budget_usd,params['risk_budget_frac']*E)
+ plans={}
+ for s in (1,-1):
+  ctx=dict(side=s,entry_px=m['ask' if s==1 else 'bid'],bid=m['bid'],ask=m['ask'],capacity=None,max_venue_leverage=m['maximum'],funding_rate_hourly=None,budget_usd=budget,stress=params['stop_sigma']*m['sigma_1h']*math.sqrt(8))
+  rows=pre.C.candidates(ctx,lambda l:M,lim)
+  cap=pre.C.max_feasible(rows)
+  plans[str(s)]=dict(maximum_feasible_leverage=cap,eligible=[z['leverage'] for z in rows if z['eligible']],decision='LIMIT_ONLY' if cap else 'NO_TRADE',recommended_leverage=None,risk_budget_usd=budget)
+ return dict(plans=plans)
+def single(r,trained,prev):
+ train,levels,classes,skill=trained
+ a,i,g=r['asset'],r['slot'],r['regime']
+ cfg=dict(kind='long_term',params=dict(prior_n=32))
+ w=ensemble.decide(cfg,dict(proto=wp,history=train,inputs=r['inputs'],slot=i,at=r['at'],prev=prev))
+ weights=w['weights']
+ assert set(weights)==set(members) and abs(sum(weights.values())-1)<1e-7
+ risk=limits(r)
+ def inp(k,data):return adapters.Input(k,adapters.AVAILABLE,snapshot_id='historical-only',data=data)
+ ins={k:inp(k,v) for k,v in dict(weighting=dict(weights=weights,policy_id='long_term'),rehabilitation=dict(levels=levels),risk=risk).items()}
+ if g and g!='unknown':ins['regime']=inp('regime',dict(regime=g))
+ acc=P['account'];E=acc['initial_equity_usd']
+ base=dict(asset=a,slot=i,target_ms=r['target'],now=r['at'],issued_ms=None,forecasts={m:x['p'] for m,x in r['inputs'].items()},market=r['market'],central=None,knowledge=None,portfolio=dict(equity=E,peak=E,cash=E,base_margin=acc['base_margin_usd'],open=[]))
+ def run(inputs,skills,**kw):
+  z=pipeline.decide(dict(base,inputs=inputs,regime_skill=skills),'primary@1',dict(params,**kw),P,'isolated')
+  assert z['provenance']=='HISTORICAL_RECONSTRUCTION' and 0<=z['leverage']<=20
+  return z
+ control=run({}, {})
+ assert abs(control['p_fused']-r['orig'])<1e-10
+ full=run(ins,skill)
+ # Neutralize one contribution at a time. Thin regimes keep exactly the same fallback.
+ neutral={(k,m):(n,.25) for (k,m),(n,b) in skill.items()}
+ arms=dict(full=full,without_regime=run(ins,neutral),without_weighting=run(ins,skill,use_weighting=False),without_rehabilitation=run(ins,skill,use_rehab=False),without_risk=run(ins,skill,use_risk_engine=False))
+ arms['neutral']=run(ins,neutral,use_weighting=False,use_rehab=False,use_risk_engine=False)
+ arms['missing']=control
+ record={}
+ for k,z in arms.items():
+  fb=[f for f in z['stages'][9]['data'].get('fallbacks',[]) if not f.startswith(('EXECUTION_','RISK_'))]
+  if z['p_fused'] is not None:
+   st=z['stages'][9]['data']
+   expected=min(1.,2*st['weighted_sd']+.25*st['family_conflict']+.5*st['family_gap']+min(.25,.05*len(fb)))
+   assert abs(expected-z['uncertainty'])<1e-10
+  if k!='missing':assert fb==[f for f in full['stages'][9]['data'].get('fallbacks',[]) if not f.startswith(('EXECUTION_','RISK_'))]
+  record[k]=dict(p=z['p_fused'],side=z['side'],lev=z['leverage'],reason=z['no_trade_reason'],fallbacks=fb)
+ # Outcome is only accessed after every arm is frozen.
+ b=outcome(r);y=int(b[-1]['c']>b[0]['o'])
+ for k,z in arms.items():
+  if z['leverage']:
+   e=bounded.estimate(z['side'],z['leverage'],z['margin_usd'],r['market']['maximum'],b,rp)
+   assert e.resolved
+   record[k].update(low=e.conservative,high=e.optimistic)
+ return dict(asset=a,slot=i,regime=g,regime_n=skill.get((g,members[0]),(0,))[0],weights=weights,weight_fallback=w.get('fallback'),used=[x['engine'] for x in full['engine_usage'] if x['used']],caps=[x['maximum_feasible_leverage'] for x in risk['plans'].values()],arms=record,y=y)
+def compare(rows):
+ out={}
+ for name in rows[0]['arms']:
+  t=collections.Counter();bs=[];deltas=[]
+  for r in rows:
+   z=r['arms'][name];f=r['arms']['full']
+   t['trades']+=int(z['lev']>0)
+   t['changed_action']+=int(z['lev']*(z['side'] or 0)!=f['lev']*(f['side'] or 0))
+   t['changed_probability']+=int(z['p'] is not None and f['p'] is not None and abs(z['p']-f['p'])>1e-10)
+   if z['p'] is not None and f['p'] is not None:
+    bs.append((z['p']-r['y'])**2)
+    deltas.append(bs[-1]-(f['p']-r['y'])**2)
+   for k in ['low','high']:t[k]+=z.get(k,0)
+  out[name]=dict(t,matched=len(bs),brier=statistics.mean(bs) if bs else None,full_brier_gain=statistics.mean(deltas) if deltas else None)
+ return out
+def summary(rows):
+ return dict(n=len(rows),usage=collections.Counter(k for r in rows for k in r['used']),regime_ready=sum(r['regime_n']>=params['regime_shrink_min_n'] and r['regime']!='unknown' for r in rows),arms=compare(rows),assets={a:compare([r for r in rows if r['asset']==a]) for a in assets})
+past=[];allrows=[];chain=digest(J(R/'frozen.json'))
+for lo in weeks:
+ rows=history(lo);chain=digest([chain,rows])
+ name=f'week-{lo}.json'
+ if (R/name).exists():
+  data=J(R/name)
+  assert data['chain']==chain and digest(data['rows'])==data['checksum']
+ else:
+  if time.process_time()>38:
+   print('bounded checkpoint',lo)
+   sys.exit()
+  fits={a:fit(a,lo,past) for a in assets}
+  prev=dict.fromkeys(assets);result=[]
+  for r in rows:
+   a=r['asset'];z=single(r,fits[a],prev[a]);prev[a]=z['weights'];result.append(z)
+  data=dict(chain=chain,rows=result,checksum=digest(result),training={a:dict(n=len(v[0]),last=v[0][0]['slot'] if v[0] else None,levels=v[1],classes=v[2]) for a,v in fits.items()},summary=summary(result))
+  publish(name,data)
+  print('complete',lo,len(result),round(time.process_time(),2))
+ past+=rows;allrows+=data['rows']
+assert len(allrows)==3472
+publish('summary.json',dict(scope='historical discovery, independent overlapping opportunities; no portfolio returns or promotion',weeks=42,source=key,chain=chain,execution='UNTESTABLE_NO_POSITION_SPECIFIC_EVIDENCE',knowledge='UNTESTABLE_NO_AS_OF_RULE_HISTORY',risk='HARD_LIMITS_ONLY_NO_DEPTH',rehabilitation='ELIGIBILITY_VS_0.5_ONLY',weighting='LONG_TERM_WEEKLY_REFIT',**summary(allrows)))
+print('verified',len(allrows))
+

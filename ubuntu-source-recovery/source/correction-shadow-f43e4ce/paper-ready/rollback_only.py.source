@@ -1,0 +1,14 @@
+"""Stop new controller approvals, retain safety rollback monitoring, never promote."""
+import sys,fcntl
+sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parent))
+from readiness import *
+from promotionlab.controller import Controller
+if __name__=='__main__':
+ check(sys.argv[1:]==['--stop-new-paper-approvals'],'explicit stop required')
+ with (base/'own.lock').open('r') as lock:
+  fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+  check((base/'run').read_bytes()==(here/'run.staged').read_bytes(),'not on staged paper launcher')
+  ctl=Controller(sandbox/'promotion-lab',sandbox)
+  check(ctl.mode()=='AUTOMATIC_PAPER_PROMOTION','wrong mode')
+  ctl.set_mode('ROLLBACK_ONLY','operator','stop new approvals and retain rollback monitoring')
+  print('Existing requests remain valid until consumed or expired. Inspect receiver before further action.')

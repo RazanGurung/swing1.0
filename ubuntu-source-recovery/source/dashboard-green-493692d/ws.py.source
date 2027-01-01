@@ -1,0 +1,10 @@
+import socket,os,base64
+for route in ('/api/market-stream','/api/trading-stream'):
+ codes=[]
+ for port in [15472,15473]:
+  with socket.create_connection(('127.0.0.1',port),timeout=5) as s:
+   key=base64.b64encode(os.urandom(16)).decode()
+   s.sendall(f'GET {route} HTTP/1.1\r\nHost: dashboard.example.invalid\r\nOrigin: https://dashboard.example.invalid\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n'.encode())
+   codes.append(s.recv(1024).split()[1])
+ print(route,codes)
+ assert codes[0]==codes[1] and codes[0] in (b'101',b'401',b'403')

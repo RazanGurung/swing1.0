@@ -1,0 +1,316 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/gin-gonic/gin"
+	h "hyperliquid-go/internal/handlers/http"
+	"hyperliquid-go/internal/middleware"
+	"hyperliquid-go/internal/research"
+	"io"
+	"log"
+	"net/http"
+	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
+	"os"
+	"path"
+	"strings"
+	"time"
+)
+
+const host = "dashboard.example.invalid"
+const blue = "http://127.0.0.1:15472"
+const dist = "/home/jev-user/jev-lab/releases/intelligence-dashboard/493692d/web/dist"
+const pub = "/home/jev-user/jev-lab/research/runtime/publish"
+
+func routes(r *gin.Engine, researchHandler *h.ResearchHandler) {
+	if researchHandler != nil {
+		r.GET("/api/research/status", researchHandler.Status)
+		r.GET("/api/research/activity", researchHandler.Activity)
+		r.GET("/api/research/hypotheses", researchHandler.Hypotheses())
+		r.GET("/api/research/experiments", researchHandler.Experiments())
+		r.GET("/api/research/findings", researchHandler.Findings())
+		r.GET("/api/research/model-evaluations", researchHandler.ModelEvaluations())
+		r.GET("/api/research/performance", researchHandler.Performance)
+		r.GET("/api/research/paper-trading", researchHandler.PaperTrading)
+		r.GET("/api/research/data-sources", researchHandler.DataSources)
+		r.GET("/api/research/resources", researchHandler.Resources)
+		// Analytical model registry. Static segments are registered before the :id routes.
+		r.GET("/api/research/analytical-models", researchHandler.AnalyticalModels)
+		r.GET("/api/research/analytical-models/summary", researchHandler.RegistrySummary)
+		r.GET("/api/research/analytical-models/:id", researchHandler.AnalyticalModel)
+		r.GET("/api/research/analytical-models/:id/versions", researchHandler.ModelSection("versions"))
+		r.GET("/api/research/analytical-models/:id/evaluations", researchHandler.ModelSection("evaluations"))
+		r.GET("/api/research/analytical-models/:id/mistakes", researchHandler.ModelMistakes)
+		r.GET("/api/research/analytical-models/:id/predictions", researchHandler.ModelPredictions)
+		r.GET("/api/research/ml-engine", researchHandler.MLEngine)
+		r.GET("/api/research/model-validation", researchHandler.ModelValidation)
+		r.GET("/api/research/model-improvement", researchHandler.ModelImprovement)
+		// Topic projections of the published paper-trading research data, and the operations document.
+		r.GET("/api/research/portfolios", researchHandler.Section("portfolios"))
+		r.GET("/api/research/central", researchHandler.Section("central"))
+		r.GET("/api/research/hypothesis-engine", researchHandler.Section("hypothesis-engine"))
+		r.GET("/api/research/learning", researchHandler.Section("learning"))
+		r.GET("/api/research/ops", researchHandler.Ops)
+		// Model Rehabilitation (read-only snapshots from the isolated rehabilitation engine).
+		r.GET("/api/research/rehabilitation/summary", researchHandler.RehabilitationSection("summary"))
+		r.GET("/api/research/rehabilitation/status", researchHandler.RehabilitationSection("status"))
+		r.GET("/api/research/rehabilitation/learning", researchHandler.RehabilitationSection("learning"))
+		r.GET("/api/research/rehabilitation/incidents", researchHandler.RehabilitationSection("incidents"))
+		r.GET("/api/research/rehabilitation/performance", researchHandler.RehabilitationSection("performance"))
+		r.GET("/api/research/rehabilitation/models", researchHandler.RehabilitationList("models"))
+		r.GET("/api/research/rehabilitation/models/:id", researchHandler.RehabilitationModel)
+		r.GET("/api/research/rehabilitation/candidates", researchHandler.RehabilitationList("candidates"))
+		// Dynamic Model Weighting (read-only snapshots from the isolated, shadow-only weighting engine).
+		r.GET("/api/research/weighting/summary", researchHandler.WeightingSection("summary"))
+		r.GET("/api/research/weighting/status", researchHandler.WeightingSection("status"))
+		r.GET("/api/research/weighting/current", researchHandler.WeightingSection("current"))
+		r.GET("/api/research/weighting/reliability", researchHandler.WeightingSection("reliability"))
+		r.GET("/api/research/weighting/correlations", researchHandler.WeightingSection("correlations"))
+		r.GET("/api/research/weighting/regimes", researchHandler.WeightingSection("regimes"))
+		r.GET("/api/research/weighting/comparisons", researchHandler.WeightingSection("comparisons"))
+		r.GET("/api/research/weighting/learning", researchHandler.WeightingSection("learning"))
+		r.GET("/api/research/weighting/incidents", researchHandler.WeightingSection("incidents"))
+		r.GET("/api/research/weighting/performance", researchHandler.WeightingSection("performance"))
+		r.GET("/api/research/weighting/integration", researchHandler.WeightingSection("integration"))
+		r.GET("/api/research/weighting/diagnostics", researchHandler.WeightingSection("diagnostics"))
+		r.GET("/api/research/weighting/netpaper", researchHandler.WeightingSection("netpaper"))
+		r.GET("/api/research/weighting/integrations", researchHandler.WeightingSection("integrations"))
+		r.GET("/api/research/weighting/models", researchHandler.WeightingList("models"))
+		r.GET("/api/research/weighting/policies", researchHandler.WeightingList("policies"))
+		r.GET("/api/research/weighting/history/:asset", researchHandler.WeightingHistory)
+		// Risk, Leverage and Capital Allocation Intelligence (read-only snapshots from the isolated, shadow-only risk engine).
+		r.GET("/api/research/risk/summary", researchHandler.RiskSection("summary"))
+		r.GET("/api/research/risk/status", researchHandler.RiskSection("status"))
+		r.GET("/api/research/risk/current", researchHandler.RiskSection("current"))
+		r.GET("/api/research/risk/leverage", researchHandler.RiskSection("leverage"))
+		r.GET("/api/research/risk/allocation", researchHandler.RiskSection("allocation"))
+		r.GET("/api/research/risk/portfolios", researchHandler.RiskSection("portfolios"))
+		r.GET("/api/research/risk/drawdown", researchHandler.RiskSection("drawdown"))
+		r.GET("/api/research/risk/comparisons", researchHandler.RiskSection("comparisons"))
+		r.GET("/api/research/risk/learning", researchHandler.RiskSection("learning"))
+		r.GET("/api/research/risk/incidents", researchHandler.RiskSection("incidents"))
+		r.GET("/api/research/risk/trades", researchHandler.RiskSection("trades"))
+		r.GET("/api/research/risk/integration", researchHandler.RiskSection("integration"))
+		// Entry & Exit Intelligence (read-only snapshots from the isolated, shadow-only execution engine).
+		// Market Regime Intelligence (read-only snapshots; shadow research only).
+		r.GET("/api/research/regime/summary", researchHandler.RegimeSection("summary"))
+		r.GET("/api/research/regime/current", researchHandler.RegimeSection("current"))
+		r.GET("/api/research/regime/timeline", researchHandler.RegimeSection("timeline"))
+		r.GET("/api/research/regime/transitions", researchHandler.RegimeSection("transitions"))
+		r.GET("/api/research/regime/forecasts", researchHandler.RegimeSection("forecasts"))
+		r.GET("/api/research/regime/taxonomy", researchHandler.RegimeSection("taxonomy"))
+		r.GET("/api/research/regime/models", researchHandler.RegimeSection("models"))
+		r.GET("/api/research/regime/risk", researchHandler.RegimeSection("risk"))
+		r.GET("/api/research/regime/execution", researchHandler.RegimeSection("execution"))
+		r.GET("/api/research/regime/trades", researchHandler.RegimeSection("trades"))
+		r.GET("/api/research/regime/learning", researchHandler.RegimeSection("learning"))
+		r.GET("/api/research/regime/experiments", researchHandler.RegimeSection("experiments"))
+		r.GET("/api/research/regime/evaluation", researchHandler.RegimeSection("evaluation"))
+		r.GET("/api/research/regime/versions", researchHandler.RegimeSection("versions"))
+		r.GET("/api/research/regime/integrations", researchHandler.RegimeSection("integrations"))
+		r.GET("/api/research/regime/health", researchHandler.RegimeSection("health"))
+		r.GET("/api/research/fusion/status", researchHandler.FusionSection("status"))
+		r.GET("/api/research/fusion/overview", researchHandler.FusionSection("overview"))
+		r.GET("/api/research/fusion/portfolios", researchHandler.FusionSection("portfolios"))
+		r.GET("/api/research/fusion/comparison", researchHandler.FusionSection("comparison"))
+		r.GET("/api/research/fusion/positions", researchHandler.FusionSection("positions"))
+		r.GET("/api/research/fusion/trades", researchHandler.FusionSection("trades"))
+		r.GET("/api/research/fusion/decisions", researchHandler.FusionSection("decisions"))
+		r.GET("/api/research/fusion/contributions", researchHandler.FusionSection("contributions"))
+		r.GET("/api/research/fusion/leverage", researchHandler.FusionSection("leverage"))
+		r.GET("/api/research/fusion/missed", researchHandler.FusionSection("missed"))
+		r.GET("/api/research/fusion/mistakes", researchHandler.FusionSection("mistakes"))
+		r.GET("/api/research/fusion/learning", researchHandler.FusionSection("learning"))
+		r.GET("/api/research/fusion/verification", researchHandler.FusionSection("verification"))
+		r.GET("/api/research/fusion/health", researchHandler.FusionSection("health"))
+		r.GET("/api/research/fusion/corrections", researchHandler.FusionSection("corrections"))
+		r.GET("/api/research/fusion/decision/:key", researchHandler.FusionDecision)
+		r.GET("/api/research/fusion/trade/:key", researchHandler.FusionTrade)
+		// Historical Replay & Learning (read-only snapshots from the isolated replay engine; historical research only).
+		for _, name := range []string{"summary", "coverage", "experiments", "parity", "verification", "incidents"} {
+			r.GET("/api/research/replay/"+name, researchHandler.ReplaySection(name))
+		}
+		// Autonomous Evolution & Promotion (read-only snapshots from the isolated promotion controller; paper research only; no write or override endpoint exists).
+		for _, name := range []string{"summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit"} {
+			r.GET("/api/research/promotion/"+name, researchHandler.PromotionSection(name))
+		}
+		// Trade Economics Intelligence (read-only snapshots from the isolated economics engine; paper research only; no write, mode or override endpoint exists).
+		for _, name := range []string{"summary", "health", "decisions", "expected-value", "calibration", "abstentions", "mistakes", "costs", "comparisons", "actions", "challengers", "integration", "provenance"} {
+			r.GET("/api/research/economics/"+name, researchHandler.EconomicsSection(name))
+		}
+		// Historical campaign (read-only snapshots from a read-only exporter; the campaign itself is never touched).
+		for _, name := range []string{"summary", "batches", "accuracy", "holdout"} {
+			r.GET("/api/research/campaign/"+name, researchHandler.CampaignSection(name))
+		}
+		r.GET("/api/research/leverage/summary", researchHandler.LeverageSection("summary"))
+		r.GET("/api/research/leverage/coverage", researchHandler.LeverageSection("coverage"))
+		r.GET("/api/research/leverage/opportunities", researchHandler.LeverageSection("opportunities"))
+		r.GET("/api/research/leverage/leverage-performance", researchHandler.LeverageSection("leverage-performance"))
+		r.GET("/api/research/leverage/margin-performance", researchHandler.LeverageSection("margin-performance"))
+		r.GET("/api/research/leverage/heatmap", researchHandler.LeverageSection("heatmap"))
+		r.GET("/api/research/leverage/fixed-notional", researchHandler.LeverageSection("fixed-notional"))
+		r.GET("/api/research/leverage/equal-risk", researchHandler.LeverageSection("equal-risk"))
+		r.GET("/api/research/leverage/liquidations", researchHandler.LeverageSection("liquidations"))
+		r.GET("/api/research/leverage/regimes", researchHandler.LeverageSection("regimes"))
+		r.GET("/api/research/leverage/portfolios", researchHandler.LeverageSection("portfolios"))
+		r.GET("/api/research/leverage/portfolio-comparison", researchHandler.LeverageSection("portfolio-comparison"))
+		r.GET("/api/research/leverage/equity", researchHandler.LeverageSection("equity"))
+		r.GET("/api/research/leverage/learning", researchHandler.LeverageSection("learning"))
+		r.GET("/api/research/leverage/mistakes", researchHandler.LeverageSection("mistakes"))
+		r.GET("/api/research/leverage/challengers", researchHandler.LeverageSection("challengers"))
+		r.GET("/api/research/leverage/experiments", researchHandler.LeverageSection("experiments"))
+		r.GET("/api/research/leverage/promotions", researchHandler.LeverageSection("promotions"))
+		r.GET("/api/research/leverage/rollbacks", researchHandler.LeverageSection("rollbacks"))
+		r.GET("/api/research/leverage/evaluation", researchHandler.LeverageSection("evaluation"))
+		r.GET("/api/research/leverage/versions", researchHandler.LeverageSection("versions"))
+		r.GET("/api/research/leverage/health", researchHandler.LeverageSection("health"))
+		r.GET("/api/research/leverage/opportunity/:key", researchHandler.LeverageOpportunity)
+		r.GET("/api/research/leverage/trade-replay/:key", researchHandler.LeverageReplay)
+		r.GET("/api/research/decision-evaluation/summary", researchHandler.DecisionEvaluationSection("summary"))
+		r.GET("/api/research/decision-evaluation/decisions", researchHandler.DecisionEvaluationSection("decisions"))
+		r.GET("/api/research/decision-evaluation/abstentions", researchHandler.DecisionEvaluationSection("abstentions"))
+		r.GET("/api/research/decision-evaluation/thresholds", researchHandler.DecisionEvaluationSection("thresholds"))
+		r.GET("/api/research/decision-evaluation/patterns", researchHandler.DecisionEvaluationSection("patterns"))
+		r.GET("/api/research/decision-evaluation/questions", researchHandler.DecisionEvaluationSection("questions"))
+		r.GET("/api/research/decision-evaluation/evolution", researchHandler.DecisionEvaluationSection("evolution"))
+		r.GET("/api/research/decision-evaluation/verification", researchHandler.DecisionEvaluationSection("verification"))
+		r.GET("/api/research/decision-evaluation/health", researchHandler.DecisionEvaluationSection("health"))
+		r.GET("/api/research/decision-evaluation/lineage", researchHandler.DecisionEvaluationSection("lineage"))
+		r.GET("/api/research/decision-evaluation/detail/:key", researchHandler.DecisionEvaluationDetail)
+		r.GET("/api/research/execution/summary", researchHandler.ExecutionSection("summary"))
+		r.GET("/api/research/execution/status", researchHandler.ExecutionSection("status"))
+		r.GET("/api/research/execution/opportunities", researchHandler.ExecutionSection("opportunities"))
+		r.GET("/api/research/execution/entries", researchHandler.ExecutionSection("entries"))
+		r.GET("/api/research/execution/exits", researchHandler.ExecutionSection("exits"))
+		r.GET("/api/research/execution/positions", researchHandler.ExecutionSection("positions"))
+		r.GET("/api/research/execution/simulations", researchHandler.ExecutionSection("simulations"))
+		r.GET("/api/research/execution/policies", researchHandler.ExecutionSection("policies"))
+		r.GET("/api/research/execution/portfolios", researchHandler.ExecutionSection("portfolios"))
+		r.GET("/api/research/execution/comparisons", researchHandler.ExecutionSection("comparisons"))
+		r.GET("/api/research/execution/learning", researchHandler.ExecutionSection("learning"))
+		r.GET("/api/research/execution/incidents", researchHandler.ExecutionSection("incidents"))
+		r.GET("/api/research/execution/trades", researchHandler.ExecutionSection("trades"))
+		r.GET("/api/research/execution/integration", researchHandler.ExecutionSection("integration"))
+		r.GET("/api/research/execution/risk-outcomes", researchHandler.ExecutionSection("risk-outcomes"))
+		r.GET("/api/research/execution/trade/:key", researchHandler.ExecutionTrade)
+	}
+
+}
+
+var client = &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{MaxConnsPerHost: 8}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+
+func auth(req *http.Request) int {
+	q, _ := http.NewRequestWithContext(req.Context(), "GET", blue+"/api/research/status", nil)
+	q.Host = host
+	for _, k := range []string{"Authorization", "X-PEZ-Token"} {
+		if len(req.Header.Values(k)) > 1 {
+			return 401
+		}
+		if v := req.Header.Get(k); v != "" {
+			q.Header.Set(k, v)
+		}
+	}
+	if len(q.Header) == 0 {
+		return 401
+	}
+	resp, e := client.Do(q)
+	if e != nil {
+		return 503
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 401 || resp.StatusCode == 403 {
+		return resp.StatusCode
+	}
+	if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "application/json") {
+		return 503
+	}
+	var result map[string]any
+	if json.NewDecoder(io.LimitReader(resp.Body, 1048576)).Decode(&result) != nil || len(result) == 0 {
+		return 503
+	}
+	return 200
+}
+func makeRouter() *gin.Engine {
+	gin.SetMode(gin.ReleaseMode)
+	r := gin.New()
+	r.RedirectTrailingSlash = false
+	r.Use(gin.RecoveryWithWriter(io.Discard), middleware.SecurityHeaders(""))
+	routes(r, h.NewResearchHandler(research.NewService(research.Config{Enabled: true, Dir: pub, StaleAfter: 300 * time.Second, OllamaURL: "http://127.0.0.1:11434"})))
+	if len(r.Routes()) != 179 {
+		panic(fmt.Sprint("route count ", len(r.Routes())))
+	}
+	registerFilteredStatic(r, "/dist", dist, map[string]struct{}{".css": {}, ".js": {}, ".mjs": {}, ".map": {}})
+	root := func(c *gin.Context) {
+		c.Header("Cache-Control", "no-cache, no-store, must-revalidate")
+		servePrecompressedFile(c, dist+"/index.html")
+	}
+	r.GET("/", root)
+	r.HEAD("/", root)
+	return r
+}
+func front(r *gin.Engine, check func(*http.Request) int) http.Handler {
+	u, _ := url.Parse(blue)
+	proxy := &httputil.ReverseProxy{Rewrite: func(q *httputil.ProxyRequest) { q.SetURL(u); q.Out.Host = host }, ErrorLog: log.New(io.Discard, "", 0)}
+	return http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+		o := q.Header.Values("Origin")
+		if q.Host != host || len(o) > 1 || (len(o) == 1 && o[0] != "https://"+host) || (len(o) == 0 && (q.Method != "GET" && q.Method != "HEAD" || q.Header.Get("Upgrade") != "")) {
+			http.Error(w, "forbidden", 403)
+			return
+		}
+		p := q.URL.Path
+		if p == "/" || strings.HasPrefix(p, "/dist/") || strings.HasPrefix(p, "/api/research/") {
+			if q.URL.RawPath != "" || path.Clean(p) != p || q.Header.Get("Upgrade") != "" {
+				w.WriteHeader(400)
+				return
+			}
+			if q.Method != "GET" && q.Method != "HEAD" {
+				w.WriteHeader(405)
+				return
+			}
+			if strings.HasPrefix(p, "/api/research/") {
+				w.Header().Set("Cache-Control", "no-store")
+				if code := check(q); code != 200 {
+					http.Error(w, http.StatusText(code), code)
+					return
+				}
+			}
+			if strings.HasPrefix(p, "/dist/") && !fileExists(dist+strings.TrimPrefix(p, "/dist")) {
+				proxy.ServeHTTP(w, q)
+				return
+			}
+			w.Header().Set("X-JEV-Dashboard", "493692d")
+			r.ServeHTTP(w, q)
+			return
+		}
+		proxy.ServeHTTP(w, q)
+	})
+}
+func main() {
+	r := makeRouter()
+	if len(os.Args) == 2 && os.Args[1] == "--check" {
+		n := 0
+		for _, route := range r.Routes() {
+			if !strings.HasPrefix(route.Path, "/api/research/") || strings.Contains(route.Path, ":") {
+				continue
+			}
+			w := httptest.NewRecorder()
+			q := httptest.NewRequest("GET", route.Path, nil)
+			q.Host = host
+			r.ServeHTTP(w, q)
+			if w.Code != 200 || !json.Valid(w.Body.Bytes()) {
+				fmt.Println(route.Path, w.Code)
+			} else {
+				n++
+			}
+		}
+		fmt.Println("JSON OK", n)
+		return
+	}
+	if len(os.Args) != 1 {
+		os.Exit(2)
+	}
+	s := http.Server{Addr: "127.0.0.1:15473", Handler: front(r, auth), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 90 * time.Second, ErrorLog: log.New(io.Discard, "", 0)}
+	log.Fatal(s.ListenAndServe())
+}
