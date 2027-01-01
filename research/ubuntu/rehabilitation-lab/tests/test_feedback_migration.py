@@ -9,6 +9,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import synth  # noqa: E402,F401
 import database as D  # noqa: E402
+from migration_auth import authorized  # noqa: E402
 
 
 class Upgrade(unittest.TestCase):
@@ -33,7 +34,8 @@ class Upgrade(unittest.TestCase):
         self.assertEqual(D.schema_version(db), 2)
         self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='feedback_intake'").fetchone())
         before = db.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
-        D.migrate(db)
+        with authorized(D, self.path, 'rehabilitation', 2, len(D.MIGRATIONS)):    # an existing older database is upgraded only with coordination
+            D.migrate(db)
         self.assertEqual(D.schema_version(db), len(D.MIGRATIONS))
         # m003 adds two tables and m004 adds one; every one of them is additive
         self.assertEqual(db.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0], before + 3)
@@ -49,13 +51,22 @@ class Upgrade(unittest.TestCase):
     def test_an_interrupted_upgrade_leaves_version_2(self):
         db = self.old()
         broken = list(D.MIGRATIONS[:2]) + [lambda: "CREATE TABLE feedback_intake(x INTEGER); NOT SQL;"]
-        with mock.patch.object(D, "MIGRATIONS", broken):
+        with mock.patch.object(D, "MIGRATIONS", broken), authorized(D, self.path, 'rehabilitation', 2, len(broken)):
             with self.assertRaises(sqlite3.Error):
                 D.migrate(db)
         self.assertEqual(D.schema_version(db), 2)
         self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='feedback_intake'").fetchone())
-        D.migrate(db)
+        with authorized(D, self.path, 'rehabilitation', 2, len(D.MIGRATIONS)):
+            D.migrate(db)
         self.assertEqual(D.schema_version(db), len(D.MIGRATIONS))
+
+    def test_an_existing_older_database_is_refused_without_coordination(self):
+        db = self.old()
+        with self.assertRaises(RuntimeError) as err:
+            D.migrate(db)
+        self.assertIn("MAINTENANCE_REQUIRED", str(err.exception))
+        self.assertEqual(D.schema_version(db), 2)
+        self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='feedback_intake'").fetchone())
 
 
 if __name__ == "__main__":

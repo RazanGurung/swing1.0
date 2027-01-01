@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from promotionlab import db as DB
+from migration_auth import authorized
 
 NOW = 1_800_000_000_000
 
@@ -20,6 +21,12 @@ def at_version(path, version):
     finally:
         pass
     return db
+
+
+def upgrade(db, path, now, frm=7):
+    """The upgrade of an EXISTING database is refused without coordination; these tests obtain the coordinator's own authorisation for this temporary database (see migration_auth.py)."""
+    with authorized(DB, path, "promotion", frm, max(DB.MIGRATIONS)):
+        return DB.migrate(db, now)
 
 
 class Upgrade(unittest.TestCase):
@@ -47,7 +54,7 @@ class Upgrade(unittest.TestCase):
         self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='ev_reconsiderations'").fetchone())
         db.execute("INSERT INTO ev_knowledge(kind,key,scope,statement,confidence,limitations,evidence,expires_ms,reconsider,at_ms) VALUES('RESEARCH_KNOWLEDGE','k','{}','s','LOW','[]','{}',NULL,'r',1)")
         db.commit()
-        DB.migrate(db, NOW + 1)
+        upgrade(db, self.path, NOW + 1)
         self.assertEqual(self.versions(db)[-1], 8)
         self.assertEqual(db.execute("SELECT count(*) FROM ev_knowledge").fetchone()[0], 1)
         self.assertIsNotNone(db.execute("SELECT name FROM sqlite_master WHERE name='ev_reconsiderations'").fetchone())
@@ -62,7 +69,7 @@ class Upgrade(unittest.TestCase):
     def test_a_fresh_install_reaches_the_same_schema_as_an_upgrade(self):
         fresh = self.new(Path(self.t.name) / "fresh.db")
         up = self.old()
-        DB.migrate(up, NOW)
+        upgrade(up, self.path, NOW)
         names = lambda d: sorted(r[0] for r in d.execute("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"))
         self.assertEqual(names(fresh), names(up))
 
@@ -71,14 +78,14 @@ class Upgrade(unittest.TestCase):
         db.commit()
         broken = dict(DB.MIGRATIONS)
         broken[8] = lambda: "CREATE TABLE ev_reconsiderations(x INTEGER); THIS IS NOT SQL;"
-        with mock.patch.object(DB, "MIGRATIONS", broken):
+        with mock.patch.object(DB, "MIGRATIONS", broken), authorized(DB, self.path, "promotion", 7, 8):
             with self.assertRaises(sqlite3.Error):
                 DB.migrate(db, NOW + 1)
         if db.in_transaction:
             db.execute("ROLLBACK")
         self.assertEqual(self.versions(db)[-1], 7)
         self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='ev_reconsiderations'").fetchone())
-        DB.migrate(db, NOW + 2)                                           # the real migration then applies cleanly
+        upgrade(db, self.path, NOW + 2)                                   # the real migration then applies cleanly
         self.assertEqual(self.versions(db)[-1], 8)
 
     def test_the_new_table_refuses_edits(self):
@@ -87,6 +94,25 @@ class Upgrade(unittest.TestCase):
         for sql in ("UPDATE ev_reconsiderations SET outcome='X'", "DELETE FROM ev_reconsiderations"):
             with self.assertRaises(sqlite3.DatabaseError):
                 db.execute(sql)
+
+    def test_an_existing_older_database_is_not_upgraded_without_coordination(self):
+        db = self.old()
+        db.execute("INSERT INTO ev_knowledge(kind,key,scope,statement,confidence,limitations,evidence,expires_ms,reconsider,at_ms) VALUES('RESEARCH_KNOWLEDGE','k','{}','s','LOW','[]','{}',NULL,'r',1)")
+        db.commit()
+        with self.assertRaises(RuntimeError) as err:
+            DB.migrate(db, NOW + 1)
+        self.assertIn("MAINTENANCE_REQUIRED", str(err.exception))
+        self.assertEqual(self.versions(db)[-1], 7)                        # nothing changed
+        self.assertEqual(db.execute("SELECT count(*) FROM ev_knowledge").fetchone()[0], 1)
+        self.assertTrue(Path(str(self.path) + ".maintenance-required").is_file())
+
+    def test_an_authorisation_for_this_database_does_not_open_another(self):
+        a, other = self.old(), self.old(Path(self.t.name) / "other.db")
+        with authorized(DB, self.path, "promotion", 7, 8):
+            with self.assertRaises(RuntimeError):
+                DB.migrate(other, NOW + 1)
+            DB.migrate(a, NOW + 1)
+        self.assertEqual((self.versions(a)[-1], self.versions(other)[-1]), (8, 7))
 
 
 if __name__ == "__main__":
