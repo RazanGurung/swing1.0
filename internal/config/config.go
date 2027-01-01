@@ -65,6 +65,8 @@ type Config struct {
 	ResearchEconomicsDir string
 	// ResearchCampaignDir is where the historical-campaign exporter publishes (default: <parent of ResearchDir>/campaign).
 	ResearchCampaignDir string
+	// ResearchReleaseDir is where the deployment tooling writes the installed-release receipt (default: <parent of ResearchDir>/release).
+	ResearchReleaseDir string
 }
 
 // ValidateExposure prevents an accidental LAN/public trading endpoint. A
@@ -120,6 +122,7 @@ func Load() *Config {
 		ResearchPromotionDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_PROMOTION_DIR", "")),
 		ResearchEconomicsDir:          strings.TrimSpace(getEnv("PEZ_RESEARCH_ECONOMICS_DIR", "")),
 		ResearchCampaignDir:           strings.TrimSpace(getEnv("PEZ_RESEARCH_CAMPAIGN_DIR", "")),
+		ResearchReleaseDir:            strings.TrimSpace(getEnv("PEZ_RESEARCH_RELEASE_DIR", "")),
 		ResearchRegistryStaleSeconds:  getEnvInt("PEZ_RESEARCH_REGISTRY_STALE_SECONDS", 1200),
 	}
 }

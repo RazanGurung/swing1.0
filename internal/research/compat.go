@@ -98,6 +98,7 @@ func (s *Service) Compat() CompatReport {
 		{"promotion", s.promotionDir(), sortedKeys(promotionSections), s.PromotionSection},
 		{"economics", s.economicsDir(), sortedKeys(economicsSections), s.EconomicsSection},
 		{"campaign", s.campaignDir(), sortedKeys(campaignSections), s.CampaignSection},
+		{"release", s.releaseDir(), sortedKeys(releaseSections), s.ReleaseSection},
 	}
 	for _, e := range engines {
 		m := CompatManifest{Feature: e.feature, Directory: e.dir}

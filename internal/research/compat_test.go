@@ -26,7 +26,7 @@ func TestCompatReportsLegacyAndEnvelopePublicationsWithoutFailures(t *testing.T)
 	if rep.Summary.UnavailableOptional != 1 { // decision-evaluation lineage is optional; every other missing engine is required
 		t.Logf("optional unavailable: %d", rep.Summary.UnavailableOptional)
 	}
-	if rep.Summary.Checked == 0 || len(rep.Manifests) != 12 {
+	if rep.Summary.Checked == 0 || len(rep.Manifests) != 13 {
 		t.Fatalf("expected every engine probed: %d sections, %d manifests", rep.Summary.Checked, len(rep.Manifests))
 	}
 }

@@ -53,6 +53,8 @@ func featureOf(path string) string {
 		return "economics"
 	case strings.HasPrefix(p, "campaign/"):
 		return "campaign"
+	case strings.HasPrefix(p, "release/"):
+		return "release"
 	case strings.HasPrefix(p, "analytical-models"):
 		return "analytical-registry"
 	}
@@ -75,7 +77,7 @@ func buildInventory(t *testing.T) []RouteInventoryEntry {
 			Availability:   "HTTP 200 with state ok | unavailable | invalid | degraded | disabled; stale data carries freshness.stale; never a fabricated value",
 			Failure:        "a missing publication is state unavailable; a malformed manifest, unsupported schema or digest mismatch is invalid; a section from another generation than its manifest is degraded; no data is returned in those states",
 		}
-		if f == "rehabilitation" || f == "weighting" || f == "risk" || f == "execution" || f == "regime" || f == "fusion" || f == "leverage" || f == "decision-evaluation" || f == "replay" || f == "promotion" || f == "economics" || f == "campaign" {
+		if f == "rehabilitation" || f == "weighting" || f == "risk" || f == "execution" || f == "regime" || f == "fusion" || f == "leverage" || f == "decision-evaluation" || f == "replay" || f == "promotion" || f == "economics" || f == "campaign" || f == "release" {
 			section := strings.TrimPrefix(info.Path, "/api/research/"+f+"/")
 			section = strings.Replace(section, ":asset", "<ASSET>", 1)
 			if src := research.SnapshotSource(f, strings.Replace(section, "<ASSET>", "BTC", 1)); src != "" {

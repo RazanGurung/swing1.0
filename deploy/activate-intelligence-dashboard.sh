@@ -28,6 +28,7 @@ integrity() {  # the things that must be identical before and after
 # ---- stage: non-destructive, repeatable ---
 [ -e "$APP/hyperliquid-server.next" ] && [ -f "$BACKUPS/.staged-release" ] && [ "$(cat "$BACKUPS/.staged-release")" != "$REL_ID" ] && [ -z "${DASH_REPLACE_STAGED:-}" ] && { echo "another release ($(cat "$BACKUPS/.staged-release")) is already staged; refusing to overwrite it (set DASH_REPLACE_STAGED=1 to replace it deliberately)" >&2; exit 1; }
 mkdir -p "$BK"
+[ "$MODE" = stage ] && { "$PY" -I "$HERE/deployment_state.py" begin --journal "$JOURNAL" --release-id "$REL_ID" --revision "$(cat "$REL/IDENTITY" >/dev/null 2>&1; "$PY" -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' "$REL/build-manifest.json")" --package-identity "$(cat "$REL/IDENTITY")" || exit 1; }
 if [ ! -f "$BK/rollback-manifest.json" ]; then
   integrity > "$BK/integrity-before.txt"
   cp -p "$APP/hyperliquid-server" "$BK/previous-server"
@@ -47,6 +48,8 @@ fi
 rm -rf "$APP/web/dist.next"; cp -R "$REL/web/dist" "$APP/web/dist.next"
 cp -p "$REL/hyperliquid-server" "$APP/hyperliquid-server.next"
 echo "$REL_ID" > "$BACKUPS/.staged-release"
+[ -f "$REL/package-dir" ] && cp "$REL/package-dir" "$BK/package-dir"
+jset BACKED_UP "rollback data recorded" && jset STAGED "pair staged beside the running application" || exit 1
 echo "staged release $REL_ID (hyperliquid-server.next, web/dist.next). The running service is unchanged."
 [ "$MODE" = stage ] && exit 0
 
@@ -63,4 +66,6 @@ DASH_ACTIVATE_CONFIRMED=1 ${DASH_ACTIVATE_CMD:-sh "$HERE/activate-release.sh" --
 integrity > "$BK/integrity-after.txt"
 if cmp -s "$BK/integrity-before.txt" "$BK/integrity-after.txt"; then echo "integrity unchanged"; else echo "WARNING: integrity records differ, see $BK" >&2; diff "$BK/integrity-before.txt" "$BK/integrity-after.txt" >&2 || true; fi
 echo "$REL_ID" > "$BACKUPS/ACTIVE"; rm -f "$BK/activating"
+# The installed-release receipt: written only now that the journal says ACTIVE, into the publication directory the read-only research API already serves.
+if [ -f "$BK/package-dir" ]; then "$PY" -I "$HERE/deployment_state.py" receipt --package "$(cat "$BK/package-dir")" --out-dir "$RUNTIME/release" --journal "$JOURNAL" --app "$APP" --previous-receipt "$RUNTIME/release/installed-release.json" || echo "WARNING: the installed-release receipt could not be written" >&2; fi
 echo "activated. Verify with: sh $HERE/verify-intelligence-dashboard.sh --release-id $REL_ID"

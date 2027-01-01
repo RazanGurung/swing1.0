@@ -424,6 +424,19 @@ func (h *ResearchHandler) EconomicsSection(name string) gin.HandlerFunc {
 	}
 }
 
+// ReleaseSection serves the installed-release receipt. Read-only: the receipt is written by the deployment tooling, never through this API.
+func (h *ResearchHandler) ReleaseSection(name string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		noStore(c)
+		out, err := h.service().ReleaseSection(name)
+		if err != nil {
+			writeQueryError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, out)
+	}
+}
+
 // CampaignSection serves one allowlisted snapshot of the historical-campaign exporter. Read-only: there is no handler that starts, pauses or alters the campaign.
 func (h *ResearchHandler) CampaignSection(name string) gin.HandlerFunc {
 	return func(c *gin.Context) {

@@ -109,6 +109,9 @@ type Config struct {
 	// CampaignDir holds the historical-campaign snapshots written by a read-only exporter. Empty means "<parent of Dir>/campaign". Stale after 12 hours.
 	CampaignDir        string
 	CampaignStaleAfter time.Duration
+	// ReleaseDir holds the installed-release receipt written by the deployment tooling. Empty means "<parent of Dir>/release". Stale after 30 days (a receipt changes only at a deployment).
+	ReleaseDir        string
+	ReleaseStaleAfter time.Duration
 }
 
 // Freshness tells the client how old published data is.
@@ -162,6 +165,9 @@ func NewService(cfg Config) *Service {
 	}
 	if cfg.CampaignStaleAfter <= 0 {
 		cfg.CampaignStaleAfter = 12 * time.Hour
+	}
+	if cfg.ReleaseStaleAfter <= 0 {
+		cfg.ReleaseStaleAfter = 30 * 24 * time.Hour
 	}
 	if cfg.EconomicsStaleAfter <= 0 {
 		cfg.EconomicsStaleAfter = 12 * time.Hour
