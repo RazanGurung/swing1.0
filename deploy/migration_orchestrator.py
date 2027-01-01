@@ -11,6 +11,11 @@ WRITTEN, NOT RUN: the testing and deployment freeze is in force when this file i
     recover [--clear --authorize <revision>]           inspects, and only if every database is consistent clears, an interrupted migration
     rollback-plan
 
+Roots kept apart (never substituted for one another):
+  SOURCE_ROOT / PACKAGE_ROOT   the candidate release (a Git checkout or an unpacked package): supplies migration code and the release identity. Its launch.sh files are NOT evidence of what is installed.
+  INSTALLATION_ROOT (--root)   the service account's home: holds <engine>/current -> releases/<version>, locks/, state/. Launcher and lock resolution use only this root.
+  REHEARSAL_ROOT (--copies)    restored COPIES of databases; never production.
+
 Hard rules (refusals, not warnings):
   * `apply` takes, in this order: the exclusive coordinator lock; the existing launch locks of every affected engine (and of the correction sandbox for shared files) and HOLDS THEM until it exits, so no launcher can start a
     writer in the middle of the migration (a process check alone proves nothing about the next second); then it re-reads every database identity, verifies the receipts against the CURRENT schemas, takes a FINAL consistent backup under
@@ -172,14 +177,16 @@ ROLLBACK_CLASS = {"fusion": "CODE_ROLLBACK_COMPATIBLE_UNVERIFIED", "decision-eva
 # Versioned lock contract. Every lock is the file the production launcher itself flocks; the coordinator takes the same lock, so the launcher's own `flock -n` fails while it is held.
 # Confirmed by Codex against the Ubuntu filesystem (2027-01-01): the correction sandbox lock is correction-shadow-f43e4ce/own.lock (its `run` script: `exec 8>own.lock; flock -n 8 || exit 0`),
 # not a locks/ directory. `launcher` is the file whose text must name the lock, which ties the lock to its owner before it is trusted.
-LOCK_CONTRACT = dict(version=1, locks={
-    "fusion": dict(path="fusion-lab/locks/launch.lock", launcher="fusion-lab/launch.sh", needle="launch.lock", owner="fusion-lab"),
-    "decision-evaluation": dict(path="decision-evaluation/locks/launch.lock", launcher="decision-evaluation/launch.sh", needle="launch.lock", owner="decision-evaluation"),
-    "rehabilitation": dict(path="rehabilitation-lab/locks/launch.lock", launcher="rehabilitation-lab/launch.sh", needle="launch.lock", owner="rehabilitation-lab"),
-    "promotion": dict(path="promotion-lab/locks/launch.lock", launcher="promotion-lab/launch.sh", needle="launch.lock", owner="promotion-lab"),
-    "leverage": dict(path="leverage-lab/locks/launch.lock", launcher="leverage-lab/launch.sh", needle="launch.lock", owner="leverage-lab"),
-    "correction-sandbox": dict(path="correction-shadow-f43e4ce/own.lock", launcher="correction-shadow-f43e4ce/run", needle="own.lock", owner="correction-shadow-f43e4ce"),
+LOCK_CONTRACT = dict(version=2, locks={
+    "fusion": dict(path="fusion-lab/locks/launch.lock", launcher="fusion-lab/current/launch.sh", engine_dir="fusion-lab", release_pointer=True, lock_re=r"locks/launch\.lock", owner="fusion-lab"),
+    "decision-evaluation": dict(path="decision-evaluation/locks/launch.lock", launcher="decision-evaluation/current/launch.sh", engine_dir="decision-evaluation", release_pointer=True, lock_re=r"locks/launch\.lock", owner="decision-evaluation"),
+    "rehabilitation": dict(path="rehabilitation-lab/locks/launch.lock", launcher="rehabilitation-lab/current/launch.sh", engine_dir="rehabilitation-lab", release_pointer=True, lock_re=r"locks/launch\.lock", owner="rehabilitation-lab"),
+    "promotion": dict(path="promotion-lab/locks/launch.lock", launcher="promotion-lab/current/launch.sh", engine_dir="promotion-lab", release_pointer=True, lock_re=r"locks/launch\.lock", owner="promotion-lab"),
+    "leverage": dict(path="leverage-lab/locks/launch.lock", launcher="leverage-lab/current/launch.sh", engine_dir="leverage-lab", release_pointer=True, lock_re=r"locks/launch\.lock", owner="leverage-lab"),
+    "correction-sandbox": dict(path="correction-shadow-f43e4ce/own.lock", launcher="correction-shadow-f43e4ce/run", engine_dir="correction-shadow-f43e4ce", release_pointer=False, lock_re=r"own\.lock", owner="correction-shadow-f43e4ce"),
 })
+# Ubuntu observations supplied by Codex (read-only, 2027-01-01): the five engine launchers are installed at <engine>/current/launch.sh (current -> releases/<version>); repository paths such as
+# fusion-lab/launch.sh do not exist there. The launchers take the lock with `exec N>"$root/locks/launch.lock"` followed by `flock -n N` (fd 8; Rehabilitation fd 9); the sandbox `run` uses `exec 8>own.lock; flock -n 8`.
 SANDBOX_DIR = "correction-shadow-f43e4ce"
 # The sandbox's own tick is the only writer of promotion-sandbox. Its `run` script grants the shared production directories read-only (landlock), so it does not write fusion/rehabilitation/leverage;
 # its lock is still held whenever one of those is migrated or aliased, so no sandbox reader opens a database mid-migration.
@@ -189,9 +196,55 @@ COMPONENT_LOCKS = {"fusion": ["fusion"], "decision-evaluation": ["decision-evalu
 ENGINE_LOCKS = {k: v["path"] for k, v in LOCK_CONTRACT["locks"].items() if k != "correction-sandbox"}   # retained name for callers and documents
 
 
+def takes_lock(text, lock_re):
+    """True only for the real acquisition pattern: `exec N>...<lock>` followed by `flock -n N` on the same descriptor, outside comments. A lock name in a comment or an echo proves nothing."""
+    code = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
+    for m in re.finditer(r'^\s*exec\s+(\d+)>\s*"?[^\s"]*?' + lock_re + r'"?\s*$', code, re.M):
+        if re.search(r"^\s*flock\s+-n\s+" + m.group(1) + r"\b", code[m.end():], re.M):
+            return True
+    return False
+
+
+def _within(child, parent):
+    try:
+        return os.path.commonpath([child, parent]) == parent and child != parent
+    except ValueError:
+        return False
+
+
+def resolve_launcher(root, d):
+    """Resolves the INSTALLED launcher under INSTALLATION_ROOT (never the repository copy). A `current` release pointer must be a symbolic link whose real target is a directory below
+    <engine>/releases/; a missing, broken or escaping pointer is refused. Returns (real launcher path, identity dict)."""
+    base = os.path.realpath(root)
+    if d["release_pointer"]:
+        cur = os.path.join(root, d["engine_dir"], "current")
+        if not os.path.islink(cur):
+            raise SystemExit("refusing: %s is not a release pointer (symbolic link); the installed launcher cannot be established (blocking component: %s)" % (os.path.join(d["engine_dir"], "current"), d["owner"]))
+        target = os.path.realpath(cur)
+        if not os.path.isdir(target):
+            raise SystemExit("refusing: the release pointer of %s is broken" % d["owner"])
+        releases = os.path.realpath(os.path.join(root, d["engine_dir"], "releases"))
+        if not _within(target, releases):
+            raise SystemExit("refusing: the release pointer of %s resolves outside %s/releases" % (d["owner"], d["engine_dir"]))
+        launcher = os.path.join(target, "launch.sh")
+        ident = dict(current_target=os.path.relpath(target, base))
+    else:
+        launcher = os.path.join(root, d["launcher"])
+        if os.path.islink(launcher):
+            raise SystemExit("refusing: launcher %s is a symbolic link" % d["launcher"])
+        ident = dict(current_target=None)
+    real = os.path.realpath(launcher)
+    bound = os.path.realpath(os.path.join(root, d["engine_dir"]))
+    if not os.path.isfile(real) or not _within(real, bound):
+        raise SystemExit("refusing: the installed launcher %s of %s is missing or outside its installation (no fallback to the repository copy)" % (d["launcher"], d["owner"]))
+    ident.update(launcher=os.path.relpath(real, base), launcher_sha256=sha_file(real))
+    return real, ident
+
+
 def resolve_locks(root, components):
-    """Deterministically ordered, verified lock files for the components about to migrate. Refuses (changing nothing) when a lock is absent, aliased, or not named by its launcher.
-    Never creates a lock file: creating one would look like isolation without excluding the real writer."""
+    """Deterministically ordered, verified writer isolation for the components about to migrate. Each entry: {key, lock, identity}. Refuses (changing nothing) when a lock is absent, a symbolic link or
+    hard-linked, when the installed launcher is missing or not reached through its release pointer, or when the launcher does not really acquire that lock. Never creates a lock file.
+    A release-directory symlink (the `current` pointer) is legitimate; a lock-file symlink is not."""
     keys = set()
     for n in components:
         keys.update(COMPONENT_LOCKS.get(n, []))
@@ -207,17 +260,21 @@ def resolve_locks(root, components):
             raise SystemExit("refusing: lock %s for %s does not exist; it is not created here. Blocking component: %s (REQUIRES_UBUNTU_VERIFICATION)" % (d["path"], k, d["owner"]))
         if os.stat(p).st_nlink != 1:
             raise SystemExit("refusing: lock %s has extra hard links (alias); blocking component: %s" % (d["path"], d["owner"]))
-        try:
-            launcher_text = open(os.path.join(root, d["launcher"]), encoding="utf-8", errors="replace").read()
-        except OSError:
-            raise SystemExit("refusing: launcher %s of %s is missing, so the owner of %s is not established" % (d["launcher"], d["owner"], d["path"]))
-        if d["needle"] not in launcher_text:
-            raise SystemExit("refusing: launcher %s does not name %s; the lock owner is not established" % (d["launcher"], d["path"]))
-        out.append(p)
+        real, ident = resolve_launcher(root, d)
+        text = open(real, encoding="utf-8", errors="replace").read()
+        if not takes_lock(text, d["lock_re"]):
+            raise SystemExit("refusing: launcher %s of %s does not visibly acquire %s (exec N>lock followed by flock -n N); the lock owner is not established" % (d["launcher"], d["owner"], d["path"]))
+        st = os.stat(p)
+        ident.update(lock=d["path"], lock_device=st.st_dev, lock_inode=st.st_ino)
+        out.append(dict(key=k, lock=p, identity=ident))
     return out
 
 
-STATE_DEFAULT = "jev-lab/releases/migration"
+def assert_launchers_unchanged(root, components, before):
+    """A release swap, a replaced launcher or a replaced lock file during the protected operation invalidates the isolation that was established."""
+    now_ = resolve_locks(root, components)
+    if [(x["key"], x["identity"]) for x in now_] != [(x["key"], x["identity"]) for x in before]:
+        raise SystemExit("refusing: an installed launcher, release pointer or lock changed during the protected operation; isolation must be established again")
 
 
 def sha_file(p):
@@ -386,23 +443,87 @@ def snapshot(rows, out, revision, pdigest):
     return write_receipt(os.path.join(out, "backup-receipt.json"), dict(receipt="backup", revision=revision, plan_digest=pdigest, taken_utc=now_iso(), items=items))
 
 
-def run_migration(name, e, path, src_root, state, revision, from_version, target):
-    """One authorised step. The session file is bound to the database's resolved path, its current and target versions and the release revision, expires in 15 minutes,
-    and is removed in `finally`, so a failed step leaves no authorisation behind."""
+AUTH_TTL = 900          # seconds a single step's authorisation lives; the coordinator also deletes it when the step ends, whatever the outcome
+
+
+def release_identity(src_root, mode):
+    """The identity the engines are told to trust: the package IDENTITY digest (package mode) or the Git tree hash of the verified clean checkout (git mode). Computed after release_integrity()."""
+    if mode == "package":
+        return open(os.path.join(src_root, "manifest", "IDENTITY"), encoding="utf-8").read().strip()
+    return subprocess.run(["git", "-C", src_root, "rev-parse", "HEAD^{tree}"], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def _write_new(path, raw):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)       # exclusive: never overwrites another operation's file
+    with os.fdopen(fd, "wb") as f:
+        f.write(raw)
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def create_authorization(state, component, db_path, from_version, target, revision, package_identity, mode, module_file, migration_id, purpose):
+    """Creates ONE step's authorisation, as two files plus a journal record, and returns (environment additions, files to delete).
+      context-<id>.json  revision, package identity, the sha256 of the migration source file, and the database identity (path, device, inode, owner uid, from/target versions) for this component only;
+      session-<id>.json  a random token, the same bindings, and the sha256 of the context file; the environment carries only the token and the session path;
+      journal            an append-only STEP_AUTHORIZED record naming the context digest, written before the session exists.
+    An engine accepts a migration only when all three agree with each other, with its own source file and with the database it is about to change (see _pending_guard). The revision is never trusted
+    because it is present: it must equal the revision in the journaled context, which exists only if this coordinator verified the release (release_integrity) first.
+    This guards against accidental and unsupported invocation; it cannot stop an operator who can write the state directory or edit SQLite directly."""
     import json as _json
-    token = secrets.token_hex(16)
-    sess = os.path.join(state, "session-%s.token" % token[:8])
-    fd = os.open(sess, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w") as f:
-        _json.dump(dict(token=token, db=os.path.realpath(path), from_version=from_version, target=target, revision=revision, component=name, expires=time.time() + 900), f)
-    env = dict(os.environ, JEV_MIGRATION_SESSION=token, JEV_MIGRATION_SESSION_FILE=sess)
+    if purpose not in ("apply", "rehearse"):
+        raise SystemExit("refusing: unknown authorisation purpose")
+    if not re.fullmatch(r"[0-9a-f]{40}", revision or "") or not package_identity or mode not in ("git", "package"):
+        raise SystemExit("refusing: no verified release identity to authorise against")
+    real = os.path.realpath(db_path)
+    st = os.stat(real)
+    os.makedirs(state, mode=0o700, exist_ok=True)
+    sid, token, exp = secrets.token_hex(8), secrets.token_hex(16), time.time() + AUTH_TTL
+    ctx = dict(kind="migration-context", format=1, migration_id=migration_id, purpose=purpose, revision=revision, package_identity=package_identity, mode=mode, created=time.time(), expires=exp,
+               module_sha256={component: sha_file(module_file)},
+               databases={component: dict(path=real, device=st.st_dev, inode=st.st_ino, uid=st.st_uid, from_version=from_version, target=target)})
+    raw = _json.dumps(ctx, sort_keys=True).encode()
+    csha = hashlib.sha256(raw).hexdigest()
+    cpath, spath = os.path.join(state, "context-%s.json" % sid), os.path.join(state, "session-%s.json" % sid)
+    files = [cpath]
     try:
-        return apply_one(name, e, path, src_root, env)
-    finally:
+        _write_new(cpath, raw)
+        journal(state, dict(event="STEP_AUTHORIZED", migration_id=migration_id, component=component, revision=revision, package_identity=package_identity, purpose=purpose, context_sha256=csha))
+        sess = dict(format=1, token=token, session_id=sid, component=component, db=real, from_version=from_version, target=target, revision=revision, package_identity=package_identity,
+                    context_file=os.path.basename(cpath), context_sha256=csha, expires=exp)
+        _write_new(spath, _json.dumps(sess, sort_keys=True).encode())
+        files.append(spath)
+    except BaseException:
+        discard(files)
+        raise
+    return dict(JEV_MIGRATION_SESSION=token, JEV_MIGRATION_SESSION_FILE=spath), files
+
+
+def discard(files):
+    for f in files:
         try:
-            os.unlink(sess)
+            os.unlink(f)
         except OSError:
             pass
+
+
+def sweep_authorizations(state, everything=False):
+    """Removes expired (or, for recovery, all) authorisation files left by an interrupted operation so they can never authorise a later, unrelated engine start."""
+    for f in glob.glob(os.path.join(state, "session-*.json")) + glob.glob(os.path.join(state, "context-*.json")) + glob.glob(os.path.join(state, "session-*.token")):
+        try:
+            if everything or time.time() - os.path.getmtime(f) > AUTH_TTL + 60:
+                os.unlink(f)
+        except OSError:
+            pass
+
+
+def run_migration(name, e, path, src_root, state, revision, from_version, target, mode, package_identity, migration_id, purpose):
+    """One authorised step. The authorisation is deleted in `finally`, so a failed or interrupted step leaves nothing that an engine start could use."""
+    module_file = os.path.join(src_root, "research", "ubuntu", MIGRATION_FILES[name][0])
+    add, files = create_authorization(state, name, path, from_version, target, revision, package_identity, mode, module_file, migration_id, purpose)
+    try:
+        return apply_one(name, e, path, src_root, dict(os.environ, **add))
+    finally:
+        discard(files)
 
 
 _SNIPPET = """
@@ -433,6 +554,8 @@ def cmd_rehearse(a, rows, src_root, state):
     if not a.copies or not a.authorize:
         raise SystemExit("--copies and --authorize are required")
     revision, mode = release_integrity(src_root, a.authorize)
+    rid = release_identity(src_root, mode)
+    sweep_authorizations(state)
     if problems(rows):
         raise SystemExit("resolve production inventory problems before rehearsal")
     prod = {(r["identity"][0], r["identity"][1]) for r in rows.values() if r["identity"]}
@@ -454,7 +577,7 @@ def cmd_rehearse(a, rows, src_root, state):
                 raise SystemExit("wrong baseline for " + name)
             before = schema_info(c)
             st = next((x for x in steps if x["component"] == name), dict(from_version=rows[name]["version"], to_version=e["target"]))   # a component already at target has nothing pending
-            res = run_migration(name, e, c, src_root, state, revision, st["from_version"], st["to_version"])
+            res = run_migration(name, e, c, src_root, state, revision, st["from_version"], st["to_version"], mode, rid, "rehearse-%s-%s" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), name), "rehearse")
             after = schema_info(c)
             pres = {t: before["counts"][t] == after["counts"].get(t) for t in before["tables"]}
             ok = res.returncode == 0 and version(c, e["mech"]) == e["target"] and after["integrity"] == "ok" and not after["foreign_key_violations"] and all(pres.values())
@@ -487,6 +610,9 @@ def cmd_apply(a, rows, src_root, state):
     if not (a.authorize and a.backup_receipt and a.rehearsal_receipt):
         raise SystemExit("--authorize, --backup-receipt and --rehearsal-receipt are mandatory")
     revision, mode = release_integrity(src_root, a.authorize)
+    rid = release_identity(src_root, mode)
+    guard_deployment_journal(a)
+    sweep_authorizations(state)
     marker = os.path.join(state, "in-progress.json")
     mdig = migration_digests(src_root)
     with lock_file(os.path.join(state, "migration.lock")):
@@ -494,8 +620,10 @@ def cmd_apply(a, rows, src_root, state):
             raise SystemExit("refusing: an earlier migration was interrupted (%s). Run `recover` first." % marker)
         selected = set(a.only.split(",")) if a.only else None
         pending0 = [s["component"] for s in plan(rows) if not selected or s["component"] in selected]
-        locks = resolve_locks(a.root, pending0)
+        launch = resolve_locks(a.root, pending0)                 # INSTALLATION_ROOT only: the candidate's own launch.sh is never evidence
+        locks = [x["lock"] for x in launch]
         with exclusive(locks):
+            assert_launchers_unchanged(a.root, pending0, launch)    # re-established under the locks: a release swap between resolution and locking is refused
             rows = gather(a.root, a.extra)                       # re-read every identity and version UNDER the locks
             aliases = discover_aliases(a.root, rows)
             if any(r.get("shared_with") for r in rows.values()):
@@ -528,12 +656,13 @@ def cmd_apply(a, rows, src_root, state):
             final = snapshot(keep, os.path.join(state, "final-backup-" + migration_id), revision, pdig)   # consistent, AFTER isolation
             with open(marker, "w") as f:
                 json.dump(dict(migration_id=migration_id, revision=revision, steps=steps, final_backup=final["receipt_digest"], started=now_iso()), f)
-            journal(state, dict(event="MIGRATION_START", migration_id=migration_id, revision=revision, mode=mode, backup_receipt=bk["receipt_digest"], rehearsal_receipt=rh["receipt_digest"], final_backup=final["receipt_digest"], aliases=aliases))
+            journal(state, dict(event="MIGRATION_START", migration_id=migration_id, revision=revision, mode=mode, package_identity=rid, launchers=[x["identity"] for x in launch], backup_receipt=bk["receipt_digest"], rehearsal_receipt=rh["receipt_digest"], final_backup=final["receipt_digest"], aliases=aliases))
             for s in steps:
                 name = s["component"]
                 e = REGISTRY[name]
                 journal(state, dict(event="START", migration_id=migration_id, component=name, database=s["path"], previous_version=s["from_version"], migration_digest=mdig.get(name)))
-                res = run_migration(name, e, s["path"], src_root, state, revision, s["from_version"], s["to_version"])
+                assert_launchers_unchanged(a.root, pending0, launch)
+                res = run_migration(name, e, s["path"], src_root, state, revision, s["from_version"], s["to_version"], mode, rid, migration_id, "apply")
                 now_v = version(s["path"], e["mech"])
                 info = schema_info(s["path"])
                 ok = res.returncode == 0 and now_v == e["target"] and info["fingerprint"] == rh["components"][name]["result_fingerprint"] and info["integrity"] == "ok" and not info["foreign_key_violations"]
@@ -546,6 +675,36 @@ def cmd_apply(a, rows, src_root, state):
             journal(state, dict(event="MIGRATION_COMPLETE", migration_id=migration_id, receipt=receipt["receipt_digest"]))
             print("migration", migration_id, "complete")
     return 0
+
+
+DEPLOYMENT_UNFINISHED = {"ACTIVATING", "VERIFYING", "RECEIPT_PENDING", "ROLLBACK_REQUIRED", "ROLLING_BACK", "MANUAL_RECOVERY_REQUIRED"}
+
+
+def guard_deployment_journal(a):
+    """Uses the existing deployment journal (deploy/deployment_state.py) as the protection against a concurrent release swap: no migration while an activation or rollback is unfinished."""
+    j = getattr(a, "deployment_journal", None)
+    if not j or not os.path.isfile(j):
+        return
+    last = None
+    for line in open(j, "rb").read().split(b"\n"):
+        try:
+            last = json.loads(line)
+        except ValueError:
+            continue
+    if last and last.get("state") in DEPLOYMENT_UNFINISHED:
+        raise SystemExit("refusing: the deployment journal says %s for %s; an activation or rollback is unfinished" % (last["state"], last.get("release_id")))
+
+
+def guard_consistency(src_root):
+    """The five engine databases carry one identical copy of _pending_guard (each engine is packaged and run independently, so there is no shared import). A difference is a defect."""
+    base = os.path.join(src_root, "research", "ubuntu")
+    texts = {}
+    for f in sorted({v[0] for v in MIGRATION_FILES.values()}):
+        t = open(os.path.join(base, f), encoding="utf-8").read()
+        i = t.find("def _pending_guard")
+        j = t.find("\n\n\ndef ", i)
+        texts[f] = t[i:j] if i >= 0 and j > i else None
+    return [] if len(set(texts.values())) == 1 and None not in texts.values() else sorted(f for f, v in texts.items())
 
 
 def cmd_recover(a, rows, src_root, state):
@@ -566,6 +725,7 @@ def cmd_recover(a, rows, src_root, state):
         if not all(c["consistent"] for c in report.values()):
             raise SystemExit("refusing to clear: a database is neither at its baseline nor at its target, or fails integrity. Restore from the final backup or repair by hand.")
         os.unlink(marker)
+        sweep_authorizations(state, everything=True)
         journal(state, dict(event="RECOVERED", migration_id=m["migration_id"], components=report))
         print("marker cleared; a later `apply` must repeat its receipt checks")
     return 0
@@ -607,6 +767,7 @@ def main(argv=None):
     ap.add_argument("--rehearsal-receipt")
     ap.add_argument("--only")
     ap.add_argument("--clear", action="store_true")
+    ap.add_argument("--deployment-journal", help="the deployment journal (deployment_state.py); apply refuses while an activation or rollback is unfinished")
     a = ap.parse_args(argv)
     src_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     state = a.state_dir or os.path.join(a.root, STATE_DEFAULT)
@@ -621,8 +782,16 @@ def main(argv=None):
         steps = plan(rows)
         print(json.dumps(dict(steps=steps, total_applications=sum(s["applications"] for s in steps), problems=problems(rows)), indent=2))
     elif a.command == "preflight":
-        p = problems(rows, selected)
-        print(json.dumps(dict(ok=not p, problems=p), indent=2))
+        p = list(problems(rows, selected))
+        launchers = None
+        odd = guard_consistency(src_root)
+        if odd:
+            p.append(("guard", "GUARD_COPIES_DIFFER", ", ".join(odd)))
+        try:
+            launchers = [dict(key=x["key"], identity=x["identity"]) for x in resolve_locks(a.root, [n for n, e in REGISTRY.items() if e["kind"] != "none" and (not selected or n in selected)])]
+        except SystemExit as err:
+            p.append(("launchers", "LAUNCHER_UNRESOLVED", str(err)))
+        print(json.dumps(dict(ok=not p, problems=p, launchers=launchers), indent=2))
         return 0 if not p else 2
     elif a.command == "backup":
         if not a.out or not a.authorize:
