@@ -9,7 +9,6 @@
  "source_freshness": {},
  "data": {
   "status": "OK",
-  "enabled": false,
   "deliberations_total": 2,
   "deliberations": [
    {
@@ -179,7 +178,8 @@
   "unknown": [
    "whether model assistance improves research outcomes (needs accepted or replicated experiments to compare against)",
    "peak memory of the model server (only client-side timing is recorded)"
-  ]
+  ],
+  "has_run": true
  },
  "_fixture": "SYNTHETIC: produced by the real publisher from fake providers and a synthetic test world; not production data"
 }

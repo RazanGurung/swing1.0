@@ -241,9 +241,9 @@ def _reasoning_doc(eng, db, now, env):
     """Reasoning-layer status, separate from the learning documents so a fault here can never remove them."""
     try:
         import reasoning_accountability as RA
-        return {"brain_reasoning.json": env(**RA.reasoning_view(db, now, enabled=bool(eng.meta("brain_reasoning_enabled", False))))}
+        return {"brain_reasoning.json": env(**RA.reasoning_view(db, now))}
     except Exception as e:
-        return {"brain_reasoning.json": env(status="UNAVAILABLE", reason=f"{type(e).__name__}: {str(e)[:200]}", enabled=False)}
+        return {"brain_reasoning.json": env(status="UNAVAILABLE", reason=f"{type(e).__name__}: {str(e)[:200]}", has_run=False)}
 
 
 def _central_curve(eng):

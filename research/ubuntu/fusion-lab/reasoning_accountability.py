@@ -112,8 +112,9 @@ def value_by_mode(db, outcomes=None):
                 automatic_role_reassignment=False)
 
 
-def reasoning_view(db, now, limit=20, enabled=False):
-    """The dashboard document: what ran, in which mode, what each model has done, and what is not known. Counts and statuses only: model text is never published."""
+def reasoning_view(db, now, limit=20):
+    """The dashboard document: what ran, in which mode, what each model has done, and what is not known. Counts and statuses only: model text is never published.
+    `has_run` says only that a deliberation was recorded. Whether the layer is switched on is a deployment setting this database does not record, so it is not claimed."""
     rows = db.execute("SELECT deliberation_id,purpose,opened_ms,expires_ms FROM brain_deliberations ORDER BY opened_ms DESC, deliberation_id DESC LIMIT ?", (limit,)).fetchall()
     items = []
     for r in rows:
@@ -127,7 +128,7 @@ def reasoning_view(db, now, limit=20, enabled=False):
                           proposed_experiments=len(body.get("proposed_experiments", [])), research_questions=len(body.get("research_questions", [])),
                           model_failures=len(body.get("model_failures", []))))
     total = db.execute("SELECT count(*) FROM brain_deliberations").fetchone()[0]
-    return dict(status="OK" if items else "NO_DELIBERATIONS", enabled=bool(enabled), deliberations_total=total, deliberations=items,
+    return dict(status="OK" if items else "NO_DELIBERATIONS", has_run=total > 0, deliberations_total=total, deliberations=items,
                 current_mode=items[0]["mode"] if items else DETERMINISTIC,
                 current_mode_reason=items[0]["mode_reason"] if items else "no deliberation has been recorded; the deterministic path stands alone",
                 models=model_accountability(db), value=value_by_mode(db), as_of_ms=now,

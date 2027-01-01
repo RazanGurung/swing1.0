@@ -131,7 +131,7 @@ class Published(unittest.TestCase):
 
     def test_with_no_deliberation_the_document_says_deterministic_only(self):
         d = self.doc()["data"]
-        self.assertEqual((d["status"], d["current_mode"], d["enabled"]), ("NO_DELIBERATIONS", RA.DETERMINISTIC, False))
+        self.assertEqual((d["status"], d["current_mode"], d["has_run"]), ("NO_DELIBERATIONS", RA.DETERMINISTIC, False))
         self.assertIs(d["advisory"]["influences_decision"], False)
         self.assertIn("brain_reasoning.json", json.loads((self.e.paths.publish / "manifest.json").read_text())["data"]["files"])
 
@@ -140,7 +140,8 @@ class Published(unittest.TestCase):
         did = RR.open_deliberation(self.e.db, cfg(), packet(), clock(), prov)
         RR.run(self.e.db, did, cfg(), prov, lambda: GOOD, clock)
         d = self.doc()["data"]
-        self.assertEqual((d["status"], d["current_mode"], d["deliberations_total"]), ("OK", RA.THREE, 1))
+        self.assertEqual((d["status"], d["current_mode"], d["deliberations_total"], d["has_run"]), ("OK", RA.THREE, 1, True))
+        self.assertNotIn("enabled", d)                                     # whether the layer is switched on is not recorded in this database, so it is not claimed
         item = d["deliberations"][0]
         self.assertEqual((item["models_valid"], item["independent_families"]), (3, 2))
         self.assertFalse(item["usable_for_decision"])                     # the packet's decision cutoff passed before the run: stored, never usable for that decision

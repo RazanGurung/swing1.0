@@ -58,7 +58,7 @@ describe('Reasoning and deliberation page', () => {
   it('reports the mode that actually ran for each deliberation', () => {
     seen(html, 'Two model deliberation');
     seen(html, 'Three model deliberation');
-    expect(html).toContain('Reasoning layer not enabled');
+    expect(html).toContain('Models have run');
     expect(html).toContain('never set a trade, leverage, margin or threshold');
   });
   it('shows a model failure as a failure and usefulness as not published, never as a number', () => {
@@ -71,8 +71,9 @@ describe('Reasoning and deliberation page', () => {
     expect(html).not.toMatch(/undefined|NaN|\[object/);
   });
   it('with no deliberation it says the deterministic path stands alone', () => {
-    const out = cbReasoning({ api: { cbReasoning: ok({ status: 'NO_DELIBERATIONS', enabled: false, deliberations_total: 0, deliberations: [], models: {}, current_mode: 'DETERMINISTIC_ONLY',
+    const out = cbReasoning({ api: { cbReasoning: ok({ status: 'NO_DELIBERATIONS', has_run: false, deliberations_total: 0, deliberations: [], models: {}, current_mode: 'DETERMINISTIC_ONLY',
       current_mode_reason: 'no deliberation has been recorded', value: { by_mode: {}, value_available: false, note: 'value is UNAVAILABLE' }, advisory: { influences_decision: false, consensus_is_proof: false }, unknown: [] }) } });
+    expect(out).toContain('No model has run');
     seen(out, 'Deterministic only');
     expect(out).toContain('deterministic path stands alone');
     expect(out).toContain('No comparison is possible yet');
