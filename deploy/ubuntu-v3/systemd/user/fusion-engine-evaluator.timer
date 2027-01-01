@@ -1,0 +1,10 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard heavy /bin/sh %h/fusion-lab/current/launch.sh timer evaluator
+
+[Timer]
+OnCalendar=*-*-* 01/2:12:30 UTC
+AccuracySec=2s
+RandomizedDelaySec=2s
+Persistent=false
+[Install]
+WantedBy=timers.target

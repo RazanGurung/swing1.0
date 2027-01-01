@@ -1,0 +1,9 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard heavy /bin/sh %h/replay-lab/current/scheduled.sh inventory
+
+[Timer]
+OnCalendar=*-*-* 02:01:15 UTC
+AccuracySec=1s
+Persistent=false
+[Install]
+WantedBy=timers.target

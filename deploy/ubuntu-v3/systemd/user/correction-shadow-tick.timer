@@ -1,0 +1,9 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard heavy /bin/bash %h/correction-shadow-efe62e8/run tick
+
+[Timer]
+OnCalendar=*-*-* 01/4:29:30 UTC
+AccuracySec=1s
+Persistent=false
+[Install]
+WantedBy=timers.target

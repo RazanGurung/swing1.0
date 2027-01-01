@@ -1,0 +1,18 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard heavy /bin/sh %h/economics-lab/current/launch.sh timer
+
+[Service]
+Type=exec
+RuntimeMaxSec=1min 45s
+TimeoutStopSec=5s
+Nice=19
+CPUQuota=10.00%
+MemoryMax=167772160
+TasksMax=12
+IOSchedulingClass=idle
+UMask=0077
+NoNewPrivileges=yes
+Slice=jevlabs.slice
+WorkingDirectory=%h/economics-lab
+ExecStart=
+ExecStart="%h/jev-capacity/guard" "heavy" "/bin/sh" "%h/economics-lab/current/launch.sh" "timer"

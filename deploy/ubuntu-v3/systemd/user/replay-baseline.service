@@ -1,0 +1,15 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard heavy /bin/sh %h/replay-lab/current/scheduled.sh baseline
+
+[Service]
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20.00%
+MemoryMax=402653184
+TasksMax=12
+NoNewPrivileges=yes
+UMask=0077
+RuntimeMaxSec=4min
+Slice=jevlabs.slice
+ExecStart=
+ExecStart="%h/jev-capacity/guard" "heavy" "/bin/sh" "%h/replay-lab/current/scheduled.sh" "baseline"

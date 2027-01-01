@@ -1,3 +1,5 @@
+**Ubuntu sync addendum** [Release source and remaining blockers](../../../deploy/ubuntu-v3/README.md) supersedes the original unit, depth pin, replay constant and economics inventory notes.
+
 # JEV Unified V3 release candidate 1: documentation index
 
 Status: SOURCE_PREPARATION_COMPLETE for the documents below; nothing here was executed. The testing and deployment freeze is in force, so every verification is `NOT_RUN_TESTING_FREEZE`.

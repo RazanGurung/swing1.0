@@ -1,5 +1,9 @@
 # Migration plan (authoritative; replaces the earlier "no migration" note)
 
+Ubuntu synchronization addendum (supersedes previous path examples)
+
+Use the service account home as the root, never the project subdirectory or sandbox home. The coordinator includes the private correction promotion database in correction-shadow-f43e4ce/sandbox as a separate owner instance. Economics is inventory-only at eco_meta.schema_version 1. Sandbox Decision Evaluation v4, Fusion evaluator and unregistered stores require separate snapshots. Shared inputs are inventoried separately and never passed as extra write targets. The operator must stop affected writers, confirm file identities, ensure a verified backup and use independent disposable copies. The tool cannot prove quiescence or backup completeness. No migration is authorized by this document.
+
 Baseline (Codex's production observations, not verified here) and target: Fusion 3 to 8; Decision Evaluation 2 to 4; Rehabilitation 1 to 4; Production Promotion 1 to 8; Autonomous-Correction sandbox Promotion 6 to 8; Leverage 1 to 2; everything else unchanged (Sandbox Decision Evaluation 4, Weighting 2, Risk 1, Execution 1, Regime 1, Replay 1, Economics 1). Details: MIGRATION_REGISTER.md.
 
 Why the earlier plan was wrong: it assumed no migration. The release source defines migrations above production versions for six databases (20 applications), and engine start applies them automatically.

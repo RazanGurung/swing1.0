@@ -394,16 +394,7 @@ class Engine:
         return RES.challenger_spec(h, parent, digest, dict(pattern=h["pattern"]), now, self.proto)
 
     def _write_proposal(self, spec, independent, now):
-        doc = RES.proposal_document(spec, independent, now)
-        d = self.paths.publish / "research-inbox"
-        d.mkdir(parents=True, exist_ok=True)
-        f = d / f"{doc['proposal_id']}.json"
-        tmp = f.with_suffix(".tmp")
-        tmp.write_text(json.dumps(doc, indent=1, sort_keys=True), encoding="utf-8")
-        tmp.replace(f)
-        with DB.tx(self.db):
-            self.db.execute("INSERT OR IGNORE INTO eco_promotion_refs(challenger_id,proposal_id,state,at_ms,body) VALUES(?,?,?,?,?)", (spec["challenger_id"], doc["proposal_id"], "PROPOSED", now, None))
-            self.db.execute("INSERT OR IGNORE INTO eco_candidate_events(challenger_id,at_ms,state,reason,body) VALUES(?,?,?,?,?)", (spec["challenger_id"], now, "PROPOSAL_WRITTEN", doc["proposal_id"], None))
+        raise RuntimeError("Proposals disabled on Ubuntu observe-only release")
 
     @staticmethod
     def _dep_record(d):

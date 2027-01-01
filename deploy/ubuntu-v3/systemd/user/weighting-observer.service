@@ -1,0 +1,15 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard light /bin/sh %h/weighting-lab/current/launch.sh timer light
+
+[Service]
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20.00%
+MemoryMax=268435456
+TasksMax=8
+TimeoutStartSec=3min 20s
+NoNewPrivileges=yes
+UMask=0077
+Slice=jevlabs.slice
+ExecStart=
+ExecStart="%h/jev-capacity/guard" "light" "/bin/sh" "%h/weighting-lab/current/launch.sh" "timer" "light"

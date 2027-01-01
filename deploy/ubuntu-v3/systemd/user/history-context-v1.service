@@ -1,0 +1,18 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard heavy /bin/sh %h/historical-campaign-v1/parity.sh
+
+[Service]
+Type=exec
+RuntimeMaxSec=1min 50s
+TimeoutStopSec=3s
+Nice=19
+CPUQuota=20.00%
+MemoryMax=402653184
+TasksMax=12
+IOSchedulingClass=idle
+UMask=0077
+NoNewPrivileges=yes
+Slice=jevlabs.slice
+WorkingDirectory=%h/historical-campaign-v1
+ExecStart=
+ExecStart="%h/jev-capacity/guard" "heavy" "/bin/sh" "%h/historical-campaign-v1/parity.sh"

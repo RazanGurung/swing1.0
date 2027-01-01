@@ -3,26 +3,27 @@
 
 WRITTEN, NOT RUN: the testing and deployment freeze is in force when this file is authored. It has never been executed, compiled or tested.
 
-    python3 -I deploy/migration_orchestrator.py inventory      --root ~/jev-lab
-    python3 -I deploy/migration_orchestrator.py plan           --root ~/jev-lab
-    python3 -I deploy/migration_orchestrator.py preflight      --root ~/jev-lab
-    python3 -I deploy/migration_orchestrator.py backup         --root ~/jev-lab --out <new empty directory>
-    python3 -I deploy/migration_orchestrator.py rehearse       --root ~/jev-lab --copies <directory holding the restored backups>
-    python3 -I deploy/migration_orchestrator.py apply          --root ~/jev-lab --authorize <exact release revision> [--only fusion,...]
-    python3 -I deploy/migration_orchestrator.py verify         --root ~/jev-lab
-    python3 -I deploy/migration_orchestrator.py rollback-plan  --root ~/jev-lab
+    python3 -I deploy/migration_orchestrator.py inventory      --root "$HOME"
+    python3 -I deploy/migration_orchestrator.py plan           --root "$HOME"
+    python3 -I deploy/migration_orchestrator.py preflight      --root "$HOME"
+    python3 -I deploy/migration_orchestrator.py backup         --root "$HOME" --out <new empty directory>
+    python3 -I deploy/migration_orchestrator.py rehearse       --root "$HOME" --copies <directory holding the restored backups>
+    python3 -I deploy/migration_orchestrator.py apply          --root "$HOME" --authorize <exact release revision> [--only fusion,...]
+    python3 -I deploy/migration_orchestrator.py verify         --root "$HOME"
+    python3 -I deploy/migration_orchestrator.py rollback-plan  --root "$HOME"
 
 Design rules (each is a refusal, not a warning):
-  * Every command except `backup` (which only reads, through SQLite's online-backup API) and `apply` is read-only. `apply` also needs --authorize <revision> equal to the revision the
+  * Backup creates snapshots. Rehearsal modifies restored copies. Apply changes registered databases. `apply` also needs --authorize <revision> equal to the revision the
     orchestrator is running from, and a clean preflight, or it does nothing.
   * The orchestrator does not invent a migration mechanism. `apply` hands the database to the OWNING component's own `migrate` function, in a separate `python3 -I` process per database,
     so the same code path, the same append-only triggers and the same transaction boundaries are used as at engine start. It never edits SQL itself.
-  * Unknown versions, downgrades, schema divergence, a shared underlying file, a missing file, a held writer lock and a database that is not in the registry are all refused.
+  * Unknown versions, downgrades, schema divergence, a shared underlying file, a missing file, a database that is not in the registry are all refused.
   * Two paths that resolve to the same file (symbolic link, hard link, same device and inode) are ONE database and are migrated at most once, and only through the owning writer.
   * Nothing is rolled back automatically. `rollback-plan` only states what restoring would and would not lose.
 The registry below is the static release definition; production versions are read from the files. The production versions named in the release documents were supplied by Codex and are not
 verified by this tool until it is run on Ubuntu by Codex."""
 import argparse
+import re
 import json
 import os
 import sqlite3
@@ -36,6 +37,7 @@ REGISTRY = {
     "fusion": dict(path="fusion-lab/state/fusion.db", mech="schema_migrations", target=8, owner="fusion-lab", module="fusion-lab", kind="fusion"),
     "decision-evaluation": dict(path="decision-evaluation/state/evaluation.db", mech="schema_migrations", target=4, owner="decision-evaluation", module="decision-evaluation", kind="de"),
     "rehabilitation": dict(path="rehabilitation-lab/state/rehabilitation.db", mech="user_version", target=4, owner="rehabilitation-lab", module="rehabilitation-lab", kind="rehab"),
+    "promotion-sandbox": dict(path="correction-shadow-f43e4ce/sandbox/promotion-lab/state/promotion.db", mech="schema_migrations", target=8, owner="promotion-lab", module="promotion-lab", kind="promotion"),
     "promotion": dict(path="promotion-lab/state/promotion.db", mech="schema_migrations", target=8, owner="promotion-lab", module="promotion-lab", kind="promotion"),
     "leverage": dict(path="leverage-lab/state/leverage.db", mech="schema_migrations", target=2, owner="leverage-lab", module="leverage-lab", kind="leverage"),
     "weighting": dict(path="weighting-lab/state/weighting.db", mech="user_version", target=2, owner="weighting-lab", module="weighting-lab", kind="none"),
@@ -43,7 +45,7 @@ REGISTRY = {
     "execution": dict(path="execution-lab/state/execution.db", mech="user_version", target=1, owner="execution-lab", module="execution-lab", kind="none"),
     "regime": dict(path="regime-lab/state/regime.db", mech="schema_migrations", target=1, owner="regime-lab", module="regime-lab", kind="none"),
     "replay": dict(path="replay-lab/state/replay.db", mech="schema_migrations", target=1, owner="replay-lab", module="replay-lab", kind="none"),
-    "economics": dict(path="economics-lab/state/economics.db", mech="unknown", target=None, owner="economics-lab", module="economics-lab", kind="none"),
+    "economics": dict(path="economics-lab/state/economics.db", mech="eco_meta", target=1, owner="economics-lab", module="economics-lab", kind="none"),
 }
 # Paths above are the filenames read from each engine's configuration (state/<name>.db under --root) and the layout is REQUIRES_UBUNTU_VERIFICATION. Fusion's own evaluator.db is NOT in this registry: its schema owner is not established by source reading. The release documents never treat a guessed path as fact: a path that does not exist is reported MISSING and refused.
 # Extra databases (for example the autonomous-correction sandbox copies) are passed with --extra name=path so their identity can be compared with production.
@@ -64,6 +66,9 @@ def version(path, mech):
     uri = "file:" + os.path.realpath(path).replace("\\", "/") + "?mode=ro"
     db = sqlite3.connect(uri, uri=True, timeout=1.0)
     try:
+        if mech == "eco_meta":
+            row = db.execute("SELECT value FROM eco_meta WHERE key='schema_version'").fetchone()
+            return int(row[0]) if row and str(row[0]).isdigit() else "UNREADABLE"
         if mech == "user_version":
             return db.execute("PRAGMA user_version").fetchone()[0]
         have = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='schema_migrations'").fetchone()
@@ -82,6 +87,8 @@ def gather(root, extra):
     entries = dict(REGISTRY)
     for item in extra or []:
         name, _, p = item.partition("=")
+        if name in entries or not p or not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+            raise SystemExit("invalid or duplicate extra database name")
         entries[name] = dict(path=p, mech="schema_migrations", target=None, owner="extra", module=None, kind="none", absolute=True)
     for name, e in entries.items():
         p = e["path"] if e.get("absolute") else os.path.join(root, e["path"])
@@ -119,6 +126,8 @@ def problems(rows, selected=None):
             out.append((name, "SCHEMA_DIVERGENCE", f"applied migrations are not contiguous: {v[1]}"))
         elif t is None:
             out.append((name, "NOT_IN_REGISTRY", "target version unknown; refused rather than guessed"))
+        elif v < 1 or (v != t and REGISTRY[name]["kind"] == "none"):
+            out.append((name, "UNSUPPORTED_VERSION", str(v)))
         elif v > t:
             out.append((name, "DOWNGRADE_REFUSED", f"database is at {v}, this release defines {t}"))
         if r.get("shared_with"):
@@ -201,6 +210,8 @@ def main(argv=None):
     src_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     rows = gather(a.root, a.extra)
     selected = set(a.only.split(",")) if a.only else None
+    if selected and not selected.issubset(REGISTRY):
+        raise SystemExit("unknown component")
     if a.command == "inventory":
         print(json.dumps(rows, indent=2, default=str))
     elif a.command == "plan":
@@ -213,23 +224,36 @@ def main(argv=None):
     elif a.command == "backup":
         if not a.out:
             raise SystemExit("--out is required")
+        if problems(rows):
+            raise SystemExit("resolve database inventory before backup")
         print(json.dumps(backup(rows, a.out), indent=2, default=str))
     elif a.command == "rehearse":
         if not a.copies:
             raise SystemExit("--copies is required")
         prod = {(r["identity"][0], r["identity"][1]) for r in rows.values() if r["identity"]}
+        if problems(rows):
+            raise SystemExit("resolve production inventory problems before rehearsal")
+        copies = {}
         for name, e in REGISTRY.items():
-            c = os.path.join(a.copies, name + ".sqlite")
-            ident = identity(c)
-            if ident is None:
-                continue
-            if (ident[0], ident[1]) in prod:
-                raise SystemExit(f"refusing: the rehearsal copy of {name} is the production file (same device and inode)")
             if e["kind"] == "none":
                 continue
+            c = os.path.join(a.copies, name + ".sqlite")
+            ident = identity(c)
+            if ident is None or os.stat(c).st_nlink != 1 or os.path.islink(c):
+                raise SystemExit(f"missing or linked rehearsal copy: {name}")
+            if (ident[0], ident[1]) in prod:
+                raise SystemExit(f"refusing: the rehearsal copy of {name} is the production file (same device and inode)")
+            if ident[:2] in copies or version(c, e["mech"]) != rows[name]["version"]:
+                raise SystemExit(f"duplicate or wrong baseline: {name}")
+            copies[ident[:2]] = (name, e, c)
+        for name, e, c in copies.values():
             res = apply_one(name, e, c, src_root)
+            if res.returncode or version(c, e["mech"]) != e["target"]:
+                return 3
             print(name, "rehearsal", "ok" if res.returncode == 0 else "FAILED: " + res.stderr[-400:])
     elif a.command == "apply":
+        if any(r.get("shared_with") for r in rows.values()):
+            raise SystemExit("remove shared aliases from the migration set")
         if a.authorize != revision(src_root) or not a.authorize:
             raise SystemExit("refusing: --authorize must equal the exact revision this orchestrator runs from")
         p = problems(rows, selected)
@@ -245,10 +269,10 @@ def main(argv=None):
                 continue
             res = apply_one(step["component"], e, step["path"], src_root)
             print(step["component"], "applied" if res.returncode == 0 else "FAILED (no automatic rollback): " + res.stderr[-400:])
-            if res.returncode != 0:
+            if res.returncode != 0 or version(step["path"], e["mech"]) != e["target"]:
                 return 3                          # stop at the first failure; later databases are untouched
     elif a.command == "verify":
-        bad = [(n, r.get("version"), r["target"]) for n, r in rows.items() if r["exists"] and r["target"] is not None and r.get("version") != r["target"]]
+        bad = problems(rows, selected) + [(n, r.get("version"), r["target"]) for n, r in rows.items() if r["exists"] and r["target"] is not None and r.get("version") != r["target"]]
         print(json.dumps(dict(ok=not bad, not_at_target=bad), indent=2, default=str))
         return 0 if not bad else 2
     elif a.command == "rollback-plan":

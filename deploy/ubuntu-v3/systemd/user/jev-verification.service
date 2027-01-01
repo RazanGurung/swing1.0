@@ -1,0 +1,13 @@
+[Unit]
+Description=Independent hands-off JEV observation
+ConditionPathExists=%h/jev-lab/verification/window.json
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/jev-lab/verification
+ExecStart=%h/jev-lab/.venv/bin/python -B verify.py tick
+UMask=0077
+Nice=15
+NoNewPrivileges=yes
+TimeoutStartSec=520s
+TimeoutStopSec=5s

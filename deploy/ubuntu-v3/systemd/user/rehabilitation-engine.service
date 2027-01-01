@@ -1,0 +1,15 @@
+[Unit]
+Description=JEV Rehabilitation scheduled cycle under shared resource guard
+[Service]
+Type=oneshot
+Slice=jevlabs.slice
+ExecStart=%h/jev-capacity/guard heavy /bin/sh %h/rehabilitation-lab/current/launch.sh timer
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=256M
+TasksMax=8
+TimeoutStartSec=300
+TimeoutStopSec=10
+NoNewPrivileges=yes
+UMask=0077

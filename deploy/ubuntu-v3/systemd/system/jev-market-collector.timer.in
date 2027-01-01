@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule JEV Market Evidence Collection
+
+[Timer]
+OnCalendar=*-*-* *:00/15:00
+Persistent=true
+AccuracySec=30s
+Unit=jev-market-collector.service
+
+[Install]
+WantedBy=timers.target

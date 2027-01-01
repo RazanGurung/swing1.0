@@ -1,0 +1,9 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard light %h/campaign-export-v2/run
+
+[Timer]
+OnCalendar=*-*-* *:02/10:37 UTC
+AccuracySec=1s
+Persistent=false
+[Install]
+WantedBy=timers.target

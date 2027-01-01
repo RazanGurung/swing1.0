@@ -1,0 +1,18 @@
+[Unit]
+Description=Isolated public mark gap recovery
+[Service]
+ExecStart=%h/jev-capacity/guard light /bin/sh %h/mark-recovery/run.sh
+Slice=jevlabs.slice
+CPUQuota=5%
+Nice=19
+IOSchedulingClass=idle
+MemoryMax=80M
+TasksMax=6
+NoNewPrivileges=yes
+UMask=0077
+RuntimeMaxSec=1800
+TimeoutStopSec=4
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=default.target

@@ -2,7 +2,7 @@
   "release_name": "jev-unified-v3",
   "release_version": "3.0.0-rc1",
   "release_candidate": "rc1",
-  "source_branch": "release/jev-unified-v3-rc1",
+  "source_branch": "release/jev-unified-v3-ubuntu-sync",
   "source_revision_resolution": "resolved at packaging time from the branch tip (git rev-parse) and recorded in build-manifest.json; not embedded because this file is part of the commit it would name",
   "source_tree_digest": "resolved at packaging time",
   "parent_release": "jev-unified-intelligence-v2 (deployed 493692d)",
@@ -123,7 +123,7 @@
       "fusion": 3,
       "decision-evaluation": 2,
       "rehabilitation": 1,
-      "promotion-production": 1,
+      "promotion": 1,
       "promotion-sandbox": 6,
       "leverage": 1
     },
@@ -132,6 +132,7 @@
       "decision-evaluation": 4,
       "rehabilitation": 4,
       "promotion": 8,
+      "promotion-sandbox": 8,
       "leverage": 2
     },
     "applications": 20,
@@ -141,7 +142,9 @@
   "publication_contracts": "docs/releases/jev-unified-v3/PUBLICATION_CONTRACTS.md",
   "api_contracts": "deploy/releases/route-inventory-v3.json",
   "feature_flags": "docs/releases/jev-unified-v3/FEATURE_FLAG_REGISTER.md",
-  "systemd_requirements": "deploy/systemd plus recovered units for promotion, replay, economics and exporter (REQUIRES_UBUNTU_VERIFICATION)",
+  "ubuntu_source_inventory": "deploy/ubuntu-v3/sources.tsv",
+  "ubuntu_handoff": "deploy/ubuntu-v3/README.md",
+  "systemd_requirements": "Review deploy/ubuntu-v3/systemd alongside deploy/systemd. Never bulk install both.",
   "resource_requirements": "jevlabs.slice; shared capacity guard; builds never on the server",
   "external_dependencies": "docs/releases/jev-unified-v3/EXTERNAL_DEPENDENCIES.md",
   "private_dependencies": [

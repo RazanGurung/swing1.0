@@ -1,0 +1,10 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard heavy /bin/sh %h/decision-evaluation/current/launch.sh timer learn
+
+[Timer]
+OnCalendar=*-*-* 05/6:35:30 UTC
+AccuracySec=2s
+RandomizedDelaySec=2s
+Persistent=false
+[Install]
+WantedBy=timers.target
