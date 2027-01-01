@@ -1,11 +1,14 @@
 """The reasoning layer's operation mode is derived from what happened, and model reliability is counted, never estimated."""
+import json
+import shutil
 import unittest
 
-import common  # noqa: F401
+import common
 import reasoning_accountability as RA
 import reasoning_models as RM
 from reasoning_models import InferenceError
-from test_reasoning import Base, GOOD, INSTALLED, answer, packet
+from test_reasoning import Base, Clock, GOOD, INSTALLED, answer, cfg, packet
+import reasoning_run as RR
 
 
 class Mode(Base):
@@ -108,6 +111,42 @@ class Accountability(Base):
         RA.value_by_mode(self.db)
         RA.operation_mode(self.db, "x")
         self.assertEqual(self.db.total_changes, before)
+
+
+class Published(unittest.TestCase):
+    """The scheduled publisher writes the reasoning document; it carries counts and statuses only, and it never claims the models influenced a decision."""
+
+    def setUp(self):
+        import publish as PUB
+        from common import decision_time, engine
+        self.PUB, self.now = PUB, decision_time()
+        self.tmp, _ = common.make_world(drift=0.0)
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.e = engine(self.tmp, self.now)
+        self.e.set_meta("epoch_ms", 0)
+
+    def doc(self):
+        self.PUB.run(self.e, self.now)
+        return json.loads((self.e.paths.publish / "brain_reasoning.json").read_text())
+
+    def test_with_no_deliberation_the_document_says_deterministic_only(self):
+        d = self.doc()["data"]
+        self.assertEqual((d["status"], d["current_mode"], d["enabled"]), ("NO_DELIBERATIONS", RA.DETERMINISTIC, False))
+        self.assertIs(d["advisory"]["influences_decision"], False)
+        self.assertIn("brain_reasoning.json", json.loads((self.e.paths.publish / "manifest.json").read_text())["data"]["files"])
+
+    def test_a_recorded_deliberation_is_published_as_counts_and_a_derived_mode(self):
+        clock, prov = Clock(), RM.FakeProvider(INSTALLED, lambda m, i, p: answer())
+        did = RR.open_deliberation(self.e.db, cfg(), packet(), clock(), prov)
+        RR.run(self.e.db, did, cfg(), prov, lambda: GOOD, clock)
+        d = self.doc()["data"]
+        self.assertEqual((d["status"], d["current_mode"], d["deliberations_total"]), ("OK", RA.THREE, 1))
+        item = d["deliberations"][0]
+        self.assertEqual((item["models_valid"], item["independent_families"]), (3, 2))
+        self.assertFalse(item["usable_for_decision"])                     # the packet's decision cutoff passed before the run: stored, never usable for that decision
+        self.assertNotIn("market_interpretation", json.dumps(d))            # model text is never published
+        self.assertIsNone(next(iter(d["models"].values()))["useful_suggestion_rate"])
+        self.assertFalse(d["value"]["value_available"])
 
 
 if __name__ == "__main__":

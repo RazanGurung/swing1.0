@@ -208,6 +208,7 @@ def run(eng, now, light=False):
             "portfolios.json": env(portfolios=pf_rows), "comparison.json": env(**comparison), "positions.json": env(items=positions), "trades.json": env(items=trades), "decisions.json": env(items=decisions),
             "contributions.json": env(**contrib), "leverage.json": env(**leverage), "missed.json": env(**missed_doc), "mistakes.json": env(**mk), "learning.json": env(**learning), "verification.json": env(**ver), "health.json": env(**health), "corrections.json": env(**corr)}
     docs.update(_brain_docs(eng, db, now, env))
+    docs.update(_reasoning_doc(eng, db, now, env))
     docs.update(detail)
     docs.update(tdetail)
     out.mkdir(parents=True, exist_ok=True)
@@ -234,6 +235,15 @@ def _brain_docs(eng, db, now, env):
                 "brain_specialists.json": env(**BI.specialist_view(db, pf)), "brain_investigations.json": env(**BI.investigation_view(db, pf))}
     except Exception as e:
         return {"brain.json": env(status="UNAVAILABLE", reason=f"{type(e).__name__}: {str(e)[:200]}", enabled=False)}
+
+
+def _reasoning_doc(eng, db, now, env):
+    """Reasoning-layer status, separate from the learning documents so a fault here can never remove them."""
+    try:
+        import reasoning_accountability as RA
+        return {"brain_reasoning.json": env(**RA.reasoning_view(db, now, enabled=bool(eng.meta("brain_reasoning_enabled", False))))}
+    except Exception as e:
+        return {"brain_reasoning.json": env(status="UNAVAILABLE", reason=f"{type(e).__name__}: {str(e)[:200]}", enabled=False)}
 
 
 def _central_curve(eng):

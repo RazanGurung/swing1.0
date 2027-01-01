@@ -110,3 +110,26 @@ def value_by_mode(db, outcomes=None):
                 note=("matched by deliberation; the comparison is descriptive and is not a causal estimate of value" if outcomes
                       else "value is UNAVAILABLE: no downstream experiment outcomes were supplied, so only counts are reported"),
                 automatic_role_reassignment=False)
+
+
+def reasoning_view(db, now, limit=20, enabled=False):
+    """The dashboard document: what ran, in which mode, what each model has done, and what is not known. Counts and statuses only: model text is never published."""
+    rows = db.execute("SELECT deliberation_id,purpose,opened_ms,expires_ms FROM brain_deliberations ORDER BY opened_ms DESC, deliberation_id DESC LIMIT ?", (limit,)).fetchall()
+    items = []
+    for r in rows:
+        mode = operation_mode(db, r["deliberation_id"])
+        syn = db.execute("SELECT status,body,usable_for_decision,at_ms FROM brain_syntheses WHERE deliberation_id=?", (r["deliberation_id"],)).fetchone()
+        body = json.loads(syn["body"]) if syn else {}
+        items.append(dict(deliberation_id=r["deliberation_id"], purpose=r["purpose"], opened_ms=r["opened_ms"], mode=mode["mode"], mode_reason=mode["reason"], models_valid=mode["models_valid"],
+                          models_attempted=mode["models_attempted"], independent_families=mode["independent_families"], synthesis_status=syn["status"] if syn else None,
+                          usable_for_decision=bool(syn["usable_for_decision"]) if syn else False, supported_observations=len(body.get("supported_observations", [])),
+                          unresolved_disagreements=len(body.get("unresolved_disagreements", [])), rejected_claims=len(body.get("rejected_claims", [])),
+                          proposed_experiments=len(body.get("proposed_experiments", [])), research_questions=len(body.get("research_questions", [])),
+                          model_failures=len(body.get("model_failures", []))))
+    total = db.execute("SELECT count(*) FROM brain_deliberations").fetchone()[0]
+    return dict(status="OK" if items else "NO_DELIBERATIONS", enabled=bool(enabled), deliberations_total=total, deliberations=items,
+                current_mode=items[0]["mode"] if items else DETERMINISTIC,
+                current_mode_reason=items[0]["mode_reason"] if items else "no deliberation has been recorded; the deterministic path stands alone",
+                models=model_accountability(db), value=value_by_mode(db), as_of_ms=now,
+                advisory=dict(influences_decision=False, consensus_is_proof=False, note="model output is advisory: it proposes questions and experiments, never a trade, leverage, margin or threshold"),
+                unknown=["whether model assistance improves research outcomes (needs accepted or replicated experiments to compare against)", "peak memory of the model server (only client-side timing is recorded)"])
