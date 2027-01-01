@@ -173,3 +173,34 @@ def advance(state, event):
 def replacement_lineage(old, new):
     """A replaced specialist keeps its history: the record names both and never deletes the old one. Nothing is replaced automatically; this only states the link."""
     return dict(predecessor=old, successor=new, inherits_feedback=True, replaced_automatically=False)
+
+
+# ---- what became of corroborated feedback (closed-loop integration). Called by engine._hypotheses and reporting/export.py; only while the operator switch exists. ---------------------------------
+PROPOSED, NOT_PROPOSED = "CANDIDATE_PROPOSED", "NOT_PROPOSED"
+
+
+def record_outcome(db, now, cycle_id, model_id, planned_codes, note=None):
+    """After this model's plan for a cycle is known, record once per (feedback, cycle) whether corroborated feedback led to a proposed candidate.
+    Feedback never opens a cycle and never adds an intervention: a candidate is PROPOSED only when the model's OWN plan already contains the corroborated diagnosis.
+    Returns the number of events written."""
+    codes = set(planned_codes or ())
+    rows = db.execute("SELECT feedback_key,diagnosis_code FROM feedback_consumption WHERE cycle_id=? AND model_id=? AND outcome=?", (cycle_id, model_id, CORROBORATED)).fetchall()
+    n = 0
+    for r in rows:
+        if r["diagnosis_code"] in codes:
+            state, reason, ref = PROPOSED, f"the model's own plan contains a candidate for '{r['diagnosis_code']}'", r["diagnosis_code"]
+        else:
+            state, reason, ref = NOT_PROPOSED, f"no candidate was planned for '{r['diagnosis_code']}': {note or 'the existing generator found nothing allowed or new'}", r["diagnosis_code"]
+        n += db.execute("INSERT OR IGNORE INTO feedback_events(feedback_key,cycle_id,model_id,state,reason,reference,at_ms) VALUES(?,?,?,?,?,?,?)",
+                        (r["feedback_key"], cycle_id, model_id, state, reason, ref, now)).rowcount
+    return n
+
+
+def status(db):
+    """Counts for the dashboard. Every number is a count of recorded rows; an absent table is reported as not available, never as zero."""
+    try:
+        by = lambda sql: {r[0]: r[1] for r in db.execute(sql)}
+        return dict(status="AVAILABLE", intake=by("SELECT disposition,count(*) FROM feedback_intake GROUP BY disposition"),
+                    consumption=by("SELECT outcome,count(*) FROM feedback_consumption GROUP BY outcome"), events=by("SELECT state,count(*) FROM feedback_events GROUP BY state"))
+    except Exception as e:  # noqa: BLE001 - a missing table is a fact about the deployment, not an error to hide as zero
+        return dict(status="NOT_AVAILABLE", reason=str(e)[:120])

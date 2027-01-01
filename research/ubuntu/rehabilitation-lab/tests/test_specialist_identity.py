@@ -61,5 +61,38 @@ class Lifecycle(unittest.TestCase):
         self.assertFalse(r["replaced_automatically"])
 
 
+class Outcomes(unittest.TestCase):
+    """record_outcome: feedback never adds an intervention; it is PROPOSED only when the model's own plan has the corroborated diagnosis. Written, not run."""
+    def setUp(self):
+        import database as D
+        import tempfile
+        self.t = tempfile.TemporaryDirectory()
+        self.db = D.open_engine_db(Path(self.t.name) / "r.db")
+        self.db.execute("INSERT INTO feedback_intake(feedback_key,knowledge_id,specialist_function,cause,disposition,reason,codes,scope,evidence_digest,expires_ms,at_ms) VALUES('k1',1,'probability calibration','c','ROUTED','r','[\"OVERCONFIDENCE\"]','s','d',NULL,1)")
+        self.db.execute("INSERT INTO feedback_consumption(feedback_key,cycle_id,model_id,outcome,diagnosis_code,reason,at_ms) VALUES('k1','cy','m1','CORROBORATED','OVERCONFIDENCE','r',1)")
+
+    def tearDown(self):
+        self.db.close()
+        self.t.cleanup()
+
+    def test_proposed_only_when_the_plan_has_the_diagnosis(self):
+        self.assertEqual(FB.record_outcome(self.db, 5, "cy", "m1", ["OVERCONFIDENCE"]), 1)
+        self.assertEqual(self.db.execute("SELECT state FROM feedback_events").fetchone()[0], "CANDIDATE_PROPOSED")
+
+    def test_not_proposed_is_recorded_with_its_reason(self):
+        FB.record_outcome(self.db, 5, "cy", "m1", [], "no new information")
+        row = self.db.execute("SELECT state,reason FROM feedback_events").fetchone()
+        self.assertEqual(row[0], "NOT_PROPOSED")
+        self.assertIn("no new information", row[1])
+
+    def test_recording_twice_is_idempotent(self):
+        FB.record_outcome(self.db, 5, "cy", "m1", ["OVERCONFIDENCE"])
+        self.assertEqual(FB.record_outcome(self.db, 6, "cy", "m1", ["OVERCONFIDENCE"]), 0)
+
+    def test_status_reports_counts_from_rows(self):
+        FB.record_outcome(self.db, 5, "cy", "m1", ["OVERCONFIDENCE"])
+        self.assertEqual(FB.status(self.db)["events"], {"CANDIDATE_PROPOSED": 1})
+
+
 if __name__ == "__main__":
     unittest.main()

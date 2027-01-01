@@ -453,6 +453,8 @@ class Engine:
             self._stage_row(cid, "IMPROVEMENT_HYPOTHESIS", "RUNNING")
             for b in blocked:
                 D.audit(self.db, now, "memory_blocked_intervention", cid, b)
+            if FB.enabled(self.paths):
+                FB.record_outcome(self.db, now, cid, stream.model_id, [o["diagnosis"]["code"] for o in chosen], note)
             if not chosen:
                 self._stage_row(cid, "IMPROVEMENT_HYPOTHESIS", "COMPLETED", result=dict(planned=0, note=note))
                 outcome = "NO_NEW_INFORMATION" if note.startswith("no new information") else "NO_ALLOWED_INTERVENTION"

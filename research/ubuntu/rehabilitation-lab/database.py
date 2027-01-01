@@ -225,6 +225,19 @@ def m003_specialist_feedback():
     return sql + "\n".join(triggers)
 
 
+@migration
+def m004_feedback_events():
+    """Additive: what became of a piece of specialist feedback after it was corroborated (a candidate was proposed, or none was and why). Append-only, and written only while the operator
+    switch for specialist feedback exists. Prepared for deployment; not executed by the developer."""
+    sql = """
+    CREATE TABLE feedback_events(
+      event_id INTEGER PRIMARY KEY, feedback_key TEXT NOT NULL REFERENCES feedback_intake, cycle_id TEXT NOT NULL, model_id TEXT NOT NULL, state TEXT NOT NULL,
+      reason TEXT NOT NULL, reference TEXT, at_ms INTEGER NOT NULL, UNIQUE(feedback_key, cycle_id, state));
+    """
+    triggers = [f"CREATE TRIGGER feedback_events_no_{op.lower()} BEFORE {op} ON feedback_events BEGIN SELECT RAISE(ABORT, 'feedback_events is append-only'); END;" for op in ("UPDATE", "DELETE")]
+    return sql + "\n".join(triggers)
+
+
 @contextmanager
 def read_only(path, timeout=0.25):
     """Open a protected database strictly read-only with short waits and no long transaction."""

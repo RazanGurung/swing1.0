@@ -34,8 +34,9 @@ class Upgrade(unittest.TestCase):
         self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='feedback_intake'").fetchone())
         before = db.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
         D.migrate(db)
-        self.assertEqual(D.schema_version(db), 3)
-        self.assertEqual(db.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0], before + 2)
+        self.assertEqual(D.schema_version(db), len(D.MIGRATIONS))
+        # m003 adds two tables and m004 adds one; every one of them is additive
+        self.assertEqual(db.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0], before + 3)
 
     def test_migrating_twice_is_a_no_op(self):
         db = D.open_engine_db(self.path)
@@ -43,7 +44,7 @@ class Upgrade(unittest.TestCase):
         n = db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]
         D.migrate(db)
         D.migrate(db)
-        self.assertEqual((D.schema_version(db), db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]), (3, n))
+        self.assertEqual((D.schema_version(db), db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]), (len(D.MIGRATIONS), n))
 
     def test_an_interrupted_upgrade_leaves_version_2(self):
         db = self.old()
@@ -54,7 +55,7 @@ class Upgrade(unittest.TestCase):
         self.assertEqual(D.schema_version(db), 2)
         self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='feedback_intake'").fetchone())
         D.migrate(db)
-        self.assertEqual(D.schema_version(db), 3)
+        self.assertEqual(D.schema_version(db), len(D.MIGRATIONS))
 
 
 if __name__ == "__main__":

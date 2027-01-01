@@ -177,8 +177,8 @@ def learning_doc(db, now=None):
     groups = {}
     for m in mem:
         groups.setdefault(m["status"], []).append(m)
-    from evolution import report as correction_report
-    return dict(entries=mem, by_status={k: len(v) for k, v in groups.items()},
+    from evolution import report as correction_report, feedback as feedback_mod
+    return dict(entries=mem, specialist_feedback=feedback_mod.status(db), by_status={k: len(v) for k, v in groups.items()},
                 correction=correction_report.correction_doc(db, now or 0, iso),
                 note="Every conclusion is generated from recorded experiment figures; proposed explanations are not shown as discoveries.")
 
