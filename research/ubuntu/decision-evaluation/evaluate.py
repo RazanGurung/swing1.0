@@ -183,8 +183,42 @@ def _conds(eng, rid):
     return [dict(r) for r in eng.db.execute("SELECT condition,role,blocking,detail FROM abstention_conditions WHERE review_id=?", (rid,))]
 
 
+# ---- semantic revision detection --------------------------------------------------------------------------------------------------------
+# A revision is a change in what the evaluation SAYS. The attempt time, the revision number and the order of keys are operational and never make a revision; a retry that finds the same evidence is
+# counted (review_status.attempts) and recorded as an attempt, not as another row of evidence. A RECURRING_WEAKNESS row is a labelled overlay on top of a base evaluation (patterns.mark_recurring):
+# the base is what a fresh evaluation is compared with, so the overlay and the retry can never take turns writing revisions.
+OVERLAY_QUALITY = "RECURRING_WEAKNESS"
+_EV_COLS = ("financial_outcome", "alt_outcome", "realized_net_usd", "alt_name", "alt_net_usd", "alt_margin_usd", "alt_evidence", "alt_mae_usd", "hindsight_cell", "hindsight_net_usd",
+            "quality", "learning_disposition", "root_causes", "supporting", "limitations", "evidence_provenance")
+
+
+def _semantic_new(ev):
+    return (ev["financial"], ev.get("alt_outcome"), ev.get("realized"), ev.get("alt_name"), ev.get("alt_net"), ev.get("alt_margin"), ev.get("alt_evidence"), ev.get("alt_mae"), ev.get("hind_cell"),
+            ev.get("hind_net"), ev["quality"], ev["disposition"], canonical(ev["causes"]), canonical(ev["supporting"]), canonical(ev["limitations"]), ev["provenance"])
+
+
+def _links_new(links):
+    return sorted((n, a.get("opportunity_id"), a.get("scenario_id"), a.get("protocol"), a.get("evidence"), a.get("net"), a["status"], a.get("reason")) for n, a in (links or {}).items())
+
+
+def base_revision(eng, review_id):
+    """The latest revision that is not a recurring-weakness overlay: what a fresh evaluation is compared with."""
+    return eng.db.execute("SELECT * FROM decision_evaluations WHERE review_id=? AND quality<>? ORDER BY rev DESC LIMIT 1", (review_id, OVERLAY_QUALITY)).fetchone()
+
+
+def is_repeat(eng, review_id, ev, links):
+    b = base_revision(eng, review_id)
+    if b is None or tuple(b[c] for c in _EV_COLS) != _semantic_new(ev):
+        return False
+    stored = sorted((x["alt_name"], x["opportunity_id"], x["scenario_id"], x["protocol_version"], x["evidence_class"], x["net_pnl_usd"], x["status"], x["reason"])
+                    for x in eng.db.execute("SELECT * FROM outcome_links WHERE review_id=? AND rev=?", (review_id, b["rev"])))
+    return stored == _links_new(links)
+
+
 def _write(eng, r, st, status, reason, now, ev=None, links=None):
     rev = st["rev"]
+    if ev is not None and is_repeat(eng, r["review_id"], ev, links):
+        ev = None                                             # the same evaluation again: an attempt is recorded below, a revision is not
     if ev is not None:
         rev += 1
         eng.db.execute("""INSERT INTO decision_evaluations(review_id,rev,evaluated_ms,financial_outcome,alt_outcome,realized_net_usd,alt_name,alt_net_usd,alt_margin_usd,alt_evidence,alt_mae_usd,hindsight_cell,

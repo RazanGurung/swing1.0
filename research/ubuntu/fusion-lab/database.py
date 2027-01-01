@@ -98,7 +98,101 @@ def m003():
     """
 
 
-MIGRATIONS = {1: m001, 2: m002, 3: m003}
+def m004():
+    """Additive: the Central Brain's reasoning layer. Model identities, deliberations, every inference attempt, validated assessments and syntheses. Append-only;
+    a replaced model is a new row, so a changed digest can never inherit the trust of the version it replaced. One assessment per (deliberation, model identity, round)
+    is enforced by the database, so recovery can never regenerate or double-count a completed assessment."""
+    return """
+    CREATE TABLE brain_models(model_key TEXT PRIMARY KEY, model_id TEXT NOT NULL, provider TEXT NOT NULL, model TEXT NOT NULL, digest TEXT NOT NULL, family TEXT NOT NULL,
+      config TEXT NOT NULL, first_seen_ms INTEGER NOT NULL);
+    CREATE TABLE brain_deliberations(deliberation_id TEXT PRIMARY KEY, packet_id TEXT NOT NULL, packet_digest TEXT NOT NULL, purpose TEXT NOT NULL, decision_cutoff_ms INTEGER,
+      expires_ms INTEGER NOT NULL, config_digest TEXT NOT NULL, opened_ms INTEGER NOT NULL, packet TEXT NOT NULL, UNIQUE(packet_digest, config_digest));
+    CREATE TABLE brain_inference_events(event_id INTEGER PRIMARY KEY, deliberation_id TEXT NOT NULL REFERENCES brain_deliberations, model_key TEXT, role TEXT, round INTEGER,
+      kind TEXT NOT NULL, status TEXT, detail TEXT, input_tokens INTEGER, output_tokens INTEGER, seconds REAL, peak_mem_mb REAL, at_ms INTEGER NOT NULL);
+    CREATE INDEX ix_brain_ev ON brain_inference_events(deliberation_id, event_id);
+    CREATE TABLE brain_assessments(assessment_id TEXT PRIMARY KEY, deliberation_id TEXT NOT NULL REFERENCES brain_deliberations, model_key TEXT NOT NULL REFERENCES brain_models,
+      role TEXT NOT NULL, round INTEGER NOT NULL, status TEXT NOT NULL, body TEXT NOT NULL, issues TEXT NOT NULL, late INTEGER NOT NULL CHECK(late IN (0,1)), at_ms INTEGER NOT NULL,
+      UNIQUE(deliberation_id, model_key, round));
+    CREATE TABLE brain_syntheses(deliberation_id TEXT PRIMARY KEY REFERENCES brain_deliberations, status TEXT NOT NULL, body TEXT NOT NULL, usable_for_decision INTEGER NOT NULL CHECK(usable_for_decision IN (0,1)), at_ms INTEGER NOT NULL);
+    """
+
+
+IMMUTABLE_V4 = ("brain_models", "brain_deliberations", "brain_inference_events", "brain_assessments", "brain_syntheses")
+
+
+def m005():
+    """Additive: post-decision reflection, specialist accountability and the Central Brain's own persistent skills. Everything is append-only. A reflection and a specialist outcome are
+    keyed by (decision, learning version), so a revised method writes new rows beside the old ones instead of editing them. A skill version is immutable and a skill's state is the last
+    of its events, so lineage, rejection and suspension are history that can never be rewritten. A rejected specification stays in brain_skill_versions (unique digest), which is
+    how the system remembers what it already tried."""
+    return """
+    CREATE TABLE brain_reflections(reflection_id TEXT PRIMARY KEY, decision_id TEXT NOT NULL REFERENCES fusion_decisions, version TEXT NOT NULL, kind TEXT NOT NULL,
+      evidence_confirmed INTEGER NOT NULL CHECK(evidence_confirmed IN (0,1)), evidence_reasons TEXT NOT NULL, measures TEXT NOT NULL, questions TEXT NOT NULL, explanations TEXT NOT NULL,
+      finding TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(decision_id, version));
+    CREATE TABLE brain_specialist_outcomes(decision_id TEXT NOT NULL REFERENCES fusion_decisions, member TEXT NOT NULL, version TEXT NOT NULL, p_original REAL NOT NULL, weight REAL NOT NULL,
+      eligible INTEGER NOT NULL, regime TEXT, outcome_up INTEGER, outcome_source TEXT NOT NULL, called_up INTEGER, correct INTEGER, brier REAL, flips_side INTEGER, ensemble_correct INTEGER,
+      at_ms INTEGER NOT NULL, PRIMARY KEY(decision_id, member, version));
+    CREATE TABLE brain_skills(skill_id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('CAUTION','STRENGTH')), origin TEXT NOT NULL, created_ms INTEGER NOT NULL);
+    CREATE TABLE brain_skill_versions(skill_id TEXT NOT NULL REFERENCES brain_skills, version INTEGER NOT NULL, spec TEXT NOT NULL, spec_digest TEXT NOT NULL UNIQUE, parent_version INTEGER,
+      origin TEXT NOT NULL, created_ms INTEGER NOT NULL, PRIMARY KEY(skill_id, version));
+    CREATE TABLE brain_skill_events(event_id INTEGER PRIMARY KEY, skill_id TEXT NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL
+      CHECK(state IN ('PROPOSED','VALIDATED_SHADOW','REJECTED','INSUFFICIENT_EVIDENCE','SUSPENDED','RETIRED','SUPERSEDED')), evidence TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      FOREIGN KEY(skill_id, version) REFERENCES brain_skill_versions(skill_id, version));
+    CREATE INDEX ix_skill_ev ON brain_skill_events(skill_id, version, event_id);
+    CREATE TABLE brain_skill_applications(decision_id TEXT NOT NULL REFERENCES fusion_decisions, skill_id TEXT NOT NULL, version INTEGER NOT NULL, matched INTEGER NOT NULL CHECK(matched IN (0,1)),
+      state TEXT NOT NULL, at_ms INTEGER NOT NULL, PRIMARY KEY(decision_id, skill_id, version));
+    """
+
+
+IMMUTABLE_V5 = ("brain_reflections", "brain_specialist_outcomes", "brain_skills", "brain_skill_versions", "brain_skill_events", "brain_skill_applications")
+
+
+def m006():
+    """Additive: the two links between the Central Brain's skills and the machinery that already exists. brain_skill_proposals records, once per skill version, what happened when the version was
+    offered to the existing correction receiver (a proposal id, or an explicit reason none was made). brain_questions publishes research questions for the existing historical experiment executor
+    to pick up read-only. Both append-only; neither can start anything by itself."""
+    return """
+    CREATE TABLE brain_skill_proposals(skill_id TEXT NOT NULL, version INTEGER NOT NULL, proposal_id TEXT, status TEXT NOT NULL, reason TEXT NOT NULL, category TEXT, at_ms INTEGER NOT NULL,
+      PRIMARY KEY(skill_id, version), FOREIGN KEY(skill_id, version) REFERENCES brain_skill_versions(skill_id, version));
+    CREATE TABLE brain_questions(question_id TEXT PRIMARY KEY, kind TEXT NOT NULL, subject TEXT NOT NULL, hypothesis TEXT NOT NULL, origin TEXT NOT NULL, assets TEXT NOT NULL,
+      incumbent TEXT NOT NULL, challenger TEXT NOT NULL, required_features TEXT NOT NULL, evidence TEXT NOT NULL, source_ref TEXT, at_ms INTEGER NOT NULL);
+    """
+
+
+IMMUTABLE_V6 = ("brain_skill_proposals", "brain_questions")
+
+
+def m007():
+    """Additive: an independent completion state per learning responsibility per decision. A reflection that exists must never stop a missing specialist assessment from being produced later,
+    and a decision whose evidence has not matured must be retried, not skipped forever. Append-only: the current state is the latest event, every earlier attempt stays on record, and a
+    PERMANENT incompatibility (a mismatched horizon, a contradictory outcome) is a recorded reason, not silence."""
+    return """
+    CREATE TABLE brain_learning_progress(event_id INTEGER PRIMARY KEY, decision_id TEXT NOT NULL REFERENCES fusion_decisions,
+      responsibility TEXT NOT NULL CHECK(responsibility IN ('REFLECTION','SPECIALIST_OUTCOMES','OUTCOME_CONSISTENCY')),
+      state TEXT NOT NULL CHECK(state IN ('COMPLETE','PENDING_EVIDENCE','INCOMPATIBLE','NOT_APPLICABLE')), reason TEXT NOT NULL, detail TEXT, attempt INTEGER NOT NULL,
+      next_retry_ms INTEGER, at_ms INTEGER NOT NULL);
+    CREATE INDEX ix_blp ON brain_learning_progress(decision_id, responsibility, event_id);
+    """
+
+
+IMMUTABLE_V7 = ("brain_learning_progress",)
+
+
+def m008():
+    """Additive: what the Central Brain concluded when a correction derived from one of its skills failed. One row per failed proposal: the causes it could and could not determine from the
+    recorded events, the materially different alternative it offered (if any) or the decision to retain the incumbent. Append-only, so a failure is remembered and the same
+    equivalent correction is never retried."""
+    return """
+    CREATE TABLE brain_failure_investigations(proposal_id TEXT PRIMARY KEY, skill_id TEXT NOT NULL, version INTEGER NOT NULL, depth INTEGER NOT NULL, failed_state TEXT NOT NULL, causes TEXT NOT NULL,
+      not_determined TEXT NOT NULL, outcome TEXT NOT NULL CHECK(outcome IN ('ALTERNATIVE_OFFERED','RETAIN_INCUMBENT','NO_FURTHER_ALTERNATIVE_WITHIN_BUDGET')), alternative_proposal_id TEXT, alternative_changes TEXT,
+      at_ms INTEGER NOT NULL);
+    """
+
+
+IMMUTABLE_V8 = ("brain_failure_investigations",)
+
+
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006, 7: m007, 8: m008}
 
 
 def open_db(path, readonly=False):
@@ -120,7 +214,7 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3) + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(IMMUTABLE if v == 1 else IMMUTABLE_V2 if v == 2 else IMMUTABLE_V3 if v == 3 else IMMUTABLE_V4 if v == 4 else IMMUTABLE_V5 if v == 5 else IMMUTABLE_V6 if v == 6 else IMMUTABLE_V7 if v == 7 else IMMUTABLE_V8) + "COMMIT;")
     return db
 
 

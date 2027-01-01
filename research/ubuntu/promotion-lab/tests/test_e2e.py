@@ -318,7 +318,7 @@ class Publication(Base):
         self.promote_cand1()
         d = lab.home / "jev-lab" / "research" / "runtime" / "promotion"
         manifest = json.loads((d / "manifest.json").read_text())["data"]
-        self.assertEqual(sorted(manifest["files"]), sorted(f"{n}.json" for n in ("summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit")))
+        self.assertEqual(sorted(manifest["files"]), sorted(f"{n}.json" for n in ("summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit", "integrity")))
         for name, sha in manifest["files"].items():
             self.assertEqual(hashlib.sha256((d / name).read_bytes()).hexdigest(), sha)
         s = json.loads((d / "summary.json").read_text())["data"]

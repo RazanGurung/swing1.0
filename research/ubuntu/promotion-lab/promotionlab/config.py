@@ -66,9 +66,19 @@ class Paths:
         rt = self.home / "jev-lab" / "research" / "runtime"
         self.runtime = rt
         self.publish = rt / "promotion"
+        self.evolution_inbox = rt / "promotion" / "research-inbox"   # follow-up proposals written by the closed-loop package; Fusion reads this directory through its own receiver contract
         self.requests = rt / "promotion" / "requests"             # read by Fusion's receiver; written only by this controller
         self.mode_file = self.state / "mode.json"
         # read-only sources
+        self.fusion_code = self.home / "fusion-lab" / "current"            # the DEPLOYED code, used read-only to run Fusion's own decision-path analysis
+        self.economics_code = self.home / "economics-lab" / "current"      # the deployed calibration implementation, read-only
+        self.replay_code = self.home / "replay-lab" / "current"            # the deployed historical replay engine, read-only; the autonomous executor runs it in isolated work folders under this lab's own state
+        self.experiments_dir = self.state / "experiments"
+        self.questions_json = rt / "decision-evaluation" / "questions.json"   # Decision Evaluation's published research questions (read-only)
+        self.rehabilitation_db = self.home / "rehabilitation-lab" / "state" / "rehabilitation.db"
+        self.decision_evaluation_db = self.home / "decision-evaluation" / "state" / "evaluation.db"      # read-only: the integrity audit counts its revisions
+        self.leverage_db = self.home / "leverage-lab" / "state" / "leverage.db"                          # read-only
+        self.leverage_summary = rt / "leverage-intelligence" / "summary.json"                            # what the leverage engine PUBLISHES (the audit compares it with the database)
         self.fusion_db = self.home / "fusion-lab" / "state" / "fusion.db"
         self.evaluator_db = self.home / "fusion-lab" / "state" / "evaluator.db"
         self.inbox_dir = rt / "decision-evaluation" / "research-inbox"
@@ -78,5 +88,5 @@ class Paths:
         self.track_a_marker = self.home / "jev-lab" / "verification" / "report.json"
 
     def ensure(self):
-        for p in (self.state, self.locks, self.logs, self.reports, self.publish):
+        for p in (self.state, self.locks, self.logs, self.reports, self.publish, self.evolution_inbox):
             p.mkdir(parents=True, exist_ok=True)

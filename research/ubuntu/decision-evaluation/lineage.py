@@ -15,9 +15,9 @@ from configuration import B, canonical, digest
 
 POLICY = dict(version="de-lineage-v1", consumer_expected_within_ms=3 * 24 * 3600 * 1000, max_pattern_refs=10, min_reviews_for_root_cause=5, edge_only_share_for_threshold=0.6, negative_ev_share_for_correct=0.6)
 
-TERMINAL = {"INCOMPATIBLE", "DUPLICATE", "REJECTED_WITH_REASON", "REJECTED", "ROLLED_BACK", "EXPIRED", "SUPERSEDED"}
+TERMINAL = {"INCOMPATIBLE", "DUPLICATE", "REJECTED_WITH_REASON", "REJECTED", "ROLLED_BACK", "EXPIRED", "SUPERSEDED", "SCREENED_OUT"}
 TRANSITIONS = {
-    "PROPOSED": {"UNDER_REVIEW", "WAITING_FOR_EVIDENCE", "EXPIRED", "SUPERSEDED"},
+    "PROPOSED": {"UNDER_REVIEW", "WAITING_FOR_EVIDENCE", "EXPIRED", "SUPERSEDED", "SCREENED_OUT"},
     "WAITING_FOR_EVIDENCE": {"UNDER_REVIEW", "EXPIRED", "SUPERSEDED"},
     "UNDER_REVIEW": {"INCOMPATIBLE", "DUPLICATE", "REJECTED_WITH_REASON", "ACCEPTED_FOR_EXPERIMENT", "WAITING_FOR_EVIDENCE", "EXPIRED"},
     "ACCEPTED_FOR_EXPERIMENT": {"BACKTESTING", "INCOMPATIBLE", "DUPLICATE", "EXPIRED"},
@@ -73,8 +73,8 @@ def sync(eng, now):
             pid = p["proposal_id"]
             out["proposals"] += 1
             if current_state(eng.db, pid) is None:
-                apply_state(eng, pid, "PROPOSED", p["created_ms"], "published to the research inbox" if p["status"] != "RESEARCH_ONLY" else "published as research-only (outside the authorised bounds)",
-                            f"correction_proposals:{pid}")
+                apply_state(eng, pid, "PROPOSED", p["created_ms"], "published to the research inbox" if p["status"] == "PROPOSED" else "recorded; screened before publication" if p["status"] == "SCREENED_OUT"
+                            else "published as research-only (outside the authorised bounds)", f"correction_proposals:{pid}")
                 out["states_added"] += 1
             q = eng.db.execute("SELECT q.question_id,q.pattern_id,q.created_ms FROM research_questions q WHERE q.question_id=?", (p["question_id"],)).fetchone()
             if q:
@@ -82,6 +82,8 @@ def sync(eng, now):
                 members = [r[0] for r in eng.db.execute("SELECT review_id FROM pattern_members WHERE pattern_id=? ORDER BY review_id", (q["pattern_id"],))]
                 out["explicit_links"] += link(eng, now, pid, "RECURRING_PATTERN", "pattern", q["pattern_id"], "EXPLICIT", f"patterns:{q['pattern_id']}",
                                               dict(member_decisions=len(members), first_decisions=members[:POLICY["max_pattern_refs"]]))
+            if p["status"] == "SCREENED_OUT":
+                out["states_added"] += apply_state(eng, pid, "SCREENED_OUT", p["created_ms"], "no recorded blocking condition of the pattern's decisions can be influenced by this parameter (causal-order screen); it was never published", f"correction_proposals:{pid}")
             if p["status"] == "EXPIRED":
                 out["states_added"] += apply_state(eng, pid, "EXPIRED", now, "the proposal's validity window ended", f"correction_proposals:{pid}")
             if not fc["supported"]:
@@ -116,6 +118,72 @@ def sync(eng, now):
                                                   dict(note="same parameter and direction; the candidate carries no proposal identifier, so a causal link is not established"))
         out["illegal"] = eng.db.execute("SELECT count(*) FROM de_incidents WHERE kind='lineage_illegal_transition'").fetchone()[0] - inc_before
         classify_all(eng, now)
+        out["statuses"] = reconcile_statuses(eng, now)
+    return out
+
+
+# ---- one current status everywhere ------------------------------------------------------------------------------------------------
+# The consumer's events are the authority on what happened to a proposal. correction_proposals.status and research_questions.status are this engine's OWN derived columns; they are
+# advanced from those events so that no representation still says PROPOSED / OPEN after the consumer has rejected the proposal. The original rows are never deleted and the
+# append-only proposal_events keep the whole history.
+REJECTED_BY_CONSUMER = {"REJECTED_WITH_REASON", "REJECTED", "ROLLED_BACK"}      # an experiment the consumer tried (or screened) and turned down on its merits
+PROCEDURAL_CLOSE = {"INCOMPATIBLE", "DUPLICATE", "SUPERSEDED", "EXPIRED"}       # closed for a reason that says nothing about the idea itself
+IN_PROGRESS = {"ACCEPTED_FOR_EXPERIMENT", "BACKTESTING", "WALK_FORWARD", "SHADOW_TESTING", "INDEPENDENT_REVIEW", "PROMOTION_ELIGIBLE", "PROMOTED"}
+
+
+def proposal_status(eng, pid, original):
+    cur = current_state(eng.db, pid)
+    if cur is None or cur in ("PROPOSED",):
+        return original if original in ("PROPOSED", "RESEARCH_ONLY", "SCREENED_OUT") else "PROPOSED"
+    return cur
+
+
+def rejected_directions(eng):
+    """{(parameter, direction)} for every proposal the consumer has rejected, whether or not a formal candidate was ever created. This is what keeps a screened-out proposal from being
+    proposed again and again from the same unchanged evidence."""
+    out = set()
+    for p in eng.db.execute("SELECT proposal_id,changes FROM correction_proposals").fetchall():
+        if current_state(eng.db, p["proposal_id"]) not in REJECTED_BY_CONSUMER:
+            continue
+        try:
+            for k, (a, b) in json.loads(p["changes"]).items():
+                out.add((k, 1 if b > a else -1))
+        except (ValueError, TypeError):
+            continue
+    return out
+
+
+def reconcile_statuses(eng, now):
+    """Idempotent. Advances the derived status columns and closes a research question only through an explicit append-only resolution."""
+    out = dict(proposals_updated=0, questions_resolved=0)
+    for p in eng.db.execute("SELECT proposal_id,status FROM correction_proposals").fetchall():
+        want = proposal_status(eng, p["proposal_id"], p["status"])
+        if want != p["status"]:
+            eng.db.execute("UPDATE correction_proposals SET status=? WHERE proposal_id=?", (want, p["proposal_id"]))
+            out["proposals_updated"] += 1
+    for q in eng.db.execute("SELECT question_id,status FROM research_questions WHERE status IN ('OPEN','TESTING')").fetchall():
+        props = eng.db.execute("SELECT proposal_id FROM correction_proposals WHERE question_id=? ORDER BY proposal_id", (q["question_id"],)).fetchall()
+        states = {r[0]: current_state(eng.db, r[0]) for r in props}
+        if not states or any(s is None or s in IN_PROGRESS or s in ("PROPOSED", "UNDER_REVIEW", "WAITING_FOR_EVIDENCE") for s in states.values()):
+            if any(s in IN_PROGRESS for s in states.values()) and q["status"] == "OPEN":
+                eng.db.execute("UPDATE research_questions SET status='TESTING' WHERE question_id=?", (q["question_id"],))
+            continue
+        rejected = [k for k, s in states.items() if s in REJECTED_BY_CONSUMER]
+        if states and all(s == "SCREENED_OUT" for s in states.values()):
+            disposition, nxt, status = "NO_REACHABLE_CORRECTION", "INVESTIGATE_BINDING_BLOCKER", "CLOSED_NO_REACHABLE_CORRECTION"
+        elif rejected:
+            disposition, nxt, status = "PROPOSALS_REJECTED", "FOLLOW_UP_REQUIRED", "CLOSED_PROPOSALS_REJECTED"
+        elif any(s == "EXPIRED" for s in states.values()):
+            disposition, nxt, status = "PROPOSALS_EXPIRED", "WAIT_FOR_NEW_EVIDENCE", "CLOSED_EXPIRED"
+        else:
+            disposition, nxt, status = "PROPOSALS_PROCEDURALLY_CLOSED", "WAIT_FOR_NEW_EVIDENCE", "CLOSED_PROCEDURAL"
+        refs = [r[0] for r in eng.db.execute("SELECT source_ref FROM proposal_events WHERE proposal_id IN (%s) ORDER BY event_id" % ",".join("?" * len(states)), list(states))]
+        detail = dict(proposal_states=states, note=("the consumer rejected every proposal; the follow-up is registered by the promotion controller from the same consumer events, and this question may be reopened only with new independent evidence"
+                                                    if nxt == "FOLLOW_UP_REQUIRED" else "no proposal of this question is still under consideration"))
+        eng.db.execute("INSERT OR IGNORE INTO question_resolutions(question_id,at_ms,disposition,next_action,detail,source_refs) VALUES(?,?,?,?,?,?)",
+                       (q["question_id"], int(now), disposition, nxt, canonical(detail), canonical(refs)))
+        eng.db.execute("UPDATE research_questions SET status=?,closed_ms=? WHERE question_id=?", (status, int(now), q["question_id"]))
+        out["questions_resolved"] += 1
     return out
 
 

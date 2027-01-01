@@ -54,7 +54,8 @@ def decide(ctx, policy_id, params, proto, portfolio_id):
     asset, slot, target, now = ctx["asset"], ctx["slot"], ctx["target_ms"], ctx["now"]
     inputs = ctx["inputs"]
     usage, fallbacks = {}, []
-    members = d["model_members"]
+    members = list(d["model_members"] if ctx.get("effective_members") is None else ctx["effective_members"])   # the frozen six unless a specialist registry resolved another set
+    families = ctx.get("effective_families") or d["families"]
     rec = dict(decision_id=decision_id(portfolio_id, asset, slot), portfolio_id=portfolio_id, policy_id=policy_id, asset=asset, slot=slot, target_ms=target, decided_ms=now,
                action="NO_TRADE", side=None, leverage=0, margin_usd=None, risk_budget_usd=None, p_fused=None, uncertainty=None, ev_usd=None, score_usd=None, regime=None,
                regime_fallback=None, central_p=None, central_decision=None, central_leverage=None, no_trade_reason=None, inputs=[], alternatives=[], engine_usage=[], plan=None)
@@ -87,7 +88,18 @@ def decide(ctx, policy_id, params, proto, portfolio_id):
     if not fc:
         S.add("MODEL_FORECASTS", "UNAVAILABLE", "the frozen member forecasts are not available for this slot")
         return finish("NO_FORECASTS", *STAGES[4:-1])
-    S.add("MODEL_FORECASTS", "OK", f"{len(fc)} frozen member forecasts", forecasts=fc)
+    reg = ctx.get("specialist_registry")
+    S.add("MODEL_FORECASTS", "OK", f"{len(fc)} frozen member forecasts" if not reg else f"{len(members)} specialist forecasts from registry {reg.get('digest', '?')[:12]}",
+          forecasts=fc, **({"registry": reg} if reg else {}))
+    absent = [m for m in members if m not in fc or not isinstance(fc[m], (int, float)) or isinstance(fc[m], bool) or not math.isfinite(fc[m]) or not 0.0 <= fc[m] <= 1.0]
+    if absent:   # a missing specialist is never filled with 0.5; the decision ends and says which one is unavailable
+        rec["no_trade_reason"] = "SPECIALIST_FORECAST_UNAVAILABLE"
+        S.rows[-1]["status"] = "FAILED"
+        S.rows[-1]["summary"] = "no valid forecast from: " + ",".join(absent)
+        for name in STAGES[4:-1]:
+            S.add(name, "NOT_REACHED", "not evaluated: SPECIALIST_FORECAST_UNAVAILABLE")
+        _usage_fill(rec, usage, inputs, params)
+        return _final(rec, S)
     # 5 ---------------------------------------------------------------------
     rinp = inputs.get("rehabilitation")
     levels = (rinp.data or {}).get("levels") if rinp else None
@@ -150,25 +162,26 @@ def decide(ctx, policy_id, params, proto, portfolio_id):
         usage["weighting"] = dict(status=(winp.status if winp else "MISSING"), used=0, fallback="CONSERVATIVE_BASELINE", influence="family-prior equal weights", detail=(winp.reason if winp else "no snapshot"))
     if base is None:
         base = {}
-        for fam, ms in d["families"].items():
+        for fam, ms in families.items():
             for m in ms:
                 base[m] = d["family_prior_weight"][fam] / len(ms)
-    raw = {m: base[m] * f_r[m] * f_g[m] for m in members}
+    raw = {m: base.get(m, 0.0) * f_r[m] * f_g[m] for m in members}   # a specialist the weighting engine has no weight for gets none: unknown is not a guess
     tot_raw = sum(raw.values())
-    excluded = {m: ("REJECTED_BY_REHABILITATION" if f_r[m] == 0 else "ZERO_WEIGHT") for m in members if raw[m] <= 0}
+    excluded = {m: ("REJECTED_BY_REHABILITATION" if f_r[m] == 0 else "NO_WEIGHTING_EVIDENCE" if m not in base else "ZERO_WEIGHT") for m in members if raw[m] <= 0}
     if tot_raw <= 0:
         S.add("CORRELATION_ADJUSTMENT", "NOT_REACHED", "no member has positive weight")
         S.add("WEIGHTING", "FAILED", "every member is excluded", source=wsrc, excluded=excluded)
         rec["inputs"] = _inputs(rec, fc, levels, {m: 0.0 for m in members}, excluded, members)
         return finish("ALL_MODELS_EXCLUDED", *STAGES[8:-1])
     corr = ctx.get("correlation") or {}
+    prior_corr = dict(d["prior_correlation"], **(ctx.get("effective_prior_correlation") or {}))
     rho = {}
     for a in members:
         for b in members:
             if a < b:
                 k = pair_key(a, b)
                 got = corr.get(k)
-                rho[k] = (got[0], "LEARNED") if got and got[1] >= 40 else (d["prior_correlation"].get(k, 0.0), "PRIOR")
+                rho[k] = (got[0], "LEARNED") if got and got[1] >= 40 else (prior_corr.get(k, 0.0), "PRIOR")
     share = {m: raw[m] / tot_raw for m in members}
     adj = {}
     for m in members:
@@ -182,7 +195,7 @@ def decide(ctx, policy_id, params, proto, portfolio_id):
     # 9 ---------------------------------------------------------------------
     p_f = sum(w[m] * fc[m] for m in members)
     fam_p = {}
-    for fam, ms in d["families"].items():
+    for fam, ms in families.items():
         s = sum(w[m] for m in ms)
         fam_p[fam] = (sum(w[m] * fc[m] for m in ms) / s) if s > 0 else None
     rec["p_fused"] = p_f

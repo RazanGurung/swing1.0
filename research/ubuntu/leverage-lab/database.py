@@ -11,6 +11,7 @@ from pathlib import Path
 IMMUTABLE = ("leverage_protocols", "leverage_opportunities", "leverage_context", "leverage_scenario_specs", "leverage_scenario_results", "leverage_liquidations",
              "leverage_funding_events", "leverage_portfolios", "leverage_positions", "leverage_ledger", "leverage_equity_history", "leverage_learning_examples",
              "leverage_policy_versions", "leverage_mistakes", "leverage_evaluations", "leverage_promotions", "leverage_rollbacks", "leverage_experiments")
+IMMUTABLE_V2 = ("leverage_learning_supplements",)
 
 
 def m001():
@@ -77,16 +78,29 @@ def m001():
     """
 
 
-MIGRATIONS = {1: m001}
+def m002():
+    """Recovered evidence (additive, append-only). A learning example is finalised once and never rewritten. When a scenario that had no usable result at that time later receives one (a late or
+    depth-based settlement), the outcome is appended here under its own availability time (known_ms = when it was settled, never earlier), once per scenario, and only for a cell the example does
+    not already hold, so the same outcome can never contribute twice."""
+    return """
+    CREATE TABLE leverage_learning_supplements(scenario_id TEXT PRIMARY KEY REFERENCES leverage_scenario_specs, opportunity_id TEXT NOT NULL REFERENCES leverage_learning_examples,
+      known_ms INTEGER NOT NULL, cells TEXT NOT NULL, evidence TEXT NOT NULL, recorded_ms INTEGER NOT NULL);
+    CREATE INDEX ix_supp_opp ON leverage_learning_supplements(opportunity_id, known_ms);
+    """
 
 
-def _triggers():
+MIGRATIONS = {1: m001, 2: m002}
+NEW_TABLES = {1: None, 2: IMMUTABLE_V2}
+
+
+def _triggers(tables=None):
     out = []
-    for t in IMMUTABLE:
+    for t in (tables if tables is not None else IMMUTABLE):
         out.append(f"CREATE TRIGGER {t}_no_update BEFORE UPDATE ON {t} BEGIN SELECT RAISE(ABORT, '{t} is append-only'); END;")
         out.append(f"CREATE TRIGGER {t}_no_delete BEFORE DELETE ON {t} BEGIN SELECT RAISE(ABORT, '{t} is append-only'); END;")
-    out.append("CREATE TRIGGER leverage_challenger_events_no_update BEFORE UPDATE ON leverage_challenger_events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;")
-    out.append("CREATE TRIGGER leverage_challenger_events_no_delete BEFORE DELETE ON leverage_challenger_events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;")
+    if tables is None:
+        out.append("CREATE TRIGGER leverage_challenger_events_no_update BEFORE UPDATE ON leverage_challenger_events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;")
+        out.append("CREATE TRIGGER leverage_challenger_events_no_delete BEFORE DELETE ON leverage_challenger_events BEGIN SELECT RAISE(ABORT, 'events are append-only'); END;")
     return "".join(out)
 
 
@@ -109,7 +123,7 @@ def migrate(db, now_ms):
     for v, fn in sorted(MIGRATIONS.items()):
         if v in done:
             continue
-        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers() + "COMMIT;")
+        db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + _triggers(NEW_TABLES.get(v)) + "COMMIT;")
     return db
 
 

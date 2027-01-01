@@ -44,13 +44,202 @@ def m001():
     """
 
 
-MIGRATIONS = {1: m001}
+
+EV_IMMUTABLE = ("ev_groups", "ev_lineage", "ev_events", "ev_resolutions", "ev_proposals", "ev_memory", "ev_method_events", "ev_commitments", "ev_block_scores", "ev_exposure", "ev_provenance")
 
 
-def open_db(path, readonly=False):
+def m002():
+    """Closed-loop evolution metadata. Additive and append-only: no existing table is altered, and nothing here copies market data or a source ledger. A failure record in pm_failures is
+    never edited; its disposition is a LINKED row in ev_resolutions, written by this database's owner (the controller)."""
+    return """
+    CREATE TABLE ev_groups(group_id TEXT PRIMARY KEY, signature TEXT NOT NULL UNIQUE, root_cause TEXT NOT NULL, diagnosis TEXT NOT NULL, members TEXT NOT NULL, created_ms INTEGER NOT NULL);
+    CREATE TABLE ev_lineage(research_id TEXT PRIMARY KEY, root_research_id TEXT NOT NULL, parent_research_id TEXT, parent_candidate_id TEXT, candidate_id TEXT, generation INTEGER NOT NULL,
+      hypothesis_id TEXT, source_engine TEXT NOT NULL, target_engine TEXT NOT NULL, failure_class TEXT, parameter_digest TEXT, training_digest TEXT, evaluation_protocol TEXT,
+      created_ms INTEGER NOT NULL, available_ms INTEGER, evaluated_ms INTEGER, next_eligible_ms INTEGER, status TEXT NOT NULL, evidence_class TEXT NOT NULL, origin TEXT NOT NULL,
+      family TEXT, group_id TEXT, body TEXT NOT NULL);
+    CREATE TABLE ev_events(event_id INTEGER PRIMARY KEY, research_id TEXT NOT NULL REFERENCES ev_lineage, status TEXT NOT NULL, at_ms INTEGER NOT NULL, detail TEXT, idem TEXT NOT NULL,
+      UNIQUE(research_id, idem));
+    CREATE TABLE ev_resolutions(resolution_id INTEGER PRIMARY KEY, failure_id INTEGER NOT NULL REFERENCES pm_failures, disposition TEXT NOT NULL, group_id TEXT, research_id TEXT,
+      detail TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(failure_id, disposition));
+    CREATE TABLE ev_proposals(proposal_id TEXT PRIMARY KEY, research_id TEXT NOT NULL REFERENCES ev_lineage, changes TEXT NOT NULL, path TEXT NOT NULL, published_ms INTEGER NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE ev_memory(memory_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, family TEXT, outcome TEXT NOT NULL, reason TEXT NOT NULL, reconsider TEXT, ref TEXT, at_ms INTEGER NOT NULL,
+      UNIQUE(kind, key, outcome));
+    CREATE TABLE ev_method_events(event_id INTEGER PRIMARY KEY, experiment_id TEXT NOT NULL, method_id TEXT NOT NULL, status TEXT NOT NULL, reason TEXT NOT NULL, at_ms INTEGER NOT NULL, detail TEXT,
+      UNIQUE(experiment_id, method_id, status, at_ms));
+    CREATE TABLE ev_commitments(commitment_id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL, block INTEGER NOT NULL, method_id TEXT NOT NULL, params TEXT NOT NULL, training_digest TEXT NOT NULL,
+      training_cutoff INTEGER, n_train INTEGER NOT NULL, selection TEXT NOT NULL, evidence_class TEXT NOT NULL, created_ms INTEGER NOT NULL, UNIQUE(experiment_id, block));
+    CREATE TABLE ev_block_scores(experiment_id TEXT NOT NULL, block INTEGER NOT NULL, method_id TEXT NOT NULL, n INTEGER NOT NULL, metrics TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      PRIMARY KEY(experiment_id, block, method_id));
+    CREATE TABLE ev_exposure(exposure_id INTEGER PRIMARY KEY, experiment_id TEXT NOT NULL, range_start INTEGER NOT NULL, range_end INTEGER NOT NULL, role TEXT NOT NULL, purpose TEXT NOT NULL,
+      at_ms INTEGER NOT NULL, UNIQUE(experiment_id, range_start, range_end, role));
+    CREATE TABLE ev_provenance(provenance_id INTEGER PRIMARY KEY, research_id TEXT NOT NULL, stage TEXT NOT NULL, origin TEXT NOT NULL CHECK(origin IN ('AUTONOMOUS','MANUAL','MANUALLY_ASSISTED','HISTORICAL_RECONSTRUCTION','UNKNOWN')),
+      ref TEXT, at_ms INTEGER NOT NULL, UNIQUE(research_id, stage));
+    CREATE INDEX ix_ev_res_f ON ev_resolutions(failure_id, resolution_id);
+    CREATE INDEX ix_ev_evt_r ON ev_events(research_id, event_id);
+    """
+
+
+EV3_IMMUTABLE = ("ev_studies", "ev_study_findings")
+
+
+def m003():
+    """Read-only historical study registry. A study is identified by the digest of what was read, never by where it lives; its rows are not copied here (only digests, counts and the
+    findings derived from them). Append-only: a study that is read again with a different digest is refused, not overwritten."""
+    return """
+    CREATE TABLE ev_studies(study_id TEXT PRIMARY KEY, kind TEXT NOT NULL, source_digest TEXT NOT NULL, chain TEXT, population_digest TEXT NOT NULL, n INTEGER NOT NULL, first_slot INTEGER NOT NULL,
+      last_slot INTEGER NOT NULL, sealed_from INTEGER, evidence_class TEXT NOT NULL, scope TEXT NOT NULL, selection_exposed INTEGER NOT NULL CHECK(selection_exposed IN (0,1)), ingested_ms INTEGER NOT NULL, body TEXT NOT NULL);
+    CREATE TABLE ev_study_findings(finding_id TEXT PRIMARY KEY, study_id TEXT NOT NULL REFERENCES ev_studies, problem_key TEXT NOT NULL, root_cause TEXT NOT NULL, research_id TEXT,
+      calibration TEXT NOT NULL, financial TEXT NOT NULL, body TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(study_id, problem_key));
+    """
+
+
+EV4_IMMUTABLE = ("ev_experiment_requests", "ev_experiment_results")
+
+
+def m004():
+    """Historical experiment requests and results. A request is identified by the digest of what it asks (never by its name); a result is appended, never edited. The experiment itself runs in
+    the replay engine; this records that it was asked for, by whom (origin), why (parent question and failure) and what came back."""
+    return """
+    CREATE TABLE ev_experiment_requests(experiment_id TEXT PRIMARY KEY, research_id TEXT, source_question_id TEXT, parent_failure_id INTEGER, origin TEXT NOT NULL, request_digest TEXT NOT NULL UNIQUE,
+      population_digest TEXT, request TEXT NOT NULL, created_ms INTEGER NOT NULL);
+    CREATE TABLE ev_experiment_results(result_id INTEGER PRIMARY KEY, experiment_id TEXT NOT NULL REFERENCES ev_experiment_requests, status TEXT NOT NULL, at_ms INTEGER NOT NULL, response TEXT NOT NULL,
+      UNIQUE(experiment_id, status));
+    """
+
+
+EV5_IMMUTABLE = ("ev_evidence_quarantine",)
+
+
+def m005():
+    """Rows kept out of learning because they repeated an observation already admitted, or contradicted another version of it. Append-only; the source is never edited."""
+    return """
+    CREATE TABLE ev_evidence_quarantine(experiment_id TEXT NOT NULL, kind TEXT NOT NULL, block INTEGER NOT NULL, slot INTEGER, asset TEXT, row_digest TEXT NOT NULL, explanation TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      PRIMARY KEY(experiment_id, kind, block, row_digest));
+    """
+
+
+EV6_IMMUTABLE = ("ev_integrity_findings", "ev_integrity_events", "ev_integrity_census", "ev_integrity_supersessions", "ev_study_population")
+
+
+def m006():
+    """Evidence-integrity investigations. A finding is identified by (component, kind, subject), so a problem that returns is the SAME finding reopened, never a new unrelated one. Everything is
+    append-only: the current state of a finding is its latest event, a correction never rewrites the original evidence, and a corrected interpretation is a superseding row that names the original."""
+    return """
+    CREATE TABLE ev_integrity_findings(finding_id TEXT PRIMARY KEY, component TEXT NOT NULL, kind TEXT NOT NULL, subject TEXT NOT NULL, severity TEXT NOT NULL, first_ms INTEGER NOT NULL, body TEXT NOT NULL,
+      UNIQUE(component, kind, subject));
+    CREATE TABLE ev_integrity_events(event_id INTEGER PRIMARY KEY, finding_id TEXT NOT NULL REFERENCES ev_integrity_findings, state TEXT NOT NULL, at_ms INTEGER NOT NULL, detail TEXT, idem TEXT NOT NULL,
+      UNIQUE(finding_id, idem));
+    CREATE TABLE ev_integrity_census(component TEXT NOT NULL, at_ms INTEGER NOT NULL, raw INTEGER, unique_observations INTEGER, unique_opportunities INTEGER, independent INTEGER, reported INTEGER,
+      body TEXT NOT NULL, PRIMARY KEY(component, at_ms));
+    CREATE TABLE ev_integrity_supersessions(supersession_id INTEGER PRIMARY KEY, finding_id TEXT NOT NULL REFERENCES ev_integrity_findings, subject_kind TEXT NOT NULL, subject_id TEXT NOT NULL,
+      original_digest TEXT NOT NULL, corrected TEXT NOT NULL, reason TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(finding_id, original_digest, corrected));
+    CREATE TABLE ev_study_population(study_id TEXT NOT NULL REFERENCES ev_studies, asset TEXT NOT NULL, slot INTEGER NOT NULL, PRIMARY KEY(study_id, asset, slot));
+    """
+
+
+def m007():
+    """Failure-memory synchronisation, question lifecycle, reusable research knowledge and behavioural screens of challengers. All append-only and additive: nothing here edits a record another
+    component owns. ev_sync_failures maps an upstream failure to what this workspace holds (its identity is the upstream candidate, classification and a content digest, never an increasing id);
+    ev_sync_conflicts quarantines a record that disagrees with what the workspace already holds. ev_question_events and ev_question_links are DERIVED lifecycle facts: a link states whether it is
+    EXPLICIT (a record names the other) or INFERRED, and an inferred link is never presented as recorded. ev_knowledge keeps what a failed experiment taught, as scoped, expiring findings that are
+    research knowledge only: they are not decision rules and never count as trading improvement."""
+    return """
+    CREATE TABLE ev_sync_runs(run_id INTEGER PRIMARY KEY, at_ms INTEGER NOT NULL, source_id TEXT NOT NULL, status TEXT NOT NULL, report TEXT NOT NULL);
+    CREATE TABLE ev_sync_failures(sync_id INTEGER PRIMARY KEY, source_id TEXT NOT NULL, upstream_failure_id INTEGER, upstream_candidate_id TEXT NOT NULL, classification TEXT NOT NULL,
+      content_digest TEXT NOT NULL, local_failure_id INTEGER, state TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(source_id, upstream_candidate_id, classification));
+    CREATE TABLE ev_sync_conflicts(conflict_id INTEGER PRIMARY KEY, source_id TEXT NOT NULL, upstream_candidate_id TEXT NOT NULL, classification TEXT NOT NULL, local_digest TEXT, upstream_digest TEXT NOT NULL,
+      reason TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(source_id, upstream_candidate_id, classification, upstream_digest));
+    CREATE TABLE ev_question_events(event_id INTEGER PRIMARY KEY, question_id TEXT NOT NULL, state TEXT NOT NULL, component TEXT NOT NULL, detail TEXT NOT NULL, at_ms INTEGER NOT NULL, idem TEXT NOT NULL,
+      UNIQUE(question_id, idem));
+    CREATE TABLE ev_question_links(link_id INTEGER PRIMARY KEY, question_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, basis TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(question_id, kind, ref));
+    CREATE TABLE ev_knowledge(knowledge_id INTEGER PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, scope TEXT NOT NULL, statement TEXT NOT NULL, confidence TEXT NOT NULL, limitations TEXT NOT NULL,
+      evidence TEXT NOT NULL, expires_ms INTEGER, reconsider TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(kind, key));
+    CREATE TABLE ev_behavior_screens(screen_id INTEGER PRIMARY KEY, candidate_key TEXT NOT NULL, population_digest TEXT NOT NULL, pathway TEXT NOT NULL, report TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      UNIQUE(candidate_key, population_digest, pathway));
+    """
+
+
+EV7_IMMUTABLE = ("ev_sync_runs", "ev_sync_failures", "ev_sync_conflicts", "ev_question_events", "ev_question_links", "ev_knowledge", "ev_behavior_screens")
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006, 7: m007}
+TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE, 5: EV5_IMMUTABLE, 6: EV6_IMMUTABLE, 7: EV7_IMMUTABLE}
+
+
+MiB = 1024 ** 2
+DEFAULT_SNAPSHOT_BYTES = 32 * MiB
+# Per-source ceilings for the read-only fallback snapshot, keyed by the source file's name. The leverage database is larger than the general ceiling; the deployed Ubuntu correction
+# adapter raises its own ceiling to 128 MiB for it. The ceiling is bounded and explicit on purpose: growth past it is a RECOVERABLE condition that names the size and the limit
+# (SnapshotLimitExceeded), not an unexplained interruption, and the answer is a bounded query or a supported consistent copy, never a silently larger memory limit.
+SNAPSHOT_LIMITS = {"leverage.db": 128 * MiB}
+
+
+class SourceUnavailable(sqlite3.OperationalError):
+    """A read-only source that cannot be read RIGHT NOW. Always recoverable: retry later, never treated as 'no data'. `kind` says why; `detail` carries the numbers."""
+    kind = "SOURCE_UNAVAILABLE"
+
+    def __init__(self, message, **detail):
+        super().__init__(message)
+        self.detail = detail
+
+
+class SnapshotLimitExceeded(SourceUnavailable):
+    kind = "SNAPSHOT_LIMIT_EXCEEDED"
+
+
+class SourceNotQuiescent(SourceUnavailable):
+    kind = "PENDING_JOURNAL_OR_WAL"
+
+
+class SourceChanged(SourceUnavailable):
+    kind = "SOURCE_CHANGED_WHILE_COPYING"
+
+
+def snapshot_limit(path, override=None):
+    return int(override) if override else SNAPSHOT_LIMITS.get(Path(path).name, DEFAULT_SNAPSHOT_BYTES)
+
+
+def snapshot(path, uri, limit):
+    """The bounded in-memory copy of a read-only source that cannot be opened in place. Raises a RECOVERABLE SourceUnavailable (never returns partial data) when the file is larger than `limit`,
+    has a pending journal or WAL, or changes while it is copied. The source is never written."""
+    path = Path(path)
+
+    def clean():
+        st = path.stat()
+        if st.st_size > limit:
+            raise SnapshotLimitExceeded(f"snapshot limit: {path.name} is {st.st_size} bytes, the bounded snapshot ceiling is {limit}", size=st.st_size, limit=limit, source=path.name)
+        for ext in ("-journal", "-wal"):
+            f = Path(str(path) + ext)
+            if f.exists() and f.stat().st_size:
+                raise SourceNotQuiescent(f"pending journal: {f.name} holds {f.stat().st_size} bytes the snapshot cannot include", size=f.stat().st_size, source=path.name)
+        return st.st_ino, st.st_size, st.st_ctime_ns
+    before = clean()
+    src = sqlite3.connect(uri + "&immutable=1", uri=True)
+    db = sqlite3.connect(":memory:", isolation_level=None)
+    try:
+        src.backup(db)
+    finally:
+        src.close()
+    if before != clean():
+        db.close()
+        raise SourceChanged("source changed while it was being copied", source=path.name)
+    return db
+
+
+def open_db(path, readonly=False, max_snapshot_bytes=None):
     path = Path(path)
     if readonly:
-        db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=2.0, isolation_level=None)
+        # Reconciled from the deployed Ubuntu release (20261228T223517Z): a source database that cannot be opened read-only because of a stale journal is read through a
+        # bounded in-memory snapshot (<= its ceiling, no pending journal or WAL, unchanged while copied); anything else is a RECOVERABLE SourceUnavailable. The source is never written.
+        uri = path.resolve().as_uri() + "?mode=ro"
+        limit = snapshot_limit(path, max_snapshot_bytes)
+        db = sqlite3.connect(uri, uri=True, timeout=.3, isolation_level=None)
+        try:
+            db.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        except sqlite3.Error as err:
+            db.close()                                       # also releases the handle when the file is not a database (Windows cannot unlink an open file)
+            if not (isinstance(err, sqlite3.OperationalError) and "readonly" in str(err)):
+                raise
+            db = snapshot(path, uri, limit)
+        db.execute("PRAGMA query_only=ON")
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         db = sqlite3.connect(str(path), timeout=5.0, isolation_level=None)
@@ -70,7 +259,7 @@ def migrate(db, now_ms):
     done = {r[0] for r in db.execute("SELECT version FROM schema_migrations")} if have else set()
     for v, fn in sorted(MIGRATIONS.items()):
         if v not in done:
-            db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + (triggers(IMMUTABLE) if v == 1 else "") + "COMMIT;")
+            db.executescript("BEGIN;" + fn() + f"INSERT INTO schema_migrations VALUES({v},{int(now_ms)});" + triggers(TRIGGERED.get(v, ())) + "COMMIT;")
     return db
 
 

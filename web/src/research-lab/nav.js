@@ -150,7 +150,7 @@ export const API = {
   rpVerification: '/api/research/replay/verification', rpIncidents: '/api/research/replay/incidents',
   pmSummary: '/api/research/promotion/summary', pmHealth: '/api/research/promotion/health', pmKnowledge: '/api/research/promotion/knowledge', pmCandidates: '/api/research/promotion/candidates',
   pmEvidence: '/api/research/promotion/evidence', pmChampions: '/api/research/promotion/champions', pmRollbacks: '/api/research/promotion/rollbacks', pmLineage: '/api/research/promotion/lineage',
-  pmImprovement: '/api/research/promotion/improvement', pmAudit: '/api/research/promotion/audit',
+  pmImprovement: '/api/research/promotion/improvement', pmAudit: '/api/research/promotion/audit', pmIntegrity: '/api/research/promotion/integrity',
   ecSummary: '/api/research/economics/summary', ecHealth: '/api/research/economics/health', ecDecisions: '/api/research/economics/decisions', ecExpectedValue: '/api/research/economics/expected-value',
   ecCalibration: '/api/research/economics/calibration', ecAbstentions: '/api/research/economics/abstentions', ecMistakes: '/api/research/economics/mistakes',
   ecChallengers: '/api/research/economics/challengers', ecCosts: '/api/research/economics/costs', ecComparisons: '/api/research/economics/comparisons', ecActions: '/api/research/economics/actions', ecIntegration: '/api/research/economics/integration', ecProvenance: '/api/research/economics/provenance',

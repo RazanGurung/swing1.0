@@ -28,12 +28,22 @@ class Learner:
         self.hl = halflife_days * DAY
         self.t_ref = t_ref         # times are measured from here so the exponential scale never overflows
         self.agg = {}              # (ctxkey, cell) -> [sw, swx, swxx, swd2, swl, sw2]
-        self.n_examples = 0
+        self.opps = set()          # opportunities that contributed at least one usable cell: the only count a claim may use
+        self.n_empty = 0           # examples that carried no usable cell: counted for transparency, never as evidence
+
+    @property
+    def n_examples(self):
+        return len(self.opps)
 
     def _scale(self, t):
         return 2.0 ** ((t - self.t_ref) / self.hl)
 
-    def add(self, keys, known_ms, cells):
+    def add(self, keys, known_ms, cells, oid=None):
+        """An example with no usable cell adds nothing (it never moves a statistic or the example count). `oid` makes the count idempotent: an opportunity is one example however many times
+        (original settlement, a later recovered outcome) it contributes cells."""
+        if not cells:
+            self.n_empty += 1
+            return
         a = self._scale(known_ms)
         for cell, (x, liq) in cells.items():
             d2 = min(x, 0.0) ** 2
@@ -45,7 +55,7 @@ class Learner:
                 s[3] += a * d2
                 s[4] += a * liq
                 s[5] += a * a
-        self.n_examples += 1
+        self.opps.add(oid if oid is not None else ("anon", len(self.opps)))
 
     def level_stats(self, key, cell):
         s = self.agg.get((key, cell))

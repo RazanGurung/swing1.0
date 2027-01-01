@@ -81,7 +81,83 @@ def build_examples(eng, now):
         with D.tx(db):
             db.execute("INSERT OR IGNORE INTO leverage_learning_examples VALUES(?,?,?,?,?)", (o["opportunity_id"], o["horizon_ms"], canonical(key), canonical(cells), 1))
         n += 1
+    reconsider(eng, now)
     return n
+
+
+USABLE_EVIDENCE = ("CONFIRMED_SIMULATION", "POSITION_SPECIFIC_ESTIMATE")
+
+
+def reconsider(eng, now):
+    """An example is finalised once, so an example that was empty (or short of cells) when its settlement queue drained is never rewritten. If a scenario of that opportunity later receives a usable result
+    (a late or depth-based settlement), the outcome is APPENDED as a supplement under the time it was settled, for a cell the example does not already hold. One row per scenario: reprocessing is
+    idempotent, and an outcome reaching us through two settlement paths contributes once (the second finds its cell already held). Nothing is inferred from an unresolved scenario."""
+    db, ref = eng.db, eng.proto["account"]["reference_equity_usd"]
+    added = 0
+    for o in db.execute("SELECT e.opportunity_id,e.cells base FROM leverage_learning_examples e").fetchall():
+        held = set(json.loads(o["base"]))
+        for r in db.execute("SELECT scenario_id,known_ms,cells FROM leverage_learning_supplements WHERE opportunity_id=?", (o["opportunity_id"],)):
+            held |= set(json.loads(r["cells"]))
+        have = {r[0] for r in db.execute("SELECT scenario_id FROM leverage_learning_supplements WHERE opportunity_id=?", (o["opportunity_id"],))}
+        for s in db.execute("""SELECT s.scenario_id,s.leverage,s.margin_usd,s.notional_usd,s.families,s.risk_budget_usd,s.relation,r.evidence,r.net_pnl_usd,r.liquidated,r.settled_ms
+                               FROM leverage_scenario_specs s JOIN leverage_scenario_results r ON r.scenario_id=s.scenario_id
+                               WHERE s.opportunity_id=? AND s.relation='ORIGINAL' AND s.feasible=1 ORDER BY r.settled_ms,s.scenario_id""", (o["opportunity_id"],)):
+            if s["scenario_id"] in have or s["evidence"] not in USABLE_EVIDENCE or s["net_pnl_usd"] is None:
+                continue
+            sc = dict(relation=s["relation"], leverage=s["leverage"], margin_usd=s["margin_usd"], notional_usd=s["notional_usd"], families=json.loads(s["families"]), risk_budget_usd=s["risk_budget_usd"])
+            new = {k: [round(s["net_pnl_usd"] / ref, 8), 1 if s["liquidated"] else 0, s["scenario_id"]] for k in SC.cell_key(sc) if k not in held}
+            if not new:
+                continue
+            with D.tx(db):
+                db.execute("INSERT OR IGNORE INTO leverage_learning_supplements VALUES(?,?,?,?,?,?)", (s["scenario_id"], o["opportunity_id"], s["settled_ms"], canonical(new), s["evidence"], now))
+            held |= set(new)
+            added += 1
+    return added
+
+
+def learning_events(db):
+    """What the learner may be fed, in availability order: each finalised example that holds at least one usable cell, then each supplement at its own availability time. Never an empty example."""
+    ev = []
+    for r in db.execute("SELECT * FROM leverage_learning_examples"):
+        cells = json.loads(r["cells"])
+        if cells:
+            ev.append(dict(known=r["known_ms"], oid=r["opportunity_id"], key=json.loads(r["context_key"]), cells=cells, kind="EXAMPLE"))
+    keys = {r["opportunity_id"]: json.loads(r["context_key"]) for r in db.execute("SELECT opportunity_id,context_key FROM leverage_learning_examples")}
+    for r in db.execute("SELECT * FROM leverage_learning_supplements"):
+        ev.append(dict(known=r["known_ms"], oid=r["opportunity_id"], key=keys[r["opportunity_id"]], cells=json.loads(r["cells"]), kind="RECOVERED"))
+    ev.sort(key=lambda e: (e["known"], e["oid"]))
+    return ev
+
+
+def effective_cells(db, oid):
+    """The usable outcomes of one opportunity: its finalised example plus anything recovered since."""
+    r = db.execute("SELECT cells FROM leverage_learning_examples WHERE opportunity_id=?", (oid,)).fetchone()
+    out = json.loads(r[0]) if r else {}
+    for s in db.execute("SELECT cells FROM leverage_learning_supplements WHERE opportunity_id=? ORDER BY known_ms,scenario_id", (oid,)):
+        for k, v in json.loads(s[0]).items():
+            out.setdefault(k, v)
+    return out
+
+
+def census(db):
+    """Each opportunity is in exactly one category, and every figure counts opportunities, never scenarios. 'empty' is a finalised example with nothing usable even after recovery."""
+    c = dict(registered=0, settlement_pending=0, no_scenarios=0, examples_recorded=0, usable=0, empty=0, recovered=0, recovered_supplements=0)
+    c["registered"] = db.execute("SELECT count(*) FROM leverage_opportunities").fetchone()[0]
+    c["examples_recorded"] = db.execute("SELECT count(*) FROM leverage_learning_examples").fetchone()[0]
+    c["recovered_supplements"] = db.execute("SELECT count(*) FROM leverage_learning_supplements").fetchone()[0]
+    for r in db.execute("SELECT e.opportunity_id,e.cells FROM leverage_learning_examples e"):
+        base = json.loads(r["cells"])
+        eff = effective_cells(db, r["opportunity_id"])
+        if eff:
+            c["usable"] += 1
+            if not base:
+                c["recovered"] += 1
+        else:
+            c["empty"] += 1
+    c["settlement_pending"] = db.execute("""SELECT count(*) FROM leverage_opportunities o WHERE NOT EXISTS(SELECT 1 FROM leverage_learning_examples e WHERE e.opportunity_id=o.opportunity_id)
+                                            AND EXISTS(SELECT 1 FROM leverage_scenario_specs s WHERE s.opportunity_id=o.opportunity_id)""").fetchone()[0]
+    c["no_scenarios"] = c["registered"] - c["examples_recorded"] - c["settlement_pending"]
+    return c
 
 
 def opp_cells(db, oid):
@@ -127,8 +203,7 @@ def run(eng, now, max_new=2000):
             pols.setdefault(p["_policy"]["halflife_days"], None)
     t_ref = eng.meta("epoch_ms", 0)
     learners = {hl: LN.Learner(hl, t_ref) for hl in pols}
-    ex = [dict(known=r["known_ms"], oid=r["opportunity_id"], key=json.loads(r["context_key"]), cells=json.loads(r["cells"]))
-          for r in db.execute("SELECT * FROM leverage_learning_examples ORDER BY known_ms, opportunity_id")]
+    ex = learning_events(db)
     opps = [dict(r) for r in db.execute("SELECT o.opportunity_id,o.asset,o.decided_ms,o.target_ms,o.horizon_ms,o.provenance,o.registered_ms FROM leverage_opportunities o "
                                          "JOIN leverage_learning_examples e ON e.opportunity_id=o.opportunity_id ORDER BY o.decided_ms,o.opportunity_id")]
     # head-of-line: a not-yet-ready opportunity earlier than a ready one holds the ready one back
@@ -145,7 +220,7 @@ def run(eng, now, max_new=2000):
             keys = LN.ctx_keys(e["key"]["asset"], e["key"]["side"], e["key"]["vol"], e["key"]["regime"])
             cells = {k: (v[0], v[1]) for k, v in e["cells"].items()}
             for hl, L in learners.items():
-                L.add(keys, e["known"], cells)
+                L.add(keys, e["known"], cells, e["oid"])
         view = None
         for p in ports:
             if o["decided_ms"] < p["started_ms"] and p["kind"] == "CHALLENGER" and False:
@@ -165,7 +240,7 @@ def run(eng, now, max_new=2000):
                 side = db.execute("SELECT side FROM leverage_scenario_specs WHERE opportunity_id=? AND relation='ORIGINAL' LIMIT 1", (o["opportunity_id"],)).fetchone()
                 view = dict(asset=o["asset"], side=side["side"] if side else 0, vol=c["vol_bucket"], regime=c["regime_bucket"], cells=opp_cells(db, o["opportunity_id"]))
             made += _decide(eng, p, st, o, view, learners, ref, now)
-    return dict(decisions=made, opportunities_ready=len(opps), examples=len(ex))
+    return dict(decisions=made, opportunities_ready=len(opps), examples=len({e["oid"] for e in ex}))
 
 
 def _decide(eng, p, st, o, view, learners, ref, now):

@@ -251,6 +251,9 @@ class Engine:
             self.db.execute("INSERT INTO fusion_alternatives VALUES(?,?,?,?,?,?,?,?,?)", (rec["decision_id"], a["leverage"], a["ev_usd"], a["risk_usd"], a["p_liquidation"], a["score_usd"], a["feasible"], a["rejection"], chosen))
         for u in rec["engine_usage"]:
             self.db.execute("INSERT INTO fusion_engine_usage VALUES(?,?,?,?,?,?,?)", (rec["decision_id"], u["engine"], u["status"], u["used"], u["fallback"], u["influence"], u["detail"]))
+        if self.meta("brain_learning_enabled", False) and rec["portfolio_id"] == self.meta("primary_portfolio_id", "fusion-primary"):
+            import brain_skills as BS                     # recorded BEFORE any outcome exists; annotates only, never changes the decision
+            BS.annotate(self.db, rec["decision_id"], now)
 
     # ---- the position manager --------------------------------------------------
     def positions(self, now=None):

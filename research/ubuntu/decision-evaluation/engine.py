@@ -101,6 +101,7 @@ class Engine:
     def learn(self, now):
         import patterns
         import publish
+        import discovery
         import lineage
         import questions
         import thresholds
@@ -108,8 +109,11 @@ class Engine:
         res = {}
         res["patterns"] = patterns.run(self, now)
         res["thresholds"] = thresholds.run(self, now)
+        res["discovery"] = discovery.run(self, now)
+        lineage.sync(self, now)             # the consumer's latest events and the derived statuses first, so a question is generated from the same picture the lineage will show
         res["questions"] = questions.run(self, now)
         res["lineage"] = lineage.sync(self, now)
+        res["untemplated"] = questions.run_untemplated(self, now)
         res["root_causes"] = lineage.root_causes(self, now)
         ver = verification.run(self, now)
         self.set_meta("verification", json.dumps(ver, default=str))

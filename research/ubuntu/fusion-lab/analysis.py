@@ -485,7 +485,14 @@ def run(eng, now):
             out["mistakes_added"] = mistakes(eng, now)
             out["mistakes_v2_added"] = CR.mistakes_v2(eng, now)
             out["proposals"] = CR.consume(eng, now)
+            if eng.meta("brain_challenger_bridge_enabled", False):      # skills and abstention findings -> the same receiver the inbox uses: off by default
+                import brain_bridge as BB
+                out["brain_bridge"] = BB.run(eng, now)
             out["requests"] = RC.consume(eng, now)
             out["safety_rollbacks"] = RC.apply_rollbacks(eng, now)
             out["lifecycle"] = lifecycle(eng, now)
+            if eng.meta("brain_learning_enabled", False):       # the Central Brain's reflection / accountability / skills loop: off by default, shadow-only, append-only
+                import brain_learning as BL
+                out["brain"] = BL.run(eng.db, eng.meta("primary_portfolio_id", "fusion-primary"), now, base_margin_usd=eng.proto["account"]["base_margin_usd"],
+                                      resolver=lambda d: cv.resolve_directional(ledger, d, now))
     return out

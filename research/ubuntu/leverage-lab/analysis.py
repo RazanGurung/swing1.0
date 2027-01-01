@@ -162,15 +162,17 @@ def replay(eng, params, base_params=None):
     db, ref = eng.db, eng.proto["account"]["reference_equity_usd"]
     t_ref = eng.meta("epoch_ms", 0)
     L = LN.Learner(params["halflife_days"], t_ref)
-    ex = [dict(known=r["known_ms"], oid=r["opportunity_id"], key=json.loads(r["context_key"]), cells=json.loads(r["cells"])) for r in db.execute("SELECT * FROM leverage_learning_examples ORDER BY known_ms,opportunity_id")]
-    opps = db.execute("SELECT o.opportunity_id,o.asset,o.decided_ms FROM leverage_opportunities o JOIN leverage_learning_examples e ON e.opportunity_id=o.opportunity_id ORDER BY o.decided_ms,o.opportunity_id").fetchall()
+    ex = PF.learning_events(db)                                         # usable examples and recovered outcomes only: an empty example is not evidence
+    usable = {e["oid"]: e["key"] for e in ex}
+    opps = [o for o in db.execute("SELECT o.opportunity_id,o.asset,o.decided_ms FROM leverage_opportunities o JOIN leverage_learning_examples e ON e.opportunity_id=o.opportunity_id ORDER BY o.decided_ms,o.opportunity_id").fetchall()
+            if o["opportunity_id"] in usable]
     out, i = [], 0
     for o in opps:
         while i < len(ex) and ex[i]["known"] <= o["decided_ms"]:
             e = ex[i]
             i += 1
-            L.add(LN.ctx_keys(e["key"]["asset"], e["key"]["side"], e["key"]["vol"], e["key"]["regime"]), e["known"], {k: (v[0], v[1]) for k, v in e["cells"].items()})
-        mine = next(x for x in ex if x["oid"] == o["opportunity_id"])
+            L.add(LN.ctx_keys(e["key"]["asset"], e["key"]["side"], e["key"]["vol"], e["key"]["regime"]), e["known"], {k: (v[0], v[1]) for k, v in e["cells"].items()}, e["oid"])
+        mine = dict(key=usable[o["opportunity_id"]], cells=PF.effective_cells(db, o["opportunity_id"]))
         view = dict(asset=mine["key"]["asset"], side=mine["key"]["side"], vol=mine["key"]["vol"], regime=mine["key"]["regime"],
                     cells={k: dict(scenario_id=v[2], leverage=int(k.split(":")[1]) if k.startswith("G:") else int(k.split(":")[-1]), margin_usd=(float(k.split(":")[2]) if k.startswith("G:") else (float(k.split(":")[1]) / int(k.split(":")[2]) if k.startswith("N:") else 0.0)),
                                    notional_usd=(float(k.split(":")[2]) * int(k.split(":")[1])) if k.startswith("G:") else float(k.split(":")[1]) if k.startswith("N:") else 0.0) for k, v in mine["cells"].items()})

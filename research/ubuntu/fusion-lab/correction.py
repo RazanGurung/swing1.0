@@ -422,10 +422,31 @@ def review(eng, canon, now):
     return "ACCEPTED_FOR_EXPERIMENT", f"{effective} of Fusion's own decisions would change; the experiment starts as a bounded challenger", evidence
 
 
+def ingest(eng, doc, now, ref):
+    """One inbox document through the whole receiving path: validate, record DISCOVERED, review, record the decision. The single implementation behind both the inbox directories and any in-process
+    producer, so a proposal can never reach the challenger lifecycle by a path with weaker checks. Idempotent: a proposal already seen is left alone. Returns (outcome, proposal_id, state)."""
+    pid = doc.get("proposal_id") if isinstance(doc, dict) else None
+    canon, errs = normalise(doc, eng.proto, now)
+    if canon is None:
+        if isinstance(pid, str) and PROPOSAL_ID.match(pid) and proposal_state(eng.db, pid) is None:
+            event(eng.db, now, pid, "DISCOVERED", None, None, ref)
+            event(eng.db, now, pid, "REJECTED_WITH_REASON", "; ".join(errs)[:500], dict(errors=errs), ref)
+            return "rejected_invalid", pid, "REJECTED_WITH_REASON"
+        return "invalid", pid, None
+    if proposal_state(eng.db, pid) is not None:
+        return "seen", pid, proposal_state(eng.db, pid)
+    event(eng.db, now, pid, "DISCOVERED", None, dict(canonical=canon), ref)
+    event(eng.db, now, pid, "UNDER_REVIEW", None, None, ref)
+    state, why, evidence = review(eng, canon, now)
+    event(eng.db, now, pid, state, why, dict(canonical=canon, evidence=evidence), ref)
+    return ("accepted" if state == "ACCEPTED_FOR_EXPERIMENT" else "rejected" if state != "UNDER_REVIEW" else "pending"), pid, state
+
+
 def consume(eng, now):
     """Discover inbox proposals, validate, review and (when accepted) hand the change to the existing challenger lifecycle. Idempotent and crash-safe:
     every transition is an append-only event keyed by (proposal, state), so a repeated run records nothing twice."""
-    dirs = [Path(d) for d in (getattr(eng.paths, "inbox_dir", None), getattr(eng.paths, "economics_inbox_dir", None)) if d is not None and Path(d).is_dir()]
+    dirs = [Path(d) for d in (getattr(eng.paths, "inbox_dir", None), getattr(eng.paths, "economics_inbox_dir", None), getattr(eng.paths, "evolution_inbox_dir", None))
+            if d is not None and Path(d).is_dir()]
     out = dict(seen=0, new=0, accepted=0, rejected=0, invalid=0)
     if not dirs:
         return dict(out, inbox="absent")
@@ -437,27 +458,15 @@ def consume(eng, now):
             out["invalid"] += 1
             continue
         out["seen"] += 1
-        pid = doc.get("proposal_id") if isinstance(doc, dict) else None
-        canon, errs = normalise(doc, eng.proto, now)
-        if canon is None:
-            if isinstance(pid, str) and PROPOSAL_ID.match(pid) and proposal_state(eng.db, pid) is None:
-                event(eng.db, now, pid, "DISCOVERED", None, None, f.name)
-                event(eng.db, now, pid, "REJECTED_WITH_REASON", "; ".join(errs)[:500], dict(errors=errs), f.name)
-                out["rejected"] += 1
-            else:
-                out["invalid"] += 1
-            continue
-        if proposal_state(eng.db, pid) is not None:
-            continue
-        out["new"] += 1
-        event(eng.db, now, pid, "DISCOVERED", None, dict(canonical=canon), f.name)
-        event(eng.db, now, pid, "UNDER_REVIEW", None, None, f.name)
-        state, why, evidence = review(eng, canon, now)
-        event(eng.db, now, pid, state, why, dict(canonical=canon, evidence=evidence), f.name)
-        if state == "ACCEPTED_FOR_EXPERIMENT":
-            out["accepted"] += 1
-        elif state != "UNDER_REVIEW":
+        outcome, _, _ = ingest(eng, doc, now, f.name)
+        if outcome == "invalid":
+            out["invalid"] += 1
+        elif outcome == "rejected_invalid":
             out["rejected"] += 1
+        elif outcome != "seen":
+            out["new"] += 1
+            out["accepted"] += outcome == "accepted"
+            out["rejected"] += outcome == "rejected"
     return out
 
 

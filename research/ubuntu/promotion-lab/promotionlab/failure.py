@@ -59,7 +59,7 @@ def analyse(ctl, fs):
     db, now, proto = ctl.db, ctl.now, ctl.proto
     # 1. correction proposals Fusion judged and rejected become explicit, diagnosed candidates (a diagnosed failure, not a silent drop)
     props = FV.proposals(ctl.paths)
-    for r in db.execute("SELECT finding_id,source_record,body FROM pm_findings f WHERE producer='decision-evaluation' AND NOT EXISTS(SELECT 1 FROM pm_finding_status s WHERE s.finding_id=f.finding_id AND s.status='SUPERSEDED')").fetchall():
+    for r in db.execute("SELECT finding_id,source_record,body FROM pm_findings f WHERE producer IN ('decision-evaluation','evolution') AND NOT EXISTS(SELECT 1 FROM pm_finding_status s WHERE s.finding_id=f.finding_id AND s.status='SUPERSEDED')").fetchall():
         p = props.get(r["source_record"])
         if not p or p["state"] in ("DISCOVERED", "UNDER_REVIEW", "ACCEPTED_FOR_EXPERIMENT", "BACKTESTING", "SHADOW_TESTING", "DUPLICATE"):
             continue

@@ -1,0 +1,4 @@
+# Financial counterfactual replay gates
+
+`evolution/replaygate.py`: outcome vocabulary, per-decision reconstruction fidelity (PERFECTLY_REPRODUCIBLE / PARTIALLY_RECONSTRUCTED with named missing inputs), and an incumbent-reproduction check (action, side, rejection reason, expected-value arithmetic, leverage, margin; minimum 20 overlapping decisions). A mismatch caps all evidence at DIAGNOSTIC_ONLY and blocks FINANCIALLY_EVALUATED. `escalation_request` builds an experiment request through the existing `make_request` only when a screen says a full replay is needed (sealed holdout 123894 and the 20x ceiling stay enforced by the contract).
+NOT done: a stateful portfolio simulator. The existing executor replays the real Fusion pipeline; portfolio-level margin/concurrency replay is NOT_IMPLEMENTED here and screens label added exposure as diagnostic. All estimates are candle-bounded, not execution results.

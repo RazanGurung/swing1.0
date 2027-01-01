@@ -156,7 +156,7 @@ class Experiment:
         asset, slot = e["asset"], int(e["key"])
         now = self.now = clk.now
         self._settle_level1(asset, slot, now)
-        if self.level.get((asset, slot)) == L3 or any(l == L3 for l in self.level.values()):
+        if self._level(asset, slot) == L3 or self._any_level3():
             try:
                 with self.sim.feeds(self.paths.feed_db, self.paths.events_db) as (feed, books):
                     market = self.sim.market(feed, books)
@@ -198,7 +198,7 @@ class Experiment:
         PF = self.kit.PF
         for p in self.eng.active_portfolios():
             for row in PF.open_positions(self.eng.db, p["portfolio_id"]):
-                if row["asset"] != asset or self.level.get((asset, int(row["decision_id"].rsplit("-", 1)[1]))) != L1:
+                if row["asset"] != asset or self._level(asset, int(row["decision_id"].rsplit("-", 1)[1])) != L1:
                     continue
                 if now < row["horizon_ms"] + self.delay:
                     continue
@@ -235,8 +235,12 @@ class Experiment:
                              (self.exp_id, portfolio_id, decision_id, now, klass, level, confirmed, cons, opt, financial, "NOT_EVALUATED", C.dump(list(flags)), C.dump(dict(level=level))))
 
     # ---- driving ------------------------------------------------------------------------------------------------------------------
-    def run(self, first_slot, last_slot, budget_events=1_000_000, should_yield=None):
-        """Replay decision slots [first_slot, last_slot]. Idempotent: re-running a finished range changes nothing (decisions and outcomes are written once)."""
+    def run(self, first_slot, last_slot, budget_events=1_000_000, should_yield=None, drain=True):
+        """Replay decision slots [first_slot, last_slot]. Idempotent: re-running a finished range changes nothing (decisions and outcomes are written once).
+
+        drain=True (the default, unchanged) runs the clock past the last slot until every outcome of the range has matured. drain=False stops right after the last slot's decision, so the
+        positions still open then stay open in the account, and the NEXT range settles them at their own maturity times: this is what makes a range boundary invisible to the account, the
+        exposure rule and the drawdown history (see stateful.py). Maturities of earlier slots that fall inside the new range are scheduled by it."""
         self.sim = self.eng.sim
         if self.sim is None:
             raise ReplayError(f"the shared simulation library is unavailable: {self.eng.sim_error}")
@@ -244,19 +248,42 @@ class Experiment:
         clk.on("FORECAST", self._on_forecast)
         clk.on("DECISION_CUTOFF", self._on_decide)
         clk.on("OUTCOME_MATURITY", self._on_maturity)
-        for s in range(first_slot, last_slot + 1):
+        start = (first_slot + 1) * B
+        end = (last_slot + 3 + self.horizon_bars) * B if drain else (last_slot + 1) * B + DECIDE_OFFSET_MS + 1
+        for s in range(first_slot - (self.horizon_bars + 3), last_slot + 1):                 # earlier slots are only visited for outcomes that mature inside this range
+            in_range = s >= first_slot
+            maturity = (s + 2 + self.horizon_bars) * B + self.delay
             for a in self.assets:
-                clk.schedule((s + 1) * B + self.delay, "FORECAST", a, key=str(s))
-                clk.schedule((s + 1) * B + DECIDE_OFFSET_MS, "DECISION_CUTOFF", a, key=str(s))
-                clk.schedule((s + 2 + self.horizon_bars) * B + self.delay, "OUTCOME_MATURITY", a, key=str(s))
+                if in_range:
+                    clk.schedule((s + 1) * B + self.delay, "FORECAST", a, key=str(s))
+                    clk.schedule((s + 1) * B + DECIDE_OFFSET_MS, "DECISION_CUTOFF", a, key=str(s))
+                if maturity < start or maturity > end:
+                    continue                                                                    # settled by an earlier range, or by a later one (drain=False)
+                if in_range or self._decided(a, s):
+                    clk.schedule(maturity, "OUTCOME_MATURITY", a, key=str(s))
         clk.start()
-        end = (last_slot + 3 + self.horizon_bars) * B
         out = clk.run_accelerated(end, budget_events, should_yield)
         self.now = clk.now
         self.sources.candles.check_generation() if hasattr(self.sources.candles, "check_generation") else None
         with DB.tx(self.rdb):
             self._event("RUN_FINISHED" if out["finished"] else "RUN_PAUSED", dict(slots=[first_slot, last_slot], events=out["events"], chain=clk.chain, stats=self.stats))
         return dict(out, chain=clk.chain, stats=dict(self.stats))
+
+    def _level(self, asset, slot):
+        """Evidence level of a decision. The in-memory map is only a cache: after a restart the persisted record is the authority (a resumed run must settle what the interrupted run opened)."""
+        v = self.level.get((asset, slot))
+        if v is None:
+            r = self.rdb.execute("SELECT evidence_level FROM rp_decisions WHERE experiment_id=? AND asset=? AND slot=? LIMIT 1", (self.exp_id, asset, slot)).fetchone()
+            v = r[0] if r else None
+            if v is not None:
+                self.level[(asset, slot)] = v
+        return v
+
+    def _any_level3(self):
+        return any(l == L3 for l in self.level.values()) or self.rdb.execute("SELECT 1 FROM rp_decisions WHERE experiment_id=? AND evidence_level=? LIMIT 1", (self.exp_id, L3)).fetchone() is not None
+
+    def _decided(self, asset, slot):
+        return self.eng.db.execute("SELECT 1 FROM fusion_decisions WHERE asset=? AND slot=? LIMIT 1", (asset, slot)).fetchone() is not None
 
     def summary(self):
         res = {}

@@ -20,6 +20,7 @@ var promotionSections = map[string]string{
 	"lineage":     "lineage.json",
 	"improvement": "improvement.json",
 	"audit":       "audit.json",
+	"integrity":   "integrity.json",
 }
 
 func (s *Service) promotionDir() string {
