@@ -90,3 +90,6 @@ Things only you can provide or decide:
 4. The rehabilitation release was not in the recovery, so whether the deployed rehabilitation contains `feedback.py` is still unknown.
 5. Keep economics OBSERVE_ONLY at deployment; the recovered economics restrictions are a deployment policy and were not ported.
 6. The marker `keep-inbox-v1` yields version 1 only; it does not publish both versions.
+
+
+**Manifest update (`62d0b94`)**: 14 deployment-tooling paths were added and nothing else changed, so the ports and the open items above are unchanged. See the addendum in `UBUNTU_SOURCE_RECONCILIATION.md`.

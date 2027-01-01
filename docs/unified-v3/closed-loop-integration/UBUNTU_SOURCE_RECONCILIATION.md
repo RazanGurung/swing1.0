@@ -1,6 +1,6 @@
 # Ubuntu source reconciliation
 
-Comparison of the recovered Ubuntu source (branch `recovery/ubuntu-source-20270101`, commit `8d41d25`, inert `.source` files) with this branch. The recovery tree was extracted outside the repository and compared with `diff`; nothing was copied into it. **Nothing was run.** A port is a reviewed, minimal change; no older module overwrote a newer one.
+Comparison of the recovered Ubuntu source (branch `recovery/ubuntu-source-20270101`, now at commit `62d0b94`; the first pass used `8d41d25`; inert `.source` files) with this branch. The recovery tree was extracted outside the repository and compared with `diff`; nothing was copied into it. **Nothing was run.** A port is a reviewed, minimal change; no older module overwrote a newer one.
 
 ## Ported (reviewed, minimal)
 - Decision Evaluation `legacy_inbox` behind `keep-inbox-v1`.
@@ -230,3 +230,23 @@ The recovered tree contains no rehabilitation-lab source, so there was nothing t
 | Verification scenario | An authorisation is refused while the mode is OBSERVE_ONLY. |
 | Current completion | SOURCE PRESENT FOR REFERENCE; interfaces not yet reviewed. |
 
+
+## Addendum: manifest update to `62d0b94` (378 mapped paths, 305 unique source files)
+
+The new manifest was compared with the one used for the first pass, by path and hash. **14 paths were added; no existing path changed its hash, and `GIT_MATCHES.tsv` is unchanged.** Every conclusion above therefore stands.
+
+All 14 additions are deployment and connectivity tooling, not application source:
+- `dashboard-green-493692d/` `fallback`, `route`, `run`, `start`, `switch`, `lanv2/{main.go,start.sh,tunnel.go,tunnel.sh}`: the blue/green routing and LAN/tunnel helpers for the port 5001 dashboard. `switch` refuses to activate unless the original service PID is unchanged, routes green, probes, and routes back to blue on any failure. This is the coordinated activation and automatic rollback that must be preserved.
+- `dashboard-stage-v2/6630600/{audit.go,verify.py}`: a staging audit (calls twelve research sections through `research.NewService`) and an artefact check that the rollback binary and `web/dist` match what is installed.
+- `private-dashboard/{client,connect,start}`: private connectivity scripts.
+
+Compatibility check by reading: the twelve section methods `audit.go` calls (`CampaignSection`, `DecisionEvaluationSection`, `EconomicsSection`, `ExecutionSection`, `FusionSection`, `LeverageSection`, `PromotionSection`, `RegimeSection`, `RehabilitationSection`, `ReplaySection`, `RiskSection`, `WeightingSection`) all exist in `internal/research` in this branch. The closed-loop additions are extra keys inside existing publications, so that audit's section list is not affected.
+
+| Field | Result |
+|---|---|
+| Classification | DEPLOYMENT-ONLY |
+| Required integration | None in source. Do not replace the active wrappers with generic templates. |
+| Source dependency | None further. |
+| Regression risk | Activating the frontend and binary separately, or skipping the PID check and the automatic return to blue. |
+| Preservation requirement | Coordinated activation, automatic rollback, port 5002 stays retired, authentication, LAN and Tailscale access. Do not infer the deployed version from a checkout's HEAD. |
+| Current completion | COMPARED BY READING; no code change. |
