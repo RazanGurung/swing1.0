@@ -26,9 +26,51 @@ SWITCH = "paired_replay.enabled"
 KIND = "PAIRED_REPLAY"
 
 
-def enabled(paths):
+OWNER_FILE = "paired_replay.owner"
+OWNERS = ("LEGACY_PRIVATE", "INTEGRATED", "DISABLED")
+
+
+def owner(paths):
+    """Who owns paired replay for this state directory. LEGACY_PRIVATE (the private correction workspace, the deployed owner) is the default when no owner file exists, so the upgrade never changes the owner on its own.
+    Unreadable or unknown content is DISABLED: an ambiguous owner must run nothing. Exactly one implementation may own a question; this is the single place that decides."""
     f = getattr(paths, "state", None)
-    return bool(f) and (Path(f) / SWITCH).is_file()
+    if not f:
+        return "DISABLED"
+    p = Path(f) / OWNER_FILE
+    if not p.is_file():
+        return "LEGACY_PRIVATE"
+    try:
+        v = p.read_text(encoding="utf-8").strip()
+    except OSError:
+        return "DISABLED"
+    return v if v in OWNERS else "DISABLED"
+
+
+def enabled(paths):
+    """The integrated implementation acts only when it is the declared owner AND the operator switch exists."""
+    f = getattr(paths, "state", None)
+    return bool(f) and owner(paths) == "INTEGRATED" and (Path(f) / SWITCH).is_file()
+
+
+def ownership(paths):
+    """Read-only report for the dashboard: the declared owner, the switch, and how many result documents each implementation has produced. Derived from files, never from source presence."""
+    f = Path(getattr(paths, "state", "") or "")
+    root = f / "paired"
+    legacy = integrated = 0
+    if root.is_dir():
+        for p in root.glob("*.json"):
+            if p.name.startswith("link-"):
+                continue
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(d, dict) and d.get("implementation") == "INTEGRATED":
+                integrated += 1
+            elif isinstance(d, dict) and d.get("evidence") == "RECORDED_DECISION_REPLAY_ONLY":
+                legacy += 1
+    return dict(owner=owner(paths), integrated_switch=bool(f) and (f / SWITCH).is_file(), active=enabled(paths), legacy_results=legacy, integrated_results=integrated,
+                handover="changing the owner requires an explicit handover with reconciliation (PAIRED_REPLAY_OWNERSHIP.md); results already produced by the other owner are adopted, never recomputed")
 
 
 def handles(q):
@@ -173,6 +215,15 @@ def run(ctl, mode=None, A=None, F=None):
         kit = F.kit_for(ctl.paths)
         root = Path(ctl.paths.state) / "paired"
         root.mkdir(parents=True, exist_ok=True)
+        # Adoption: a result document the private implementation already produced for exactly these questions is adopted, never recomputed (no duplicate experiment, no double accounting).
+        for link in sorted(root.glob("link-*.json")):
+            try:
+                ld = json.loads(link.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(ld, dict) and ld.get("implementation") != "INTEGRATED" and set(ids) <= set(ld.get("questions", [])) and (root / (str(ld.get("source", "")) + ".json")).is_file():
+                ST.remember(ctl.db, ctl.now, KIND, str(ld["source"])[:16], "ADOPTED_LEGACY", "result already produced by the private implementation; adopted, not recomputed", None, None, ",".join(ids)[:200])
+                return dict(enabled=True, status="ADOPTED_LEGACY", questions=len(ids), source=str(ld["source"])[:10])
         key = _digest([Path(__file__).read_text(), cs, fs])
         path = root / (key + ".json")
         parents = [x for x, in ctl.db.execute("select experiment_id from ev_experiment_requests where source_question_id in (" + ",".join("?" for _ in ids) + ") order by experiment_id", ids)]
@@ -185,10 +236,10 @@ def run(ctl, mode=None, A=None, F=None):
             doc, gap, accepted = summarize(cs, fs, kit)
             if not doc["counts"].get("matched"):
                 return dict(enabled=True, status="NO_VERIFIED_PAIRS", questions=len(ids))
-            doc.update(source=key, evidence="RECORDED_DECISION_REPLAY_ONLY", promotion_eligible=False, training_eligible=False, profit=None, alternatives=alternatives(kit, gap, accepted))
+            doc.update(source=key, implementation="INTEGRATED", evidence="RECORDED_DECISION_REPLAY_ONLY", promotion_eligible=False, training_eligible=False, profit=None, alternatives=alternatives(kit, gap, accepted))
             _save(path, doc)
             state = "tested"
-        _save(root / ("link-" + _digest([key, ids, parents]) + ".json"), dict(questions=ids, previous_attempts=parents, source=key, result_digest=_digest(doc)))
+        _save(root / ("link-" + _digest([key, ids, parents]) + ".json"), dict(questions=ids, previous_attempts=parents, source=key, result_digest=_digest(doc), implementation="INTEGRATED"))
         ST.remember(ctl.db, ctl.now, KIND, key[:16], state.upper(), f"{doc['counts'].get('matched', 0)} verified pairs; diagnostic only, never prospective evidence", None, None, ",".join(ids)[:200])
         return dict(enabled=True, status=state.upper(), questions=len(ids), matched=doc["counts"].get("matched", 0), alternatives=len(doc["alternatives"]), source=key[:10])
     except Exception as e:  # noqa: BLE001 - a diagnostic never stops the controller; the reason is reported

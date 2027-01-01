@@ -2,6 +2,7 @@
 sys.path.insert(0,str(base))
 import paired_v1 as paired
 def routed_tick():
+ if owner()!='LEGACY_PRIVATE':return ctl.tick()
  original=A.published_questions
  def remaining(paths):
   qs,status=original(paths)

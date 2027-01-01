@@ -73,7 +73,8 @@ def knowledge(ctl):
         pass
     try:
         transfer = dict(paired={r["outcome"]: r["n"] for r in q(ctl.db, "SELECT outcome,count(*) n FROM ev_memory WHERE kind='PAIRED_REPLAY' GROUP BY outcome")},
-                        shadow_requests=ctl.db.execute("SELECT count(*) FROM ev_memory WHERE kind='SHADOW_REQUEST'").fetchone()[0])
+                        shadow_requests=ctl.db.execute("SELECT count(*) FROM ev_memory WHERE kind='SHADOW_REQUEST'").fetchone()[0],
+                        ownership=__import__("promotionlab.evolution.paired", fromlist=["ownership"]).ownership(ctl.paths))
     except Exception as e:  # noqa: BLE001
         transfer = dict(status="NOT_AVAILABLE", reason=f"{type(e).__name__}")
     try:

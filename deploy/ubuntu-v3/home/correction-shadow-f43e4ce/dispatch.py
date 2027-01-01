@@ -4,6 +4,13 @@ base=P.cwd()
 src=base/'src'
 home=base/'sandbox'
 live=base.parent
+def owner():
+ # paired replay ownership: LEGACY_PRIVATE (default, the deployed owner) | INTEGRATED | DISABLED; an unknown value runs nothing. Same file the integrated implementation reads.
+ f=home/'promotion-lab'/'state'/'paired_replay.owner'
+ if not f.is_file():return 'LEGACY_PRIVATE'
+ try:v=f.read_text().strip()
+ except OSError:return 'DISABLED'
+ return v if v in ('LEGACY_PRIVATE','INTEGRATED','DISABLED') else 'DISABLED'
 task=sys.argv[1]
 if task=='extra':exec((base/'extras.py').read_text());sys.exit(0)
 if task=='tests':
@@ -49,7 +56,9 @@ if task=='init':
    assert new.execute('select count(*) from '+t).fetchone()[0]>=old.execute('select count(*) from '+t).fetchone()[0]
   print(f,old.execute('select count(*) from schema_migrations').fetchone(),new.execute('select count(*) from schema_migrations').fetchone())
  print('mode',ctl.mode())
-elif task=='paired':exec((base/'paired_entry.py').read_text())
+elif task=='paired':
+ if owner()!='LEGACY_PRIVATE':print('paired replay is owned by',owner(),'- the private implementation does nothing');sys.exit(0)
+ exec((base/'paired_entry.py').read_text())
 elif task=='diagnostic':exec((base/'sensitivity.py').read_text())
 elif task=='lev':sp.run([sys.executable,'-IBS',str(base/'leverage_review.py')],check=True)
 elif task=='audit':exec((base/'audit.py').read_text())
