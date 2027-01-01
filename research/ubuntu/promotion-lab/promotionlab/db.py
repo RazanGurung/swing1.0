@@ -159,9 +159,19 @@ def m007():
     """
 
 
+def m008():
+    """Reconsideration of closed questions on material new independent evidence. Append-only: every decision keeps the previous and new evidence digest, the counts, the reason and the budget left."""
+    return """
+    CREATE TABLE ev_reconsiderations(reconsideration_id INTEGER PRIMARY KEY, question_id TEXT NOT NULL, outcome TEXT NOT NULL, previous_digest TEXT, new_digest TEXT NOT NULL,
+      previous_independent INTEGER, new_independent INTEGER NOT NULL, added INTEGER, reason TEXT NOT NULL, budget_remaining INTEGER NOT NULL, criteria TEXT NOT NULL, at_ms INTEGER NOT NULL,
+      UNIQUE(question_id, new_digest, outcome));
+    """
+
+
 EV7_IMMUTABLE = ("ev_sync_runs", "ev_sync_failures", "ev_sync_conflicts", "ev_question_events", "ev_question_links", "ev_knowledge", "ev_behavior_screens")
-MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006, 7: m007}
-TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE, 5: EV5_IMMUTABLE, 6: EV6_IMMUTABLE, 7: EV7_IMMUTABLE}
+EV8_IMMUTABLE = ("ev_reconsiderations",)
+MIGRATIONS = {1: m001, 2: m002, 3: m003, 4: m004, 5: m005, 6: m006, 7: m007, 8: m008}
+TRIGGERED = {1: IMMUTABLE, 2: EV_IMMUTABLE, 3: EV3_IMMUTABLE, 4: EV4_IMMUTABLE, 5: EV5_IMMUTABLE, 6: EV6_IMMUTABLE, 7: EV7_IMMUTABLE, 8: EV8_IMMUTABLE}
 
 
 MiB = 1024 ** 2

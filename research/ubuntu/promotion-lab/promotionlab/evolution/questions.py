@@ -19,6 +19,7 @@ import json
 
 from .. import db as DB
 from ..config import digest, dump
+from . import reconsider as RC
 from . import store as ST
 
 DAY_MS = 86_400_000
@@ -75,7 +76,11 @@ def _de(paths):
     except Exception as e:
         return {}, {}, f"the Decision Evaluation database cannot be read: {type(e).__name__}: {e}"[:240]
     try:
-        qs = {r["question_id"]: dict(r) for r in db.execute("SELECT question_id,created_ms,status,closed_ms FROM research_questions")}
+        try:                                                       # the independent-opportunity count behind each question, when Decision Evaluation publishes patterns
+            qs = {r["question_id"]: dict(r) for r in db.execute("SELECT q.question_id,q.created_ms,q.status,q.closed_ms,p.independent_count FROM research_questions q "
+                                                                 "LEFT JOIN patterns p ON p.pattern_id=q.pattern_id")}
+        except Exception:
+            qs = {r["question_id"]: dict(r) for r in db.execute("SELECT question_id,created_ms,status,closed_ms FROM research_questions")}
         ps = {r["proposal_id"]: dict(r) for r in db.execute("SELECT proposal_id,question_id,status,changes FROM correction_proposals")}
         return qs, ps, None
     except Exception as e:
@@ -108,12 +113,14 @@ def collect(db, paths):
             unlinked.append(f["failure_id"])
             continue
         q = questions.setdefault(qid, dict(question_id=qid, source="DECISION_EVALUATION" if qid in qs else "RESEARCH_GROUP", source_status=(qs.get(qid) or {}).get("status"),
-                                           opened_ms=(qs.get(qid) or {}).get("created_ms"), failures=[], links=[], notes=[]))
+                                           opened_ms=(qs.get(qid) or {}).get("created_ms"), failures=[], links=[], notes=[],
+                                           independent=(qs.get(qid) or {}).get("independent_count")))
         q["failures"].append(f)
         q["links"].append((via[0], via[1], basis))
         q["links"].append(("FAILURE", str(f["failure_id"]), basis))
     for qid, row in qs.items():                                        # a question with no recorded failure is still a question
-        questions.setdefault(qid, dict(question_id=qid, source="DECISION_EVALUATION", source_status=row["status"], opened_ms=row["created_ms"], failures=[], links=[], notes=[]))
+        questions.setdefault(qid, dict(question_id=qid, source="DECISION_EVALUATION", source_status=row["status"], opened_ms=row["created_ms"], failures=[], links=[], notes=[],
+                                              independent=row.get("independent_count")))
         questions[qid]["links"] += [("PROPOSAL", p["proposal_id"], "EXPLICIT") for p in props.values() if p["question_id"] == qid]
     return questions, unlinked, note
 
@@ -194,6 +201,10 @@ def derive(db, q, now, limits=None):
     if state == "REQUIRES_NEW_CAPABILITY" and age is not None and age >= limits["exhaust_after_ms"]:
         state, exhausted = "STOPPED_WITH_REASON", True
         reason = f"exhausted: the missing capability was not provided in {age // DAY_MS} days. " + (reason or "")
+    reconsidered = RC.reopened_since(db, q["question_id"], last) if state in RC.ELIGIBLE else None
+    if reconsidered:                                                       # material new independent evidence arrived after the question closed: it returns to investigation
+        state, exhausted = "INVESTIGATING", False
+        reason = f"reconsidered: {reconsidered['reason']}. Previous evidence {reconsidered['previous_digest']}, now {reconsidered['new_digest']}. " + (reason or "")
     nonterminal = state not in TERMINAL
     stalled = False
     stall_reason = None
@@ -232,8 +243,16 @@ def run(ctl, mode=None, limits=None):
     db, now = ctl.db, ctl.now
     questions, unlinked, note = collect(db, ctl.paths)
     out = dict(questions=len(questions), changed=0, reopened=0, closed=0, links=0, unlinked_failures=len(unlinked), decision_evaluation=note or "read")
+    out["reconsideration"] = {}
     for qid in sorted(questions):
         rec = derive(db, questions[qid], now, limits)
+        if rec["state"] in RC.ELIGIBLE:                                    # a closed question is judged against its independent evidence, once per change in that evidence
+            with DB.tx(db):
+                verdict = RC.evaluate(db, qid, rec["state"], questions[qid].get("independent"), now)
+            if verdict:
+                out["reconsideration"][verdict] = out["reconsideration"].get(verdict, 0) + 1
+            if verdict == RC.REOPENED:
+                rec = derive(db, questions[qid], now, limits)
         for kind, ref, basis in rec["links"]:
             out["links"] += db.execute("INSERT OR IGNORE INTO ev_question_links(question_id,kind,ref,basis,at_ms) VALUES(?,?,?,?,?)", (qid, kind, str(ref), basis, now)).rowcount
         prev = db.execute("SELECT state,at_ms FROM ev_question_events WHERE question_id=? AND state<>'REOPENED' ORDER BY event_id DESC LIMIT 1", (qid,)).fetchone()
