@@ -251,6 +251,11 @@ def run(ctl, mode=None, env=None, kit=None, limits=None):
         out["recovered"] += 1
         budget -= 1
     qs, status = published_questions(ctl.paths)
+    claim = limits.get("claim")                                                        # optional: a callable that says another, separately recorded investigation already owns a question
+    if claim:                                                                          # (the Ubuntu paired Central-Fusion recorded-decision replay claims its PARTICIPATION questions this way);
+        owned = [q for q in qs if claim(q)]                                            # default None leaves this loop exactly as it was. A claimed question is left open, never closed or failed here.
+        qs = [q for q in qs if not claim(q)]
+        out["claimed_elsewhere"] = len(owned)
     out["questions"] = len(qs)
     wins = windows(limits)
     for q in qs:                                                                       # 2. plan and 3. execute

@@ -64,6 +64,12 @@ def settle_due(eng, now, max_n=None, max_seconds=None):
                 spec = sim.spec(**_spec_row(row))
                 plan = json.loads(row["entry_plan"])
                 result = sim.settlement.simulate(spec, market, plan["tranches"], sim.rule(json.loads(row["exit_policy"])), row["horizon_ms"], now, provenance=("PROSPECTIVE" if row["provenance"] == "PROSPECTIVE_SHADOW" else "HISTORICAL_RECONSTRUCTION"))
+                recovery_detail = None
+                if result.status == "UNRESOLVED":
+                    from recovery import recover
+                    pair = recover(sim, eng.paths.home, row, spec, market, plan, result, now)
+                    if pair:
+                        result,recovery_detail = pair
             except Exception as e:                           # infrastructure fault: an incident, never a settlement; retried next run
                 with D.tx(db):
                     D.incident(db, now, "settlement_failed", row["scenario_id"], f"{type(e).__name__}: {e}")
@@ -71,6 +77,10 @@ def settle_due(eng, now, max_n=None, max_seconds=None):
                 retry += 1
                 continue
             status, ev, net, flags = classify(result, row["margin_usd"])
+            if recovery_detail:
+                # An alternative entry or a post-exit receipt is diagnostic, never new prospective evidence.
+                ev = "PARTIAL_EVIDENCE"
+                flags = sorted(set(flags + [recovery_detail["method"]]))
             final = status in ("SETTLED", "LIQUIDATED", "NOT_FILLED") and ev != "MISSING_MARKET_DATA"
             if not final and status in ("UNRESOLVED", "OPEN", "NOT_FILLED"):
                 if now - row["horizon_ms"] < sp["unresolved_after_ms"]:
@@ -84,13 +94,13 @@ def settle_due(eng, now, max_n=None, max_seconds=None):
                 db.execute("INSERT OR IGNORE INTO leverage_scenario_results VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                            (row["scenario_id"], status, ev, net, result.gross_pnl_usd, result.fees_usd, result.funding_usd, result.slippage_usd, result.entry_px, result.exit_px,
                             result.entry_ms, result.exit_ms, result.exit_reason, result.mfe_usd, result.mae_usd, 1 if result.liquidated else 0, canonical(sorted(set(flags))), now, 1,
-                            canonical(dict(software=result.software, bounds=result.bounds))))
+                            canonical(dict(software=result.software, bounds=result.bounds, **({"recovery":recovery_detail} if recovery_detail else {})))))
                 if result.liquidated:
                     db.execute("INSERT OR IGNORE INTO leverage_liquidations VALUES(?,?,?,?,?)", (row["scenario_id"], result.exit_ms, result.exit_px, net, canonical(dict(flags=flags))))
                 if result.funding_usd is not None:
                     db.execute("INSERT OR IGNORE INTO leverage_funding_events VALUES(?,?,?)", (row["scenario_id"], result.funding_usd, None))
                 db.execute("UPDATE leverage_settlement_queue SET state=?,attempts=attempts+1,last_attempt_ms=?,reason=? WHERE scenario_id=?",
-                           ("DONE" if final else "GAVE_UP", now, None if final else ev, row["scenario_id"]))
+                           ("DONE" if final else "GAVE_UP", now, recovery_detail["method"] if recovery_detail else (None if final else ev), row["scenario_id"]))
             done += 1
             gave_up += 0 if final else 1
     return dict(supplemental_snapshot_marks=added, settled=done, retried=retry, gave_up=gave_up, backlog=_backlog(db, now))

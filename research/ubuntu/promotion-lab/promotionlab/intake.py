@@ -195,9 +195,12 @@ def leverage(paths):
         return [], dict(state=UNREADABLE, source=str(paths.leverage_db))
     out = []
     with closing(db):
-        ex = _rows(db, "SELECT independent,cells FROM leverage_learning_examples")
-        usable = sum(1 for r in ex if r["independent"] and r["cells"] not in (None, "", "{}", "[]"))
-        empty = len(ex) - sum(1 for r in ex if r["cells"] not in (None, "", "{}", "[]"))
+        # the same rule as the integrity census (evolution/integrity.py census_leverage): an example is usable when it holds cells or a RECOVERED supplement supplies them
+        ex = _rows(db, "SELECT opportunity_id,independent,cells FROM leverage_learning_examples")
+        supp = {r["opportunity_id"] for r in _rows(db, "SELECT opportunity_id,cells FROM leverage_learning_supplements") if r["cells"] not in (None, "", "{}", "[]")}
+        has = lambda r: r["cells"] not in (None, "", "{}", "[]") or r["opportunity_id"] in supp
+        usable = sum(1 for r in ex if r["independent"] and has(r))
+        empty = sum(1 for r in ex if not has(r))
         for ev in _rows(db, "SELECT evaluation_id,at_ms,window,subject,versus,question,conclusion,body FROM leverage_evaluations ORDER BY evaluation_id"):
             flags = ["RESEARCH_ONLY", "NO_FUSION_RECEIVER"] + ([] if usable >= LEVERAGE_MIN_INDEPENDENT else ["INCOMPLETE_EVIDENCE"]) + ([f"EMPTY_EXAMPLES_QUARANTINED:{empty}"] if empty else [])
             out.append(finding("leverage-exploration", "leverage-lab", paths.leverage_db, f"evaluation:{ev['evaluation_id']}", dict(subject=ev["subject"], versus=ev["versus"], window=ev["window"], question=ev["question"], conclusion=ev["conclusion"]),

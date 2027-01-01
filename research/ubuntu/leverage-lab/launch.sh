@@ -27,6 +27,11 @@ extra=""
 [ -d "$home/central-lab" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/central-lab"
 [ -d "$home/mark-recovery/state" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/mark-recovery/state"
 [ -d "$home/paper-feed/state" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/paper-feed/state"
+# Settlement recovery (recovery.py) may read the isolated depth-paper-v1 results, READ-ONLY and only in settlement mode. Its rows are accepted only when they carry the pinned worker version
+# and match the scenario exactly; a recovered outcome is PARTIAL_EVIDENCE and never prospective.
+if [ "$mode" = settlement ] && [ -d "$home/depth-paper-v1/state" ]; then
+  extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/depth-paper-v1/state"
+fi
 [ -d "$home/market-archive/state" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/market-archive/state"
 # The shared, hash-pinned simulation library (execution-lab/simulation and exits), loaded unmodified.
 [ -d "$home/execution-lab/releases" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/execution-lab/releases"

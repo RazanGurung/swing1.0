@@ -238,7 +238,22 @@ def health_doc(eng, now, cov, hl):
                 database_bytes=(eng.paths.db.stat().st_size if eng.paths.db.exists() else None))
 
 
+def legacy_inbox(eng, now, out):
+    """Inbox version 1, as the deployed release published it. Recovered from the Ubuntu release 493692d-lineage-inbox1 (reference copy in the recovery branch) and kept for consumers that have not
+    migrated to version 2. Used only while the operator marker configuration/keep-inbox-v1 exists. The lineage publication is a separate file and is not affected."""
+    n = 0
+    for p in eng.db.execute("SELECT cp.*,q.body qbody FROM correction_proposals cp JOIN research_questions q ON q.question_id=cp.question_id WHERE cp.status IN ('PROPOSED','RESEARCH_ONLY') ORDER BY cp.created_ms"):
+        doc = dict(inbox_version=1, proposal_id=p["proposal_id"], created_ms=p["created_ms"], target_engine=p["target_engine"], family=p["family"], changes=_j(p["changes"], {}), within_authorised_bounds=bool(p["within_bounds"]),
+                   status="RESEARCH_ONLY_OUTSIDE_BOUNDS" if p["status"] == "RESEARCH_ONLY" else "PROPOSED", question=_j(p["qbody"], {}), authority="none: a proposal only; promotion belongs to the target engine's own validated lifecycle",
+                   max_leverage=20)
+        _write(out / "research-inbox" / f"{p['proposal_id']}.json", doc)
+        n += 1
+    return n
+
+
 def inbox(eng, now, out):
+    if (eng.paths.root / "configuration" / "keep-inbox-v1").exists():   # compatibility marker: publish version 1 only, exactly as the deployed release does, until every consumer has migrated
+        return legacy_inbox(eng, now, out)
     n = 0
     for p in eng.db.execute("SELECT cp.*,q.body qbody FROM correction_proposals cp JOIN research_questions q ON q.question_id=cp.question_id WHERE cp.status IN ('PROPOSED','RESEARCH_ONLY') ORDER BY cp.created_ms"):
         qb = _j(p["qbody"], {})

@@ -115,6 +115,7 @@ class LeverageIntake(unittest.TestCase):
             p = self._paths(t, True)
             db = sqlite3.connect(str(p.leverage_db))
             db.execute("CREATE TABLE leverage_learning_examples(opportunity_id TEXT, independent INTEGER, cells TEXT)")
+            db.execute("CREATE TABLE leverage_learning_supplements(scenario_id TEXT, opportunity_id TEXT, cells TEXT)")
             db.execute("CREATE TABLE leverage_evaluations(evaluation_id INTEGER PRIMARY KEY, at_ms INTEGER, window TEXT, subject TEXT, versus TEXT, question TEXT, conclusion TEXT, body TEXT)")
             db.executemany("INSERT INTO leverage_learning_examples VALUES(?,?,?)", [("a", 1, '{"x":1}'), ("b", 1, "{}"), ("c", 1, '{"y":2}')])
             db.execute("INSERT INTO leverage_evaluations VALUES(1,1,'w','s','v','q','NOT_BETTER','{}')")
