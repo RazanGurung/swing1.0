@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$HOME/private-dashboard"
+./client up --accept-dns=false --accept-routes=false --hostname=example-panel
+./client serve --bg --https=443 http://127.0.0.1:15472
+./client serve status

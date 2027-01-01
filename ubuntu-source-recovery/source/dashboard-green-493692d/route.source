@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+cd "$HOME/private-dashboard"
+current(){
+ ./client serve status --json | python3 -IBS -c "import json,sys;d=json.load(sys.stdin);h='dashboard.example.invalid:443';p=d['Web'][h]['Handlers']['/']['Proxy'];assert d=={'TCP':{'443':{'HTTPS':True}},'Web':{h:{'Handlers':{'/':{'Proxy':p}}}}} and p in ['http://127.0.0.1:15472','http://127.0.0.1:15473'];print(p[-5:])"
+}
+case "$1" in
+ status) current;exit;;
+ blue) port=15472;;
+ green) port=15473;;
+ *) exit 3;;
+esac
+old=$(current)
+if [ "$port" != "$old" ]; then
+ timeout 20 ./client serve --bg --yes --https=443 "http://127.0.0.1:$port"
+fi
+test "$(current)" = "$port"

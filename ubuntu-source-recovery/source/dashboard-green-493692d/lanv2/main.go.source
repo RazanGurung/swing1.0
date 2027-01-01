@@ -1,0 +1,50 @@
+package main
+
+import (
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"strings"
+	"time"
+)
+
+const bind = "192.0.2.1:5002"
+const local = "http://" + bind
+const private = "dashboard.example.invalid"
+const remote = "https://" + private
+
+func main() {
+	u, _ := url.Parse("http://127.0.0.1:15473")
+	silent := log.New(io.Discard, "", 0)
+	proxy := &httputil.ReverseProxy{ErrorLog: silent, Transport: &http.Transport{MaxIdleConnsPerHost: 12, IdleConnTimeout: 60 * time.Second, ResponseHeaderTimeout: 90 * time.Second}, Rewrite: func(q *httputil.ProxyRequest) {
+		q.SetURL(u)
+		q.Out.Host = private
+		if q.In.Header.Get("Origin") == local {
+			q.Out.Header.Set("Origin", remote)
+		}
+		for k := range q.Out.Header {
+			if strings.HasPrefix(strings.ToLower(k), "tailscale-") {
+				q.Out.Header.Del(k)
+			}
+		}
+	}, ModifyResponse: func(r *http.Response) error {
+		if r.Header.Get("Access-Control-Allow-Origin") == remote {
+			r.Header.Set("Access-Control-Allow-Origin", local)
+		}
+		return nil
+	}}
+	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ip, _, err := net.SplitHostPort(r.RemoteAddr)
+		o := r.Header.Values("Origin")
+		if err != nil || ip != "192.0.2.3" || r.Host != bind || r.URL.IsAbs() || len(o) > 1 || (len(o) == 1 && o[0] != local) || (len(o) == 0 && (r.Method != "GET" && r.Method != "HEAD" || r.Header.Get("Upgrade") != "")) {
+			http.Error(w, "Forbidden", 403)
+			return
+		}
+		proxy.ServeHTTP(w, r)
+	})
+	srv := http.Server{Addr: bind, Handler: h, ReadHeaderTimeout: 8 * time.Second, IdleTimeout: 90 * time.Second, ErrorLog: silent}
+	log.Fatal(srv.ListenAndServe())
+}

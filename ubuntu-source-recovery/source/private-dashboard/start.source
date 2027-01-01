@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+umask 077
+cd "$HOME/private-dashboard"
+./tailscaled --tun=userspace-networking --state="$PWD/device.state" --statedir="$PWD/state" --socket="$PWD/control.sock" --port=0 --no-logs-no-support &
+daemon=$!
+./origin &
+proxy=$!
+(
+  until ./client status --json 2>/dev/null | python3 -IBS -c 'import sys,json; sys.exit(json.load(sys.stdin)["BackendState"]!="Running")' 2>/dev/null; do sleep 15; done
+  until timeout 60 ./client serve --bg --https=443 http://127.0.0.1:15472 > serve-status 2>&1; do sleep 120; done
+) &
+wait -n "$daemon" "$proxy"

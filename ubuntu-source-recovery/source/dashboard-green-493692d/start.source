@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$HOME/dashboard-green-493692d"
+if [ "${1:-}" = check ]; then
+ set -- --wait --pipe --unit=dashboard-green-check -p RuntimeMaxSec=90 /bin/sh "$PWD/run" --check
+else
+ set -- --unit=dashboard-green-v2 -p Restart=on-failure -p RestartSec=3 /bin/sh "$PWD/run"
+fi
+exec systemd-run --user --quiet --collect -p Nice=15 -p MemoryMax=192M -p CPUQuota=25% -p NoNewPrivileges=yes -p TasksMax=20 -p UMask=0077 -p 'RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX' --setenv=GOMAXPROCS=2 --setenv=GOMEMLIMIT=110MiB "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+cd "$HOME/private-dashboard" || exit 1
+exec ./tailscale --socket="$PWD/control.sock" "$@"

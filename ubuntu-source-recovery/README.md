@@ -19,4 +19,8 @@ MANIFEST.tsv maps Ubuntu paths to sanitized files, including identical aliases. 
 
 Selected JEV source and operational templates only. Excludes databases, market archives, credentials, raw configuration, runtime flags, study outputs, signed approvals, binary releases, logs and generated publications. Host identifiers and sensitive literals are removed or replaced. Existing names referring to local paths are documentation only. Differences from source control are not proof that a file is still active. Recheck the production release before any future activation.
 
-Legacy dashboard staging tools and private connectivity scripts are only partially covered. Do not infer their completeness from this inventory. Repeated SSH timeouts prevented the supplemental pass. The active deploy-5001.sh and activate-after-review.sh wrappers are included. The history calendar lookup deliberately has no embedded price tuples. The committed service templates omit direct environment assignments. Preserve live values through private configuration.
+## Supplemental dashboard recovery
+
+The January 1 follow-up recovered the private-dashboard client, connection and startup wrappers, the retired dashboard-green-493692d launcher, routing, fallback and LAN relay sources, and the 6630600 staging audit and verification scripts. All 339 inspected source files inside dashboard-stage-v2/6630600/src matched existing Git history. The wrappers are historical references only. Do not run them, reconfigure Tailscale or restore port 5002. The original process ID, client address and device name were replaced with placeholders. No node state, access keys, live configuration, research data or logs are included.
+
+The active deploy-5001.sh and activate-after-review.sh wrappers were captured earlier. The history calendar lookup deliberately has no embedded price tuples. The committed service templates omit direct environment assignments. Preserve live values through private configuration.

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$HOME/dashboard-green-493692d"
+while [ "$(sh route status)" = 15473 ]; do
+ if ! curl -fsS --max-time 5 -H 'Host: dashboard.example.invalid' http://127.0.0.1:15473/ -o /dev/null; then
+   sleep 12
+   if ! curl -fsS --max-time 5 -H 'Host: dashboard.example.invalid' http://127.0.0.1:15473/ -o /dev/null && [ "$(sh route status)" = 15473 ]; then sh route blue; exit; fi
+ fi
+ sleep 60
+done

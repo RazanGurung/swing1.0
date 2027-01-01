@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$HOME/dashboard-green-493692d"
+test "$(sh route status)" = 15472
+python3 -IBS probe.py
+python3 -IBS ws.py
+test "$(systemctl show jev -p MainPID --value)" = "${EXPECTED_ORIGINAL_PID:?}"
+trap 'sh route blue' EXIT
+sh route green
+python3 -IBS probe.py
+python3 -IBS ws.py
+systemctl --user is-active dashboard-green-v2
+test "$(systemctl show jev -p MainPID --value)" = "${EXPECTED_ORIGINAL_PID:?}"
+test "$(sh route status)" = 15473
+trap - EXIT
+echo GREEN_ACTIVE

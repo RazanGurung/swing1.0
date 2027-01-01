@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd "$HOME/dashboard-green-493692d/lanv2"
+exec systemd-run --user --collect --unit=dashboard-tunnel-v2 -p Nice=15 -p MemoryMax=96M -p CPUQuota=20% -p TasksMax=16 -p NoNewPrivileges=yes -p Restart=on-failure -p RestartSec=5 -p UMask=0077 --setenv=GOMAXPROCS=2 --setenv=GOMEMLIMIT=60MiB /usr/bin/setpriv --no-new-privs --landlock-access fs --landlock-rule path-beneath:read-file,execute:"$PWD/tunnel-relay" "$PWD/tunnel-relay"
