@@ -29,12 +29,15 @@ Complete the **return path of learning**: an observation leads to an investigati
 
 ## Progress checklist
 - [x] Push three branches (verified remote hashes 06d6e75, a0dae39, da004b7)
-- [x] Design classification of 40 connections; matrix; pure helpers (intermediate, `06d6e75`)
-- [ ] This file, traceability matrix, Ubuntu reconciliation document
-- [ ] c31 wired into rehabilitation entry point (flagged)
-- [ ] c25/c26 wired to an existing consumer (flagged)
-- [ ] c30 receipts via existing store
-- [ ] c16 controlled transfer (flagged, off)
-- [ ] Remaining assignments (item 7)
-- [ ] Dashboard labels and publication
-- [ ] Final report
+- [x] Design classification of 40 connections; matrix; pure helpers (`06d6e75`)
+- [x] This file, traceability matrix (INTEGRATION_TRACEABILITY.md), Ubuntu reconciliation document (UBUNTU_SOURCE_RECONCILIATION.md)
+- [x] c31 outcome wiring into rehabilitation (flagged; migration m004 prepared, not executed)
+- [x] c26 handoff reading wired into the candidate publication (effect classification and record count unknown)
+- [x] c30 receipts via existing `ev_memory` store, wired into the controller tick (flagged off)
+- [x] c16 leverage research as research-only findings (flagged off); transfer into Fusion BLOCKED (no receiver)
+- [x] Fusion launcher: read-only promotion/requests rule added (not compared with deployed)
+- [x] Dashboard: return-path section and observability labels
+- [ ] c25 paired replay: BLOCKED on Ubuntu source
+- [ ] LLM sequential modes, flag stages 0-8, economics parameter integration: NOT IMPLEMENTED
+- [ ] Caller for identify / attribute / decision_effect / consumption_stage: NOT IMPLEMENTED
+- [ ] Verification: blocked by the testing freeze

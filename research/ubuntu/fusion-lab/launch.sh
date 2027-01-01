@@ -26,6 +26,9 @@ extra=""
 for d in regime rehabilitation weighting risk-intelligence execution-intelligence decision-evaluation economics; do
   [ -d "$home/jev-lab/research/runtime/$d" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/jev-lab/research/runtime/$d"
 done
+# The promotion controller's request directory, READ-ONLY and only that directory (not the rest of the promotion runtime). The receiver validates every request and records each outcome in
+# Fusion's own database; it never writes here. Both this and the economics snapshot above are needed: the production launcher carried the first, the alignment launcher the second.
+[ -d "$home/jev-lab/research/runtime/promotion/requests" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/jev-lab/research/runtime/promotion/requests"
 if [ "$mode" = observer ] && [ -d "$home/execution-lab/state" ]; then
   extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/execution-lab/state"
 fi
