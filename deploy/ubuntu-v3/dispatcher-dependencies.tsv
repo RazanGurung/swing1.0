@@ -1,0 +1,13 @@
+task	production_schedule	entry	files_required	status_of_each_file
+tick	SCHEDULED (correction-shadow-tick.timer, OnCalendar *-*-* 01/4:29:30 UTC, persistent unit recovered)	run -> dispatch.py tick	dispatch.py, integrity_adapter.py, census_guard.py, leverage_review.py, pair_route.py, paired_v1.py, paired_entry.py, sensitivity.py, run	PRESENT_IN_RC2 (all nine, deploy/ubuntu-v3/home/correction-shadow-f43e4ce)
+review	manual	run review -> dispatch.py review	dispatch.py	PRESENT_IN_RC2
+paired	manual or scheduled by owner LEGACY_PRIVATE only	dispatch.py paired	paired_entry.py, paired_v1.py	PRESENT_IN_RC2; a non-LEGACY_PRIVATE owner makes it a no-op
+diagnostic	manual	dispatch.py diagnostic	sensitivity.py	PRESENT_IN_RC2
+lev	manual (also called by integrity_adapter.py inside tick)	dispatch.py lev	leverage_review.py	PRESENT_IN_RC2
+extra	manual	dispatch.py extra	extras.py	PRESENT_IN_RC2
+init	one-off initialisation	dispatch.py init	none beyond src/ layout	PRIVATE_RUNTIME_DEPENDENCY (copies production promotion.db and evaluation.db read-only into the sandbox)
+smoke	manual	dispatch.py smoke	none beyond src/ layout	PRIVATE_RUNTIME_DEPENDENCY
+tests	manual	dispatch.py tests	src/promotion-lab tests (test_evidence_integrity, test_integrity)	PRIVATE_RUNTIME_DEPENDENCY (staged src/)
+audit	manual, extra read grant for historical-campaign-v1 and historical-intelligence-v2	dispatch.py audit	audit.py	PRESENT_IN_RECOVERY_ARCHIVE; OPTIONAL_DIAGNOSTIC_ONLY
+paths	manual	dispatch.py paths	paths.py	PRESENT_IN_RECOVERY_ARCHIVE only under correction-shadow-efe62e8 (the retired launcher directory); OPTIONAL_DIAGNOSTIC_ONLY; REQUIRES_UBUNTU_VERIFICATION whether f43e4ce holds a copy
+enable	manual operator action	dispatch.py enable	none	INTENTIONALLY_NOT_AUTOMATED (enables autonomy in the sandbox only; never run by a release)
