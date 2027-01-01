@@ -275,8 +275,11 @@ class Engine:
                                          C.dump(dict(source_error=st["error"])), digest([name, st["error"], now // (6 * HOUR)]),
                                          self.proto["version"]))
         try:
-            with D.transaction(self.db):
-                fb = FB.intake(self.db, now, getattr(self.paths, "promotion_db", None))
+            if not FB.enabled(self.paths):
+                fb = dict(status="DISABLED", reason="the operator switch configuration/specialist_feedback.enabled is absent", new=0)
+            else:
+                with D.transaction(self.db):
+                    fb = FB.intake(self.db, now, getattr(self.paths, "promotion_db", None))
         except Exception as e:   # optional context: a missing or unreadable promotion store never blocks assessment
             fb = dict(status="ERROR", reason=str(e)[:200], new=0)
             with D.transaction(self.db):
@@ -433,8 +436,9 @@ class Engine:
         ev = self._evidence_stream(cyc, stream)
         ev.refit_supported = stream.refit_supported
         diags = self._diagnoses(stream)
-        with D.transaction(self.db):
-            diags = FB.prioritise(self.db, now, cid, stream.model_id, diags)
+        if FB.enabled(self.paths):
+            with D.transaction(self.db):
+                diags = FB.prioritise(self.db, now, cid, stream.model_id, diags)
         created_today = self.db.execute("SELECT count(*) FROM candidates WHERE created_ms>?", (now - C.DAY,)).fetchone()[0]
         existing = {r[0] for r in self.db.execute("SELECT config_hash FROM candidates WHERE model_id=? AND parent_version=?",
                                                   (stream.model_id, stream.version))}

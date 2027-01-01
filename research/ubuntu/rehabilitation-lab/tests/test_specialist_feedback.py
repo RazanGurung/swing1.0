@@ -125,6 +125,8 @@ class ThroughTheEngine(EngineIntegration):
         make_source(src, [("SPECIALIST_FEEDBACK", "k1", "probability calibration", "EDGE_ESTIMATION_ERROR", 4_000_000_000_000),
                           ("SPECIALIST_FEEDBACK", "k2", "regime classification", "REGIME_SPECIFIC_BIAS", 4_000_000_000_000)])
         self.paths.promotion_db = src
+        self.paths.config.mkdir(parents=True, exist_ok=True)
+        self.paths.feedback_flag.write_text("1", encoding="utf-8")
         eng.run("all", force=True)
         intake = {r["feedback_key"]: r["disposition"] for r in self.q("SELECT * FROM feedback_intake")}
         self.assertEqual(intake, {"k1": FB.ROUTED, "k2": FB.EXCLUDED})
@@ -137,6 +139,17 @@ class ThroughTheEngine(EngineIntegration):
         self.assertEqual(len(self.q("SELECT * FROM feedback_intake")), 2)
         self.assertEqual(len(self.q("SELECT DISTINCT feedback_key, cycle_id FROM feedback_consumption")), len(self.q("SELECT * FROM feedback_consumption")))
         self.assertGreaterEqual(self.q("SELECT count(*) n FROM rehabilitation_cycles")[0]["n"], before)
+
+    def test_disabled_by_default_even_when_the_promotion_store_is_present(self):
+        eng = self.build()
+        src = Path(self.tmp.name) / "promotion.db"
+        make_source(src, [("SPECIALIST_FEEDBACK", "k1", "probability calibration", "EDGE_ESTIMATION_ERROR", 4_000_000_000_000)])
+        self.paths.promotion_db = src
+        self.assertFalse(FB.enabled(self.paths))
+        eng.run("all", force=True)
+        self.assertEqual(self.q("SELECT * FROM feedback_intake"), [])
+        self.assertEqual(self.q("SELECT * FROM feedback_consumption"), [])
+        self.assertTrue(self.q("SELECT * FROM rehabilitation_cycles"))        # everything else ran as usual
 
     def test_without_feedback_the_engine_behaves_as_before(self):
         eng = self.build()

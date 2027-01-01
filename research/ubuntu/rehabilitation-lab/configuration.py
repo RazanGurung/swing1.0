@@ -120,6 +120,7 @@ class Paths:
         self.analytical_report = self.home / "analytical-evaluation/state/report.json"
         self.evaluation_db = self.home / "evaluation-lab/state/evaluation.db"
         self.promotion_db = self.home / "promotion-lab/state/promotion.db"   # read-only: specialist feedback from failed corrections
+        self.feedback_flag = self.config / "specialist_feedback.enabled"     # operator switch: while this file is absent, feedback is neither read nor used (behaviour is unchanged)
 
     def ensure(self):
         for p in (self.state, self.artifacts, self.reports, self.locks, self.logs, self.config):

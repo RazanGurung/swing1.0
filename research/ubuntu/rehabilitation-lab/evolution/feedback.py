@@ -48,6 +48,12 @@ def classify(row, now):
     return EXCLUDED, f"no rehabilitation stream here evaluates '{fn}'; it belongs to {OWNERS.get(fn, 'its own engine')}", ()
 
 
+def enabled(paths):
+    """The operator switch. Absent means disabled: the engine then behaves exactly as it did before feedback existed."""
+    flag = getattr(paths, "feedback_flag", None)
+    return bool(flag) and flag.exists()
+
+
 def intake(db, now, source_path):
     """Read new feedback from the promotion store and record a disposition for each piece once. Returns a summary; never raises on a missing source."""
     if not source_path:
