@@ -134,6 +134,11 @@ def _pending_guard(db, applied, target):
     import os
     import re
     import time
+
+    def slurp(p):
+        with open(p, "rb") as f:
+            return f.read()
+
     tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
     if applied and max(applied) >= target:
         return
@@ -145,17 +150,17 @@ def _pending_guard(db, applied, target):
     if applied:
         token, path = os.environ.get("JEV_MIGRATION_SESSION", ""), os.environ.get("JEV_MIGRATION_SESSION_FILE", "")
         try:
-            s = json.load(open(path, encoding="utf-8"))
+            s = json.loads(slurp(path).decode("utf-8"))
             d = os.path.dirname(os.path.realpath(path))
-            raw = open(os.path.join(d, os.path.basename(s["context_file"])), "rb").read()
+            raw = slurp(os.path.join(d, os.path.basename(s["context_file"])))
             csha = hashlib.sha256(raw).hexdigest()
             c = json.loads(raw.decode("utf-8"))
             comp = s["component"]
             e = c["databases"][comp]
             st = os.stat(mine)
-            own = hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()
+            own = hashlib.sha256(slurp(os.path.abspath(__file__))).hexdigest()
             journaled = False
-            for line in open(os.path.join(d, "migration-journal.jsonl"), "rb").read().split(b"\n"):
+            for line in slurp(os.path.join(d, "migration-journal.jsonl")).split(b"\n"):
                 try:
                     j = json.loads(line)
                 except ValueError:

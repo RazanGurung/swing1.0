@@ -155,9 +155,13 @@ class Authorisation(Base):
             copy = self.tmp / (key + ".copy")
             shutil.copyfile(path, copy)
             os.replace(copy, path)                                                                # same path and content, different inode
-            db = opener(path)
-            self.opened.append(db)
             with env(add):
+                try:
+                    db = opener(path)                                                              # some engines migrate while opening
+                except RuntimeError as e:
+                    self.assertIn("MAINTENANCE_REQUIRED", str(e))
+                    continue
+                self.opened.append(db)
                 self.refused(mod, db, takes_now)
 
     def test_a_wrong_source_or_target_version_is_refused(self):                                   # 24 25
@@ -238,9 +242,13 @@ class Authorisation(Base):
             raw.execute("CREATE TABLE something(x INTEGER)")
             raw.commit()
             raw.close()
-            db = opener(path)
-            self.opened.append(db)
             with env({}):
+                try:
+                    db = opener(path)
+                except RuntimeError as e:
+                    self.assertIn("MAINTENANCE_REQUIRED", str(e))
+                    continue
+                self.opened.append(db)
                 self.refused(mod, db, takes_now)
 
     def test_current_schema_fresh_initialisation_and_reads_need_no_authorisation(self):           # 35 36 37 39
@@ -272,8 +280,9 @@ class CoordinatorCleanup(Base):
     def test_session_files_are_private_and_exclusive(self):
         mod, opener, takes_now, comp, path, db, frm, to = self.old("rehabilitation", "r.db")
         add, files = self.authorise(mod, path, comp, frm, to)
-        for f in files:
-            self.assertEqual(os.stat(f).st_mode & 0o077, 0)
+        if os.name != "nt":                                                                     # POSIX permission bits are not meaningful on Windows
+            for f in files:
+                self.assertEqual(os.stat(f).st_mode & 0o077, 0)
         with self.assertRaises(FileExistsError):
             self.o._write_new(files[0], b"{}")
 

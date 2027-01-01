@@ -30,6 +30,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -312,6 +313,55 @@ def schema_info(path):
         db.close()
 
 
+# Migration-bookkeeping tables: append-only by design. A migration is EXPECTED to add rows here and must never change or remove an earlier one.
+METADATA_TABLES = {"schema_migrations", "eco_meta"}
+# Declared, legitimate row additions to non-metadata tables, as {component: {table: max_added_rows}}. Empty by default: any other added row is reported, never silently accepted.
+DECLARED_ADDITIONS = {}
+
+
+def _bag(db, table, cols):
+    q = '"%s"' % table.replace('"', '""')
+    bag = {}
+    for row in db.execute("SELECT %s FROM %s" % (",".join('"%s"' % c.replace('"', '""') for c in cols), q)):
+        h = hashlib.sha256(json.dumps(list(row), default=repr, separators=(",", ":")).encode()).hexdigest()
+        bag[h] = bag.get(h, 0) + 1
+    return bag
+
+
+def _columns(db, table):
+    return [r[1] for r in db.execute('PRAGMA table_info("%s")' % table.replace('"', '""'))]
+
+
+def preservation_problems(component, before_path, after_path, declared=None):
+    """Compares a database before and after migration, read-only. Research data must be preserved exactly: every earlier row still present with identical content, judged on the columns
+    that existed before. Migration metadata may only gain rows. Added columns are allowed; added rows outside metadata are not unless declared. Returns [(table, reason, detail)]; empty means preserved."""
+    declared = declared if declared is not None else DECLARED_ADDITIONS.get(component, {})
+    b, a = ro(before_path), ro(after_path)
+    bad = []
+    try:
+        atables = {r[0] for r in a.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for t in [r[0] for r in b.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]:
+            if t not in atables:
+                bad.append((t, "TABLE_LOST", ""))
+                continue
+            cols, acols = _columns(b, t), _columns(a, t)
+            gone = [c for c in cols if c not in acols]
+            if gone:
+                bad.append((t, "COLUMN_LOST", ",".join(gone)))
+                continue
+            bb, ab = _bag(b, t, cols), _bag(a, t, cols)
+            lost = sum(max(0, n - ab.get(h, 0)) for h, n in bb.items())
+            if lost:
+                bad.append((t, "ROWS_LOST_OR_CHANGED", "%d earlier row(s) no longer present unchanged" % lost))
+            added = max(0, sum(ab.values()) - sum(bb.values()))   # a changed row is already reported as lost; only net growth counts as added
+            if added > 0 and t not in METADATA_TABLES and added > declared.get(t, 0):
+                bad.append((t, "UNDECLARED_ROWS_ADDED", "%d row(s)" % added))
+    finally:
+        b.close()
+        a.close()
+    return bad
+
+
 def migration_digests(src_root):
     base = os.path.join(src_root, "research", "ubuntu")
     return {c: digest_json([sha_file(os.path.join(base, f)) for f in files]) for c, files in MIGRATION_FILES.items()}
@@ -576,14 +626,20 @@ def cmd_rehearse(a, rows, src_root, state):
             if version(c, e["mech"]) != rows[name]["version"]:
                 raise SystemExit("wrong baseline for " + name)
             before = schema_info(c)
+            pre_copy = c + ".preimage"               # comparison image of the untouched copy, removed afterwards
+            shutil.copyfile(c, pre_copy)
             st = next((x for x in steps if x["component"] == name), dict(from_version=rows[name]["version"], to_version=e["target"]))   # a component already at target has nothing pending
             res = run_migration(name, e, c, src_root, state, revision, st["from_version"], st["to_version"], mode, rid, "rehearse-%s-%s" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), name), "rehearse")
             after = schema_info(c)
-            pres = {t: before["counts"][t] == after["counts"].get(t) for t in before["tables"]}
+            try:
+                pbad = preservation_problems(name, pre_copy, c)
+            finally:
+                os.remove(pre_copy)
+            pres = {t: not any(x[0] == t for x in pbad) for t in before["tables"]}
             ok = res.returncode == 0 and version(c, e["mech"]) == e["target"] and after["integrity"] == "ok" and not after["foreign_key_violations"] and all(pres.values())
             comps[name] = dict(baseline_version=rows[name]["version"], baseline_fingerprint=before["fingerprint"], result_version=version(c, e["mech"]), result_fingerprint=after["fingerprint"],
                                result_tables=after["tables"], result_triggers=after["triggers"], preserved_row_counts=pres, integrity=after["integrity"], succeeded=ok,
-                               rollback_classification=ROLLBACK_CLASS.get(name, "UNKNOWN"), error=None if res.returncode == 0 else res.stderr[-400:])
+                               rollback_classification=ROLLBACK_CLASS.get(name, "UNKNOWN"), preservation_problems=pbad, error=None if res.returncode == 0 else res.stderr[-400:])
             print(name, "rehearsal", "ok" if ok else "FAILED")
     rec = write_receipt(os.path.join(a.copies, "rehearsal-receipt.json"), dict(receipt="rehearsal", revision=revision, mode=mode, plan_digest=plan_digest(revision, steps, mdig), migrations=mdig, components=comps, created_utc=now_iso()))
     return 0 if all(c["succeeded"] for c in comps.values()) else 3
