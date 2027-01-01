@@ -89,3 +89,39 @@ class KnowledgeReceipts(unittest.TestCase):
         from promotionlab.evolution import knowledge as KN
         with self.assertRaises(ValueError):
             KN.receipt(None, 1, "k", "DONE", "c", "r")
+
+
+class LeverageIntake(unittest.TestCase):
+    """Leverage research is read only behind the operator switch, counts independent opportunities and quarantines empty examples. Written, not run."""
+    def _paths(self, root, flag):
+        import types
+        p = types.SimpleNamespace(leverage_db=Path(root) / "leverage.db", leverage_flag=Path(root) / "flag")
+        if flag:
+            p.leverage_flag.write_text("1")
+        return p
+
+    def test_absent_switch_reads_nothing(self):
+        import tempfile
+        from promotionlab import intake as I
+        with tempfile.TemporaryDirectory() as t:
+            out, st = I.leverage(self._paths(t, False))
+        self.assertEqual((out, st["state"]), ([], "ABSENT"))
+
+    def test_counts_opportunities_not_scenarios_and_quarantines_empty(self):
+        import sqlite3
+        import tempfile
+        from promotionlab import intake as I
+        with tempfile.TemporaryDirectory() as t:
+            p = self._paths(t, True)
+            db = sqlite3.connect(str(p.leverage_db))
+            db.execute("CREATE TABLE leverage_learning_examples(opportunity_id TEXT, independent INTEGER, cells TEXT)")
+            db.execute("CREATE TABLE leverage_evaluations(evaluation_id INTEGER PRIMARY KEY, at_ms INTEGER, window TEXT, subject TEXT, versus TEXT, question TEXT, conclusion TEXT, body TEXT)")
+            db.executemany("INSERT INTO leverage_learning_examples VALUES(?,?,?)", [("a", 1, '{"x":1}'), ("b", 1, "{}"), ("c", 1, '{"y":2}')])
+            db.execute("INSERT INTO leverage_evaluations VALUES(1,1,'w','s','v','q','NOT_BETTER','{}')")
+            db.commit()
+            db.close()
+            out, st = I.leverage(p)
+        self.assertEqual(st["independent_opportunities"], 2)
+        self.assertEqual(st["quarantined_empty"], 1)
+        self.assertIn("INCOMPLETE_EVIDENCE", out[0]["flags"])
+        self.assertEqual(out[0]["category"], "LEVERAGE_SELECTION")

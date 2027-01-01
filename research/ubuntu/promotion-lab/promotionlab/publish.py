@@ -47,6 +47,8 @@ def knowledge(ctl):
                         blockers=([] if state == "CONNECTED_AND_CONSUMED" else ["historical evidence cannot support a paper promotion"] if p in ("depth-evidence", "historical-replay") else [s.get("detail") or state]),
                         last_seen=ctl.db.execute("SELECT max(first_seen_ms) FROM pm_findings WHERE producer=?", (p,)).fetchone()[0]))
     for p, why in UPSTREAM_NOT_CONNECTED:
+        if p in status:   # an adapter now exists for this producer; its own status row above is the truth
+            continue
         out.append(dict(producer=p, name=p, connection="DISCONNECTED", source=None, received=0, quarantined=0, consumed_as_candidates=0, evidence_classes={}, destination="none", blockers=[why], last_seen=None))
     hist = q(ctl.db, "SELECT f.finding_id,f.producer,f.source_record,f.evidence_class,f.independent_count,f.first_seen_ms,(SELECT status FROM pm_finding_status s WHERE s.finding_id=f.finding_id ORDER BY event_id DESC LIMIT 1) status "
                      "FROM pm_findings f ORDER BY f.first_seen_ms DESC,f.rowid DESC LIMIT 60")

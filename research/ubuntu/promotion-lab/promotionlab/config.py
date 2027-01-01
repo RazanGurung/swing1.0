@@ -78,6 +78,7 @@ class Paths:
         self.rehabilitation_db = self.home / "rehabilitation-lab" / "state" / "rehabilitation.db"
         self.decision_evaluation_db = self.home / "decision-evaluation" / "state" / "evaluation.db"      # read-only: the integrity audit counts its revisions
         self.leverage_db = self.home / "leverage-lab" / "state" / "leverage.db"                          # read-only
+        self.leverage_flag = self.state / "leverage_intake.enabled"                                      # operator switch: while absent, leverage research is not read as findings at all
         self.leverage_summary = rt / "leverage-intelligence" / "summary.json"                            # what the leverage engine PUBLISHES (the audit compares it with the database)
         self.fusion_db = self.home / "fusion-lab" / "state" / "fusion.db"
         self.evaluator_db = self.home / "fusion-lab" / "state" / "evaluator.db"

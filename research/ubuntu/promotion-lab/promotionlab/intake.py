@@ -177,7 +177,38 @@ def replay(paths):
     return out, dict(state=CONNECTED, source=str(d), records=len(out), manifest_protocol=manifest.get("protocol_sha"))
 
 
-ADAPTERS = (("fusion", fusion), ("decision-evaluation", proposals), ("evolution", evolution_proposals), ("depth-evidence", depth_bridge), ("historical-replay", replay))
+# ---- Leverage research (read-only, off unless the operator switch exists) ----------------------------------------------------------------------------------------------------------
+LEVERAGE_MIN_INDEPENDENT = 100   # the matched-opportunity floor; a smaller count is reported, and the finding is marked INCOMPLETE_EVIDENCE
+
+
+def leverage(paths):
+    """Leverage-lab evaluations as RESEARCH findings. Raw leverage outcomes are never passed on: a finding carries the evaluation's own conclusion and the number of INDEPENDENT
+    OPPORTUNITIES behind it (never scenarios; an example with no cells is quarantined and not counted). Nothing here has a Fusion receiver: the route for LEVERAGE_SELECTION is
+    unsupported, so a finding cannot become a candidate and no leverage rule is changed. Fusion keeps its own 1x-20x search and the 20x ceiling."""
+    flag = getattr(paths, "leverage_flag", None)
+    if flag is None or not Path(flag).is_file():
+        return [], dict(state=ABSENT, source=str(paths.leverage_db), detail="operator switch leverage_intake.enabled is absent; leverage research is not read")
+    db = _ro(paths.leverage_db)
+    if db is None:
+        return [], dict(state=ABSENT, source=str(paths.leverage_db))
+    if db is False:
+        return [], dict(state=UNREADABLE, source=str(paths.leverage_db))
+    out = []
+    with closing(db):
+        ex = _rows(db, "SELECT independent,cells FROM leverage_learning_examples")
+        usable = sum(1 for r in ex if r["independent"] and r["cells"] not in (None, "", "{}", "[]"))
+        empty = len(ex) - sum(1 for r in ex if r["cells"] not in (None, "", "{}", "[]"))
+        for ev in _rows(db, "SELECT evaluation_id,at_ms,window,subject,versus,question,conclusion,body FROM leverage_evaluations ORDER BY evaluation_id"):
+            flags = ["RESEARCH_ONLY", "NO_FUSION_RECEIVER"] + ([] if usable >= LEVERAGE_MIN_INDEPENDENT else ["INCOMPLETE_EVIDENCE"]) + ([f"EMPTY_EXAMPLES_QUARANTINED:{empty}"] if empty else [])
+            out.append(finding("leverage-exploration", "leverage-lab", paths.leverage_db, f"evaluation:{ev['evaluation_id']}", dict(subject=ev["subject"], versus=ev["versus"], window=ev["window"], question=ev["question"], conclusion=ev["conclusion"]),
+                               "HISTORICAL_ESTIMATE", category="LEVERAGE_SELECTION", independent_count=usable, flags=flags, evaluation_result=ev["conclusion"], evaluation_period=ev["window"],
+                               execution="UNKNOWN", availability="RECONSTRUCTED", downstream="UNKNOWN", origin_policy=str(ev["subject"]),
+                               limitations=["leverage research evidence only: Fusion has no receiver for a leverage rule and the 20x ceiling is fixed",
+                                            f"{usable} independent opportunities with cells; {empty} empty example(s) quarantined; scenarios are never counted as observations"]))
+    return out, dict(state=CONNECTED, source=str(paths.leverage_db), records=len(out), independent_opportunities=usable, quarantined_empty=empty)
+
+
+ADAPTERS = (("fusion", fusion), ("decision-evaluation", proposals), ("evolution", evolution_proposals), ("depth-evidence", depth_bridge), ("historical-replay", replay), ("leverage-exploration", leverage))
 
 
 def gather(paths):
