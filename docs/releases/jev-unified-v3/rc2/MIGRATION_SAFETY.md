@@ -1,30 +1,43 @@
 # Migration Safety
 
-Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written. Production observations are supplied by Codex (read-only) and are marked as such.
+Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written. Ubuntu facts are observations supplied by Codex (read-only), not accessed by this development session.
 
-`deploy/migration_orchestrator.py` commands: inventory, plan, preflight, backup, rehearse, apply, verify, recover, rollback-plan.
+`deploy/migration_orchestrator.py`: inventory, plan, preflight, backup, rehearse, apply, verify, recover, rollback-plan.
 
-## Locks (corrected)
-A versioned `LOCK_CONTRACT` names each lock, the launcher that must mention it, and its owner. The coordinator takes the same file the launcher flocks and refuses if a lock is absent, a symbolic link, has extra hard links, or its launcher does not name it. It never creates a lock. Locks are taken in sorted order and released when the block ends.
+## Roots (kept apart)
+SOURCE_ROOT / PACKAGE_ROOT is the candidate release and supplies migration code and release identity only. INSTALLATION_ROOT (`--root`) is the service home; launcher and lock resolution use only it. REHEARSAL_ROOT (`--copies`) holds restored copies. The repository's `research/ubuntu/<engine>/launch.sh` is never evidence of what is installed, and there is no fallback to it.
 
-| Lock | Owner |
-|---|---|
-| fusion-lab/locks/launch.lock | Fusion |
-| decision-evaluation/locks/launch.lock | Decision Evaluation |
-| rehabilitation-lab/locks/launch.lock | Rehabilitation |
-| promotion-lab/locks/launch.lock | Production Promotion |
-| leverage-lab/locks/launch.lock | Leverage |
-| correction-shadow-f43e4ce/own.lock | Correction sandbox (`run`: `exec 8>own.lock; flock -n 8 || exit 0`) |
+## Launchers and locks (Ubuntu observations supplied by Codex)
+The five engine launchers are installed through the existing `current` release pointer (`current -> releases/<version>`); the repository-layout paths do not exist on Ubuntu. Superseded: RC2's earlier contract named `<engine>/launch.sh`.
 
-`promotion-sandbox` needs the sandbox lock. Production promotion does not: the sandbox `run` script grants the shared production directories read-only (landlock), so its only writable database is the sandbox's own. The sandbox lock is also held when Fusion, Rehabilitation or Leverage migrate, so no sandbox reader opens a database mid-migration. Production paths observed by Codex on 2027-01-01.
+| Component | Installed launcher (relative to the service home) | Lock |
+|---|---|---|
+| Fusion | `fusion-lab/current/launch.sh` | `fusion-lab/locks/launch.lock` |
+| Decision Evaluation | `decision-evaluation/current/launch.sh` | `decision-evaluation/locks/launch.lock` |
+| Rehabilitation | `rehabilitation-lab/current/launch.sh` | `rehabilitation-lab/locks/launch.lock` |
+| Promotion | `promotion-lab/current/launch.sh` | `promotion-lab/locks/launch.lock` |
+| Leverage | `leverage-lab/current/launch.sh` | `leverage-lab/locks/launch.lock` |
+| Correction sandbox | `correction-shadow-f43e4ce/run` | `correction-shadow-f43e4ce/own.lock` |
 
-## Startup guard (corrected)
-`_pending_guard(db, applied, target)` sits inside `migrate()` of Fusion, Decision Evaluation, Rehabilitation, Promotion and Leverage, and no longer depends on a launcher variable. An existing database that needs migrations is refused unless a session file authorises exactly that step. The file is written by the coordinator and carries the token, the resolved database path, the current version, the target version, the release revision and a 15 minute expiry; it is removed in `finally`. A new empty database may be initialised. A refusal writes a `<database>.maintenance-required` marker (at most hourly) and raises, so the launcher exits instead of upgrading. Read-only consumers never call migrate. Tests that build partly migrated databases must obtain a session; that is a known adjustment.
+The coordinator requires `current` to be a symbolic link whose real target is a directory below `<engine>/releases/`, then requires that the launcher really acquires the lock: `exec N>...locks/launch.lock` followed by `flock -n N`, outside comments (a lock name in a comment or echo is not accepted; Codex observed fd 8 for four engines and fd 9 for Rehabilitation; the sandbox uses `exec 8>own.lock; flock -n 8`). Lock files that are symbolic links or have extra hard links are refused; a release-directory symlink is legitimate, a lock-file symlink is not. Each launcher's resolved path, SHA-256 and release target, plus the lock's device and inode, are recorded in preflight and in the journal, and re-verified under the locks and before every step; a release swap, launcher edit or lock replacement during the operation refuses it. `apply --deployment-journal` also refuses while the deployment journal shows an unfinished activation or rollback. No launcher or lock is ever created.
+
+`promotion-sandbox` needs the sandbox lock; production promotion does not (the sandbox `run` grants shared production directories read-only). The sandbox lock is also held when Fusion, Rehabilitation or Leverage migrate.
+
+## Authorisation (strengthened)
+One authorisation is created per step by `create_authorization()` and consists of three independent records:
+1. a **session** file (random token held in the environment, component, database path, source and target version, revision, package identity, context digest, expiry), created exclusively with mode 0600;
+2. a **context** file (migration id, purpose, revision, package identity, mode, the SHA-256 of the migration source file, and the database identity for one component: resolved path, device, inode, owner uid, versions);
+3. an append-only **journal** record `STEP_AUTHORIZED` naming the context digest, written before the session exists.
+Every engine's `_pending_guard` requires all of: token equality; session and context agree on revision (40 hex) and package identity; the context digest matches the file and the journal; the module file's own SHA-256 equals the context's migration digest; the component is one this module serves; exactly one database entry; path, device, inode and owner match the database being migrated; versions equal the database's current and this release's target; neither session nor context expired. A nonempty arbitrary revision is not enough: it must equal the journaled one, which only exists if the coordinator passed `release_integrity` (a clean checkout at exactly the authorised revision, or a package matching its manifest).
+
+Release identity: package mode uses `manifest/IDENTITY`; Git mode uses the tree hash of the verified clean checkout. The engine never runs Git and never needs network access. The revision being migrated to is the candidate's, not the installed one.
+
+Lifetime: 15 minutes at most, deleted in `finally` after success or failure; interrupted files are swept at the next apply or rehearse and removed by `recover --clear`. Tokens are never written to the journal or receipts. Production promotion and the sandbox are different components with different database identities, so neither session opens the other. A database that has tables but no version is refused as malformed; a database with no tables may be initialised (a zero-table file at a production path is indistinguishable from a new one by content; the coordinator's MISSING check and the backup receipt cover that case). The guard stops accidental and unsupported invocation; it does not stop an operator who can edit SQLite or the state directory.
+
+The five guard copies are identical; `preflight` reports `GUARD_COPIES_DIFFER` otherwise.
 
 ## Protected database without a migration
-`fusion-lab/state/evaluator.db` (tables ev_reports, ev_runs, created by `CREATE TABLE IF NOT EXISTS` in fusion-lab/evaluator.py, single writer Fusion's evaluator, append-only by a UNIQUE key, no version table). Class NO_SCHEMA_CHANGE, backup required; it is backed up with every backup and with the final Fusion backup. The sandbox references the same file read-only; shared identity is reported by alias discovery.
+`fusion-lab/state/evaluator.db` (NO_SCHEMA_CHANGE, backup required, written by Fusion's evaluator under the Fusion lock). Economics is inventory-only at `eco_meta` schema_version 1.
 
-## Order of an apply
-clean checkout or verified package at the authorised revision, coordinator lock, engine and sandbox locks, re-read identities under the locks, receipts bound to revision and schema fingerprints, final consistent backup after isolation, per-step session, per-step result check, journal, receipt.
-
-Residual risks: the sandbox lock file and launchers are only confirmed by Codex, not by this source tree; economics has no orchestrated migration (inventory only, `eco_meta` version 1).
+## Production observations supplied by Codex
+28 transient timers, 28 matching persistent timer and service pairs, 28 matching calendars, 0 discrepancies; Rehabilitation's persistent timer is active; user lingering is enabled; the sandbox uses `own.lock`; the regime historical reference and `warm.py` exist; the optional correction `paths.py` is absent and is not needed by the scheduled tick. Reboot behaviour is untested.

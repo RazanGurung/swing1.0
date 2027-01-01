@@ -34,3 +34,15 @@ All other columns (dependencies, locking, transaction boundary, rollback, failur
 - `regime-lab/sources.py:90` creates `candle_observations IF NOT EXISTS`.
 - `hypothesis-lab/history.py`, `knowledge-lab/history.py`, `jev-lab/history/history.py`, `trackb-ml/ml/worker.py`, `trackb-structure/worker.py` create their own tables on first use (original research databases; unchanged by this release).
 - `fusion-lab/analysis.py:71` creates a `books` table in a private scratch database, not a production file.
+
+## RC2 final compatibility addendum
+Installed launchers and locks (Ubuntu observations supplied by Codex) and the authorisation contract are defined in rc2/MIGRATION_SAFETY.md and rc2/DATABASE_WRITER_MATRIX.md. The plan is unchanged: Fusion 3 to 8 (5), Decision Evaluation 2 to 4 (2), Rehabilitation 1 to 4 (3), Production Promotion 1 to 8 (7), Correction sandbox Promotion 6 to 8 (2), Leverage 1 to 2 (1): 20 applications over 6 databases. Fusion's `evaluator.db` is protected and backup-required; Economics is inventory-only at schema version 1.
+
+| Component | Installed launcher (relative to the service home) | Lock |
+|---|---|---|
+| Fusion | `fusion-lab/current/launch.sh` | `fusion-lab/locks/launch.lock` |
+| Decision Evaluation | `decision-evaluation/current/launch.sh` | `decision-evaluation/locks/launch.lock` |
+| Rehabilitation | `rehabilitation-lab/current/launch.sh` | `rehabilitation-lab/locks/launch.lock` |
+| Promotion | `promotion-lab/current/launch.sh` | `promotion-lab/locks/launch.lock` |
+| Leverage | `leverage-lab/current/launch.sh` | `leverage-lab/locks/launch.lock` |
+| Correction sandbox | `correction-shadow-f43e4ce/run` | `correction-shadow-f43e4ce/own.lock` |

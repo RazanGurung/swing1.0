@@ -1,18 +1,27 @@
 # Database Writer Matrix
 
-Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written. Production observations are supplied by Codex (read-only) and are marked as such.
+Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written. Ubuntu facts are observations supplied by Codex (read-only), not accessed by this development session.
 
-Derived from source (launchers, database modules, dispatch.py) plus Codex's observed lock paths. `Bypass` asks whether another process could write without the protection.
+Launcher and lock paths below are Ubuntu observations supplied by Codex; this source tree is not proof of what is installed.
 
-| Database | Entry point | Lock | Owner | Migration protection | Startup behaviour | Bypass |
-|---|---|---|---|---|---|---|
-| fusion.db | fusion-lab/launch.sh observer, positions, analysis | fusion-lab/locks/launch.lock (flock -n) | Fusion | guard inside migrate | refuse pending migration, exit | direct `python engine.py` is now refused by the guard; raw sqlite writes are not prevented |
-| evaluator.db | launch.sh evaluator (fusion evaluator.py) | fusion launch lock | Fusion evaluator | none needed (NO_SCHEMA_CHANGE) | CREATE IF NOT EXISTS | sandbox reads it read-only |
-| evaluation.db | decision-evaluation/launch.sh, engine.py | decision-evaluation/locks/launch.lock | Decision Evaluation | guard | as above | publish.py reads only |
-| rehabilitation.db | rehabilitation-lab/launch.sh, engine.py | rehabilitation-lab/locks/launch.lock | Rehabilitation | guard (user_version) | as above | tests open temp DBs |
-| promotion.db (production) | promotion-lab/launch.sh, promotionlab/cli.py, controller.py | promotion-lab/locks/launch.lock | Promotion | guard | as above | cli.py direct call is refused by the guard |
-| promotion.db (sandbox) | correction-shadow-f43e4ce/run tick, review, init | correction-shadow-f43e4ce/own.lock (fd 8) | Correction sandbox | guard | as above | dispatch.py invoked without `run` skips the flock but not the guard |
-| leverage.db | leverage-lab/launch.sh, engine.py, settlement.py, recovery.py | leverage-lab/locks/launch.lock | Leverage | guard | as above | recovery.py and settlement.py are started by the launcher; a manual start is refused by the guard if a migration is pending |
-| weighting, risk, execution, regime, replay, economics | their launchers | their own locks | respective engines | no pending migration in this release (versions at target) | n/a | REQUIRES_UBUNTU_VERIFICATION for lock names |
+| Component | Installed launcher (relative to the service home) | Lock |
+|---|---|---|
+| Fusion | `fusion-lab/current/launch.sh` | `fusion-lab/locks/launch.lock` |
+| Decision Evaluation | `decision-evaluation/current/launch.sh` | `decision-evaluation/locks/launch.lock` |
+| Rehabilitation | `rehabilitation-lab/current/launch.sh` | `rehabilitation-lab/locks/launch.lock` |
+| Promotion | `promotion-lab/current/launch.sh` | `promotion-lab/locks/launch.lock` |
+| Leverage | `leverage-lab/current/launch.sh` | `leverage-lab/locks/launch.lock` |
+| Correction sandbox | `correction-shadow-f43e4ce/run` | `correction-shadow-f43e4ce/own.lock` |
 
-Unreconciled by source inspection, for Codex: whether any operator script outside the repository opens these databases with sqlite directly; the exact replay lock name used by regime and replay installers.
+| Database | Entry points | Owner | Protection | Bypass |
+|---|---|---|---|---|
+| fusion.db | `fusion-lab/current/launch.sh` observer, positions, analysis | Fusion | lock + guard in `migrate()` | a direct `python engine.py` is refused by the guard when a migration is pending; raw sqlite writes are not prevented |
+| evaluator.db | launcher mode evaluator | Fusion evaluator | Fusion lock; NO_SCHEMA_CHANGE | sandbox reads it read-only |
+| evaluation.db | `decision-evaluation/current/launch.sh` | Decision Evaluation | lock + guard | publish.py reads only |
+| rehabilitation.db | `rehabilitation-lab/current/launch.sh` (fd 9) | Rehabilitation | lock + guard (user_version) | as above |
+| promotion.db (production) | `promotion-lab/current/launch.sh`, cli.py, controller.py | Promotion | lock + guard | cli.py is refused by the guard |
+| promotion.db (sandbox) | `correction-shadow-f43e4ce/run` tick, review, init | Correction sandbox | `own.lock` + guard (component promotion-sandbox) | dispatch.py without `run` skips the flock but not the guard |
+| leverage.db | `leverage-lab/current/launch.sh`, settlement, recovery | Leverage | lock + guard | manual starts refused while a migration is pending |
+| weighting, risk, execution, regime, replay, economics | their launchers | respective engines | no pending migration in this release | lock names REQUIRES_UBUNTU_VERIFICATION |
+
+Not reconciled by source inspection (for Codex): operator scripts outside the repository that open these databases directly; the exact replay lock name.
