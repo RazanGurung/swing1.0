@@ -20,7 +20,7 @@ from candidates import generator, hypotheses, library
 from diagnostics import diagnose as diagnose_mod
 from diagnostics import eligibility
 from evaluation import pairs, review as review_mod
-from evolution import context as ctxmod, failure as failmod, registry as regmod
+from evolution import context as ctxmod, failure as failmod, feedback as FB, registry as regmod
 from knowledge import memory
 from shadow import shadow as shadow_mod
 from source_adapters.base import SourceError
@@ -274,9 +274,16 @@ class Engine:
                                         (m["model_id"], v, now, C.WAITING_FOR_DATA, f"source '{name}' is unavailable: {st['error']}",
                                          C.dump(dict(source_error=st["error"])), digest([name, st["error"], now // (6 * HOUR)]),
                                          self.proto["version"]))
+        try:
+            with D.transaction(self.db):
+                fb = FB.intake(self.db, now, getattr(self.paths, "promotion_db", None))
+        except Exception as e:   # optional context: a missing or unreadable promotion store never blocks assessment
+            fb = dict(status="ERROR", reason=str(e)[:200], new=0)
+            with D.transaction(self.db):
+                D.incident(self.db, now, "feedback_intake_failed", None, fb)
         with D.transaction(self.db):
-            self._task("assess", "OK", dict(counts, cycles_opened=created))
-        return dict(counts, cycles_opened=created)
+            self._task("assess", "OK", dict(counts, cycles_opened=created, feedback=fb))
+        return dict(counts, cycles_opened=created, feedback=fb)
 
     def _open_cycle(self, s, a, now):
         cid = "C-" + digest([s.model_id, s.version, a["digest"]])[:12]
@@ -426,6 +433,8 @@ class Engine:
         ev = self._evidence_stream(cyc, stream)
         ev.refit_supported = stream.refit_supported
         diags = self._diagnoses(stream)
+        with D.transaction(self.db):
+            diags = FB.prioritise(self.db, now, cid, stream.model_id, diags)
         created_today = self.db.execute("SELECT count(*) FROM candidates WHERE created_ms>?", (now - C.DAY,)).fetchone()[0]
         existing = {r[0] for r in self.db.execute("SELECT config_hash FROM candidates WHERE model_id=? AND parent_version=?",
                                                   (stream.model_id, stream.version))}

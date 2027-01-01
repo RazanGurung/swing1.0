@@ -119,6 +119,7 @@ class Paths:
         self.analytical_db = self.home / "analytical-evaluation/state/audit.db"
         self.analytical_report = self.home / "analytical-evaluation/state/report.json"
         self.evaluation_db = self.home / "evaluation-lab/state/evaluation.db"
+        self.promotion_db = self.home / "promotion-lab/state/promotion.db"   # read-only: specialist feedback from failed corrections
 
     def ensure(self):
         for p in (self.state, self.artifacts, self.reports, self.locks, self.logs, self.config):

@@ -206,6 +206,25 @@ def m002_correction_evolution():
     return sql + "\n".join(triggers)
 
 
+@migration
+def m003_specialist_feedback():
+    """Additive: the intake of specialist feedback from promotion-lab and a record of each time it informed a cycle. Both tables are append-only."""
+    sql = """
+    CREATE TABLE feedback_intake(
+      feedback_key TEXT PRIMARY KEY, knowledge_id INTEGER, specialist_function TEXT, cause TEXT, disposition TEXT NOT NULL, reason TEXT NOT NULL,
+      codes TEXT NOT NULL, scope TEXT NOT NULL, evidence_digest TEXT NOT NULL, expires_ms INTEGER, at_ms INTEGER NOT NULL);
+    CREATE TABLE feedback_consumption(
+      consumption_id INTEGER PRIMARY KEY, feedback_key TEXT NOT NULL REFERENCES feedback_intake, cycle_id TEXT NOT NULL, model_id TEXT NOT NULL,
+      outcome TEXT NOT NULL, diagnosis_code TEXT, reason TEXT NOT NULL, at_ms INTEGER NOT NULL, UNIQUE(feedback_key, cycle_id));
+    """
+    triggers = []
+    for table in ("feedback_intake", "feedback_consumption"):
+        for op in ("UPDATE", "DELETE"):
+            triggers.append(f"CREATE TRIGGER {table}_no_{op.lower()} BEFORE {op} ON {table} "
+                            f"BEGIN SELECT RAISE(ABORT, '{table} is append-only'); END;")
+    return sql + "\n".join(triggers)
+
+
 @contextmanager
 def read_only(path, timeout=0.25):
     """Open a protected database strictly read-only with short waits and no long transaction."""
