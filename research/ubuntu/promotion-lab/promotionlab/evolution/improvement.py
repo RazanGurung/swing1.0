@@ -5,6 +5,8 @@ import math
 import random
 import statistics
 
+from . import harm as HARM
+
 MIN_BLOCKS = 8
 ALPHA = 0.05
 RESAMPLES = 2000
@@ -79,12 +81,18 @@ def summarize(by, blocks, commits, cfg, evidence_class):
         cands = [by[m][b]["brier"] for m in by if m != "__selector__" and b in by[m] and by[m][b].get("n")]
         best.append(inc[b]["brier"] - min(cands))
     out["hindsight_upper_bound"] = dict(label="HINDSIGHT_UPPER_BOUND_NOT_ACHIEVABLE", mean_brier_improvement=statistics.mean(best) if best else None)
+    per_asset = {}
     for asset in ("BTC", "ETH"):
         ds = [inc[b]["brier_" + asset] - by["__selector__"][b]["brier_" + asset] for b in scored if ("brier_" + asset) in inc[b] and b in by.get("__selector__", {}) and ("brier_" + asset) in by["__selector__"][b]]
         if ds:
             out["selector"]["by_asset_" + asset] = dict(blocks=len(ds), mean_brier_improvement=statistics.mean(ds))
+            per_asset[asset] = ds
+    if len(per_asset) >= 2:                                              # an average gain must not hide a loss on one asset
+        out["asset_harm"] = HARM.assess(per_asset, diffs_by.get("__selector__", []), measure="brier_improvement")
     if any("economic_proxy" in inc[b] for b in scored):
         out["economic_proxy"] = dict(label="ECONOMIC_PROXY_NOT_FUSION", note="declared edge rule over the same recorded opportunities; not Fusion's decision pipeline")
     out["promotion_eligible"] = False
     out["next"] = "AWAITING_PROSPECTIVE_VALIDATION" if out["selector"]["verdict"] in ("HISTORICAL_IMPROVEMENT", "WALK_FORWARD_IMPROVEMENT") else "RETAIN_INCUMBENT"
+    if out.get("asset_harm", {}).get("blocks_global_promotion") and out["next"] == "AWAITING_PROSPECTIVE_VALIDATION":
+        out["next"] = "RETAIN_INCUMBENT"                                   # a global correction that harms one asset is not carried forward on its average
     return out
