@@ -52,3 +52,25 @@ The original list of 30 was not preserved verbatim after context compaction, so 
 
 ## Recommended next steps
 Release the testing freeze, run the two new test files and the existing suites independently, then decide which helpers to wire first (suggested order: c31 caller, c26 publication, c30 receipts). Ask the owner about c14.
+
+---
+
+## Update after the runtime-wiring pass (supersedes the "unwired" statements above where they conflict)
+
+Pushed: `06d6e75` (the contract layer). Later commits on the same branch are local. **Still nothing was run.**
+
+**Through actual callers, all disabled by default:** c31 outcome recording (`engine._hypotheses`, new migration **m004 `feedback_events`**, prepared not executed, applied automatically by the rehabilitation engine at its next start once deployed); c26 replay-to-shadow reading (`publish.candidates`, read-only); c30 receipts (`controller._evolution`, `pm_meta knowledge_receipts_enabled`, `ev_memory`, no new table); c16 leverage research as research-only findings (`intake.ADAPTERS`, `leverage_intake.enabled`); dashboard return-path section and labels.
+
+**Implemented but disabled:** the three flagged paths above and c31 intake/corroboration (pre-existing).
+
+**Blocked by missing production source:** paired replay (c25), Decision Evaluation legacy inbox, leverage recovery, depth producers, regime initialisation, replay compatibility checks, the candle-correction comparison, the 14 research-infrastructure modules, paper-ready preparation, and a line-by-line check of the Fusion launcher. See `UBUNTU_SOURCE_RECONCILIATION.md`.
+
+**Requiring evidence:** any claim that feedback improved a model, that a candidate reached prospective shadow, or that a finding changed behaviour.
+
+**Remaining disconnected helpers (no caller):** `identify`, `attribute`, `advance`, `replacement_lineage`, `decision_effect`, `consumption_stage`, `route_of`.
+
+**Not implemented:** c16 transfer into a Fusion challenger (Fusion has no changeable leverage rule), sequential LLM modes, flag ladder stages 0-8, economics parameter integration beyond what exists.
+
+**Existing components reused:** rehabilitation `engine.py`, `feedback.py`, migrations; promotion `controller._evolution`, `intake.ADAPTERS`, `publish.py`, `ev_memory`, `routing.ROUTES`; leverage-lab tables (read-only); the dashboard `architecture.js` and Live Workflow.
+
+**Deployment notes for Codex:** `fusion-lab/launch.sh` gained a read-only rule for `runtime/promotion/requests` (compare with the deployed launcher). Preserve `fusion_predecision.py` and `pre/`. The migration m004 test expectations in `test_feedback_migration.py` were updated, not run.
