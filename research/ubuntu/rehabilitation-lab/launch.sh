@@ -2,7 +2,7 @@
 # One bounded rehabilitation-engine tick. Started by a user systemd timer; safe to run by hand (recorded as MANUAL).
 # Read-only access to the protected evaluation databases, write access only to the engine's own state and its publish folder.
 set -eu
-# Startup migration protection: an existing database with pending migrations is never upgraded by an engine start (coordinated migration only). See deploy/migration_orchestrator.py.
+# Migration protection is enforced inside the database module (migrate), not here: an existing database with pending migrations is never upgraded by an engine start or a direct call. See deploy/migration_orchestrator.py.
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 export DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}
 home=${REHAB_HOME:-/home/rajan}

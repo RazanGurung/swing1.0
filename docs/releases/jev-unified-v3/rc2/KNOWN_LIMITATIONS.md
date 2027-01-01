@@ -1,12 +1,13 @@
 # Known Limitations
 
-Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written.
+Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written. Production observations are supplied by Codex (read-only) and are marked as such.
 
-- All new Python, shell and Go code is unexecuted and uncompiled; syntax errors are possible.
-- The hand-edited route inventory may differ from generator output.
-- Install map and reference classification are heuristic.
-- Sandbox lock names, Fusion evaluator.db and economics migration are not fully covered.
-- The deployed units are transient and 19 timers differ from the repo.
-- Rollback script not yet journal-aware.
-- 11 navigation ids have no registry entry; rendering not verified.
-- Manual engine launches can bypass the startup guard.
+- All new and changed Python, shell and Go code is unexecuted and uncompiled.
+- The route inventory entry for the installed release was hand-inserted; regenerate in verification.
+- Install map and classification are heuristic; sandbox lock and launcher paths are confirmed only by Codex's read.
+- Existing tests that build partly migrated databases need a migration session now that the guard is unconditional.
+- Economics has no orchestrated migration; evaluator.db has no schema version.
+- Manual writes by someone using sqlite directly are not prevented by any of this.
+- Persistent timers are reported present by Codex; reboot recovery is untested; 6 timers differ in OnCalendar from the templates.
+- paths.py for the f43e4ce sandbox and the regime initialisation helpers need Ubuntu verification.
+- Database rollback is manual by design.

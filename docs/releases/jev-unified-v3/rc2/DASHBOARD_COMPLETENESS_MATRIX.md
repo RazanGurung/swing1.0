@@ -1,14 +1,11 @@
 # Dashboard Completeness Matrix
 
-Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written.
+Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written. Production observations are supplied by Codex (read-only) and are marked as such.
 
-Derived from source by static text analysis, not from a browser.
+Reference counts from static text analysis, not acceptance thresholds: 12 navigation sections, 141 navigation ids, 130 page-registry entries, 11 legacy render handlers, 185 inventoried routes, 46 API keys.
 
-- Navigation sections: 12 (01 Executive Overview to 12 System Health).
-- Navigation page ids: 141 (includes legacy pages kept in the legacy navigation).
-- Page registry entries with a renderer: 130. Every registry entry is reachable from navigation.
-- Navigation ids without a registry entry: 11 (`activity`, `analearn`, `analytical`, `experiments`, `findings`, `hypotheses`, `intelligence`, `mlengine`, `mllearning`, `models`, `performance`). They are legacy ids resolved elsewhere; whether each renders has NOT been verified.
-- Research routes in the inventory: 185. API keys in the dashboard map: 46, each resolving to an inventoried route.
-- New in RC2: `ux_release` (Installed Release) reading `/api/research/release/installed`.
+## The 11 navigation ids (superseded: earlier text called them unregistered)
+They are rendered by `LEGACY_RENDER_HANDLER`s in research-lab.js: activity (renderActivity, /api/research/activity), hypotheses (renderHypotheses), experiments (renderExperiments), findings (renderFindings), models (renderModels) through LIST_TABS with paging; analytical (model overview and detail with its own loaders); mlengine (renderMLEngine, REGISTRY_TABS); performance (renderPerformance, /api/research/performance); intelligence (evaluation), mllearning and analearn read /api/research/paper-trading. Each is registered in nav.js, passes the FLAT or LEGACY_PAGES selection check, loads data in fetchTab, and renders in the tab switch. Static tracing found no gap; browser behaviour is NOT_RUN_TESTING_FREEZE.
 
-Every page status is IMPLEMENTED_SOURCE or REQUIRES_RUNTIME_EVIDENCE at most; none is COMPLETE_AND_VERIFIED because nothing was run.
+## Feature visibility (source level)
+Every required area has at least one navigation destination: Executive Overview, Live Workflow, Specialists, AI Research (hypotheses), Fusion (fu_*), Central (central, central_decisions), Paper Trading (pt_*), Abstentions (de_abstention, ec_rejected), Risk (rk_*), Entry and Exit (ex_*), Leverage (lv_*, rk_leverage, ex_leverage), Trade Economics (ec_*), Market Regime (mr_*), Learning, Historical Research (rp_*, history), Independent Evaluation, Promotion (pm_*), LLM Reasoning (cb_reasoning), System Health (ux_health), Installed Release (ux_release). Source presence does not mean a capability is RUNNING, CONNECTED, CONTRIBUTING or IMPROVING; the pages keep those distinct.
