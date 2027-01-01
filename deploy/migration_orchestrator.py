@@ -53,7 +53,7 @@ REGISTRY = {
 PROTECTED = {
     "fusion-evaluator": dict(path="fusion-lab/state/evaluator.db", owner="fusion-lab", klass="NO_SCHEMA_CHANGE", lock="fusion", tables=["ev_reports", "ev_runs"]),
 }
-# Paths above are the filenames read from each engine's configuration (state/<name>.db under --root) and the layout is REQUIRES_UBUNTU_VERIFICATION. Fusion's own evaluator.db is NOT in this registry: its schema owner is not established by source reading. The release documents never treat a guessed path as fact: a path that does not exist is reported MISSING and refused.
+# Paths above are the filenames read from each engine's configuration (state/<name>.db under --root); the layout is REQUIRES_UBUNTU_VERIFICATION. A path that does not exist is reported MISSING and refused, never guessed. Fusion's evaluator.db is in PROTECTED above: backed up, no schema change.
 # Extra databases (for example the autonomous-correction sandbox copies) are passed with --extra name=path so their identity can be compared with production.
 
 
@@ -453,7 +453,7 @@ def cmd_rehearse(a, rows, src_root, state):
             if version(c, e["mech"]) != rows[name]["version"]:
                 raise SystemExit("wrong baseline for " + name)
             before = schema_info(c)
-            st = next(x for x in steps if x["component"] == name)
+            st = next((x for x in steps if x["component"] == name), dict(from_version=rows[name]["version"], to_version=e["target"]))   # a component already at target has nothing pending
             res = run_migration(name, e, c, src_root, state, revision, st["from_version"], st["to_version"])
             after = schema_info(c)
             pres = {t: before["counts"][t] == after["counts"].get(t) for t in before["tables"]}
