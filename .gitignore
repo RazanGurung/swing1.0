@@ -99,3 +99,8 @@ node_modules/
 # Generated, pinned historical reference for the regime engine: restored from authorised private storage, never committed
 research/ubuntu/regime-lab/reference.json
 research/ubuntu/jev-lab/history/calendar_reference.json
+
+# Compiled frontend is a generated release artifact (deploy/package_release.py); web/src is authoritative
+web/dist/
+web/dist.next/
+web/node_modules/

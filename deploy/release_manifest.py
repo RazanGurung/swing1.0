@@ -34,6 +34,7 @@ PUBLICATIONS = [
     ("promotion", "PEZ_RESEARCH_PROMOTION_DIR", "optional", "promotion", "envelope", ""),
     ("economics", "PEZ_RESEARCH_ECONOMICS_DIR", "optional", "economics", "envelope", ""),
     ("campaign", "PEZ_RESEARCH_CAMPAIGN_DIR", "optional", "campaign", "envelope", "written by the read-only campaign exporter"),
+    ("release", "PEZ_RESEARCH_RELEASE_DIR", "optional", "release", "envelope", "installed-release receipt written by deployment_state.py on activation"),
 ]
 
 
@@ -68,7 +69,7 @@ def go_requirement(repo):
 
 def generate(a):
     repo = a.repo
-    inv_path = os.path.join(repo, "deploy", "releases", "route-inventory-v2.json")
+    inv_path = os.path.join(repo, "deploy", "releases", a.inventory)
     inv = json.load(open(inv_path, encoding="utf-8"))
     go, tool = go_requirement(repo)
     lock = os.path.join(repo, "web", "package-lock.json")
@@ -89,7 +90,7 @@ def generate(a):
             "node": "only to rebuild web/dist on a workstation; never on the server",
         },
         "integrated_engines": sorted(inv["counts"]),
-        "api": {"inventory_file": "deploy/releases/route-inventory-v2.json", "inventory_sha256": sha(inv_path), "total_research_routes": inv["total_research_routes"], "counts": inv["counts"], "write_routes": 0,
+        "api": {"inventory_file": "deploy/releases/" + a.inventory, "inventory_sha256": sha(inv_path), "total_research_routes": inv["total_research_routes"], "counts": inv["counts"], "write_routes": 0,
                 "authentication": "every research route sits behind RequireAPIToken (bearer token, or the pez-token WebSocket subprotocol) when PEZ_API_TOKEN is configured; verified by TestEveryResearchRouteIsProtectedAndReadOnly",
                 "methods": "GET only"},
         "snapshot_schema": {"supported_versions": [1], "manifest_formats": ["envelope", "legacy"],
@@ -97,7 +98,8 @@ def generate(a):
         "publication_directories": [{"name": n, "env": e, "default": "<parent of PEZ_RESEARCH_DIR>/" + (n if n != "publish" else "publish"), "ubuntu": "/home/rajan/jev-lab/research/runtime/" + n, "need": need, "feature": feat, "manifest_format": fmt, "note": note}
                                     for n, e, need, feat, fmt, note in PUBLICATIONS],
         "environment_variables": {"names": env_names(repo), "values_never_recorded": True, "preserve": ["PEZ_API_TOKEN", "PEZ_ALLOWED_ORIGINS", "PEZ_RESEARCH_ENABLED", "PEZ_RESEARCH_DIR"], "never_read": "/etc/jev/lan.env"},
-        "frontend": {"assets": tree(os.path.join(repo, "web", "dist")),
+        "frontend": {"assets": tree(os.path.join(repo, "web", "dist")) if os.path.isdir(os.path.join(repo, "web", "dist")) else None,
+                     "assets_note": "null when web/dist is not tracked (V3 onward): the compiled frontend is a generated artifact, see deploy/package_release.py and the build manifest inside the packaged release",
                      "preserve_existing_assets": "the new web/dist must also contain every hashed asset of the dist it replaces, so open browser tabs and a rollback keep working (enforced by the build script)"},
         "preserve": ["hyperliquid-server.next and web/dist.next belonging to an earlier release are left untouched until a separately authorised deployment supersedes them",
                      "service user, file permissions, origin restrictions, authentication and environment of jev.service",
@@ -112,7 +114,7 @@ def generate(a):
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(m, f, indent=2, sort_keys=False)
         f.write("\n")
-    print(f"wrote {a.out}: {len(m['frontend']['assets'])} frontend files, {inv['total_research_routes']} routes")
+    print(f"wrote {a.out}: {len(m['frontend']['assets'] or {})} frontend files, {inv['total_research_routes']} routes")
 
 
 def check(a):
@@ -131,8 +133,8 @@ def check(a):
     lock = os.path.join(repo, "web", "package-lock.json")
     if m["requirements"].get("package_lock_sha256") and (not os.path.exists(lock) or sha(lock) != m["requirements"]["package_lock_sha256"]):
         bad.append("package-lock.json differs from the manifest")
-    have = tree(os.path.join(repo, "web", "dist"))
-    want = m["frontend"]["assets"]
+    want = m["frontend"]["assets"] or {}
+    have = tree(os.path.join(repo, "web", "dist")) if want else {}
     for k, v in want.items():
         if k not in have:
             bad.append(f"frontend asset missing: {k}")
@@ -161,6 +163,7 @@ def main():
     g.add_argument("--branch", required=True)
     g.add_argument("--parent", required=True)
     g.add_argument("--out", required=True)
+    g.add_argument("--inventory", default="route-inventory-v3.json")
     c = sub.add_parser("check")
     c.add_argument("--repo", default=".")
     c.add_argument("--manifest", required=True)

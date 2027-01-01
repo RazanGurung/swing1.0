@@ -401,6 +401,7 @@ func runServer() (runErr error) {
 		PromotionDir:          cfg.ResearchPromotionDir,
 		EconomicsDir:          cfg.ResearchEconomicsDir,
 		CampaignDir:           cfg.ResearchCampaignDir,
+		ReleaseDir:            cfg.ResearchReleaseDir,
 	})
 	researchHandler := h.NewResearchHandler(researchService)
 	if cfg.ResearchEnabled {
@@ -732,6 +733,7 @@ func setupRouter(
 			}
 			if cacheable {
 				c.Header("Cache-Control", "public, max-age=31536000, immutable")
+				c.Writer = &uncachedErrorWriter{ResponseWriter: c.Writer}
 			} else {
 				c.Header("Cache-Control", "no-cache, no-store, must-revalidate")
 				c.Header("Pragma", "no-cache")
@@ -996,6 +998,8 @@ func setupRouter(
 		for _, name := range []string{"summary", "batches", "accuracy", "holdout"} {
 			r.GET("/api/research/campaign/"+name, researchHandler.CampaignSection(name))
 		}
+		// Installed-release receipt (read-only; written by the deployment tooling, never by this server).
+		r.GET("/api/research/release/installed", researchHandler.ReleaseSection("installed"))
 		r.GET("/api/research/leverage/summary", researchHandler.LeverageSection("summary"))
 		r.GET("/api/research/leverage/coverage", researchHandler.LeverageSection("coverage"))
 		r.GET("/api/research/leverage/opportunities", researchHandler.LeverageSection("opportunities"))

@@ -1,3 +1,4 @@
+import { installChunkRecovery } from './chunk-recovery.js';
 import { AppState, setCurrentPrice as setTradingCurrentPrice } from './state/store.js';
 import { beginChartSession, completeChartSession, failChartSession } from './state/chart-session.js';
 import { attachLegacyFacade, syncLegacyGlobals, setLegacy } from './state/legacy-globals.js';
@@ -664,3 +665,5 @@ scheduleOptionalTradingRuntime();
 
 // Start
 init();
+
+installChunkRecovery();
