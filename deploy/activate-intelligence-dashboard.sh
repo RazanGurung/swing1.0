@@ -27,6 +27,18 @@ integrity() {  # the things that must be identical before and after
 
 # ---- stage: non-destructive, repeatable ---
 [ -e "$APP/hyperliquid-server.next" ] && [ -f "$BACKUPS/.staged-release" ] && [ "$(cat "$BACKUPS/.staged-release")" != "$REL_ID" ] && [ -z "${DASH_REPLACE_STAGED:-}" ] && { echo "another release ($(cat "$BACKUPS/.staged-release")) is already staged; refusing to overwrite it (set DASH_REPLACE_STAGED=1 to replace it deliberately)" >&2; exit 1; }
+# Reuse only an identical, verified staged pair. Activation never restages.
+if [ "$MODE" = activate ] || { [ -f "$BACKUPS/.staged-release" ] && [ "$(cat "$BACKUPS/.staged-release")" = "$REL_ID" ]; }; then
+  [ "$(cat "$BACKUPS/.staged-release")" = "$REL_ID" ] || exit 1
+  "$PY" -I "$HERE/deployment_state.py" status --journal "$JOURNAL" | "$PY" -I -c 'import json,sys
+j=json.load(sys.stdin)
+if (j.get("state"),j.get("release_id"),j.get("package_identity")) != ("STAGED",sys.argv[1],sys.argv[2]):
+    raise SystemExit("Wrong staged release identity")' "$REL_ID" "$(cat "$REL/IDENTITY")"
+  cmp "$REL/hyperliquid-server" "$APP/hyperliquid-server.next"
+  cmp "$REL/package-dir" "$BK/package-dir"
+  "$PY" -I "$HERE/package_release.py" verify-installed-dist --package "$(cat "$REL/package-dir")" --dist "$APP/web/dist.next"
+  [ "$MODE" = stage ] && exit 0
+else
 mkdir -p "$BK"
 [ "$MODE" = stage ] && { "$PY" -I "$HERE/deployment_state.py" begin --journal "$JOURNAL" --release-id "$REL_ID" --revision "$(cat "$REL/IDENTITY" >/dev/null 2>&1; "$PY" -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' "$REL/build-manifest.json")" --package-identity "$(cat "$REL/IDENTITY")" || exit 1; }
 if [ ! -f "$BK/rollback-manifest.json" ]; then
@@ -52,6 +64,8 @@ echo "$REL_ID" > "$BACKUPS/.staged-release"
 jset BACKED_UP "rollback data recorded" && jset STAGED "pair staged beside the running application" || exit 1
 echo "staged release $REL_ID (hyperliquid-server.next, web/dist.next). The running service is unchanged."
 [ "$MODE" = stage ] && exit 0
+
+fi
 
 # ---- activate: gated -------------------------------------------------------------------------------------------------------------------------
 st=$(sh "$HERE/preflight-intelligence-dashboard.sh" --release-id "$REL_ID" 2>/dev/null | tail -1 || true)
