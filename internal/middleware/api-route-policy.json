@@ -731,6 +731,26 @@
   },
   {
     "method": "GET",
+    "route": "/api/research/fusion/brain",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/brain-specialists",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/brain-investigations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/brain-reasoning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
     "route": "/api/research/fusion/decision/:key",
     "auditIntercept": false
   },

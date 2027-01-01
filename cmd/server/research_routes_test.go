@@ -55,7 +55,7 @@ func TestResearchRoutesAreReadOnly(t *testing.T) {
 	}
 	// The expected total is read from the committed inventory, which TestRouteInventoryMatchesTheRouter forces to equal the router: a route can neither appear nor
 	// disappear without that file changing in review.
-	raw, err := os.ReadFile(filepath.Join("..", "..", "deploy", "releases", "route-inventory-v2.json"))
+	raw, err := os.ReadFile(filepath.Join("..", "..", "deploy", "releases", "route-inventory-v3.json"))
 	if err != nil {
 		t.Fatalf("route inventory: %v", err)
 	}

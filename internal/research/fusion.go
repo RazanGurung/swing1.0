@@ -17,6 +17,8 @@ var fusionSections = map[string]string{
 	"positions": "positions.json", "trades": "trades.json", "decisions": "decisions.json", "contributions": "contributions.json",
 	"leverage": "leverage.json", "missed": "missed.json", "mistakes": "mistakes.json", "learning": "learning.json",
 	"verification": "verification.json", "health": "health.json", "corrections": "corrections.json",
+	// Central Brain publications (read-only). Produced by newer Fusion releases only, so each is an optional section (see optionalSections).
+	"brain": "brain.json", "brain-specialists": "brain_specialists.json", "brain-investigations": "brain_investigations.json", "brain-reasoning": "brain_reasoning.json",
 }
 
 // Sections whose "items" are paged and may be filtered.

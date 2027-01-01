@@ -63,7 +63,8 @@ type CompatSummary struct {
 }
 
 // optionalSections are produced only by newer publisher releases; their absence is reported but is not a compatibility failure.
-var optionalSections = map[string]map[string]bool{"decision-evaluation": {"lineage": true}}
+var optionalSections = map[string]map[string]bool{"decision-evaluation": {"lineage": true},
+	"fusion": {"brain": true, "brain-specialists": true, "brain-investigations": true, "brain-reasoning": true}}
 
 func sortedKeys[V any](m map[string]V) []string {
 	out := make([]string, 0, len(m))

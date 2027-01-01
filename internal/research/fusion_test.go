@@ -176,3 +176,28 @@ func TestFusionCorrectionsSectionIsServedFromItsOwnSnapshot(t *testing.T) {
 		t.Fatalf("a missing corrections document is unavailable, never invented: %+v", missing)
 	}
 }
+
+// The Central Brain documents are optional publications of newer Fusion releases: served read-only when present, unavailable (never invented) when absent, and reported as optional by the compatibility check.
+func TestFusionBrainSectionsAreServedWhenPublishedAndUnavailableOtherwise(t *testing.T) {
+	files := map[string]string{"brain": "brain.json", "brain-specialists": "brain_specialists.json", "brain-investigations": "brain_investigations.json", "brain-reasoning": "brain_reasoning.json"}
+	s := fusionFixture(t, time.Minute, true)
+	at := time.Now().UTC().Add(-time.Minute).Format(time.RFC3339)
+	for name, file := range files {
+		if missing, err := s.FusionSection(name, nil); err != nil || missing.State != StateUnavailable || len(missing.Data) != 0 {
+			t.Fatalf("%s absent must be unavailable with no data: %+v %v", name, missing, err)
+		}
+		body := `{"schema_version":1,"generated_at":"` + at + `","data":{"section":"` + name + `","influences_decision":false}}`
+		if err := os.WriteFile(filepath.Join(s.fusionDir(), file), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got, err := s.FusionSection(name, nil)
+		if err != nil || got.State != StateOK || got.Data["section"] != name || got.Data["influences_decision"] != false {
+			t.Fatalf("%s must be served read-only from %s: %+v %v", name, file, got, err)
+		}
+	}
+	for name := range files {
+		if !optionalSections["fusion"][name] {
+			t.Fatalf("%s must be optional in the compatibility check so an un-upgraded Fusion is not reported incompatible", name)
+		}
+	}
+}

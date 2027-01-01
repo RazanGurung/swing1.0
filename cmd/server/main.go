@@ -975,6 +975,9 @@ func setupRouter(
 		r.GET("/api/research/fusion/verification", researchHandler.FusionSection("verification"))
 		r.GET("/api/research/fusion/health", researchHandler.FusionSection("health"))
 		r.GET("/api/research/fusion/corrections", researchHandler.FusionSection("corrections"))
+		for _, name := range []string{"brain", "brain-specialists", "brain-investigations", "brain-reasoning"} { // Central Brain publications; optional, read-only
+			r.GET("/api/research/fusion/"+name, researchHandler.FusionSection(name))
+		}
 		r.GET("/api/research/fusion/decision/:key", researchHandler.FusionDecision)
 		r.GET("/api/research/fusion/trade/:key", researchHandler.FusionTrade)
 		// Historical Replay & Learning (read-only snapshots from the isolated replay engine; historical research only).

@@ -123,10 +123,10 @@ func TestRouteInventoryMatchesTheRouter(t *testing.T) {
 			}
 		}
 	}
-	doc := map[string]any{"release": "jev-unified-intelligence-v2", "total_research_routes": len(inv), "counts": counts, "routes": inv}
+	doc := map[string]any{"release": "jev-central-brain-v3", "total_research_routes": len(inv), "counts": counts, "routes": inv}
 	b, _ := json.MarshalIndent(doc, "", "  ")
 	b = append(b, '\n')
-	path := filepath.Join("..", "..", "deploy", "releases", "route-inventory-v2.json")
+	path := filepath.Join("..", "..", "deploy", "releases", "route-inventory-v3.json")
 	if os.Getenv("UPDATE_ROUTE_INVENTORY") == "1" {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)
@@ -141,7 +141,7 @@ func TestRouteInventoryMatchesTheRouter(t *testing.T) {
 		t.Fatalf("route inventory missing; run with UPDATE_ROUTE_INVENTORY=1: %v", err)
 	}
 	if strings.ReplaceAll(string(have), "\r\n", "\n") != string(b) {
-		t.Fatalf("deploy/releases/route-inventory-v2.json is out of date; regenerate with UPDATE_ROUTE_INVENTORY=1")
+		t.Fatalf("deploy/releases/route-inventory-v3.json is out of date; regenerate with UPDATE_ROUTE_INVENTORY=1")
 	}
 }
 
@@ -153,6 +153,29 @@ func TestEveryResearchRouteIsProtectedAndReadOnly(t *testing.T) {
 		path := strings.NewReplacer(":id", "x", ":key", "x", ":asset", "BTC").Replace(e.Route)
 		if rec := get(r, path, ""); rec.Code != 401 && rec.Code != 403 {
 			t.Fatalf("GET %s without a token = %d, want 401/403", path, rec.Code)
+		}
+	}
+}
+
+// The released V2 inventory is a frozen record. The current router may add routes but must never remove or re-method one of them.
+func TestRouteInventoryKeepsEveryV2Route(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "deploy", "releases", "route-inventory-v2.json"))
+	if err != nil {
+		t.Fatalf("v2 inventory: %v", err)
+	}
+	var v2 struct {
+		Routes []RouteInventoryEntry `json:"routes"`
+	}
+	if err := json.Unmarshal(raw, &v2); err != nil {
+		t.Fatal(err)
+	}
+	have := map[string]bool{}
+	for _, e := range buildInventory(t) {
+		have[e.Method+" "+e.Route] = true
+	}
+	for _, e := range v2.Routes {
+		if !have[e.Method+" "+e.Route] {
+			t.Fatalf("route %s %s was released in V2 and is no longer registered", e.Method, e.Route)
 		}
 	}
 }
