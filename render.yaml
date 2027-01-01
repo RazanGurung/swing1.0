@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: swing
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PEZ_BIND_ADDR
+        value: 0.0.0.0
+      # Required when binding publicly. Render generates one; see it in the dashboard.
+      - key: PEZ_API_TOKEN
+        generateValue: true

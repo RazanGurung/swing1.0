@@ -1,0 +1,9 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard light /bin/sh %h/depth-paper-v1/launch.sh
+
+[Timer]
+OnCalendar=*-*-* *:32:24 UTC
+AccuracySec=1s
+Persistent=false
+[Install]
+WantedBy=timers.target

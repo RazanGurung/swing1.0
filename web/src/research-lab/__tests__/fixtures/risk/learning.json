@@ -1,0 +1,260 @@
+{
+ "data": {
+  "counts": {
+   "missed": 0,
+   "opportunities": 80,
+   "prospective": 0,
+   "settled": 80
+  },
+  "findings": [
+   {
+    "asset": "BTC",
+    "evidence_opportunities": 1,
+    "finding": "With hindsight 5x was best (+20.51 USD) while Central used 1x. This could not have been known at entry.",
+    "historical": 1,
+    "id": "F-hindsight-BTC-1468800000",
+    "kind": "HINDSIGHT_BEST_LEVERAGE_DIFFERED",
+    "prospective": 0,
+    "recorded_at": "1970-01-31T09:00:30Z",
+    "refs": {
+     "asset": "BTC",
+     "source": "central trials",
+     "start_ms": 1468800000
+    },
+    "status": "HINDSIGHT_ONLY"
+   },
+   {
+    "asset": "BTC",
+    "evidence_opportunities": 1,
+    "finding": "With hindsight 5x was best (+24.68 USD) while Central used 1x. This could not have been known at entry.",
+    "historical": 1,
+    "id": "F-hindsight-BTC-1497600000",
+    "kind": "HINDSIGHT_BEST_LEVERAGE_DIFFERED",
+    "prospective": 0,
+    "recorded_at": "1970-01-31T09:00:30Z",
+    "refs": {
+     "asset": "BTC",
+     "source": "central trials",
+     "start_ms": 1497600000
+    },
+    "status": "HINDSIGHT_ONLY"
+   },
+   {
+    "asset": "BTC",
+    "evidence_opportunities": 1,
+    "finding": "With hindsight 5x was best (+20.09 USD) while Central used 1x. This could not have been known at entry.",
+    "historical": 1,
+    "id": "F-hindsight-BTC-1526400000",
+    "kind": "HINDSIGHT_BEST_LEVERAGE_DIFFERED",
+    "prospective": 0,
+    "recorded_at": "1970-01-31T09:00:30Z",
+    "refs": {
+     "asset": "BTC",
+     "source": "central trials",
+     "start_ms": 1526400000
+    },
+    "status": "HINDSIGHT_ONLY"
+   },
+   {
+    "asset": "BTC",
+    "evidence_opportunities": 1,
+    "finding": "With hindsight 0x was best (+0.00 USD) while Central used 1x. This could not have been known at entry.",
+    "historical": 1,
+    "id": "F-hindsight-BTC-1555200000",
+    "kind": "HINDSIGHT_BEST_LEVERAGE_DIFFERED",
+    "prospective": 0,
+    "recorded_at": "1970-01-31T09:00:30Z",
+    "refs": {
+     "asset": "BTC",
+     "source": "central trials",
+     "start_ms": 1555200000
+    },
+    "status": "HINDSIGHT_ONLY"
+   },
+   {
+    "asset": "BTC",
+    "evidence_opportunities": 1,
+    "finding": "With hindsight 5x was best (+21.06 USD) while Central used 1x. This could not have been known at entry.",
+    "historical": 1,
+    "id": "F-hindsight-BTC-1584000000",
+    "kind": "HINDSIGHT_BEST_LEVERAGE_DIFFERED",
+    "prospective": 0,
+    "recorded_at": "1970-01-31T09:00:30Z",
+    "refs": {
+     "asset": "BTC",
+     "source": "central trials",
+     "start_ms": 1584000000
+    },
+    "status": "HINDSIGHT_ONLY"
+   },
+   {
+    "asset": "BTC",
+    "evidence_opportunities": 1,
+    "finding": "With hindsight 0x was best (+0.00 USD) while Central used 1x. This could not have been known at entry.",
+    "historical": 1,
+    "id": "F-hindsight-BTC-1612800000",
+    "kind": "HINDSIGHT_BEST_LEVERAGE_DIFFERED",
+    "prospective": 0,
+    "recorded_at": "1970-01-31T09:00:30Z",
+    "refs": {
+     "asset": "BTC",
+     "source": "central trials",
+     "start_ms": 1612800000
+    },
+    "status": "HINDSIGHT_ONLY"
+   },
+   {
+    "asset": "BTC",
+    "evidence_opportunities": 1,
+    "finding": "With hindsight 5x was best (+23.37 USD) while Central used 1x. This could not have been known at entry.",
+    "historical": 1,
+    "id": "F-hindsight-BTC-1641600000",
+    "kind": "HINDSIGHT_BEST_LEVERAGE_DIFFERED",
+    "prospective": 0,
+    "recorded_at": "1970-01-31T09:00:30Z",
+    "refs": {
+     "asset": "BTC",
+     "source": "central trials",
+     "start_ms": 1641600000
+    },
+    "status": "HINDSIGHT_ONLY"
+   },
+   {
+    "asset": "BTC",
+    "evidence_opportunities": 1,
+    "finding": "With hindsight 0x was best (+0.00 USD) while Central used 1x. This could not have been known at entry.",
+    "historical": 1,
+    "id": "F-hindsight-BTC-1670400000",
+    "kind": "HINDSIGHT_BEST_LEVERAGE_DIFFERED",
+    "prospective": 0,
+    "recorded_at": "1970-01-31T09:00:30Z",
+    "refs": {
+     "asset": "BTC",
+     "source": "central trials",
+     "start_ms": 1670400000
+    },
+    "status": "HINDSIGHT_ONLY"
+   }
+  ],
+  "memory": [],
+  "provenance_note": "A finding is only counted as learned from after a later policy acting on it is shown to do better on new independent opportunities.",
+  "questions": [
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +3.93 USD per matched opportunity (adaptive_leverage@1 minus fixed_1x@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      -1.0620821737500001,
+      10.950516122857143
+     ],
+     "identical": false,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 3.929434110125
+    },
+    "question": "Does automatic leverage outperform fixed 1x?"
+   },
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +3.08 USD per matched opportunity (adaptive_leverage@1 minus existing_adaptive@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      -1.8600623691666662,
+      5.308779253333333
+     ],
+     "identical": false,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 3.079817041
+    },
+    "question": "Does the new approach outperform Central's existing adaptive-v1?"
+   },
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +0.00 USD per matched opportunity (adaptive_margin@1 minus adaptive_leverage@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "identical": true,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 0.0
+    },
+    "question": "Does dynamic margin improve net result?"
+   },
+   {
+    "answer": "PRELIMINARY_NEGATIVE_SIGNAL",
+    "detail": "net result per opportunity: -0.22 USD per matched opportunity (capital_optimized@1 minus adaptive_leverage@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      -0.6073306140284886,
+      -0.021436286612628013
+     ],
+     "identical": false,
+     "matched_opportunities": 80,
+     "mean_diff_usd": -0.21860703525004613
+    },
+    "question": "Does BTC/ETH-aware allocation improve net result?"
+   },
+   {
+    "answer": "NOT_CONNECTED",
+    "detail": "regime_adjusted@1 is not registered (its optional dependency is not connected)",
+    "evidence": null,
+    "question": "Does market regime information improve leverage selection?"
+   },
+   {
+    "answer": "NOT_CONNECTED",
+    "detail": "weighting_aware@1 is not registered (its optional dependency is not connected)",
+    "evidence": null,
+    "question": "Does model agreement information improve risk decisions?"
+   },
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +0.00 USD per matched opportunity (drawdown_protected@1 minus adaptive_leverage@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "identical": true,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 0.0
+    },
+    "question": "Does drawdown protection change the net result?"
+   },
+   {
+    "answer": "NO_CLEAR_SIGNAL",
+    "detail": "net result per opportunity: +6.56 USD per matched opportunity (hybrid_risk@1 minus central_incumbent@1); descriptive, not confirmed unless the frozen review says so",
+    "evidence": {
+     "ci": [
+      -1.1576736578085893,
+      15.030601574890522
+     ],
+     "identical": false,
+     "matched_opportunities": 80,
+     "mean_diff_usd": 6.562958986523064
+    },
+    "question": "Does the hybrid risk policy outperform Central?"
+   }
+  ],
+  "recurrence": {
+   "higher_leverage_reversed_profit": 0,
+   "rate": 0.0,
+   "settled_opportunities": 80
+  }
+ },
+ "expires_at": "1970-01-31T09:22:30Z",
+ "generated_at": "1970-01-31T09:02:30Z",
+ "mode": "SHADOW_ONLY",
+ "production_activation": false,
+ "schema_version": 1,
+ "snapshot_id": "3a24beb17650e10493fb",
+ "source_freshness": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central_ledger": {
+   "detail": "0 opportunities visible",
+   "latest_source": "1970-01-31T08:00:30Z",
+   "read_at": "1970-01-31T09:02:30Z",
+   "status": "available"
+  }
+ }
+}

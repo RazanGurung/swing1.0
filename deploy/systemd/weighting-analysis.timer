@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the dynamic weighting analysis hourly at :17 (away from :00/:30 worker and :08/:38 verification)
+
+[Timer]
+OnCalendar=*:17
+AccuracySec=60s
+RandomizedDelaySec=20s
+Persistent=true
+Unit=weighting-analysis.service
+
+[Install]
+WantedBy=timers.target

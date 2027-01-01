@@ -1,0 +1,439 @@
+{
+  "reviewedAtUTC": "2026-10-26T15:15:23.274318+00:00",
+  "operator": {
+    "pid": 90470,
+    "wallClockLifetime": "approximately 21 hours",
+    "initialHealth": {
+      "api_healthy": true,
+      "bybit_liquidations": {
+        "ready": true,
+        "requestedTopics": 282,
+        "subscribedTopics": 282,
+        "rejectedTopics": 0
+      },
+      "cached_prices": 2743,
+      "market_websocket": true,
+      "ready": true,
+      "status": "ok",
+      "stream_clients": 1,
+      "uptime_seconds": 52863.886286708
+    },
+    "finalHealth": {
+      "api_healthy": true,
+      "bybit_liquidations": {
+        "ready": true,
+        "requestedTopics": 282,
+        "subscribedTopics": 282,
+        "rejectedTopics": 0
+      },
+      "cached_prices": 2745,
+      "market_websocket": true,
+      "ready": true,
+      "status": "ok",
+      "stream_clients": 1,
+      "uptime_seconds": 53016.226507042
+    }
+  },
+  "release": {
+    "servedAssets": [
+      "/dist/styles-E7OL4HRQ.css",
+      "/dist/main-SQXEH2NN.js"
+    ],
+    "diskExecutableSHA256": "f6c52a6a51165d5a4fabf21e480c6553df1ae20515c1c18ac61328823cd2db5d",
+    "executableInode": 28472646,
+    "domPolicy": {
+      "mode": "weekly",
+      "timezone": "UTC",
+      "revision": 3,
+      "effectiveAt": 1792951804177
+    }
+  },
+  "library": "lightweight-charts 5.2.1",
+  "history": {
+    "startedAt": "2026-10-26T15:12:30.420Z",
+    "checks": [
+      {
+        "ok": true,
+        "label": "BTC current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "BTC",
+          "observedAt": "2026-10-26T15:12:30.679Z",
+          "closed": 3,
+          "fallback": 0,
+          "ms": 247,
+          "proof": "{\"verifiedThroughMs\":1793027550428,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550670,\"coverageStartMs\":1720415147707,\"gapFromMs\":0,\"revision\":1101161,\"serverTimeMs\":1793027550671}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "ETH current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "ETH",
+          "observedAt": "2026-10-26T15:12:30.806Z",
+          "closed": 3,
+          "fallback": 0,
+          "ms": 127,
+          "proof": "{\"verifiedThroughMs\":1793027550679,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550804,\"coverageStartMs\":1720415147707,\"gapFromMs\":0,\"revision\":697586,\"serverTimeMs\":1793027550804}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "HYPE current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "HYPE",
+          "observedAt": "2026-10-26T15:12:30.935Z",
+          "closed": 3,
+          "fallback": 0,
+          "ms": 129,
+          "proof": "{\"verifiedThroughMs\":1793027550806,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550933,\"coverageStartMs\":1733443437385,\"gapFromMs\":0,\"revision\":938299,\"serverTimeMs\":1793027550933}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "xyz:SILVER current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "xyz:SILVER",
+          "observedAt": "2026-10-26T15:12:31.058Z",
+          "closed": 3,
+          "fallback": 0,
+          "ms": 123,
+          "proof": "{\"verifiedThroughMs\":1793027550935,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027551057,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":247913,\"serverTimeMs\":1793027551057}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "xyz:SP500 current-week completed 4h CVD fully enriched",
+        "detail": {
+          "coin": "xyz:SP500",
+          "observedAt": "2026-10-26T15:12:31.187Z",
+          "closed": 3,
+          "fallback": 0,
+          "ms": 128,
+          "proof": "{\"verifiedThroughMs\":1793027551059,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027551185,\"coverageStartMs\":1734472307079,\"gapFromMs\":0,\"revision\":336986,\"serverTimeMs\":1793027551186}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "BTC 15m completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "BTC",
+          "interval": "15m",
+          "compared": 94,
+          "differences": [],
+          "ms": 158,
+          "store": false,
+          "proof": "{\"verifiedThroughMs\":1793027551190,\"verifiedFromMs\":1792993500000,\"fetchedAtMs\":1793027551339,\"coverageStartMs\":1787915147707,\"gapFromMs\":0,\"revision\":53900,\"serverTimeMs\":1793027551340}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "BTC 1h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "BTC",
+          "interval": "1h",
+          "compared": 22,
+          "differences": [],
+          "ms": 4,
+          "store": true,
+          "proof": "{\"verifiedThroughMs\":1793027443213,\"verifiedFromMs\":1793023200000,\"fetchedAtMs\":1793027443345,\"coverageStartMs\":1774415147707,\"gapFromMs\":0,\"revision\":232110,\"serverTimeMs\":1793027551593}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "BTC 4h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "BTC",
+          "interval": "4h",
+          "compared": 4,
+          "differences": [],
+          "ms": 7,
+          "store": true,
+          "proof": "{\"verifiedThroughMs\":1793027550428,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550670,\"coverageStartMs\":1720415147707,\"gapFromMs\":0,\"revision\":1101163,\"serverTimeMs\":1793027551729}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "ETH 15m completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "ETH",
+          "interval": "15m",
+          "compared": 94,
+          "differences": [],
+          "ms": 710,
+          "store": false,
+          "proof": "{\"verifiedThroughMs\":1793027551859,\"verifiedFromMs\":1792979100000,\"fetchedAtMs\":1793027552565,\"coverageStartMs\":1787915147707,\"gapFromMs\":0,\"revision\":34,\"serverTimeMs\":1793027552565}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "ETH 1h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "ETH",
+          "interval": "1h",
+          "compared": 22,
+          "differences": [],
+          "ms": 6,
+          "store": true,
+          "proof": "{\"verifiedThroughMs\":1793027518579,\"verifiedFromMs\":1793023200000,\"fetchedAtMs\":1793027518705,\"coverageStartMs\":1774415147707,\"gapFromMs\":0,\"revision\":2961,\"serverTimeMs\":1793027552707}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "ETH 4h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "ETH",
+          "interval": "4h",
+          "compared": 4,
+          "differences": [],
+          "ms": 6,
+          "store": true,
+          "proof": "{\"verifiedThroughMs\":1793027550679,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550804,\"coverageStartMs\":1720415147707,\"gapFromMs\":0,\"revision\":697586,\"serverTimeMs\":1793027552839}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "HYPE 15m completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "HYPE",
+          "interval": "15m",
+          "compared": 94,
+          "differences": [],
+          "ms": 766,
+          "store": false,
+          "proof": "{\"verifiedThroughMs\":1793027553004,\"verifiedFromMs\":1792979100000,\"fetchedAtMs\":1793027553768,\"coverageStartMs\":1787915147707,\"gapFromMs\":0,\"revision\":1610,\"serverTimeMs\":1793027553769}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "HYPE 1h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "HYPE",
+          "interval": "1h",
+          "compared": 22,
+          "differences": [],
+          "ms": 1085,
+          "store": false,
+          "proof": "{\"verifiedThroughMs\":1793027553915,\"verifiedFromMs\":1793023200000,\"fetchedAtMs\":1793027554997,\"coverageStartMs\":1774415147707,\"gapFromMs\":0,\"revision\":5869,\"serverTimeMs\":1793027554998}"
+        }
+      },
+      {
+        "ok": true,
+        "label": "HYPE 4h completed OHLCV/trade counts match exchange",
+        "detail": {
+          "coin": "HYPE",
+          "interval": "4h",
+          "compared": 4,
+          "differences": [],
+          "ms": 5,
+          "store": true,
+          "proof": "{\"verifiedThroughMs\":1793027550806,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550933,\"coverageStartMs\":1733443437385,\"gapFromMs\":0,\"revision\":938306,\"serverTimeMs\":1793027555131}"
+        }
+      }
+    ],
+    "parity": [
+      {
+        "coin": "BTC",
+        "interval": "15m",
+        "compared": 94,
+        "differences": [],
+        "ms": 158,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793027551190,\"verifiedFromMs\":1792993500000,\"fetchedAtMs\":1793027551339,\"coverageStartMs\":1787915147707,\"gapFromMs\":0,\"revision\":53900,\"serverTimeMs\":1793027551340}"
+      },
+      {
+        "coin": "BTC",
+        "interval": "1h",
+        "compared": 22,
+        "differences": [],
+        "ms": 4,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1793027443213,\"verifiedFromMs\":1793023200000,\"fetchedAtMs\":1793027443345,\"coverageStartMs\":1774415147707,\"gapFromMs\":0,\"revision\":232110,\"serverTimeMs\":1793027551593}"
+      },
+      {
+        "coin": "BTC",
+        "interval": "4h",
+        "compared": 4,
+        "differences": [],
+        "ms": 7,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1793027550428,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550670,\"coverageStartMs\":1720415147707,\"gapFromMs\":0,\"revision\":1101163,\"serverTimeMs\":1793027551729}"
+      },
+      {
+        "coin": "ETH",
+        "interval": "15m",
+        "compared": 94,
+        "differences": [],
+        "ms": 710,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793027551859,\"verifiedFromMs\":1792979100000,\"fetchedAtMs\":1793027552565,\"coverageStartMs\":1787915147707,\"gapFromMs\":0,\"revision\":34,\"serverTimeMs\":1793027552565}"
+      },
+      {
+        "coin": "ETH",
+        "interval": "1h",
+        "compared": 22,
+        "differences": [],
+        "ms": 6,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1793027518579,\"verifiedFromMs\":1793023200000,\"fetchedAtMs\":1793027518705,\"coverageStartMs\":1774415147707,\"gapFromMs\":0,\"revision\":2961,\"serverTimeMs\":1793027552707}"
+      },
+      {
+        "coin": "ETH",
+        "interval": "4h",
+        "compared": 4,
+        "differences": [],
+        "ms": 6,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1793027550679,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550804,\"coverageStartMs\":1720415147707,\"gapFromMs\":0,\"revision\":697586,\"serverTimeMs\":1793027552839}"
+      },
+      {
+        "coin": "HYPE",
+        "interval": "15m",
+        "compared": 94,
+        "differences": [],
+        "ms": 766,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793027553004,\"verifiedFromMs\":1792979100000,\"fetchedAtMs\":1793027553768,\"coverageStartMs\":1787915147707,\"gapFromMs\":0,\"revision\":1610,\"serverTimeMs\":1793027553769}"
+      },
+      {
+        "coin": "HYPE",
+        "interval": "1h",
+        "compared": 22,
+        "differences": [],
+        "ms": 1085,
+        "store": false,
+        "proof": "{\"verifiedThroughMs\":1793027553915,\"verifiedFromMs\":1793023200000,\"fetchedAtMs\":1793027554997,\"coverageStartMs\":1774415147707,\"gapFromMs\":0,\"revision\":5869,\"serverTimeMs\":1793027554998}"
+      },
+      {
+        "coin": "HYPE",
+        "interval": "4h",
+        "compared": 4,
+        "differences": [],
+        "ms": 5,
+        "store": true,
+        "proof": "{\"verifiedThroughMs\":1793027550806,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550933,\"coverageStartMs\":1733443437385,\"gapFromMs\":0,\"revision\":938306,\"serverTimeMs\":1793027555131}"
+      }
+    ],
+    "cvd": [
+      {
+        "coin": "BTC",
+        "observedAt": "2026-10-26T15:12:30.679Z",
+        "closed": 3,
+        "fallback": 0,
+        "ms": 247,
+        "proof": "{\"verifiedThroughMs\":1793027550428,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550670,\"coverageStartMs\":1720415147707,\"gapFromMs\":0,\"revision\":1101161,\"serverTimeMs\":1793027550671}"
+      },
+      {
+        "coin": "ETH",
+        "observedAt": "2026-10-26T15:12:30.806Z",
+        "closed": 3,
+        "fallback": 0,
+        "ms": 127,
+        "proof": "{\"verifiedThroughMs\":1793027550679,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550804,\"coverageStartMs\":1720415147707,\"gapFromMs\":0,\"revision\":697586,\"serverTimeMs\":1793027550804}"
+      },
+      {
+        "coin": "HYPE",
+        "observedAt": "2026-10-26T15:12:30.935Z",
+        "closed": 3,
+        "fallback": 0,
+        "ms": 129,
+        "proof": "{\"verifiedThroughMs\":1793027550806,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027550933,\"coverageStartMs\":1733443437385,\"gapFromMs\":0,\"revision\":938299,\"serverTimeMs\":1793027550933}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-26T15:12:31.058Z",
+        "closed": 3,
+        "fallback": 0,
+        "ms": 123,
+        "proof": "{\"verifiedThroughMs\":1793027550935,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027551057,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":247913,\"serverTimeMs\":1793027551057}"
+      },
+      {
+        "coin": "xyz:SP500",
+        "observedAt": "2026-10-26T15:12:31.187Z",
+        "closed": 3,
+        "fallback": 0,
+        "ms": 128,
+        "proof": "{\"verifiedThroughMs\":1793027551059,\"verifiedFromMs\":1793001600000,\"fetchedAtMs\":1793027551185,\"coverageStartMs\":1734472307079,\"gapFromMs\":0,\"revision\":336986,\"serverTimeMs\":1793027551186}"
+      }
+    ],
+    "finishedAt": "2026-10-26T15:12:35.371Z",
+    "ok": true
+  },
+  "browser": {
+    "ok": true,
+    "passed": 578,
+    "failures": [],
+    "summary": {
+      "finalCoin": "BTC",
+      "finalTimeframe": "2h",
+      "setDataCount": 56,
+      "updateCount": 901,
+      "reconciliationSetDataCount": 0,
+      "rejectedUpdateCount": 0,
+      "chartCreateCount": 1,
+      "seriesRecreateCount": 35,
+      "candleCount": 5085,
+      "recoveredUpstreamFailures": 0
+    },
+    "viewportRegressionDPR": [
+      1,
+      1.25,
+      1.5,
+      2,
+      3
+    ]
+  },
+  "currentAssetIntegrity": {
+    "currentAssets": 42,
+    "validCompressionVariants": 84,
+    "errors": [],
+    "retainedOldRawAssets": 51,
+    "retainedOldBytes": 2206263
+  },
+  "metricDeltas": {
+    "go_goroutines": 25.0,
+    "pez_candle_serve_total{source=\"hydrate_hit\"}": 25.0,
+    "pez_candle_serve_total{source=\"hydrate_pending\"}": 29.0,
+    "pez_candle_serve_total{source=\"passthrough\"}": 4.0,
+    "pez_candle_serve_total{source=\"store\"}": 29.0,
+    "pez_candle_serve_total{source=\"tail_revalidated\"}": 25.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/\",status=\"200\"}": 2.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/24h-changes\",status=\"200\"}": 4.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/bot/status\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/coin-meta\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/color-palette-templates\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/dom-profile\",status=\"200\"}": 76.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/dom-profile/reset-policy\",status=\"200\"}": 2.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/has-saved-key\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/jev/signal\",status=\"200\"}": 22.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/jev/status\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/journal/executions\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/journal/summary\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/market-movers\",status=\"200\"}": 4.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/market-stream\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/news\",status=\"200\"}": 7.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/news-config\",status=\"200\"}": 2.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/api/stock-mispricing\",status=\"200\"}": 14.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/assets/*filepath\",status=\"200\"}": 4.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/config.js\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/dist/*filepath\",status=\"200\"}": 40.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/favicon.ico\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/health\",status=\"200\"}": 2.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/healthz\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/metrics\",status=\"200\"}": 2.0,
+    "pez_http_requests_total{method=\"GET\",route=\"/readyz\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"GET\",route=\"unmatched\",status=\"404\"}": 6.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"200\"}": 73.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"202\"}": 29.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/chart-candles\",status=\"499\"}": 19.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/cvd-scan\",status=\"200\"}": 8.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/hl\",status=\"200\"}": 12.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/l2-snapshot\",status=\"200\"}": 1.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/market-subscribe\",status=\"200\"}": 35.0,
+    "pez_http_requests_total{method=\"POST\",route=\"/api/preload-hint\",status=\"200\"}": 2.0,
+    "pez_http_requests_total{method=\"POST\",route=\"unmatched\",status=\"404\"}": 1.0,
+    "pez_market_permanent_candle_feed_dropped_total": 25.0,
+    "process_resident_memory_bytes": 104480768.0
+  },
+  "rawEvidence": "/private/tmp/pez-running-review-20261026",
+  "changes": "Review documentation only; no application source changes, rebuild, restart, trading actions, or DOM reset-policy writes."
+}

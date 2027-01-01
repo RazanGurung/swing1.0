@@ -1,0 +1,45 @@
+{
+  "version": "weighting-protocol-v1",
+  "description": "Frozen before any prospective evidence. Thresholds, windows and caps cannot change after the first shadow decision; a change requires a new protocol version and restarts the evidence clock.",
+  "slot_ms": 14400000,
+  "baseline_brier": 0.25,
+  "incumbent_policy": "central_replica@1",
+  "constraints": {
+    "max_member_weight": 0.45,
+    "max_family_weight": 0.65,
+    "max_change_per_decision": 0.05,
+    "intro_weight_cap": 0.1,
+    "intro_min_settled": 60,
+    "tolerance": 1e-9
+  },
+  "reliability": {
+    "windows_slots": {"recent": 42, "d7": 42, "d30": 180, "d90": 540, "d180": 1080, "lifetime": null},
+    "min_settled_for_estimate": 30,
+    "calibration_min_settled": 200,
+    "calibration_bins": 10
+  },
+  "diversity": {"min_matched": 60, "shrinkage": 0.5, "redundant_correlation": 0.9, "redundant_error_correlation": 0.8},
+  "disagreement": {"strong_agreement": 0.02, "moderate_agreement": 0.05, "mixed": 0.10, "high": 0.18},
+  "review": {
+    "margin": 0.001,
+    "block_slots": 42,
+    "min_blocks": 16,
+    "min_labels_per_block": 40,
+    "min_changed_per_review": 84,
+    "alpha": 0.05,
+    "correction": "bonferroni over the challenger family registered for the review window",
+    "bootstrap_resamples": 4000,
+    "min_coverage_vs_incumbent": 0.8,
+    "max_ece_worsening": 0.02,
+    "max_logloss_worsening": 0.002
+  },
+  "budget": {"max_active_challengers": 14, "max_new_challengers_per_day": 4, "cooldown_days": 14, "max_failed_before_pause": 3},
+  "replay": {"min_history_slots": 120, "purge_slots": 4, "embargo_slots": 2},
+  "grids": {
+    "recency_half_life_slots": [24, 96],
+    "hedge_eta": [1.0, 3.0],
+    "long_term_prior_n": [32, 96],
+    "diversity_strength": [0.5, 1.0],
+    "hybrid_blend": [0.5]
+  }
+}

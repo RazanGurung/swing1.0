@@ -1,0 +1,16 @@
+[Unit]
+Description=JEV dynamic weighting observer (light, shadow mode only) under the shared resource guard
+
+[Service]
+Type=oneshot
+Slice=jevlabs.slice
+ExecStart=%h/jev-capacity/guard light /bin/sh %h/weighting-lab/current/launch.sh timer light
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=256M
+TasksMax=8
+TimeoutStartSec=200
+TimeoutStopSec=10
+NoNewPrivileges=yes
+UMask=0077

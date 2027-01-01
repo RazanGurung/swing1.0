@@ -1,0 +1,85 @@
+{
+  "protocol": "regime-protocol-v1",
+  "frozen_note": "Changing any value in this file is a new protocol version. The engine records this file's sha256 on first run and refuses to run against a different one.",
+  "taxonomy": {
+    "version": "regime-v1",
+    "directions": ["bullish", "bearish", "sideways"],
+    "volatility": ["low", "normal", "high"],
+    "unknown": "unknown",
+    "note": "nine primary regimes plus an explicit 'unknown' state for abstention. 'unknown' is published so that a consumer can never keep using an older label across a gap."
+  },
+  "bar_ms": 14400000,
+  "prospective_eligibility_ms": 1800000,
+  "assets": ["BTC", "ETH"],
+  "baseline": {
+    "algorithm": "deterministic-4h-v1",
+    "trend_window": 42,
+    "slow_vol_window": 180,
+    "trend_z_threshold": 1.0,
+    "vol_low_quantile": 0.3333333333333333,
+    "vol_high_quantile": 0.6666666666666666,
+    "min_vol_history": 180,
+    "confirm_bars": 2,
+    "persistence_window": 12,
+    "exhaustion_z": 2.0,
+    "breakout_window": 42,
+    "abnormal_sigma": 4.0,
+    "expansion_ratio": 1.25,
+    "contraction_ratio": 0.8,
+    "volume_window": 42,
+    "daily_bars": 6,
+    "daily_window_days": 14,
+    "long_window": 540,
+    "correlation_window": 42
+  },
+  "transitions": {
+    "false_transition_within_bars": 3,
+    "forecast_horizons_bars": [1, 2, 6],
+    "min_durations_for_hazard": 20,
+    "prior_strength": 5,
+    "shock_sigma": 4.0
+  },
+  "evaluation": {
+    "forward_bars": 6,
+    "min_observations": 60,
+    "block_bars": 6,
+    "bootstrap_resamples": 400,
+    "confidence": 0.95,
+    "min_cell_n": 30,
+    "improvement": {"qlike_delta": -0.005, "edge_delta": 0.02, "max_switch_ratio": 1.25, "min_coverage_ratio": 0.9},
+    "prospective_weeks_for_validation": 16,
+    "trend_window_bars": 540,
+    "status_rules": {
+      "INSUFFICIENT_EVIDENCE": "fewer than min_observations prospective classifications with matured outcomes",
+      "COLLECTING_EVIDENCE": "at least min_observations prospective outcomes but fewer than prospective_weeks_for_validation complete weeks",
+      "NO_MEASURABLE_IMPROVEMENT": "enough evidence and both paired confidence intervals include or lie on the wrong side of the improvement thresholds",
+      "INCONCLUSIVE": "enough observations but the paired interval is too wide to exclude the improvement threshold either way",
+      "IMPROVING": "the recent window beats the earlier window on both predeclared targets, but the validation requirement is not yet met",
+      "DETERIORATING": "the recent window is worse than the earlier window on both predeclared targets with an interval below zero",
+      "VALIDATED_IMPROVEMENT": "a challenger beat the incumbent on matched prospective bars for the required weeks, interval excludes the threshold, Holm-corrected, guardrails satisfied"
+    }
+  },
+  "learning": {
+    "max_active_challengers": 3,
+    "max_new_challengers_per_run": 1,
+    "max_experiments_per_family": 24,
+    "grid": {
+      "trend_z_threshold": [0.75, 1.0, 1.25],
+      "trend_window": [21, 42, 84],
+      "confirm_bars": [1, 2, 3],
+      "vol_quantiles": [[0.25, 0.75], [0.3333333333333333, 0.6666666666666666]]
+    },
+    "mistake_forward_bars": 6,
+    "mistake_sigma": 1.0,
+    "recurrence_min": 3
+  },
+  "publishing": {
+    "schema_version": 1,
+    "freshness_ms": 18000000,
+    "max_labels_per_asset": 18000,
+    "max_regimes": 24,
+    "max_file_bytes": 8388608,
+    "max_label_age_ms": 43200000
+  },
+  "hard_limits": {"max_leverage": 20, "mode": "SHADOW_ONLY", "production_activation": false}
+}

@@ -1,0 +1,534 @@
+{
+ "api_version": 1,
+ "state": "ok",
+ "freshness": {
+  "generated_at": "2026-12-25T18:24:02Z",
+  "age_seconds": 15.6580022,
+  "stale": false,
+  "stale_after_seconds": 315360000
+ },
+ "data": {
+  "central": {
+   "brier": null,
+   "equity_usd": 10000,
+   "initial_usd": 10000,
+   "policy": "Both families agree and probability up is at least 51% or at most 49%.",
+   "scored": 0,
+   "updated": "2026-12-25T18:24:02Z",
+   "waiting_for": []
+  },
+  "decisions": [
+   {
+    "actual_up": null,
+    "coin": "BTC",
+    "decision": "short",
+    "knowledge": [],
+    "ml": 0.48738,
+    "observations": 0,
+    "structure": 0.49086,
+    "target": "2026-12-25T20:00:00Z",
+    "up": 0.48912
+   },
+   {
+    "actual_up": null,
+    "coin": "ETH",
+    "decision": "family disagreement",
+    "knowledge": [],
+    "ml": 0.47346,
+    "observations": 0,
+    "structure": 0.50886,
+    "target": "2026-12-25T20:00:00Z",
+    "up": 0.49116
+   }
+  ],
+  "evaluation": {
+   "assessment": {
+    "changed": 0,
+    "complete": 0,
+    "end": 1806019200000,
+    "start": 1798243200000,
+    "verdict": "Insufficient evidence"
+   },
+   "at": 1798223042191,
+   "attribution": [],
+   "board": [
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "Adaptive",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    },
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "Frozen",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    },
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "Equal",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    },
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "price",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    },
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "activity",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    },
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "combined",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    },
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "structure",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    },
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "levels",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    },
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "volume_reference",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    },
+    {
+     "avoided": null,
+     "brier": null,
+     "drawdown": null,
+     "factor": null,
+     "name": "frequency",
+     "net": null,
+     "sharpe": null,
+     "skips": 0,
+     "sortino": null,
+     "trades": 0,
+     "win": null
+    }
+   ],
+   "count": 0,
+   "counts": {
+    "pending": 2
+   },
+   "curve": [],
+   "first": 1798228800000,
+   "issues": [],
+   "learning": {
+    "changes": 0,
+    "comparisons": 0,
+    "knowledge": null,
+    "leverage": null,
+    "vetoes": 0,
+    "weights": [
+     {
+      "coin": "ETH",
+      "delta": 0,
+      "model": "Initial weights",
+      "samples": 0,
+      "t": 1798228800000,
+      "weights": {
+       "activity": 16.6667,
+       "combined": 16.6667,
+       "levels": 16.6667,
+       "price": 16.6667,
+       "structure": 16.6667,
+       "volume_reference": 16.6667
+      }
+     },
+     {
+      "coin": "BTC",
+      "delta": 0,
+      "model": "Initial weights",
+      "samples": 0,
+      "t": 1798228800000,
+      "weights": {
+       "activity": 16.6667,
+       "combined": 16.6667,
+       "levels": 16.6667,
+       "price": 16.6667,
+       "structure": 16.6667,
+       "volume_reference": 16.6667
+      }
+     }
+    ]
+   },
+   "live": [
+    {
+     "asof": 1798223042214,
+     "closed": 0,
+     "model": "Central",
+     "net": 0,
+     "realized": 0
+    },
+    {
+     "asof": 1798223042195,
+     "closed": 0,
+     "model": "frequency",
+     "net": 0,
+     "realized": 0
+    },
+    {
+     "asof": 1798223042195,
+     "closed": 1,
+     "model": "price",
+     "net": 5.652043000000049,
+     "realized": -4.26681991
+    },
+    {
+     "asof": 1798223042195,
+     "closed": 1,
+     "model": "activity",
+     "net": -6.0113939999992,
+     "realized": -4.26681991
+    },
+    {
+     "asof": 1798223042195,
+     "closed": 2,
+     "model": "combined",
+     "net": -3.6599929999993037,
+     "realized": -3.6599926299999996
+    }
+   ],
+   "missing": 0,
+   "mistakes": [
+    {
+     "coin": "BTC",
+     "errors": 0,
+     "model": "price",
+     "repeat": 0
+    },
+    {
+     "coin": "BTC",
+     "errors": 0,
+     "model": "activity",
+     "repeat": 0
+    },
+    {
+     "coin": "BTC",
+     "errors": 0,
+     "model": "combined",
+     "repeat": 0
+    },
+    {
+     "coin": "BTC",
+     "errors": 0,
+     "model": "structure",
+     "repeat": 0
+    },
+    {
+     "coin": "BTC",
+     "errors": 0,
+     "model": "levels",
+     "repeat": 0
+    },
+    {
+     "coin": "BTC",
+     "errors": 0,
+     "model": "volume_reference",
+     "repeat": 0
+    },
+    {
+     "coin": "ETH",
+     "errors": 0,
+     "model": "price",
+     "repeat": 0
+    },
+    {
+     "coin": "ETH",
+     "errors": 0,
+     "model": "activity",
+     "repeat": 0
+    },
+    {
+     "coin": "ETH",
+     "errors": 0,
+     "model": "combined",
+     "repeat": 0
+    },
+    {
+     "coin": "ETH",
+     "errors": 0,
+     "model": "structure",
+     "repeat": 0
+    },
+    {
+     "coin": "ETH",
+     "errors": 0,
+     "model": "levels",
+     "repeat": 0
+    },
+    {
+     "coin": "ETH",
+     "errors": 0,
+     "model": "volume_reference",
+     "repeat": 0
+    }
+   ],
+   "pending": [
+    {
+     "actions": {
+      "Adaptive": -1,
+      "Equal": -1,
+      "Frozen": -1,
+      "activity": 0,
+      "combined": -1,
+      "frequency": 0,
+      "levels": -1,
+      "price": -1,
+      "structure": 0,
+      "volume_reference": 0
+     },
+     "coin": "BTC",
+     "status": "pending",
+     "t": 1798228800000
+    },
+    {
+     "actions": {
+      "Adaptive": 0,
+      "Equal": 0,
+      "Frozen": 0,
+      "activity": -1,
+      "combined": -1,
+      "frequency": 0,
+      "levels": 0,
+      "price": -1,
+      "structure": 1,
+      "volume_reference": -1
+     },
+     "coin": "ETH",
+     "status": "pending",
+     "t": 1798228800000
+    }
+   ],
+   "periods": [
+    {
+     "edge": null,
+     "equal": null,
+     "leader": null,
+     "lift": null,
+     "n": 0,
+     "net": null,
+     "window": "1d"
+    },
+    {
+     "edge": null,
+     "equal": null,
+     "leader": null,
+     "lift": null,
+     "n": 0,
+     "net": null,
+     "window": "7d"
+    },
+    {
+     "edge": null,
+     "equal": null,
+     "leader": null,
+     "lift": null,
+     "n": 0,
+     "net": null,
+     "window": "30d"
+    },
+    {
+     "edge": null,
+     "equal": null,
+     "leader": null,
+     "lift": null,
+     "n": 0,
+     "net": null,
+     "window": "All"
+    }
+   ],
+   "reviews": [],
+   "scored": 0,
+   "series": [
+    "Adaptive",
+    "Frozen",
+    "Equal",
+    "price",
+    "activity",
+    "combined",
+    "structure",
+    "levels",
+    "volume_reference",
+    "frequency"
+   ],
+   "started": 1798219893134
+  },
+  "headline": "Headline equity is Central only. Individual models are independent benchmarks.",
+  "knowledge": {
+   "required_pairs": 24,
+   "rules": [],
+   "status": "current",
+   "studies": 6,
+   "updated_ms": 1798222981818,
+   "vetoes": []
+  },
+  "leverage_comparisons": 0,
+  "mode": "research_only",
+  "pending": [
+   {
+    "coin": "BTC",
+    "model": "activity",
+    "pnl": null,
+    "probability_up": 0.502032912360143,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "combined",
+    "pnl": null,
+    "probability_up": 0.4743169580146285,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5035714285714286,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "price",
+    "pnl": null,
+    "probability_up": 0.48579023582811415,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "activity",
+    "pnl": null,
+    "probability_up": 0.4801183689789098,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "combined",
+    "pnl": null,
+    "probability_up": 0.45144343540010373,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5095238095238095,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "price",
+    "pnl": null,
+    "probability_up": 0.4888113415319563,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "BTC",
+    "exit_reason": null,
+    "leverage_x": null,
+    "model": "Central",
+    "pnl": null,
+    "probability_up": 0.489119352753386,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   }
+  ],
+  "real_execution_enabled": false,
+  "settlement": {
+   "funding_history": [],
+   "funding_total_usd": {},
+   "liquidations": [],
+   "margin_monitor": [],
+   "settlement_feed": {
+    "BTC": true,
+    "ETH": true
+   }
+  },
+  "sizing": "USD 500 simulated margin per coin, 1–20x at entry. Risk stop evaluated on fresh quotes, gaps can exceed budget. 8h target. Pause at USD 500 realized loss."
+ }
+}

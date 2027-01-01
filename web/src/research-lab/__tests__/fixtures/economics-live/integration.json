@@ -1,0 +1,52 @@
+{
+ "data": {
+  "consumers": [
+   {
+    "engine": "fusion-lab",
+    "note": "economics@1 parameters exist in the Fusion EV stage; absent parameters reproduce the incumbent exactly",
+    "state": "ECONOMICS_PARAMETERS_SUPPORTED_DEFAULT_OFF"
+   },
+   {
+    "engine": "promotion-lab",
+    "note": "promotion protocol v1 refuses new rules; a v2 bundle schema is required before any canary or promotion",
+    "state": "NO_ECONOMICS_RECEIVER"
+   },
+   {
+    "engine": "paper-portfolios",
+    "note": "the primary Fusion portfolio is never changed by this engine",
+    "state": "NOT_ACTIVATED"
+   }
+  ],
+  "current_mode": "OBSERVE_ONLY",
+  "max_leverage": 20,
+  "modes": {
+   "APPROVED_PAPER": {
+    "promotion_mode": "AUTOMATIC_PAPER_PROMOTION",
+    "writes_requests": true
+   },
+   "CANARY_PAPER": {
+    "promotion_mode": "AUTOMATIC_PAPER_CANARY",
+    "writes_requests": true
+   },
+   "OBSERVE_ONLY": {
+    "promotion_mode": "OBSERVE_ONLY",
+    "writes_requests": false
+   },
+   "PROSPECTIVE_CHALLENGER": {
+    "promotion_mode": "SHADOW_ONLY",
+    "writes_requests": true
+   },
+   "ROLLED_BACK": {
+    "promotion_mode": "ROLLBACK_ONLY",
+    "writes_requests": true
+   },
+   "SHADOW_RESEARCH": {
+    "promotion_mode": "SHADOW_ONLY",
+    "writes_requests": false
+   }
+  },
+  "real_trading": false
+ },
+ "generated_at": "2026-12-29T03:55:55Z",
+ "schema_version": 1
+}

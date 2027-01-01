@@ -1,0 +1,7 @@
+# Installed Release Identity
+
+Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written. Production observations are supplied by Codex (read-only) and are marked as such.
+
+The receipt is mandatory. Sequence: health, readiness, authentication enforcement, frontend digest, then VERIFYING, then RECEIPT_PENDING, then `complete`: publish receipt, read back (manifest digest, generated_at, revision), record ACTIVE, republish as ACTIVE, read back. If any publication step fails the journal stays RECEIPT_PENDING, the activation script exits 5, the running release is left alone, and `recover-deployment.sh` repeats `complete`. Before the swap the previous receipt is copied and relabelled `SUPERSEDED_SWAP_IN_PROGRESS`, so a stale receipt never claims an older release is active; a rollback restores the copy.
+
+Fields: release, candidate, version, revision, source tree, package identity, binary and frontend digests, installed_at, activated_at, previous release, journal identity (entries, digest), migration receipt, feature flags, engine identities (names only; the dashboard revision is not claimed for engines), verification status, pending limitations. The page `/api/research/release/installed` shows incomplete, partial, rolled-back and unknown-engine states and never shows paths, secrets or logs. It does not compare with GitHub.

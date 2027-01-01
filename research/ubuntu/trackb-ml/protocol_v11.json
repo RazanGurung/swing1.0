@@ -1,0 +1,27 @@
+{
+ "version":"statistical_response_v1.1",
+ "parent":"statistical_response_v1",
+ "scope":"reused retrospective snapshot, identical v1 origins and target, no independent validation",
+ "distribution":{
+   "candidate":"empirical mixture of direction-volume and direction distributions",
+   "prior_count":200,
+   "weight":"n_group/(n_group+prior_count), zero if v1 support fails",
+   "primary":"CRPS candidate minus direction in bp",
+   "comparators":["unconditional","direction","direction_volume"],
+   "minimum_gain_bp":0.25,
+   "max_increase_absolute_80pct_coverage_error":0.01,
+   "max_brier_increase":0.0005
+ },
+ "volatility":{
+   "target":"square of realized v1 signed eight-hour return in bp squared, zero-mean second-moment proxy",
+   "candidate":"twice mean squared trailing four-hour close-to-close return",
+   "bars":42,
+   "comparators":["frozen fold training mean of squared v1 labels","twice mean squared trailing 30-day 4h returns"],
+   "slow_bars":180,
+   "loss":"log(forecast)+realized_squared/forecast, paired differences",
+   "minimum_gain":0.01
+ },
+ "gate":"Exploratory shortlist only. Require minimum mean gain against direction for mixture and both references for volatility. Require upper paired 95% block interval below zero, both assets and both nonoverlap offsets improving against primary references, full v1 coverage and per-asset calibration tolerances for mixture. Require improvement over unconditional for mixture on pooled score. Insufficient evidence if missing.",
+ "aggregation":"equal asset weight per common origin, parent 14-day block resampling and seed",
+ "automatic_promotion":false
+}

@@ -1,0 +1,182 @@
+{
+  "release_name": "jev-unified-v3",
+  "release_version": "3.0.0-rc2",
+  "release_candidate": "rc2",
+  "source_branch": "release/jev-unified-v3-rc2",
+  "source_revision_resolution": "resolved at packaging time from the branch tip (git rev-parse) and recorded in build-manifest.json; not embedded because this file is part of the commit it would name",
+  "source_tree_digest": "resolved at packaging time",
+  "parent_release": "release/jev-unified-v3-ubuntu-sync (78d739c), itself on RC1 86ff5cd; production baseline jev-unified-intelligence-v2 (493692d)",
+  "supported_operating_system": [
+    "linux"
+  ],
+  "supported_architecture": [
+    "amd64"
+  ],
+  "go_requirements": "see deploy/releases/intelligence-dashboard-v2.json (go 1.26.9, -mod=vendor -trimpath)",
+  "python_requirements": "python3 run with -I; standard library only for the orchestrator",
+  "node_requirements": "Node 22.x, build workstation or CI only, never on the server; the package is built by deploy/package_release.py",
+  "runtime_dependencies": [
+    "sqlite3 with WAL",
+    "systemd user units",
+    "jevlabs.slice",
+    "flock"
+  ],
+  "build_artifacts": [
+    "cmd/server",
+    "cmd/research-compat",
+    "web/dist"
+  ],
+  "artifact_checksums": "resolved at packaging time; none fabricated",
+  "engine_inventory": [
+    {
+      "id": "rehabilitation",
+      "source_path": "research/ubuntu/rehabilitation-lab",
+      "database": "rehabilitation.db",
+      "schema_target": 4,
+      "launcher": "research/ubuntu/rehabilitation-lab/launch.sh",
+      "class": "SPECIALIST"
+    },
+    {
+      "id": "weighting",
+      "source_path": "research/ubuntu/weighting-lab",
+      "database": "weighting.db",
+      "schema_target": 2,
+      "launcher": "research/ubuntu/weighting-lab/launch.sh",
+      "class": "SPECIALIST"
+    },
+    {
+      "id": "risk",
+      "source_path": "research/ubuntu/risk-lab",
+      "database": "risk.db",
+      "schema_target": 1,
+      "launcher": "research/ubuntu/risk-lab/launch.sh",
+      "class": "SPECIALIST"
+    },
+    {
+      "id": "execution",
+      "source_path": "research/ubuntu/execution-lab",
+      "database": "execution.db",
+      "schema_target": 1,
+      "launcher": "research/ubuntu/execution-lab/launch.sh",
+      "class": "SPECIALIST"
+    },
+    {
+      "id": "regime",
+      "source_path": "research/ubuntu/regime-lab",
+      "database": "regime.db",
+      "schema_target": 1,
+      "launcher": "research/ubuntu/regime-lab/launch.sh",
+      "class": "SPECIALIST"
+    },
+    {
+      "id": "leverage",
+      "source_path": "research/ubuntu/leverage-lab",
+      "database": "leverage.db",
+      "schema_target": 2,
+      "launcher": "research/ubuntu/leverage-lab/launch.sh",
+      "class": "RESEARCH"
+    },
+    {
+      "id": "fusion",
+      "source_path": "research/ubuntu/fusion-lab",
+      "database": "fusion.db",
+      "schema_target": 8,
+      "launcher": "research/ubuntu/fusion-lab/launch.sh",
+      "class": "CORE"
+    },
+    {
+      "id": "decision-evaluation",
+      "source_path": "research/ubuntu/decision-evaluation",
+      "database": "evaluation.db",
+      "schema_target": 4,
+      "launcher": "research/ubuntu/decision-evaluation/launch.sh",
+      "class": "EVALUATION"
+    },
+    {
+      "id": "replay",
+      "source_path": "research/ubuntu/replay-lab",
+      "database": "replay.db",
+      "schema_target": 1,
+      "launcher": "research/ubuntu/replay-lab/launch.sh",
+      "class": "RESEARCH"
+    },
+    {
+      "id": "economics",
+      "source_path": "research/ubuntu/economics-lab",
+      "database": "economics.db",
+      "schema_target": null,
+      "launcher": "research/ubuntu/economics-lab/launch.sh",
+      "class": "RESEARCH"
+    },
+    {
+      "id": "promotion",
+      "source_path": "research/ubuntu/promotion-lab",
+      "database": "promotion.db",
+      "schema_target": 8,
+      "launcher": "research/ubuntu/promotion-lab/launch.sh",
+      "class": "PROMOTION"
+    }
+  ],
+  "database_inventory": "docs/releases/jev-unified-v3/DATABASE_INVENTORY.md",
+  "migration_requirements": {
+    "baseline_supplied_by_codex_unverified": {
+      "fusion": 3,
+      "decision-evaluation": 2,
+      "rehabilitation": 1,
+      "promotion": 1,
+      "promotion-sandbox": 6,
+      "leverage": 1
+    },
+    "targets": {
+      "fusion": 8,
+      "decision-evaluation": 4,
+      "rehabilitation": 4,
+      "promotion": 8,
+      "promotion-sandbox": 8,
+      "leverage": 2
+    },
+    "applications": 20,
+    "tool": "deploy/migration_orchestrator.py",
+    "register": "docs/releases/jev-unified-v3/MIGRATION_REGISTER.md"
+  },
+  "publication_contracts": "docs/releases/jev-unified-v3/PUBLICATION_CONTRACTS.md",
+  "api_contracts": "deploy/releases/route-inventory-v3.json",
+  "feature_flags": "docs/releases/jev-unified-v3/FEATURE_FLAG_REGISTER.md",
+  "ubuntu_source_inventory": "deploy/ubuntu-v3/sources.tsv",
+  "ubuntu_handoff": "deploy/ubuntu-v3/README.md",
+  "systemd_requirements": "Review deploy/ubuntu-v3/systemd alongside deploy/systemd. Never bulk install both.",
+  "resource_requirements": "jevlabs.slice; shared capacity guard; builds never on the server",
+  "external_dependencies": "docs/releases/jev-unified-v3/EXTERNAL_DEPENDENCIES.md",
+  "private_dependencies": [
+    "regime reference.json",
+    "calendar_reference.json",
+    "credentials and PEZ token"
+  ],
+  "activation_order": [
+    "backup",
+    "rehearse",
+    "migrate (stop writers)",
+    "engines (flags off)",
+    "dashboard pair on port 5001",
+    "observe"
+  ],
+  "rollback_order": [
+    "flags",
+    "engine pointers",
+    "dashboard pair",
+    "database restore only if required"
+  ],
+  "compatibility_requirements": "backend and frontend activate and roll back as a pair; port 5001; port 5002 retired",
+  "security_requirements": [
+    "no credentials, databases, evidence or private references in Git",
+    "paper trading only",
+    "20x leverage ceiling",
+    "automatic promotion disabled",
+    "LLM deliberation disabled"
+  ],
+  "acceptance_requirements": "docs/releases/jev-unified-v3/ACCEPTANCE_MATRIX.md (all NOT_RUN_TESTING_FREEZE)",
+  "frontend_packaging": "web/dist is NOT tracked. It is built from web/src at the release revision by package_release.py and verified by verify-installed-dist; a tracked or stale bundle is refused.",
+  "manifest_schema": 3,
+  "route_inventory": "deploy/releases/route-inventory-v3.json",
+  "verification_status": "NOT_RUN_TESTING_FREEZE"
+}

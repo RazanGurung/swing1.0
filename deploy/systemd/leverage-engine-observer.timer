@@ -1,0 +1,13 @@
+[Unit]
+Description=Leverage observer: UTC 00, 04, 08, 12, 16, 20 at :58:40, after the last Fusion observer try of the slot; later tries are idempotent
+
+[Timer]
+OnCalendar=*-*-* 00/4:58:40 UTC
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=7min
+Persistent=true
+Unit=leverage-engine-observer.service
+
+[Install]
+WantedBy=timers.target

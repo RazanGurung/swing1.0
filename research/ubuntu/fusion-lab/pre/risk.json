@@ -1,0 +1,124 @@
+{
+  "version": "risk-protocol-1",
+  "note": "Frozen before any risk policy is evaluated. A policy may choose LESS risk than these limits permit; nothing in the engine can raise them. Changing this file changes its sha256, which the engine records and refuses to replace.",
+  "hard_limits": {
+    "max_leverage": 20,
+    "max_margin_fraction_of_equity": 0.1,
+    "max_committed_margin_fraction": 0.3,
+    "max_aggregate_notional_to_equity": 4.0,
+    "min_cash_fraction": 0.5,
+    "per_trade_loss_budget_fraction": 0.01,
+    "daily_loss_limit_fraction": 0.03,
+    "max_concurrent_positions": 2,
+    "min_liquidation_buffer_fraction": 0.004,
+    "inspected_central_defaults": "USD 500 margin (5% of USD 10000), loss budget min(USD 100, 10 + 1000*|p-0.5|), one position per coin, pause entries at USD 500 realized loss"
+  },
+  "account": {
+    "initial_equity_usd": 10000,
+    "central_margin_usd": 500
+  },
+  "learning": {
+    "min_pooled_opportunities": 12,
+    "min_context_opportunities": 12,
+    "similarity_weights": {
+      "context": 1.0,
+      "coin_direction": 0.5,
+      "coin": 0.25,
+      "global": 0.1
+    },
+    "lower_bound_z": 1.645,
+    "min_improvement_usd_per_level": 0.25,
+    "downside_penalty": 1.5,
+    "pooling_prior_n": 12,
+    "robust_mean_shrink": 0.5,
+    "regime_mismatch_factor": 0.4,
+    "kelly_fraction": 0.25,
+    "kelly_max_margin_fraction": 0.05
+  },
+  "drawdown": {
+    "states": [
+      "NORMAL",
+      "CAUTION",
+      "REDUCED_RISK",
+      "DEFENSIVE",
+      "CAPITAL_PRESERVATION",
+      "RECOVERY"
+    ],
+    "enter": {
+      "CAUTION": 0.01,
+      "REDUCED_RISK": 0.025,
+      "DEFENSIVE": 0.05,
+      "CAPITAL_PRESERVATION": 0.08
+    },
+    "exit_fraction_of_entry": 0.5,
+    "exposure_multiplier": {
+      "NORMAL": 1.0,
+      "CAUTION": 0.75,
+      "REDUCED_RISK": 0.5,
+      "DEFENSIVE": 0.25,
+      "CAPITAL_PRESERVATION": 0.0,
+      "RECOVERY": 0.5
+    },
+    "leverage_ceiling": {
+      "NORMAL": 20,
+      "CAUTION": 6,
+      "REDUCED_RISK": 3,
+      "DEFENSIVE": 2,
+      "CAPITAL_PRESERVATION": 0,
+      "RECOVERY": 2
+    },
+    "recovery_min_opportunities": 6
+  },
+  "volatility": {
+    "reference_range_1h": 0.008,
+    "min_scale": 0.25
+  },
+  "allocation": {
+    "prior_correlation": 0.8,
+    "min_correlation_pairs": 24,
+    "combined_notional_fraction_when_correlated": 0.6
+  },
+  "review": {
+    "primary_metric": "mean net PnL per eligible opportunity, paired against Central on the same opportunities",
+    "block_days": 7,
+    "min_blocks": 12,
+    "min_opportunities_per_block": 6,
+    "alpha": 0.05,
+    "correction": "bonferroni over the registered challenger family",
+    "min_effect_usd_per_opportunity": 0.5,
+    "bootstrap_resamples": 2000,
+    "must_beat": [
+      "central_incumbent",
+      "fixed_1x"
+    ],
+    "max_drawdown_worsening_fraction": 0.25,
+    "max_liquidation_rate_increase": 0.0,
+    "windows": [
+      "last_24_hours",
+      "last_7_days",
+      "last_30_days",
+      "last_60_days",
+      "last_90_days",
+      "lifetime"
+    ],
+    "window_ms": {
+      "last_24_hours": 86400000,
+      "last_7_days": 604800000,
+      "last_30_days": 2592000000,
+      "last_60_days": 5184000000,
+      "last_90_days": 7776000000,
+      "lifetime": null
+    }
+  },
+  "budget": {
+    "max_new_challengers_per_cycle": 3,
+    "max_heavy_jobs": 1,
+    "experiment_cooldown_hours": 24
+  },
+  "mechanics_sha256": {
+    "margin.py": "b9120e4bffe218d287058a4800488bd4d0fb18894f99ffff1e6f7dc009fa6a75",
+    "execution.py": "d8d61130106bfa7085c6c561f728f1e1f2271084fbf00e6ba939c3e62af85c5b",
+    "bridge.py": "b4d4ebfdd4f39279f28e60d6a3b78a348d1ca6e49dcc6362566dd8a1afa46ae6"
+  },
+  "mechanics_note": "Central's own margin.py, execution.py and bridge.py are loaded unmodified and only if they match these hashes (line endings normalised). The existing adaptive rule is replayed by calling Central's own choose(); fee, slippage, funding and liquidation come from Central's margin.evaluate. A changed Central rule disables the affected evaluation instead of silently changing what a result means."
+}

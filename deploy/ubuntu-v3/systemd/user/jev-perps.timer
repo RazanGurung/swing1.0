@@ -1,0 +1,8 @@
+[Unit]
+Description=JEV BTC and ETH perpetual snapshots every five minutes
+[Timer]
+OnCalendar=*-*-* *:00/5:00 UTC
+AccuracySec=1s
+Persistent=yes
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,250 @@
+{
+  "date": "2026-10-15",
+  "status": "passed",
+  "libraryVersion": "5.2.1",
+  "applicationCodeChanged": true,
+  "repairs": [
+    "Exact indicator samples bypass inherited candle conflation",
+    "Public-API resize aggregation refresh without range/data reset",
+    "Removed-chart resize callback ownership",
+    "Restore autoSize after failed forced resize"
+  ],
+  "originalReproduction": {
+    "candles": 20000,
+    "displayInterval": "5m",
+    "sparsePoints": 417,
+    "sourceInterval": "4h",
+    "measurements": [
+      {
+        "width": 1400,
+        "override": null,
+        "vertices": 52,
+        "endpointXError": -26.87193841847443,
+        "endpointYError": 6.971662348288646,
+        "strokeWidth": 2
+      },
+      {
+        "width": 800,
+        "override": null,
+        "vertices": 52,
+        "endpointXError": -15.355393381985436,
+        "endpointYError": 6.971662348288646,
+        "strokeWidth": 2
+      },
+      {
+        "width": 500,
+        "override": null,
+        "vertices": 52,
+        "endpointXError": -9.597120863740827,
+        "endpointYError": 6.971662348288646,
+        "strokeWidth": 2
+      },
+      {
+        "width": 1400,
+        "override": null,
+        "vertices": 52,
+        "endpointXError": -26.87193841847443,
+        "endpointYError": 6.971662348288646,
+        "strokeWidth": 2
+      },
+      {
+        "width": 1400,
+        "override": 0,
+        "vertices": 417,
+        "endpointXError": 0.0,
+        "endpointYError": 5.684341886080802e-14,
+        "strokeWidth": 2
+      },
+      {
+        "width": 800,
+        "override": 0,
+        "vertices": 417,
+        "endpointXError": 0.0,
+        "endpointYError": 5.684341886080802e-14,
+        "strokeWidth": 2
+      },
+      {
+        "width": 500,
+        "override": 0,
+        "vertices": 417,
+        "endpointXError": 0.0,
+        "endpointYError": 5.684341886080802e-14,
+        "strokeWidth": 2
+      },
+      {
+        "width": 1400,
+        "override": 0,
+        "vertices": 417,
+        "endpointXError": 0.0,
+        "endpointYError": 5.684341886080802e-14,
+        "strokeWidth": 2
+      }
+    ]
+  },
+  "verification": {
+    "frontend": {
+      "passed": 1876,
+      "files": 194,
+      "failures": 0,
+      "fullSuiteDurationSeconds": 181.12
+    },
+    "harness": {
+      "passed": 12,
+      "failures": 0
+    },
+    "rendering": {
+      "passed": 167,
+      "geometryAssertions": 165,
+      "pixelRatios": [
+        1,
+        1.25,
+        1.5,
+        2,
+        3
+      ],
+      "fixture": "scripts/lib/chart-stability-fixture.mjs",
+      "usesProductionLibraryPatch": true,
+      "anchorToleranceCSSPixels": 1
+    },
+    "liveChart": {
+      "passed": 528,
+      "failures": [],
+      "runnerGates": [
+        {
+          "name": "harness-tests",
+          "status": "passed"
+        },
+        {
+          "name": "readiness",
+          "status": "passed"
+        },
+        {
+          "name": "health",
+          "status": "passed"
+        },
+        {
+          "name": "chart",
+          "status": "passed"
+        },
+        {
+          "name": "artifacts unchanged",
+          "status": "passed"
+        }
+      ],
+      "finalState": {
+        "finalCoin": "BTC",
+        "finalTimeframe": "2h",
+        "setDataCount": 60,
+        "updateCount": 674,
+        "reconciliationSetDataCount": 0,
+        "rejectedUpdateCount": 2,
+        "chartCreateCount": 1,
+        "seriesRecreateCount": 35,
+        "candleCount": 5703,
+        "recoveredUpstreamFailures": 0
+      }
+    },
+    "liveRecovery": {
+      "status": "passed",
+      "gates": [
+        {
+          "name": "ready rebuilt backend",
+          "status": "passed"
+        },
+        {
+          "name": "ordered intent, socket replacement, teardown, and capacity",
+          "status": "passed"
+        },
+        {
+          "name": "failed subscription recovers without a click or reload",
+          "status": "passed"
+        },
+        {
+          "name": "rapid selection changes settle on the intended live chart",
+          "status": "passed"
+        },
+        {
+          "name": "upstream status recovery repairs candles without replacing the browser socket",
+          "status": "passed"
+        },
+        {
+          "name": "delayed live history cannot roll back a newer exchange candle",
+          "status": "passed"
+        },
+        {
+          "name": "downstream reconnect restores selection and live order book",
+          "status": "passed"
+        },
+        {
+          "name": "no unexpected runtime, HTTP, or trading-mutation errors",
+          "status": "passed"
+        }
+      ],
+      "runnerGates": [
+        {
+          "name": "harness-tests",
+          "status": "passed"
+        },
+        {
+          "name": "readiness",
+          "status": "passed"
+        },
+        {
+          "name": "health",
+          "status": "passed"
+        },
+        {
+          "name": "recovery",
+          "status": "passed"
+        },
+        {
+          "name": "artifacts unchanged",
+          "status": "passed"
+        }
+      ]
+    },
+    "release": {
+      "entry": "/dist/main-X2UEDCKX.js",
+      "offlineRebuild": true,
+      "serverSignatureVerified": true,
+      "reachableAssets": 42,
+      "retainedFiles": 126,
+      "verifiedCompressionVariants": 84,
+      "retainedAssetsMatchLiveTestedHashes": true,
+      "hashes": {
+        "hyperliquid-server": "1a1332254eb61498362961dcc8828f2f21e58c09a11e915e1d3016641abf0363",
+        "web/dist/index.html": "71852fa85eed66b824acaf98b26dd5bc73877d9a44e1bf507234902aa5766d46",
+        "web/dist/main-X2UEDCKX.js": "8a79f35dd2d3f9626b60fca902f0043f70c3ed92679054216716bf34a4d4f9c4",
+        "web/lightweight-charts-build.mjs": "efceb7917eb034f96f493add8e41851e43021c920a59b8c5bebd78326c0a74b4",
+        "web/src/chart/lightweight-chart-core.js": "beceeaf36336a1226444000496eb44680a65c6301e0ee6932b9656bd2f8c5d7a",
+        "web/src/chart/vwap-bands.js": "34d9f3f561e5cd02e0d949f2c51110fac2c9da4cc93c519592d77dc6dd7c3bc2",
+        "web/src/chart/manual-anchored-vwap.js": "345ef7f819e7722d3f913168bbcb69907646f821f5f63e11b0db3444e9daf05b",
+        "web/src/chart/cvd-indicators.js": "5b1d5dd191fa3a19d9bf884f7389f723e9716fdaa9dc7543c51770d8d64af535",
+        "web/src/chart/cvd-oscillator-indicator.js": "3d57b47a628892ae43e940cbf83cebd6ca465c9563e84434e71aa28cde871df2",
+        "web/src/chart/week-path-projection-indicator.js": "b188d7bfb5c958ab5d1e0106f50bb6d65d98e7ae3ff65e8f5ab28d2d987dca13",
+        "scripts/chart_live_smoke.mjs": "5f4249c28e754980cceadad642630c3c635ab371e3acd71965aa63cefff68a4e",
+        "scripts/lib/chart-stability-fixture.mjs": "64d213f8a55248d85e912f1d82917c8fbad08c8e884b86271ec1c261f1aa3c5e"
+      }
+    }
+  },
+  "cleanup": {
+    "obsoleteFilesRemoved": 26,
+    "obsoleteBytesRemoved": 1147655,
+    "sourceFingerprintsPreserved": 701,
+    "savedDataPathsPresent": 58,
+    "workspaceBeforeBytes": 277397516,
+    "operatorRestarted": false,
+    "note": "Initial extra recovery gate passed; pruning during its server shutdown invalidated that runner artifact check. Recovery was rerun to completion against the pruned release and every final runner gate passed.",
+    "workspaceAfterBytes": 277182714,
+    "workspaceDeltaBytes": -214802,
+    "temporaryPathsRemoved": 20,
+    "temporaryBytesRemoved": 866767,
+    "remainingObsoleteBuildFiles": 0
+  },
+  "limits": [
+    "Zero override behavior is pinned-version tested, not explicitly documented as a disable sentinel",
+    "DPR checks use browser emulation; physical display/GPU transitions not established",
+    "Native min/max spacing constraints still apply",
+    "No funded trading exercised"
+  ]
+}

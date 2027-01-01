@@ -1,0 +1,3 @@
+# Track A safety
+
+Track A's observation window ends 2026-12-31T17:24Z. This controller: never opens, reads or writes Track A databases or protected files; names its units `promotion-engine-*` (never `jev-*`); runs no daemon-reload outside `--persistent-shadow`; refuses persistent installation without `--track-a-verified`; reads nothing under `/etc/jev`; never edits the crontab; and cannot enable automatic modes before the window ends even if asked. Tests (`tests/test_isolation.py`) assert that foreign databases are opened read-only, no `eval/exec/subprocess` exists, the 20x ceiling is pinned and request files are the only cross-lab writes.

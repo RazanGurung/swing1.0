@@ -1,0 +1,9 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard heavy /bin/sh %h/historical-campaign-v1/parity.sh
+
+[Timer]
+OnCalendar=*-*-* 00/4:45:10 UTC
+AccuracySec=1s
+Persistent=false
+[Install]
+WantedBy=timers.target

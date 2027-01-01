@@ -1,0 +1,13 @@
+{
+ "id":"large_move_v1",
+ "parent":"regime_protocol.json and protocol.json with identical folds, support, delay and eligible rows",
+ "event":"absolute delayed 8h return strictly above asset training 75th percentile",
+ "controls":["fast","slow","joint"],
+ "controls_definition":"logistic regression on log 7d variance, log 30d variance, or both",
+ "candidates":["state","augmented"],
+ "state":"prior regime volatility-third frequency",
+ "augmented":"joint plus low and high regime indicators",
+ "fit":"asset quarterly training only, standardized continuous predictors, ridge 1 on slopes in summed log loss, unpenalized intercept",
+ "decision":"reuse technical.contrast for six comparisons. Each candidate must beat all three controls by >=0.001 Brier, both assets and offsets better, adjusted upper below zero. Require complete 2132 pairs. Historical frequency descriptive.",
+ "promotion":false
+}

@@ -1,0 +1,27 @@
+{
+  "version": "fusion-correction-policy-v1",
+  "description": "Governs how Fusion consumes correction proposals, tests whether a change alters any recorded decision, and classifies recurring mistakes. It never lowers a Fusion protocol threshold, never changes the 20x ceiling and never edits the active policy: an accepted proposal only becomes a bounded challenger in the existing candidate lifecycle.",
+  "proposal": {
+    "accepted_inbox_versions": [1, 2],
+    "max_changes": 3,
+    "default_ttl_days": 30,
+    "max_string_chars": 4000,
+    "note": "A proposal is data. Only numeric changes to parameters already named in protocol learning.bounds are ever read, each inside its bound and within max_step_fraction of the current value. Nothing in a proposal is executed, opened or interpolated."
+  },
+  "transfer": {
+    "min_effective_decisions": 5,
+    "note": "A proposal observed on another engine (for example Central) transfers to Fusion only if the change would actually alter at least this many of Fusion's own recorded decisions with every blocker cleared AND the downstream risk, margin, exposure and execution stages evaluated. Decisions whose downstream stages were never evaluated are reported separately and are not part of the effective sample. Otherwise it is INCOMPATIBLE and the reason is recorded."
+  },
+  "universe": {
+    "max_decisions": 5000,
+    "note": "Candidate screening replays the complete eligible opportunity universe (accepted, rejected, correct abstentions, unresolved). Added or removed exposure is valued only with settled shared-simulator results, never by scaling a recorded PnL."
+  },
+  "learning_v2": {
+    "version": "fusion-learning-v2",
+    "opportunity_min_return_on_margin": 0.004,
+    "min_pattern_observations": 5,
+    "near_liquidation_mae_fraction_of_margin": 0.5,
+    "giveback_fraction": 0.7,
+    "note": "Version 1 (fixed 2 USD missed-opportunity threshold, losing trades only) is retained unchanged for reproducibility. Version 2 judges by return on committed margin, separates ex-ante negative expected value from threshold-constrained rejections, and reviews profitable trades."
+  }
+}

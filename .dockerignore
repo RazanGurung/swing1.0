@@ -1,0 +1,8 @@
+.git
+data/*
+!data/candle-snapshot.json.gz
+docs
+**/node_modules
+web/node_modules
+*.exe
+*.test

@@ -1,0 +1,12 @@
+[Unit]
+Description=JEV Research Dashboard Publisher
+
+[Service]
+Type=oneshot
+User=jev-user
+WorkingDirectory=/home/jev-user/jev-lab/research
+ExecStart=/home/jev-user/jev-lab/.venv/bin/python -m memory.publish_heartbeat_v1
+Nice=10
+TimeoutStartSec=60
+NoNewPrivileges=true
+UMask=0077

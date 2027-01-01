@@ -1,0 +1,1041 @@
+{
+  "auditDate": "2026-10-13",
+  "scope": "Scanner implementation, input semantics, scoring logic, repo-wide Bybit source ownership; documentation changes only.",
+  "sourceRule": "Bybit strictly for liquidations and liquidation-related processing throughout the codebase; never a general market-data or execution source.",
+  "productionCodeChanged": false,
+  "releaseRebuilt": false,
+  "operatorRestarted": false,
+  "liveSmokeRun": false,
+  "verification": {
+    "frontend": {
+      "files": 191,
+      "tests": 1833,
+      "result": "passed"
+    },
+    "focusedFrontend": {
+      "files": 10,
+      "tests": 268,
+      "includedInFullSuite": true,
+      "result": "passed"
+    },
+    "pythonScanner": {
+      "tests": 85,
+      "classifierParityScenarios": 2000,
+      "weightParityScenarios": 3000,
+      "result": "passed"
+    },
+    "goExistingCandleScanRaceTests": [
+      "TestComputeCvdDeltasHappyPath",
+      "TestComputeCvdDeltasMixedCloseOpen",
+      "TestComputeCvdDeltasPartialOverlap",
+      "TestComputeCvdDeltasNoSourceReturnsNil",
+      "TestComputeCvdDeltasSkipsNonEnrichableIntervals",
+      "TestComputeCvdDeltasGappedDeepStillEnrichesPostSeam",
+      "TestComputeCvdDeltasEmptyCoinReturnsInput",
+      "TestComputeCvdDeltasEmptyChart",
+      "TestComputeCvdDeltasDeepStitch",
+      "TestComputeCvdDeltasDegradedSourceLeavesNil",
+      "TestComputeCvdDeltasGappedDeepSourceLeavesNil",
+      "TestComputeCvdDeltasOutsideCoverageLeavesNil",
+      "TestComputeCvdDeltasTradedBucketWithoutSourceBarsLeavesNil",
+      "TestCvdDeltaForBucket",
+      "TestCvdDeltaForBucketPreSeam",
+      "TestComputeCvdDeltasCrossTimeframeIdentity",
+      "TestComputeCvdDeltasPartialCoverageFirstBucketIsNil",
+      "TestComputeCvdDeltasPreSeamSubSourceBucketsAreNil",
+      "TestCvdSeamUnalignedFirstRecentBar",
+      "TestComputeCvdDeltasDisplayHoleConservation",
+      "TestComputeCvdDeltasLiveBucketPartialElapsed",
+      "TestLatestClosedCVDOscillatorExcludesFormingBar",
+      "TestMondayUtcWeekStart",
+      "TestComputeWeeklyCVDRequiresCurrentWeekAndMarksBoundary",
+      "TestComputeWeeklyCVDRejectsSparsePreviousWeek",
+      "TestComputeWeeklyCVDBearDivergence",
+      "TestComputeWeeklyCVDBullDivergence",
+      "TestComputeWeeklyCVDTrendConfirmation",
+      "TestCachedScannerProofRenewsWhileDeeperRetentionWarmIsQueued",
+      "TestClosedReadDoesNotRequireFreshFormingVolume",
+      "TestScannerRESTFreshnessDoesNotDependOnCandleWidth",
+      "TestHydrationRepairsOldPartialDespiteLiveLookingTimestamp",
+      "TestScannerClosedHistorySurvivesShedFeedPastLiveEstimateExpiry",
+      "TestCurrentBucketOnlyRESTCannotFinalizePreviousPartial",
+      "TestHydrationRenewsProofBeforeClosedHistoryExpires",
+      "TestCVDScanHandlerReturnsCompactBackendReadings",
+      "TestNormalizeCVDScanCoins",
+      "TestWeeklyCVDHistoryCoveredUsesFullRangeNotRecentSuffix",
+      "TestCVDScanHandlerRejectsTooManyUniqueCoins"
+    ],
+    "goAdditionalOscillatorRaceTests": [
+      "TestComputeCVDOscillatorDefaultsTo90Days",
+      "TestComputeCVDOscillatorMatchesBrowserReference"
+    ],
+    "goBybitRaceTests": [
+      "TestParseBybitLiquidations",
+      "TestParseBybitLiquidations_SideNormalization",
+      "TestParseBybitLiquidations_FilterAndGate",
+      "TestSymbolMapping",
+      "TestXyzSymbolMapping",
+      "TestXyzCexAliasMapping",
+      "TestBybitUniverseFromCanonicalMetadata",
+      "TestBybitUniverseFromCanonicalMetadataPrefersNativeCoin",
+      "TestBuildBybitTopicsFiltersAndSortsInstrumentIntersection",
+      "TestBybitAckTrackerRequiresEveryBatch",
+      "TestBybitAckTrackerRejectsWholeFailedBatch",
+      "TestBybitProxyProvenanceAndFiniteNotional"
+    ],
+    "goSemanticProbeOutput": "=== RUN   TestDeepAuditDependentCVDChangesWithoutDisplayRevision\n    scanner_deep_audit_overlay_test.go:52: same 1h source revision 42; oscillator 0.184849517 -> 0.214288020; weekly current -140.0 -> -252000.0; last closed bar unchanged\n--- PASS: TestDeepAuditDependentCVDChangesWithoutDisplayRevision (2.02s)\n=== RUN   TestDeepAuditFlatPriceOscillatorSign\n    scanner_deep_audit_overlay_test.go:65: flat OHLCV price: every signed proxy delta 100.0; latest oscillator -0.400000000\n    scanner_deep_audit_overlay_test.go:65: flat OHLCV price: every signed proxy delta -100.0; latest oscillator 0.400000000\n--- PASS: TestDeepAuditFlatPriceOscillatorSign (0.15s)\n=== RUN   TestDeepAuditClosedOscillatorUsesPriorBar\n    scanner_deep_audit_overlay_test.go:83: latest finalized bar close 100 -> 200 and delta +100 -> -1e9; emitted oscillator stays -0.400000000 because it consumes the previous bar\n--- PASS: TestDeepAuditClosedOscillatorUsesPriorBar (0.09s)\nPASS\nok  \thyperliquid-go/internal/infrastructure/candlecache\t3.872s\n",
+    "statefulCacheComparison": {
+      "seed": 20261013,
+      "scenarios": 350,
+      "stepsPerScenario": 16,
+      "comparisons": 5600,
+      "modes": [
+        "dense",
+        "sparse",
+        "missing-proof",
+        "interior-invalid",
+        "week",
+        "month",
+        "year"
+      ],
+      "normalization": "Coin identity and empty indicator wrapper normalized; all populated evidence and decisions compared exactly.",
+      "verdict": "All cached opportunities equal independent fresh-coin evaluation after data corrections, malformed input, source expiry/recovery, live-tail expiry, row growth and UTC rollovers."
+    }
+  },
+  "reproductionWitnesses": [
+    {
+      "case": "Absorption self-conflict: no whale aggregate",
+      "actual": {
+        "archetype": "ABSORPTION LONG",
+        "score": 80,
+        "direction": "long",
+        "readiness": {
+          "status": "ready",
+          "isProvisional": false,
+          "availableInputs": 5,
+          "requiredInputs": 5,
+          "missingInputs": []
+        },
+        "ranking": {
+          "priority": 3,
+          "status": "watch",
+          "reason": "Conflicting directional evidence."
+        },
+        "evidence": {
+          "reasonId": "absorption_long",
+          "kind": "sell-print-and-trade-flow",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": true,
+          "conflicts": [
+            "opposing whale flow"
+          ]
+        },
+        "whaleData": {
+          "score": 55,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 5000000,
+            "sellVol": 1000000,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 1791914460000,
+            "side": "buyers"
+          },
+          "markerScore": 55,
+          "evidenceSource": "print",
+          "directionalNotional": 100000,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "sellers",
+          "flowSide": "balanced",
+          "markerSide": "sellers",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": true
+        },
+        "trigger": "Whale absorb (+1.0%)"
+      }
+    },
+    {
+      "case": "Absorption self-conflict: buyer whale aggregate",
+      "actual": {
+        "archetype": "ABSORPTION LONG",
+        "score": 95,
+        "direction": "long",
+        "readiness": {
+          "status": "ready",
+          "isProvisional": false,
+          "availableInputs": 5,
+          "requiredInputs": 5,
+          "missingInputs": []
+        },
+        "ranking": {
+          "priority": 3,
+          "status": "watch",
+          "reason": "Conflicting directional evidence."
+        },
+        "evidence": {
+          "reasonId": "absorption_long",
+          "kind": "sell-print-and-trade-flow",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": true,
+          "conflicts": [
+            "mixed whale or sweep evidence"
+          ]
+        },
+        "whaleData": {
+          "score": 100,
+          "flowScore": 100,
+          "generalFlow": {
+            "buyVol": 5000000,
+            "sellVol": 1000000,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 1791914460000,
+            "side": "buyers"
+          },
+          "markerScore": 55,
+          "evidenceSource": "whale-flow",
+          "directionalNotional": 3000000,
+          "totalWhale": 3000000,
+          "whaleBuy": 3000000,
+          "whaleSell": 0,
+          "dominantSide": "buyers",
+          "flowSide": "buyers",
+          "markerSide": "sellers",
+          "hasConflict": true,
+          "whaleImbalance": 1,
+          "hasWhaleMarker": true
+        },
+        "trigger": "Whale absorb (+1.0%)"
+      }
+    },
+    {
+      "case": "Fully verified sparse history withheld by global 30-bar gate",
+      "bars": 24,
+      "independentlyComputable90d": 100,
+      "actual": {
+        "archetype": "HIGH TURNOVER",
+        "score": 38,
+        "direction": "neutral",
+        "readiness": {
+          "status": "provisional",
+          "isProvisional": true,
+          "availableInputs": 3,
+          "requiredInputs": 5,
+          "missingInputs": [
+            "7D/30D/90D VWAP",
+            "volume profile"
+          ]
+        },
+        "ranking": {
+          "priority": 1,
+          "status": "watch",
+          "reason": "No directional candidate."
+        },
+        "evidence": {
+          "reasonId": "high_turnover",
+          "kind": "volume-activity",
+          "direction": "neutral",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": false,
+          "conflicts": []
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "Turnover \u00b7 +1.0% net"
+      }
+    },
+    {
+      "case": "Same display revision hides dependent enrichment corrections",
+      "updates": 0,
+      "retained": {
+        "value": 0.7,
+        "barTime": 1791910800,
+        "receivedAtMs": 1791917643759,
+        "finalized": true,
+        "sourceRevision": 42,
+        "deltaMethod": "directional-ohlcv",
+        "weeklyCvd": {
+          "weekStartMs": 1791763200000,
+          "currCvd": 100,
+          "prevCvd": 100,
+          "prevClose": 100,
+          "currentPrice": 100
+        }
+      }
+    },
+    {
+      "case": "Estimated baseline reuses old mark after change has been repriced to current mid",
+      "previousDayPrice": 100,
+      "currentPrice": 110,
+      "snapshotMark": 100,
+      "repricedChange": 10.000000000000009,
+      "actual": {
+        "score": 81,
+        "vwap": 103.63636363636363,
+        "distPct": 6.1403508771929936,
+        "bandRatio": 1.3645224171539971,
+        "isBreach": true,
+        "isOverbought": true,
+        "isOversold": false
+      },
+      "expectedBaseline": 106.66666666666667,
+      "corrected": {
+        "score": 52,
+        "vwap": 106.66666666666667,
+        "distPct": 3.1249999999999956,
+        "bandRatio": 0.6944444444444434,
+        "isBreach": false,
+        "isOverbought": true,
+        "isOversold": false
+      },
+      "actualOpportunityScore": 88,
+      "correctedOpportunityScore": 84
+    },
+    {
+      "case": "Plain change fallback mixes current change with older mark and double-reprices",
+      "snapshot": {
+        "markPx": 100,
+        "change": "10.00",
+        "dayNtlVlm": 80000000,
+        "oi": 60000000,
+        "ath": 200,
+        "atl": 50,
+        "updatedAt": 1791914400000
+      },
+      "before": {
+        "change": 10.000000000000009,
+        "archetype": "VP VAH BREAK",
+        "score": 88,
+        "direction": "long",
+        "readiness": {
+          "status": "ready",
+          "isProvisional": false,
+          "availableInputs": 5,
+          "requiredInputs": 5,
+          "missingInputs": []
+        },
+        "ranking": {
+          "priority": 4,
+          "status": "candidate",
+          "reason": "Complete core sources; no detected directional conflict. Candidate only."
+        },
+        "evidence": {
+          "reasonId": "vp_vah_break",
+          "kind": "candle-levels",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": false,
+          "levelState": "above",
+          "level": "VAH",
+          "price": 102,
+          "conflicts": []
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "Above VAH (+7.8% vs VAH)"
+      },
+      "after": {
+        "change": 20.999999999999996,
+        "archetype": "VP VAH BREAK",
+        "score": 96,
+        "direction": "long",
+        "readiness": {
+          "status": "ready",
+          "isProvisional": false,
+          "availableInputs": 5,
+          "requiredInputs": 5,
+          "missingInputs": []
+        },
+        "ranking": {
+          "priority": 4,
+          "status": "candidate",
+          "reason": "Complete core sources; no detected directional conflict. Candidate only."
+        },
+        "evidence": {
+          "reasonId": "vp_vah_break",
+          "kind": "candle-levels",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": false,
+          "levelState": "above",
+          "level": "VAH",
+          "price": 102,
+          "conflicts": []
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "Above VAH (+7.8% vs VAH)"
+      }
+    },
+    {
+      "case": "Nearest cluster is outside the scored resting pool",
+      "actual": {
+        "score": 75,
+        "magnetSide": "shorts_overhead",
+        "poolNotional": 1000000,
+        "overheadNotional": 1000000,
+        "downsideNotional": 0,
+        "nearestDistPct": 0.09999999999999432,
+        "isMagnetPull": true,
+        "isCascadeRisk": false,
+        "isSweepReversal": false,
+        "sweepSide": "none",
+        "sweepNotional": 0,
+        "sweepPrice": null,
+        "sweepTime": null,
+        "sweepAgeMs": null,
+        "sweepRejectionPct": null,
+        "sweepSource": null,
+        "sweepHasConflict": false
+      }
+    },
+    {
+      "case": "Upside magnet borrows stronger opposing pool notional",
+      "actual": {
+        "archetype": "LIQ MAGNET",
+        "score": 51,
+        "direction": "long",
+        "readiness": {
+          "status": "provisional",
+          "isProvisional": true,
+          "availableInputs": 0,
+          "requiredInputs": 4,
+          "missingInputs": [
+            "fresh CVD",
+            "7D/30D/90D VWAP",
+            "volume profile",
+            "ATH/ATL range"
+          ]
+        },
+        "evidence": {
+          "reasonId": "liq_magnet",
+          "kind": "liquidation-or-funding",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": false,
+          "conflicts": []
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "Liq magnet ($3.00M)"
+      },
+      "pool": {
+        "score": 75,
+        "magnetSide": "longs_below",
+        "poolNotional": 3000000,
+        "overheadNotional": 300000,
+        "downsideNotional": 3000000,
+        "nearestDistPct": 3,
+        "isMagnetPull": true,
+        "isCascadeRisk": false,
+        "isSweepReversal": false,
+        "sweepSide": "none",
+        "sweepNotional": 0,
+        "sweepPrice": null,
+        "sweepTime": null,
+        "sweepAgeMs": null,
+        "sweepRejectionPct": null,
+        "sweepSource": null,
+        "sweepHasConflict": false
+      },
+      "guidance": "Tactical: Dense resting short liquidation pool directly overhead ($3.00M). Price magnetically drawn to trigger stops; short squeeze fuel."
+    },
+    {
+      "case": "Weekly trend total versus pace policy",
+      "early": {
+        "weekStartMs": 1791763200000,
+        "currCvd": 200,
+        "prevCvd": 1000,
+        "currentCvd": 200,
+        "previousCvd": 1000,
+        "prevClose": 100,
+        "previousClose": 100,
+        "currPrice": 101,
+        "currentPrice": 101,
+        "priceChangeWowPct": 1.0000000000000009,
+        "cvdDiff": -800,
+        "isBullDiv": false,
+        "isBearDiv": false,
+        "trend": "neutral",
+        "divergence": "none"
+      },
+      "later": {
+        "weekStartMs": 1791763200000,
+        "currCvd": 1200,
+        "prevCvd": 1000,
+        "currentCvd": 1200,
+        "previousCvd": 1000,
+        "prevClose": 100,
+        "previousClose": 100,
+        "currPrice": 101,
+        "currentPrice": 101,
+        "priceChangeWowPct": 1.0000000000000009,
+        "cvdDiff": 200,
+        "isBullDiv": false,
+        "isBearDiv": false,
+        "trend": "bullish",
+        "divergence": "none"
+      }
+    },
+    {
+      "case": "Bybit bankruptcy price passes executed-price sweep gate",
+      "actual": {
+        "archetype": "LIQ SWEEP REV",
+        "score": 78,
+        "direction": "long",
+        "readiness": {
+          "status": "ready",
+          "isProvisional": false,
+          "availableInputs": 5,
+          "requiredInputs": 5,
+          "missingInputs": []
+        },
+        "ranking": {
+          "priority": 4,
+          "status": "candidate",
+          "reason": "Complete core sources; no detected directional conflict. Candidate only."
+        },
+        "evidence": {
+          "reasonId": "liq_sweep_rev",
+          "kind": "executed-liquidation",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": 200000,
+          "hasConflict": false,
+          "price": 99,
+          "time": 1791914400000,
+          "conflicts": []
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "Long candidate \u00b7 $200.00K liq"
+      },
+      "guidance": "Tactical: Bullish bounce candidate after longs liquidated. Latest qualifying executed liquidation: $200.00K at $99, 1m ago. Price is 1.01% above that level. Watch for price to hold above $99 and continue higher; a move back below $99 invalidates the rejection. Evidence expires after 20m."
+    },
+    {
+      "case": "Flat-price oscillator sign: positive signed OHLCV proxy",
+      "signedDelta": 100,
+      "actual": {
+        "archetype": "VWAP SUPPORT",
+        "score": 71,
+        "direction": "long",
+        "readiness": {
+          "status": "ready",
+          "isProvisional": false,
+          "availableInputs": 5,
+          "requiredInputs": 5,
+          "missingInputs": []
+        },
+        "ranking": {
+          "priority": 3,
+          "status": "watch",
+          "reason": "Conflicting directional evidence."
+        },
+        "evidence": {
+          "reasonId": "vwap_support",
+          "kind": "candle-levels",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": true,
+          "conflicts": [
+            "opposing CVD oscillator"
+          ]
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "AVWAP Low support"
+      },
+      "cvdData": {
+        "score": 55,
+        "cvdValue": -0.4,
+        "isBullishDiv": false,
+        "isBearishDiv": false,
+        "isExtreme": false,
+        "weeklyCvd": {
+          "weekStartMs": 1791763200000,
+          "currCvd": 1000,
+          "prevCvd": 4200,
+          "currentCvd": 1000,
+          "previousCvd": 4200,
+          "prevClose": 100,
+          "previousClose": 100,
+          "currPrice": 100,
+          "currentPrice": 100,
+          "priceChangeWowPct": 0,
+          "cvdDiff": -3200,
+          "isBullDiv": false,
+          "isBearDiv": false,
+          "trend": "neutral",
+          "divergence": "none"
+        },
+        "isWeeklyBullDiv": false,
+        "isWeeklyBearDiv": false,
+        "weeklyTrend": "neutral"
+      }
+    },
+    {
+      "case": "Flat-price oscillator sign: negative signed OHLCV proxy",
+      "signedDelta": -100,
+      "actual": {
+        "archetype": "CVD LONG",
+        "score": 75,
+        "direction": "long",
+        "readiness": {
+          "status": "ready",
+          "isProvisional": false,
+          "availableInputs": 5,
+          "requiredInputs": 5,
+          "missingInputs": []
+        },
+        "ranking": {
+          "priority": 4,
+          "status": "candidate",
+          "reason": "Complete core sources; no detected directional conflict. Candidate only."
+        },
+        "evidence": {
+          "reasonId": "cvd_long",
+          "kind": "cvd-oscillator-candidate",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": false,
+          "conflicts": []
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "CVD candidate (+0.0%)"
+      },
+      "cvdData": {
+        "score": 75,
+        "cvdValue": 0.4,
+        "isBullishDiv": true,
+        "isBearishDiv": false,
+        "isExtreme": false,
+        "weeklyCvd": {
+          "weekStartMs": 1791763200000,
+          "currCvd": -1000,
+          "prevCvd": -4200,
+          "currentCvd": -1000,
+          "previousCvd": -4200,
+          "prevClose": 100,
+          "previousClose": 100,
+          "currPrice": 100,
+          "currentPrice": 100,
+          "priceChangeWowPct": 0,
+          "cvdDiff": 3200,
+          "isBullDiv": false,
+          "isBearDiv": false,
+          "trend": "neutral",
+          "divergence": "none"
+        },
+        "isWeeklyBullDiv": false,
+        "isWeeklyBearDiv": false,
+        "weeklyTrend": "neutral"
+      }
+    },
+    {
+      "case": "Unequal optional evidence: no requested Jev signal",
+      "actual": {
+        "archetype": "VWAP SUPPORT",
+        "score": 67,
+        "direction": "long",
+        "readiness": {
+          "status": "ready",
+          "isProvisional": false,
+          "availableInputs": 5,
+          "requiredInputs": 5,
+          "missingInputs": []
+        },
+        "ranking": {
+          "priority": 4,
+          "status": "candidate",
+          "reason": "Complete core sources; no detected directional conflict. Candidate only."
+        },
+        "evidence": {
+          "reasonId": "vwap_support",
+          "kind": "candle-levels",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": false,
+          "conflicts": []
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "AVWAP Low support"
+      },
+      "jevAdjustment": 0
+    },
+    {
+      "case": "Unequal optional evidence: inspected coin with BUY signal",
+      "actual": {
+        "archetype": "VWAP SUPPORT",
+        "score": 82,
+        "direction": "long",
+        "readiness": {
+          "status": "ready",
+          "isProvisional": false,
+          "availableInputs": 5,
+          "requiredInputs": 5,
+          "missingInputs": []
+        },
+        "ranking": {
+          "priority": 4,
+          "status": "candidate",
+          "reason": "Complete core sources; no detected directional conflict. Candidate only."
+        },
+        "evidence": {
+          "reasonId": "vwap_support",
+          "kind": "candle-levels",
+          "direction": "long",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": false,
+          "conflicts": []
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "\u26a1 Jev Buy (100%)"
+      },
+      "jevAdjustment": 15
+    },
+    {
+      "case": "Volume-spike label without a historical-volume baseline",
+      "actual": {
+        "archetype": "VOL SPIKE",
+        "score": 48,
+        "direction": "neutral",
+        "readiness": {
+          "status": "provisional",
+          "isProvisional": true,
+          "availableInputs": 0,
+          "requiredInputs": 4,
+          "missingInputs": [
+            "fresh CVD",
+            "7D/30D/90D VWAP",
+            "volume profile",
+            "ATH/ATL range"
+          ]
+        },
+        "evidence": {
+          "reasonId": "vol_spike",
+          "kind": "volume-activity",
+          "direction": "neutral",
+          "confirmation": "candidate",
+          "notional": null,
+          "hasConflict": false,
+          "conflicts": []
+        },
+        "whaleData": {
+          "score": 0,
+          "flowScore": 0,
+          "generalFlow": {
+            "buyVol": 0,
+            "sellVol": 0,
+            "sampleCount": 0,
+            "sampleCapacity": 0,
+            "oldestTimeMs": 0,
+            "newestTimeMs": 0,
+            "side": "balanced"
+          },
+          "markerScore": 0,
+          "evidenceSource": "none",
+          "directionalNotional": 0,
+          "totalWhale": 0,
+          "whaleBuy": 0,
+          "whaleSell": 0,
+          "dominantSide": "balanced",
+          "flowSide": "balanced",
+          "markerSide": "none",
+          "hasConflict": false,
+          "whaleImbalance": 0,
+          "hasWhaleMarker": false
+        },
+        "trigger": "Vol surge"
+      },
+      "guidance": "Tactical: Abnormal volume turnover surge ($100.00M 24h vol). Aggressive capital deployment without extreme price displacement; monitor breakout direction."
+    }
+  ],
+  "probeSources": {
+    "jsWitnesses": "import assert from 'node:assert/strict';\nimport { writeFileSync } from 'node:fs';\nconst root = process.argv[2] || process.cwd();\nconst s = await import(`${root}/web/src/services/scanner-service.js`);\nconst state = await import(`${root}/web/src/state/store.js`);\nconst { mergeClosedCvdReadings } = await import(`${root}/web/src/services/cvd-alert-monitor.js`);\nconst { sourceEligibility } = await import(`${root}/web/src/services/scanner-source-policy.js`);\nconst { setAssetSnapshot } = await import(`${root}/web/src/state/market-state.js`);\nconst results = [];\nconst now = Date.UTC(2026, 9, 13, 18, 1);\nconst width = 14_400_000;\nconst bucket = Math.floor(now / width) * width;\nconst rows = Array.from({length: 600}, (_, i) => ({t: bucket-(600-i)*width,\n  o: 100, h: 102, l: 98, c: 100, v: 100}));\nfunction scan(coin, extra = {}, candles = rows, meta = {}) {\n  state.rvwapSourceCache.set(coin, candles);\n  state.rvwapSourceMetaCache.set(coin, {verifiedAt: now, verifiedFromMs: candles[0]?.t,\n    coverageStartMs: now-600*86_400_000, gapFromMs: 0, ...meta});\n  const snapshot = {markPx:100, change:1, dayNtlVlm:80e6, oi:60e6, ath:200, atl:50, updatedAt:now};\n  return s.evaluateMarketUniverse({assetSnapshots: {[coin]: snapshot}, now, minScore:0,\n    cvdReadings:{[coin]: {value:0, barTime:Math.floor(now/3_600_000)*3600-3600, finalized:true}}, ...extra})[0];\n}\nconst compact = o => ({archetype:o.archetype, score:o.score, direction:o.setupDirection,\n  readiness:o.dataReadiness, ranking:o.rankingQuality, evidence:o.setupEvidence,\n  whaleData:o.whaleData, trigger:o.triggerTag});\n\n// All core data is ready; no selling aggregate, no opposing CVD/news/Jev.\nfor (const [label, whaleFlow] of [['no whale aggregate',null], ['buyer whale aggregate',{buyVol:3e6,sellVol:0,newestTimeMs:now}]]) {\n  const coin = `ABSORB_${results.length}`;\n  const o = scan(coin, {largeTradeCache:{[coin]:[{px:99, side:'A', value:100e3, time:now-10_000}]},\n    flowCache:{[coin]:{buyVol:5e6,sellVol:1e6,newestTimeMs:now}}, whaleFlowCache:{[coin]:whaleFlow}});\n  assert.equal(o.archetype,'ABSORPTION LONG');\n  assert.equal(o.dataReadiness.status,'ready');\n  assert.equal(o.rankingQuality.status,'watch');\n  results.push({case:`Absorption self-conflict: ${label}`, actual:compact(o)});\n}\n\n// Sparse but fully verified market: fewer than 30 actual bars ever traded.\nconst sparse = rows.filter((_, i)=> i%25===0);\nsparse[sparse.length-1]={...rows.at(-1),v:800000};\nconst coin='SPARSE_24';\nconst sparseResult=scan(coin, {}, sparse);\nconst expected90d=s.computeVwapFromCandles(sparse.filter(r=>r.t>=bucket-540*width),540);\nassert.equal(sparse.length,24);\nassert.equal(sourceEligibility(state.rvwapSourceMetaCache.get(coin),now).eligible,true);\nassert.equal(expected90d,100);\nassert.equal(sparseResult.activeIndicators,null);\nresults.push({case:'Fully verified sparse history withheld by global 30-bar gate', bars:sparse.length,\n  independentlyComputable90d:expected90d, actual:compact(sparseResult)});\n\n// Enriched result changes while display-series revision stays the same.\nconst cvdCache=new Map(), barTime=Math.floor(now/3_600_000)*3600-3600;\nmergeClosedCvdReadings(cvdCache,[{coin:'CVD',barTime,value:0.7,finalized:true,sourceRevision:42,\n  deltaMethod:'directional-ohlcv',weeklyCvd:{weekStartMs:Date.UTC(2026,9,12),currCvd:100,prevCvd:100,prevClose:100,currentPrice:100}}]);\nconst updates=mergeClosedCvdReadings(cvdCache,[{coin:'CVD',barTime,value:-0.6,finalized:true,sourceRevision:42,\n  deltaMethod:'composite-ohlcv',weeklyCvd:{weekStartMs:Date.UTC(2026,9,12),currCvd:-100,prevCvd:100,prevClose:100,currentPrice:100}}]);\nassert.equal(updates,0);\nassert.equal(cvdCache.get('CVD').value,0.7);\nresults.push({case:'Same display revision hides dependent enrichment corrections', updates, retained:cvdCache.get('CVD')});\n\n// The candle fallback supplies change at its last close, but the rich metadata\n// keeps its older mark. Repricing then applies the same move a second time.\nconst fallbackCoin='FALLBACK';\nstate.AppState.market.assetSnapshots[fallbackCoin]={markPx:100,change:0,dayNtlVlm:80e6,oi:60e6,\n  ath:200,atl:50,updatedAt:now-60_000};\nlet beforeFallbackInput;\nconst fallbackArgs={allMids:{[fallbackCoin]:110},lastPriceUpdateAt:{[fallbackCoin]:now},\n  onEvaluation:({input})=>{beforeFallbackInput=input;},\n  assetSnapshots:state.AppState.market.assetSnapshots};\nconst beforeFallback=scan(fallbackCoin,fallbackArgs);\nconst expectedBaseline=(100+2*110)/3;\nassert.ok(Math.abs(beforeFallback.vwapMetrics.vwap-expectedBaseline)>1);\nconst correctedBaseline=s.computeVwapMetrics({currentPx:110,markPx:110,change24h:10});\nconst correctedOpportunity=s.classifyOpportunity({...beforeFallbackInput,markPx:110});\nresults.push({case:'Estimated baseline reuses old mark after change has been repriced to current mid',\n  previousDayPrice:100,currentPrice:110,snapshotMark:100,repricedChange:beforeFallback.change24h,\n  actual:beforeFallback.vwapMetrics,expectedBaseline,corrected:correctedBaseline,\n  actualOpportunityScore:beforeFallback.score,correctedOpportunityScore:correctedOpportunity.score});\nsetAssetSnapshot(fallbackCoin,'10.00');\nconst afterFallback=scan(fallbackCoin,fallbackArgs);\nassert.ok(Math.abs(beforeFallback.change24h-10)<1e-10);\nassert.ok(Math.abs(afterFallback.change24h-21)<1e-10);\nresults.push({case:'Plain change fallback mixes current change with older mark and double-reprices',\n  snapshot:state.AppState.market.assetSnapshots[fallbackCoin], before:{change:beforeFallback.change24h,...compact(beforeFallback)},\n  after:{change:afterFallback.change24h,...compact(afterFallback)}});\n\n// Tiny cluster is nearby; larger qualifying resting pool is on opposite side\n// or far away. Displayed nearest distance is not the scored pool distance.\nconst p=s.computeLiquidityPoolScore({currentPx:100,change24h:1,\n  clusters:[{price:100.1,notional:1,side:'short'},{price:104,notional:1e6,side:'short'}]});\nassert.equal(p.poolNotional,1e6);\nassert.ok(Math.abs(p.nearestDistPct-0.1)<1e-8);\nresults.push({case:'Nearest cluster is outside the scored resting pool',actual:p});\n\n// In direct classification a stronger downside pool is attached to the upside\n// magnet setup when both pools exist but only the overhead pool is moving.\nconst dual=s.classifyOpportunity({coin:'POOLS',currentPx:100,change24h:1,dayNtlVlm:10e6,oi:100e6,\n  liquidityClusters:[{price:103,notional:300e3,side:'short'},{price:97,notional:3e6,side:'long'}],now});\nassert.equal(dual.archetype,'LIQ MAGNET');\nassert.equal(dual.setupDirection,'long');\nassert.equal(dual.poolData.magnetSide,'longs_below');\nassert.equal(dual.poolData.poolNotional,3e6);\nresults.push({case:'Upside magnet borrows stronger opposing pool notional',actual:compact(dual),pool:dual.poolData,guidance:dual.tacticalGuidance});\n\n// Weekly trend guard is conservative but counts current partial-week totals\n// against previous full-week totals; same price and pace changes trend by date.\nconst week=Date.UTC(2026,9,12);\nresults.push({case:'Weekly trend total versus pace policy', early:s.repriceWeeklyCvd({weekStartMs:week,currCvd:200,prevCvd:1000,prevClose:100,currentPrice:101},101,week+2*86_400_000),\n  later:s.repriceWeeklyCvd({weekStartMs:week,currCvd:1200,prevCvd:1000,prevClose:100,currentPrice:101},101,week+6*86_400_000)});\n\n// Bybit parser explicitly tags priceKind=bankruptcy, yet the scanner only\n// guards scale comparability before claiming rejection of an executed price.\nconst bankruptcy=scan('BANKRUPTCY', {assetSnapshots:{BANKRUPTCY:{markPx:100,change:0,dayNtlVlm:80e6,oi:60e6,ath:200,atl:50,updatedAt:now}},\n  liquidationCache:{BANKRUPTCY:[{time:now-60_000,px:99,value:200e3,side:'Sell',venue:'bybit',priceKind:'bankruptcy',priceComparable:true}]}});\nassert.equal(bankruptcy.archetype,'LIQ SWEEP REV');\nresults.push({case:'Bybit bankruptcy price passes executed-price sweep gate',actual:compact(bankruptcy),guidance:bankruptcy.tacticalGuidance});\n\nfor(const [deltaLabel,value,delta] of [['positive signed OHLCV proxy',-0.4,100],['negative signed OHLCV proxy',0.4,-100]]) {\n const coin=`OSCSIGN${value}`;\n const signedRows=rows.map(r=>({...r,cvdDelta:delta}));\n const o=scan(coin,{assetSnapshots:{[coin]:{markPx:100,change:0,dayNtlVlm:80e6,oi:60e6,ath:300,atl:50,updatedAt:now}},\n  cvdReadings:{[coin]:{value,barTime,finalized:true}}},signedRows);\n results.push({case:`Flat-price oscillator sign: ${deltaLabel}`,signedDelta:delta,actual:compact(o),cvdData:o.cvdData});\n}\n\n// Jev enrichment is requested for the inspected coin/horizon, so identical\n// core inputs can compare differently solely because one was inspected.\nfor(const [label,signal] of [['no requested Jev signal',null],['inspected coin with BUY signal',{coin:'JEV_OPTIONAL',action:'BUY',conviction:1,timestamp:now}]]) {\n const o=scan('JEV_OPTIONAL',{assetSnapshots:{JEV_OPTIONAL:{markPx:100,change:0,dayNtlVlm:80e6,oi:60e6,ath:200,atl:50,updatedAt:now}},\n  activeJevSignal:signal});\n results.push({case:`Unequal optional evidence: ${label}`,actual:compact(o),jevAdjustment:o.jevAdjustment});\n}\n\n// A stationary turnover ratio cannot establish a change in turnover over time.\nconst volume=s.classifyOpportunity({coin:'VOLUME',currentPx:110,markPx:110,change24h:2.6,\n  dayNtlVlm:100e6,oi:50e6,now});\nassert.equal(volume.archetype,'VOL SPIKE');\nresults.push({case:'Volume-spike label without a historical-volume baseline',actual:compact(volume),guidance:volume.tacticalGuidance});\n\nconsole.log(JSON.stringify(results,null,2));\nwriteFileSync('/private/tmp/pez-scanner-deep-audit-evidence-20261013.json',JSON.stringify(results,null,2)+'\\n');\n",
+    "statefulCacheComparison": "import assert from 'node:assert/strict';\nimport { writeFileSync } from 'node:fs';\nconst root=process.argv[2]||process.cwd();\nconst s=await import(`${root}/web/src/services/scanner-service.js`);\nconst state=await import(`${root}/web/src/state/store.js`);\nlet seed=20261013;\nconst random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};\nconst width=14_400_000;\nlet comparisons=0;\nconst modes=['dense','sparse','missing-proof','interior-invalid','week','month','year'];\nfor (let scenario=0;scenario<350;scenario++) {\n const mode=modes[scenario%modes.length];\n const start=mode==='week'?Date.UTC(2026,9,11,23,59):mode==='month'?Date.UTC(2026,9,31,23,59):mode==='year'?Date.UTC(2026,11,31,23,59):Date.UTC(2026,9,13,18,1);\n const bucket=Math.floor(start/width)*width;\n const count=30+Math.floor(random()*950);\n const original=Array.from({length:count},(_,i)=>{const t=bucket-(count-1-i)*width;\n  const price=100+10*Math.sin(i/21);\n  return {t,T:t+width-1,o:String(price),h:String(price+3),l:String(price-3),c:String(price+0.1),v:String(random()*1000),cvdDelta:(random()-0.5)*1000};\n }).filter((r,i)=>mode!=='sparse'||i%7!==0||i===count-1);\n const warmCoin=`WARM${scenario}`,indicators=new Map();\n for (let step=0;step<16;step++) {\n  const now=start+step*60_000;\n  const rows=original;\n  if(step===3) rows[Math.floor(rows.length/2)].cvdDelta=-100000;\n  if(step===5) Object.assign(rows[Math.floor(rows.length/3)],{o:'70',h:'75',l:'65',c:'70',v:'1000000'});\n  if(step===7&&mode==='interior-invalid') rows[Math.floor(rows.length/2)].v='bad';\n  if(step===9&&mode==='interior-invalid') rows[Math.floor(rows.length/2)].v='100';\n  if(step===11) rows.push({...rows.at(-1),t:rows.at(-1).t+width,T:rows.at(-1).T+width});\n  if(step===13) rows[rows.length-1]={...rows.at(-1),cvdDelta:null,v:'0'};\n  const price=95+random()*10;\n  const verifiedAt=step===14?start:now;\n  const meta={verifiedAt,verifiedFromMs:rows[0].t,tailUpdatedAt:step>=6?start:now,\n   coverageStartMs:mode==='missing-proof'?0:bucket-count*width,gapFromMs:step===8?rows.at(-2).t:0};\n  const snapshot={markPx:100,change:(random()-0.5)*20,dayNtlVlm:10e6+random()*1e9,oi:50e6+random()*1e9,funding:(random()-0.5)*0.08,ath:200,atl:30,updatedAt:now};\n  const cvd={value:(random()-0.5)*2,barTime:Math.floor(now/3_600_000)*3600-3600,finalized:true};\n  const freshCoin=`FRESH${scenario}X${step}`;\n  const evaluate=(coin,cache)=>{\n   state.rvwapSourceCache.set(coin,structuredClone(rows));\n   state.rvwapSourceMetaCache.set(coin,{...meta});\n   const o=s.evaluateMarketUniverse({now,minScore:0,assetSnapshots:{[coin]:snapshot},allMids:{[coin]:price},lastPriceUpdateAt:{[coin]:now},coinIndicatorCache:cache,cvdReadings:{[coin]:cvd}})[0];\n   delete o.coin;delete o.displayCoin;\n   // A previously initialized cache emits an empty indicator wrapper where\n   // a cold coin emits null. Compare populated indicator evidence exactly.\n   if(o.activeIndicators&&!['vwap7d','vwap30d','vwap90d','avwaps','monthlyVp','quarterlyVp','weeklyCvd','lastWhaleMarker'].some(k=>o.activeIndicators[k])) o.activeIndicators=null;\n   return o;\n  };\n  const warm=evaluate(warmCoin,indicators),fresh=evaluate(freshCoin,new Map());\n  assert.deepEqual(warm,fresh,`cache parity scenario=${scenario} mode=${mode} step=${step}`);\n  assert.ok(Number.isInteger(warm.score)&&warm.score>=0&&warm.score<=100);\n  assert.equal(warm.letterGrade,s.computeLetterGrade(warm.score));\n  assert.equal(warm.dataReadiness.availableInputs+warm.dataReadiness.missingInputs.length,5);\n  if(!s.computeScannerRankingQuality(warm).priority) assert.equal(warm.isToxicHalted,true);\n  state.rvwapSourceCache.delete(freshCoin);state.rvwapSourceMetaCache.delete(freshCoin);\n  comparisons++;\n }\n state.rvwapSourceCache.delete(warmCoin);state.rvwapSourceMetaCache.delete(warmCoin);\n}\nconst output={seed:20261013,scenarios:350,stepsPerScenario:16,comparisons,modes,\n normalization:'Coin identity and empty indicator wrapper normalized; all populated evidence and decisions compared exactly.',\n verdict:'All cached opportunities equal independent fresh-coin evaluation after data corrections, malformed input, source expiry/recovery, live-tail expiry, row growth and UTC rollovers.'};\nwriteFileSync('/private/tmp/pez-scanner-stateful-fuzz-20261013.json',JSON.stringify(output,null,2)+'\\n');\nconsole.log(JSON.stringify(output,null,2));\n",
+    "goSemanticOverlay": "package candlecache\n\nimport (\n \"encoding/json\"\n \"fmt\"\n \"math\"\n \"testing\"\n \"time\"\n)\n\nfunc TestDeepAuditDependentCVDChangesWithoutDisplayRevision(t *testing.T) {\n s := newTestStore(t)\n now := time.Now().Truncate(time.Hour)\n start := now.Add(-92*24*time.Hour)\n hours := make([]Candle, 92*24)\n for i := range hours {\n  p := 100+8*math.Sin(float64(i)/9)\n  hours[i] = Candle{OpenMs:start.Add(time.Duration(i)*time.Hour).UnixMilli(),Interval:\"1h\",Symbol:\"AUDIT\",\n   Open:\"100\",High:fmt.Sprint(math.Max(100,p)+1),Low:fmt.Sprint(math.Min(100,p)-1),Close:fmt.Sprint(p),Volume:\"10\"}\n }\n inject(t,s,\"AUDIT\",\"1h\",hours)\n hourSource := s.getSeries(\"AUDIT\",\"1h\")\n hourSource.mu.Lock()\n hourSource.verifiedFromMs = start.UnixMilli()\n hourSource.verifiedThroughMs = now.UnixMilli()\n hourSource.revision = 42\n hourSource.mu.Unlock()\n body := map[string]interface{}{\"type\":\"candleSnapshot\",\"req\":map[string]interface{}{\n  \"coin\":\"AUDIT\",\"interval\":\"1h\",\"startTime\":now.Add(-91*24*time.Hour).UnixMilli(),\"endTime\":now.UnixMilli()}}\n read := func() (CandleProvenance,float64,WeeklyCVDReading) {\n  payload,proof,ok := s.ServeClosedInfoRequest(body)\n  if !ok {t.Fatal(\"read failed\")}\n  var bars []Candle\n  if err := json.Unmarshal(payload,&bars); err != nil {t.Fatal(err)}\n  _,value,ok := LatestClosedCVDOscillator(bars,\"1h\",90,now)\n  if !ok {t.Fatal(\"oscillator unavailable\")}\n  weekly,ok := ComputeWeeklyCVD(bars,now)\n  if !ok {t.Fatal(\"weekly unavailable\")}\n  return proof,value,weekly\n }\n proofA,valueA,weeklyA := read()\n recent := make([]Candle,14*24*12)\n for i := range recent {\n  recent[i] = Candle{OpenMs:now.Add(-14*24*time.Hour).Add(time.Duration(i)*5*time.Minute).UnixMilli(),\n   Interval:\"5m\",Symbol:\"AUDIT\",Open:\"100\",High:\"102\",Low:\"98\",Close:\"99\",Volume:\"500\"}\n }\n inject(t,s,\"AUDIT\",\"5m\",recent)\n proofB,valueB,weeklyB := read()\n if proofA.Revision != proofB.Revision {t.Fatalf(\"display revision changed: %d -> %d\",proofA.Revision,proofB.Revision)}\n if valueA == valueB {t.Fatal(\"expected oscillator change after dependency enrichment\")}\n if weeklyA.CurrentCVD == weeklyB.CurrentCVD {t.Fatal(\"expected weekly delta change\")}\n t.Logf(\"same 1h source revision %d; oscillator %.9f -> %.9f; weekly current %.1f -> %.1f; last closed bar unchanged\",proofA.Revision,valueA,valueB,weeklyA.CurrentCVD,weeklyB.CurrentCVD)\n}\n\nfunc TestDeepAuditFlatPriceOscillatorSign(t *testing.T) {\n now := time.Now().Truncate(time.Hour)\n for _,delta := range []float64{100,-100} {\n  bars := make([]Candle,2200)\n  for i := range bars {\n   d := delta\n   bars[i] = Candle{OpenMs:now.Add(time.Duration(i-2200)*time.Hour).UnixMilli(),Interval:\"1h\",Symbol:\"AUDIT\",Open:\"100\",High:\"101\",Low:\"99\",Close:\"100\",Volume:\"100\",CvdDelta:&d}\n  }\n  _,value,ok := LatestClosedCVDOscillator(bars,\"1h\",90,now)\n  if !ok || math.Abs(value+math.Copysign(0.4,delta))>1e-12 {t.Fatalf(\"delta %.1f produced unexpected oscillator %v\",delta,value)}\n  t.Logf(\"flat OHLCV price: every signed proxy delta %.1f; latest oscillator %.9f\",delta,value)\n }\n}\n\nfunc TestDeepAuditClosedOscillatorUsesPriorBar(t *testing.T) {\n now := time.Now().Truncate(time.Hour)\n bars := make([]Candle,2200)\n for i := range bars {\n  d:=100.0\n  bars[i]=Candle{OpenMs:now.Add(time.Duration(i-2200)*time.Hour).UnixMilli(),Interval:\"1h\",Symbol:\"AUDIT\",Open:\"100\",High:\"101\",Low:\"99\",Close:\"100\",Volume:\"100\",CvdDelta:&d}\n }\n barTime,before,ok:=LatestClosedCVDOscillator(bars,\"1h\",90,now)\n if !ok {t.Fatal(\"no reading\")}\n d:=-1e9\n last:=&bars[len(bars)-1]\n last.High=\"200\";last.Close=\"200\";last.Volume=\"1000000000\";last.CvdDelta=&d\n afterBar,after,ok:=LatestClosedCVDOscillator(bars,\"1h\",90,now)\n if !ok||afterBar!=barTime||before!=after {t.Fatalf(\"latest value changed: %.9f -> %.9f\",before,after)}\n t.Logf(\"latest finalized bar close 100 -> 200 and delta +100 -> -1e9; emitted oscillator stays %.9f because it consumes the previous bar\",before)\n}\n"
+  },
+  "rerunNotes": [
+    "Extract JS probe source to /private/tmp/*.mjs and run from the repository root, or supply the root as argv[2]. These probes import production modules without modifying them.",
+    "Extract goSemanticOverlay to a temporary .go file. Use a Go overlay JSON Replace mapping from <repo>/internal/infrastructure/candlecache/scanner_deep_audit_overlay_test.go to that file. Run go test -race -overlay <json> ./internal/infrastructure/candlecache -run TestDeepAudit -count=1 -v. No physical source/test-tree insertion is needed.",
+    "Node witnesses assert current open findings, not repaired behavior. Passing a witness is evidence of the reported behavior.",
+    "Stateful comparisons normalize coin identity and a null-versus-empty indicator wrapper only; populated evidence and decisions are compared exactly."
+  ],
+  "sourceIsolationTrace": {
+    "bybitReferencedProductionFiles": [
+      "cmd/server/main.go",
+      "internal/handlers/websocket/runtime_feeds.go",
+      "internal/handlers/websocket/manager.go",
+      "internal/handlers/websocket/liquidation_feed.go",
+      "web/src/render/trades.js",
+      "web/src/services/scanner-service.js",
+      "web/src/state/market-trades.js",
+      "web/src/chart/liquidation-clusters.js",
+      "web/src/streams/market-ws.js"
+    ],
+    "backendPublication": "channel=liquidations",
+    "browserDataWrites": [
+      "marketLiquidations",
+      "liquidationCache"
+    ],
+    "result": "No general market-data cache writer from Bybit found."
+  },
+  "providerReferences": [
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/websocket/public/all-liquidation",
+      "checked": "2026-10-13",
+      "contract": "p is bankruptcy price; S is liquidated position side; v is executed size."
+    },
+    {
+      "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding",
+      "checked": "2026-10-13",
+      "contract": "Hyperliquid pays funding hourly."
+    }
+  ],
+  "historicalDiagnostic": {
+    "report": "SCANNER_DEEP_AUDIT_BACKTEST_2026-10-13.md",
+    "markets": [
+      "BTC",
+      "AERO",
+      "SOL",
+      "AVAX",
+      "SUI",
+      "NEAR",
+      "ENA"
+    ],
+    "directionalEvents": 1636,
+    "scoreQualifiedEvents": 776,
+    "scoreQualifiedHoldoutEvents": 192,
+    "sharedHoldoutCutoffUtc": "2026-07-10T22:48:00+00:00",
+    "inputAsOfUtc": "2026-10-13T18:32:17.869000+00:00",
+    "assumedRoundTripCostBps": 10,
+    "qualification": "Reduced candle-only model with simulated OI/fixed funding and absent historical multi-stream data. No weight/threshold fitting or predictive acceptance."
+  }
+}

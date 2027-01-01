@@ -1,0 +1,236 @@
+{
+  "date": "2026-10-27",
+  "scope": "Broader first-party cleanup after the initial chart/validation consolidation",
+  "sourceChanges": {
+    "added": 258,
+    "removed": 462,
+    "files": [
+      {
+        "path": "internal/services/cached_account_service.go",
+        "added": 3,
+        "removed": 20,
+        "test": false,
+        "sha256": "53c28b4fbb90cd047d5d466535c2252ea04bc4eb5a12d3de3dc5157dcacaa180"
+      },
+      {
+        "path": "internal/infrastructure/candlecache/continuity_recovery_test.go",
+        "added": 4,
+        "removed": 5,
+        "test": true,
+        "sha256": "8d04a0cf4c04bba6ebee98366e669ec44b6e98c453d6015179f4744405bfd302"
+      },
+      {
+        "path": "scripts/recovery_live_smoke.mjs",
+        "added": 26,
+        "removed": 42,
+        "test": false,
+        "sha256": "aaa26fd0e21a238aa6462e6042c2beb30672ef4b5ec2334490ea6f7a6da98b56"
+      },
+      {
+        "path": "scripts/primitive_paint_smoke.mjs",
+        "added": 5,
+        "removed": 8,
+        "test": false,
+        "sha256": "674c4257aa4f4b4c1454ce0c2d1210481a7557c218004cd35471c8890cfc554c"
+      },
+      {
+        "path": "scripts/scanner_live_smoke.mjs",
+        "added": 36,
+        "removed": 50,
+        "test": false,
+        "sha256": "1c1ba8db69228713e892c95ce831b01f47c7db5df9f1fb1f8574ab3fedb8a251"
+      },
+      {
+        "path": "scripts/lib/cdp-session.mjs",
+        "added": 2,
+        "removed": 2,
+        "test": false,
+        "sha256": "34e502f4394ffb3c8f65cc968defe96dceffa8cf6e559f289f5e2a636116705d"
+      },
+      {
+        "path": "scripts/lib/cdp-session.test.mjs",
+        "added": 23,
+        "removed": 0,
+        "test": true,
+        "sha256": "609c4decb551a81a46baa835986808bd25fc664c2a765a19531394bca2871696"
+      },
+      {
+        "path": "scripts/architecture_audit/browser_probe.mjs",
+        "added": 5,
+        "removed": 21,
+        "test": false,
+        "sha256": "9126929575b5706dae67b29987e58f0e8f738cdbaa8cfd8bac3d7a0bf946069a"
+      },
+      {
+        "path": "scripts/architecture_audit/soak.mjs",
+        "added": 23,
+        "removed": 40,
+        "test": false,
+        "sha256": "e0d34285d975644d9e1fc3a4ab5f100b9fdce564169b51e52e84721c63045d06"
+      },
+      {
+        "path": "web/src/services/hide-list-store.js",
+        "added": 9,
+        "removed": 102,
+        "test": false,
+        "sha256": "1c1f603a66438e40b2a08294d7566c70b686e96e9547dacc0136c17a9b79318b"
+      },
+      {
+        "path": "web/src/services/watchlist-store.js",
+        "added": 8,
+        "removed": 94,
+        "test": false,
+        "sha256": "1601ecd19aa0192509a24933fc6c677324db904dc1cf4c0f788407f4f14f5a40"
+      },
+      {
+        "path": "web/src/services/__tests__/hide-list-store.test.js",
+        "added": 21,
+        "removed": 0,
+        "test": true,
+        "sha256": "46baa33531d3c456e3ed0cd65bdcbd8bfd7611e4a52140b010a23629f0f83b5d"
+      },
+      {
+        "path": "web/src/ui/controls.js",
+        "added": 21,
+        "removed": 70,
+        "test": false,
+        "sha256": "9f92594eabc91aeca809ab7834dcb87a603f0e4b2bfd8ac4a5da360cc526b46f"
+      },
+      {
+        "path": "web/styles.css",
+        "added": 1,
+        "removed": 8,
+        "test": false,
+        "sha256": "636e6fa34640b47e2dd1820bafeb867e1a8cbafab088e804c332650c8e2d8094"
+      },
+      {
+        "path": "web/src/services/coin-list-store.js",
+        "added": 71,
+        "removed": 0,
+        "test": false,
+        "sha256": "2198fa675789ebca65d5f1ffea9c97ed2c8747d57c90b2ffdae457f2667fc103"
+      }
+    ],
+    "netRemoved": 204,
+    "productionNetRemoved": 247
+  },
+  "scan": {
+    "javascript": {
+      "files": 250,
+      "functions": 1708,
+      "unusedImports": [],
+      "unreachableFrontend": [
+        "web/src/test-utils/canonical-state.js",
+        "web/src/chart/indicator-worker-entry.js",
+        "web/src/bootstrap/ui-action-manifest.js"
+      ]
+    },
+    "goFunctions": 1273,
+    "goFilesWithFunctions": 96,
+    "goDeadcodeWithTestRoots": "No unreachable functions reported",
+    "python": {
+      "functions": 134,
+      "duplicateGroups": []
+    },
+    "cssRulesBefore": 1019,
+    "frontendImportCycleModules": 38
+  },
+  "verification": {
+    "frontend": {
+      "suites": 200,
+      "passed": 1965
+    },
+    "nodeHarness": {
+      "passed": 20
+    },
+    "go": {
+      "cache-final": {
+        "passedTests": 100,
+        "packages": 1
+      },
+      "go-final": {
+        "passedTests": 6,
+        "packages": 29
+      },
+      "scheduler-fixture": {
+        "passedTests": 10,
+        "packages": 1
+      }
+    },
+    "cloneParityPayloads": 1004,
+    "vet": "passed",
+    "staticcheck": "passed",
+    "shellSyntax": "passed",
+    "modifiedScriptImportGraphs": 5,
+    "lists": {
+      "operations": 19200,
+      "comparisons": 57648,
+      "scenarios": 48,
+      "seed": "0x27321027",
+      "result": "identical"
+    },
+    "cdpEventParity": {
+      "comparisons": 64,
+      "scripts": 4,
+      "result": "identical"
+    },
+    "htmlParity": {
+      "comparisons": 112,
+      "result": "byte-identical",
+      "scope": "Headers, rows, actions, data attributes, aria labels and HTML escaping"
+    },
+    "cssParity": {
+      "finalRuleDeclarations": 951,
+      "result": "identical",
+      "removedShadowedRules": 2
+    }
+  },
+  "bundles": {
+    "before": {
+      "raw": 1292797,
+      "gzip": 400092,
+      "brotli": 363654,
+      "assets": 42,
+      "verifiedVariants": 84
+    },
+    "after": {
+      "raw": 1291337,
+      "gzip": 400220,
+      "brotli": 363818,
+      "assets": 43,
+      "verifiedVariants": 86
+    },
+    "reductionBytes": {
+      "raw": 1460,
+      "gzip": -128,
+      "brotli": -164
+    }
+  },
+  "release": {
+    "entry": "/dist/main-3QJGGDVV.js",
+    "stylesheet": "/dist/styles-YBKAV3S4.css",
+    "backendSha256": "00f77993706f2fe6da4f9eacfc92e2ec8895d7ab86aa58d33d132b100525bb05",
+    "backendBytes": 26278960,
+    "backendRebuiltAndSigned": true,
+    "operatorRestarted": false,
+    "previousRawFrontendAssetsRetained": true
+  },
+  "limits": [
+    "No live browser/server acceptance: the prior isolated attempt in this session was denied local TCP binding and exchange DNS resolution.",
+    "Targeted Go tests and race builds across packages passed; the full backend runtime test suite was not executed in this follow-up.",
+    "Static scans and manual candidate review do not prove no further optimization exists.",
+    "Windows launcher was inspected but not changed or executed on this macOS host."
+  ],
+  "rollback": {
+    "sourceArchive": "/private/tmp/pez-broad-review-20261027/source-before.tgz",
+    "cssBackup": "/private/tmp/pez-broad-review-20261027/styles-before.css",
+    "previousBinary": "/private/tmp/pez-broad-review-20261027/hyperliquid-server-before",
+    "releaseArchive": "/private/tmp/pez-broad-review-20261027/dist-before.tgz",
+    "sourcePatch": "/private/tmp/pez-broad-review-20261027/source.patch"
+  },
+  "cleanup": {
+    "reviewGoCacheRemoved": true,
+    "reviewStaticcheckCacheRemoved": true,
+    "sourceReleaseBackupsRetained": true
+  }
+}

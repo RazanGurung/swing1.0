@@ -1,0 +1,165 @@
+{
+  "date": "2026-10-26",
+  "task": "Candle refresh repair",
+  "status": "passed",
+  "rawEvidence": "/tmp/pez-refresh-repair-20261026",
+  "sourceHashes": {
+    "internal/infrastructure/candlecache/store.go": "28d246235f612142fd79c65162b59c66fcb6b6159160b7061b944d81345ea0ab",
+    "internal/infrastructure/candlecache/preloader.go": "9033d835b65f2e97220a3703447f218389239605c2e1bc8e4bef29c8f79bd0c9",
+    "internal/infrastructure/candlecache/fetcher.go": "dced6cef6a4726271ee5426aba75cdea04e58f2560799175ac58f077617fa94d",
+    "internal/infrastructure/candlecache/repair.go": "79b2b6520b25c9a41f2e580bc85c94782fe8671a997b475fa419733f409fe15e",
+    "internal/infrastructure/candlecache/repair_test.go": "d41b1374f0b77f6e846893c952950ede9a73b995953ad8c8e8729e1607e5ff38"
+  },
+  "reproductions": {
+    "closedReads": {
+      "before": 3,
+      "after": 0
+    },
+    "satisfiedQueuedRepair": {
+      "before": 1,
+      "after": 0
+    },
+    "earlierQueuedRange": {
+      "beforeShortByMs": 14400000,
+      "afterShortByMs": 0,
+      "afterGapCleared": true
+    },
+    "comparisonRaceRuns": 10
+  },
+  "tests": {
+    "frontend": {
+      "passed": 1964,
+      "files": 200
+    },
+    "goRace": {
+      "passed": 1123,
+      "topLevel": 800,
+      "packages": 22,
+      "failed": 0,
+      "skippedTests": [
+        "TestExportSigningParity"
+      ]
+    },
+    "goVet": "passed",
+    "python": 166,
+    "harness": 19,
+    "concurrencyRepeat": {
+      "passed": 500,
+      "topLevel": 180,
+      "packages": 1,
+      "failed": 0,
+      "skippedTests": []
+    },
+    "concurrencyRuns": 20
+  },
+  "live": {
+    "scope": "live",
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "chart-history",
+        "status": "passed"
+      },
+      {
+        "name": "recovery",
+        "status": "passed"
+      },
+      {
+        "name": "chart",
+        "status": "passed"
+      },
+      {
+        "name": "scanner",
+        "status": "passed"
+      },
+      {
+        "name": "book",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "releaseArtifactsUnchanged": true,
+    "historyChecks": 14,
+    "exchangeCandlesCompared": 360,
+    "recoveryGates": 8,
+    "chartChecks": 653,
+    "scanner": {
+      "passed": 26,
+      "failed": 0
+    },
+    "book": {
+      "ok": true,
+      "passed": 57,
+      "failures": []
+    },
+    "scannerFinalCoverage": {
+      "ready": 32,
+      "total": 32,
+      "pending": 0
+    },
+    "scannerSamples": 23
+  },
+  "release": {
+    "serverSha256": "6de9a748d8b4af90f201dec7e57f2bf4d589dafb47b21a407b3e69cdf2d6db10",
+    "serverBytes": 26278960,
+    "frontendEntry": "/dist/main-PRAJBC6A.js",
+    "compressedVariants": 84,
+    "signature": "codesign --verify --strict passed"
+  },
+  "cleanup": {
+    "disposableFilesRemoved": 29,
+    "disposableBytesRemoved": 716420,
+    "obsoleteAssetsRemoved": 0,
+    "obsoleteAssetBytesRemoved": 0,
+    "reachableAssets": 42,
+    "obsoleteAssetsRemaining": 0
+  },
+  "operator": {
+    "health": {
+      "api_healthy": true,
+      "bybit_liquidations": {
+        "ready": true,
+        "requestedTopics": 282,
+        "subscribedTopics": 282,
+        "rejectedTopics": 0
+      },
+      "cached_prices": 1615,
+      "market_websocket": true,
+      "ready": true,
+      "status": "ok",
+      "stream_clients": 1,
+      "uptime_seconds": 3267.958125291
+    },
+    "readiness": {
+      "bybitLiquidations": {
+        "ready": true,
+        "requestedTopics": 282,
+        "subscribedTopics": 282,
+        "rejectedTopics": 0
+      },
+      "ready": true
+    },
+    "backendActivated": false,
+    "processPreserved": true
+  },
+  "limits": [
+    "Controlled fetch reductions are fixture results, not a production traffic percentage.",
+    "Local proof checkpoint is not atomic with independent writers through later global admission or network I/O.",
+    "Funded trading was not exercised.",
+    "Existing operator process was preserved and needs a launcher restart to load the rebuilt backend."
+  ]
+}

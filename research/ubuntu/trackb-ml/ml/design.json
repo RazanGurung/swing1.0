@@ -1,0 +1,14 @@
+{
+ "version":"direction-v1",
+ "target":"positive return from next strictly future 4h open to second close",
+ "assets":["BTC","ETH"],
+ "features":["one bar return","six bar return","body divided by range","log relative volume","six bar RMS"],
+ "families":{"price":[0,1,2],"activity":[3,4],"combined":[0,1,2,3,4]},
+ "train":1680,"fold":168,"folds":3,
+ "correction":"half mean signed probability residual on last 168 matured rows excluded from correction fit, capped at +/-0.05",
+ "selection":"first two validation folds rank raw and corrected models, final untouched fold tests one winner. Require Brier improvement >=0.001 on both stages vs training frequency and 0.5, both origins offsets improve vs frequency on last fold, absolute bias <=0.05, no drift or overfit flag. Otherwise retain training frequency.",
+ "drift":"largest absolute standardized mean shift for latest 84 versus earlier 1596 training examples >1 or recent 84 issued Brier excess >0.02 vs frequency",
+ "retrain":"every 42 newly matured eligible rows or 12 with degraded live Brier, no production promotion",
+ "holdout":"independent directional stream only. No validator state, scores or Track A research inputs. Rolling tests are exploratory.",
+ "production":false
+}

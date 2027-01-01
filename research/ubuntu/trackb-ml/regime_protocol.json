@@ -1,0 +1,12 @@
+{
+  "model":"regime_v1",
+  "scope":"Retrospective BTC and ETH, original quarterly folds and delayed 8h target from protocol.json",
+  "state":"7-day RMS volatility thirds fitted per asset on matured training rows, expansion or contraction at 1.25 or 0.8 times 30-day RMS",
+  "trend":"7-day net log return divided by square root of summed squared log returns. Bull above 1, bear below -1, range proxy within 0.5, uncertain otherwise.",
+  "transition":"volatility level changed since previous closed candle",
+  "forecast":"training mean squared target per volatility level. Also estimate positive-return frequency per trend and large-move frequency per volatility level. Fall back to constant with insufficient parent protocol support.",
+  "primary":"paired QLIKE versus continuous 30-day estimate, also compare 7-day persistence and constant training second moment",
+  "secondary":"Brier for abs return above training 75th percentile and for positive return vs training frequencies",
+  "shortlist":"all three QLIKE differences <= -0.01, upper 95% block bounds below zero, both assets and both offsets improve, complete matched coverage. Secondary diagnostics cannot override.",
+  "promotion":false
+}

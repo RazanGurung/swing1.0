@@ -1,0 +1,13 @@
+[Unit]
+Description=Leverage settlement: every 20 minutes at :09:50, :29:50, :49:50 (no deployed timer uses these minutes)
+
+[Timer]
+OnCalendar=*-*-* *:09,29,49:50 UTC
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=9min
+Persistent=true
+Unit=leverage-engine-settlement.service
+
+[Install]
+WantedBy=timers.target

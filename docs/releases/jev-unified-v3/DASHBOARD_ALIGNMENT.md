@@ -1,0 +1,3 @@
+# Dashboard alignment
+
+Fusion is the central brain; Central Intelligence is the benchmark. The Live Intelligence Workflow, Executive Overview and Decision Journey pages reflect the agreed flow; the intended and implemented architectures are shown separately, and every component shows four independent facts: running, connected, contributing, improving. A schedule does not imply contribution, a source-level consumer does not imply received evidence, and historical improvement does not imply prospective improvement. Missing publications render as unavailable. The closed-loop return-path section reports feedback lifecycle, receipts, paired counts, shadow requests, flag stage and the capability matrix. The frontend was not built or viewed at this revision.

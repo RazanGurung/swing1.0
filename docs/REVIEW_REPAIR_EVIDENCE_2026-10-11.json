@@ -1,0 +1,121 @@
+{
+  "date": "2026-10-11",
+  "reviewFindingsFixed": 11,
+  "automated": {
+    "frontendFiles": 187,
+    "frontendTests": 1760,
+    "goTopLevelTests": 729,
+    "goPackages": 22,
+    "goRace": "passed",
+    "goVet": "passed",
+    "harnessTests": 12,
+    "optionalSkipped": [
+      "TestExportSigningParity"
+    ]
+  },
+  "release": {
+    "entry": "/dist/main-OXFUXBAJ.js",
+    "compressedVariants": 88,
+    "reachableAssets": 42,
+    "importEdges": 402,
+    "missingAssets": [],
+    "serverSha256": "a78348ff178c5f5e26fb4d6857980c7f35a73a479839e93e1b58018bd1fbafbe"
+  },
+  "productionSourceSha256": "f2a0f29dd939061860c3b5ff507de092bd67b0df4600862dbc65a661b869b518",
+  "live": {
+    "status": "passed across final full run and scanner follow-up",
+    "fullRunStatus": "failed",
+    "fullRunGates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "recovery",
+        "status": "passed"
+      },
+      {
+        "name": "chart",
+        "status": "passed"
+      },
+      {
+        "name": "scanner",
+        "status": "failed"
+      },
+      {
+        "name": "book",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "scannerFollowupStatus": "passed",
+    "scannerFollowupGates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "scanner",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "recoveryChecks": 8,
+    "chartChecks": 363,
+    "bookChecks": 37,
+    "scannerChecks": 25,
+    "scannerFollowupDurationMs": 480000,
+    "initialFinalScannerFailures": [
+      "eligible wallet positions retain fresh bounded coverage",
+      "wallet detail displays live net growth and sample coverage"
+    ],
+    "initialFailureObservation": "Five newly sampled wallets were still warming with no eligible comparison. No page exceptions.",
+    "fundedTrading": "Mock regression tests only; live runtime copied no credentials or bot state."
+  },
+  "activation": "Restart the normal launcher and refresh the browser; operator process was not restarted.",
+  "cleanup": {
+    "status": "completed",
+    "bytesRemoved": 1339016959,
+    "removedPaths": [
+      "/private/tmp/pez-review-verify-voei8jcm",
+      "/private/tmp/pez-review-implementation-56z02vs_",
+      "/private/tmp/pez-review-live-20261011",
+      "/private/tmp/pez-review-live-20261011-final",
+      "/private/tmp/pez-review-scanner-20261011-final",
+      "/private/tmp/pez-edge-gocache",
+      "/Users/kevinwestlund/Desktop/pez_HL300/web/node_modules/.vite",
+      "/Users/kevinwestlund/Desktop/pez_HL300/internal/services/.pending_protection.json.tmp-1635805842"
+    ],
+    "preserved": [
+      "operator data and credentials",
+      "running operator process",
+      "hyperliquid-server",
+      "web/dist current and compatible older hashed assets",
+      "node_modules dependencies",
+      "vendor dependencies",
+      "permanent regression tests"
+    ]
+  }
+}

@@ -1,0 +1,461 @@
+{
+ "api_version": 1,
+ "state": "ok",
+ "freshness": {
+  "generated_at": "2026-12-25T18:24:02Z",
+  "age_seconds": 15.6568832,
+  "stale": false,
+  "stale_after_seconds": 315360000
+ },
+ "data": {
+  "abstentions": [
+   {
+    "coin": "BTC",
+    "model": "activity",
+    "pnl": null,
+    "probability_up": 0.4989140970136513,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 16:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "combined",
+    "pnl": null,
+    "probability_up": 0.5181496792062568,
+    "status": "already exposed",
+    "target_utc": "2026-12-25 16:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5035714285714286,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 16:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "price",
+    "pnl": null,
+    "probability_up": 0.5319601947055195,
+    "status": "already exposed",
+    "target_utc": "2026-12-25 16:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "combined",
+    "pnl": null,
+    "probability_up": 0.49770223409883485,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 16:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5095238095238095,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 16:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "price",
+    "pnl": null,
+    "probability_up": 0.525485199277366,
+    "status": "already exposed",
+    "target_utc": "2026-12-25 16:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "activity",
+    "pnl": null,
+    "probability_up": 0.5059654109359907,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 12:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "combined",
+    "pnl": null,
+    "probability_up": 0.5228188121137582,
+    "status": "already exposed",
+    "target_utc": "2026-12-25 12:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5035714285714286,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 12:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "price",
+    "pnl": null,
+    "probability_up": 0.5289825348283238,
+    "status": "already exposed",
+    "target_utc": "2026-12-25 12:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "activity",
+    "pnl": null,
+    "probability_up": 0.5017694145041549,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 12:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "combined",
+    "pnl": null,
+    "probability_up": 0.4725678345696965,
+    "status": "already exposed",
+    "target_utc": "2026-12-25 12:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5095238095238095,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 12:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5035714285714286,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 08:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "activity",
+    "pnl": null,
+    "probability_up": 0.5010220171857895,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 08:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5095238095238095,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 08:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "price",
+    "pnl": null,
+    "probability_up": 0.49104590650583113,
+    "status": "within neutral band",
+    "target_utc": "2026-12-25 08:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "Central",
+    "pnl": null,
+    "probability_up": 0.49116,
+    "status": "family disagreement",
+    "target_utc": "2026-12-25T20:00:00Z"
+   }
+  ],
+  "central": {
+   "brier": null,
+   "equity_usd": 10000,
+   "initial_usd": 10000,
+   "policy": "Both families agree and probability up is at least 51% or at most 49%.",
+   "scored": 0,
+   "updated": "2026-12-25T18:24:02Z",
+   "waiting_for": []
+  },
+  "central_settlement": {
+   "funding_history": [],
+   "funding_total_usd": {},
+   "liquidations": [],
+   "margin_monitor": [],
+   "settlement_feed": {
+    "BTC": true,
+    "ETH": true
+   }
+  },
+  "central_sizing": "USD 500 simulated margin per coin, 1–20x at entry. Risk stop evaluated on fresh quotes, gaps can exceed budget. 8h target. Pause at USD 500 realized loss.",
+  "closed_trades": [
+   {
+    "coin": "BTC",
+    "leverage_x": 1,
+    "model": "activity",
+    "pnl": -4.26681991,
+    "probability_up": 0.5120959546475967,
+    "status": "closed",
+    "target_utc": "2026-12-25 08:00:00"
+   },
+   {
+    "coin": "BTC",
+    "leverage_x": 1,
+    "model": "combined",
+    "pnl": -4.26681991,
+    "probability_up": 0.5152677748208953,
+    "status": "closed",
+    "target_utc": "2026-12-25 08:00:00"
+   },
+   {
+    "coin": "BTC",
+    "leverage_x": 1,
+    "model": "price",
+    "pnl": -4.26681991,
+    "probability_up": 0.5158942318088364,
+    "status": "closed",
+    "target_utc": "2026-12-25 08:00:00"
+   },
+   {
+    "coin": "ETH",
+    "leverage_x": 1,
+    "model": "combined",
+    "pnl": 0.60682728,
+    "probability_up": 0.47842063077990826,
+    "status": "closed",
+    "target_utc": "2026-12-25 08:00:00"
+   }
+  ],
+  "costs": "Bid/ask plus 1 bp slippage and 5 bp fee each side. Hourly funding included from settlement rollout for open and new trades. Earlier closed trades exclude funding. Indicative P\u0026L only.",
+  "equity": 10000,
+  "equity_usd": {
+   "activity": 9993.988606,
+   "combined": 9996.340007,
+   "frequency": 10000,
+   "price": 10005.652043
+  },
+  "funding_history": [
+   {
+    "coin": "ETH",
+    "method": "sampled oracle",
+    "model": "price",
+    "rate": -4.984e-7,
+    "usd": -0.0002433386,
+    "utc": "2026-12-25 18:00:00"
+   },
+   {
+    "coin": "ETH",
+    "method": "sampled oracle",
+    "model": "activity",
+    "rate": -4.984e-7,
+    "usd": -0.0002491298,
+    "utc": "2026-12-25 18:00:00"
+   },
+   {
+    "coin": "ETH",
+    "method": "historical book midpoint estimate",
+    "model": "price",
+    "rate": 0.0000038626,
+    "usd": 0.0018942175,
+    "utc": "2026-12-25 17:00:00"
+   },
+   {
+    "coin": "ETH",
+    "method": "historical book midpoint estimate",
+    "model": "activity",
+    "rate": 0.0000038626,
+    "usd": 0.0019392978,
+    "utc": "2026-12-25 17:00:00"
+   },
+   {
+    "coin": "ETH",
+    "method": "historical book midpoint estimate",
+    "model": "price",
+    "rate": 2.273e-7,
+    "usd": 0.0001111641,
+    "utc": "2026-12-25 16:00:00"
+   },
+   {
+    "coin": "ETH",
+    "method": "historical book midpoint estimate",
+    "model": "price",
+    "rate": 0.000007569,
+    "usd": 0.0037054828,
+    "utc": "2026-12-25 15:00:00"
+   },
+   {
+    "coin": "ETH",
+    "method": "historical book midpoint estimate",
+    "model": "price",
+    "rate": 3.32e-7,
+    "usd": 0.0001638342,
+    "utc": "2026-12-25 14:00:00"
+   },
+   {
+    "coin": "ETH",
+    "method": "historical book midpoint estimate",
+    "model": "price",
+    "rate": 0.0000037339,
+    "usd": 0.0018661503,
+    "utc": "2026-12-25 13:00:00"
+   }
+  ],
+  "funding_total_usd": {
+   "activity": 0.00169017,
+   "price": 0.00749751
+  },
+  "headline": "Headline equity is Central only. Individual models are independent benchmarks.",
+  "liquidations": [],
+  "margin_accounting": "Isolated USD 500 per position. Funding credits positive, debits negative. Sampled marks and estimated settlement prices. Historical coverage gaps flagged.",
+  "margin_monitor": [
+   {
+    "coin": "ETH",
+    "funding": 0.0074975103,
+    "gap": true,
+    "liquidation_px": 3153.625464236368,
+    "mark": 1575,
+    "model": "price",
+    "status": "monitoring"
+   },
+   {
+    "coin": "ETH",
+    "funding": 0.001690168,
+    "gap": true,
+    "liquidation_px": 3080.299353178239,
+    "mark": 1575,
+    "model": "activity",
+    "status": "monitoring"
+   }
+  ],
+  "mode": "research_only",
+  "open_positions": [
+   {
+    "coin": "ETH",
+    "direction": "short",
+    "due": "2026-12-25T20:00:00Z",
+    "entry": 1608.7391100000002,
+    "leverage_x": 1,
+    "model": "price",
+    "unrealized_pnl": 9.91886272
+   },
+   {
+    "coin": "ETH",
+    "direction": "short",
+    "due": "2026-12-26T00:00:00Z",
+    "entry": 1571.34285,
+    "leverage_x": 1,
+    "model": "activity",
+    "unrealized_pnl": -1.74457424
+   }
+  ],
+  "pending": [
+   {
+    "coin": "BTC",
+    "model": "activity",
+    "pnl": null,
+    "probability_up": 0.502032912360143,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "combined",
+    "pnl": null,
+    "probability_up": 0.4743169580146285,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5035714285714286,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "BTC",
+    "model": "price",
+    "pnl": null,
+    "probability_up": 0.48579023582811415,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "activity",
+    "pnl": null,
+    "probability_up": 0.4801183689789098,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "combined",
+    "pnl": null,
+    "probability_up": 0.45144343540010373,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "frequency",
+    "pnl": null,
+    "probability_up": 0.5095238095238095,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "ETH",
+    "model": "price",
+    "pnl": null,
+    "probability_up": 0.4888113415319563,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   },
+   {
+    "coin": "BTC",
+    "exit_reason": null,
+    "leverage_x": null,
+    "model": "Central",
+    "pnl": null,
+    "probability_up": 0.489119352753386,
+    "status": "pending",
+    "target_utc": "2026-12-25 20:00:00"
+   }
+  ],
+  "pnl": {
+   "Central": {
+    "realized": 0,
+    "return_percent": 0,
+    "total": 0,
+    "unrealized": 0
+   },
+   "activity": {
+    "realized": -4.26682,
+    "total": -6.011394,
+    "unrealized": -1.744574
+   },
+   "combined": {
+    "realized": -3.659993,
+    "total": -3.659993,
+    "unrealized": 0
+   },
+   "frequency": {
+    "realized": 0,
+    "total": 0,
+    "unrealized": 0
+   },
+   "price": {
+    "realized": -4.26682,
+    "total": 5.652043,
+    "unrealized": 9.918863
+   }
+  },
+  "quotes": {
+   "BTC": "2026-12-25T18:23:44Z",
+   "ETH": "2026-12-25T18:23:44Z"
+  },
+  "real_execution_enabled": false,
+  "rules": "USD 500 per asset, 8h, first fresh observation within 5 min. Skip overlapping exposure. Pause entries at USD 500 realized loss.",
+  "settlement_feed": {
+   "BTC": true,
+   "ETH": true
+  },
+  "simulation": "Independent research accounts, USD 10000 each. Frequency is the benchmark."
+ }
+}

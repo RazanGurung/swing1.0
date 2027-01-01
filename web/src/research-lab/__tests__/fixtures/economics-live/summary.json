@@ -1,0 +1,34 @@
+{
+ "data": {
+  "calibration": {
+   "created_ms": 1798513124913,
+   "evidence": {
+    "candidates": {},
+    "n": 20,
+    "reason": "20 independent samples; the first non-identity method needs 80"
+   },
+   "method": "IDENTITY",
+   "model_id": 1,
+   "n": 20,
+   "params": {},
+   "status": "INSUFFICIENT_EVIDENCE"
+  },
+  "challengers": 0,
+  "claims": {
+   "note": "No profitability or improvement claim is made from observation, tests or backtests; only validated prospective evidence can support one.",
+   "profitability_claimed": false,
+   "self_improvement_claimed": false
+  },
+  "complete": 8,
+  "floors": {
+   "promotion_min_matched": 100,
+   "promotion_min_weeks": 16
+  },
+  "matured": 20,
+  "mode": "OBSERVE_ONLY",
+  "opportunities": 26,
+  "patterns": 2
+ },
+ "generated_at": "2026-12-29T03:55:55Z",
+ "schema_version": 1
+}

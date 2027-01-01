@@ -1,0 +1,12 @@
+{
+ "locked_sha256":"7ba8d514f495a59029381f659104371b1afe838e66f69b34a51cd208ca5ef3e9",
+ "first_close_utc":"2027-01-02",
+ "slots":840,
+ "step_hours":4,
+ "design":"first recorded JEV candles only, replay at close +30m. All 43 feature candles available by issue and current within 30m. Both target bars observed by label deadline. No imputation or retraining.",
+ "target":"absolute return in bp strictly above frozen asset threshold, open next boundary to close 8h later",
+ "primary":"mean paired Brier difference vs training frequency, 10000 resamples of ten consecutive anchored 14-day blocks, seed 42, percentile 95%",
+ "pass":"at least 90% paired coverage overall and 80% in each block, delta <= -0.001, upper <0, each asset and each alternating offset improves, >=6 negative blocks, per asset absolute mean bias <=0.03 and ECE <=0.05 using fixed deciles",
+ "interim":"coverage only until last label deadline",
+ "promotion":false
+}

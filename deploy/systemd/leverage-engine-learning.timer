@@ -1,0 +1,13 @@
+[Unit]
+Description=Leverage learning: UTC 03, 07, 11, 15, 19, 23 at :44:20 (heavy lock)
+
+[Timer]
+OnCalendar=*-*-* 03/4:44:20 UTC
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=11min
+Persistent=true
+Unit=leverage-engine-learning.service
+
+[Install]
+WantedBy=timers.target

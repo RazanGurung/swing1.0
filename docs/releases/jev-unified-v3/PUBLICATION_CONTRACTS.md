@@ -1,0 +1,3 @@
+# Publication contracts
+
+Authoritative machine-readable form: `deploy/releases/jev-unified-v3.json` (publication directories, format, required versus optional) built on the conventions of `deploy/release_manifest.py` (`PUBLICATIONS`, format `envelope` or `legacy`). Required directories: research-lab, registry, rehabilitation, weighting, risk, execution, regime, fusion. Optional: leverage, decision-evaluation, replay, promotion, economics, campaign. A missing publication renders "not published" or "awaiting evidence" (never zero). Promotion publications carry `handoff`, `receipts`, `transfer`, `flags`, `capability_matrix` (all derived and read-only). Detail: `docs/unified-v3/architecture/`.

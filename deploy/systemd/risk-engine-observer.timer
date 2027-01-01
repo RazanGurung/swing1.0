@@ -1,0 +1,13 @@
+[Unit]
+Description=Run the risk engine observer every 5 minutes at :01/:06/... (offset from the evaluators, rehabilitation and weighting)
+
+[Timer]
+OnCalendar=*:1/5
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=3min
+Persistent=true
+Unit=risk-engine-observer.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,106 @@
+# macOS metadata
+.DS_Store
+
+# Frontend/test caches and reports
+web/node_modules/.vite/
+.vite/
+coverage/
+web/coverage/
+.nyc_output/
+test-results/
+playwright-report/
+performance-results/
+scripts/cvd_validation/reports/
+scripts/scanner_validation/data/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Local build and test caches
+.tools/
+.cache/
+data/*
+!data/candle-snapshot.json.gz
+*.test
+*.coverprofile
+coverage.out
+
+# Signing material and protection persist files if they land outside data/
+hyperliquid_key.txt
+hyperliquid_account.txt
+typesafe_key.txt
+*typesafe*.txt
+*typesafe*.json
+*.key
+*.secret
+pending_protection.json
+*.tmp-*
+
+# Temporary files, profiles, process state, and project logs
+*.tmp
+*.temp
+*.swp
+*~
+*.prof
+*.pprof
+*.pid
+*.log
+
+# node_modules is intentionally retained; do not hide files shipped by packages.
+!web/node_modules/**/*.tmp
+!web/node_modules/**/*.temp
+!web/node_modules/**/*.log
+
+hyperliquid-server.exe
+web/node_modules/
+
+# Research Lab runtime (the Python research workspace's data stays outside git)
+research/runtime/
+research/storage/
+research/drafts/
+research/results/
+research/.venv/
+.venv/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.gguf
+*.safetensors
+
+# Runtime and historical forecast exports are recovered separately.
+/research/registry/historical/origins/
+/research/ubuntu/**/state/
+/research/ubuntu/**/data/
+/research/ubuntu/**/validation_local/
+/research/ubuntu/**/__pycache__/
+/research/ubuntu/**/manifest.json
+/research/ubuntu/**/locked_move.json
+/research/ubuntu/**/validation_lock.json
+/research/ubuntu/**/*.sqlite-*
+/research/ubuntu/**/*.lock
+
+# Autonomous Model Rehabilitation Engine: runtime data never belongs in Git
+research/ubuntu/rehabilitation-lab/state/
+research/ubuntu/rehabilitation-lab/artifacts/
+research/ubuntu/rehabilitation-lab/reports/
+research/ubuntu/rehabilitation-lab/locks/
+research/ubuntu/rehabilitation-lab/logs/
+research/ubuntu/rehabilitation-lab/configuration/
+research/ubuntu/rehabilitation-lab/**/*.db
+research/ubuntu/rehabilitation-lab/**/*.db-wal
+research/ubuntu/rehabilitation-lab/**/*.db-shm
+
+# Dependencies are never committed (an accidental copy under web/src was removed)
+node_modules/
+
+# Generated, pinned historical reference for the regime engine: restored from authorised private storage, never committed
+research/ubuntu/regime-lab/reference.json
+research/ubuntu/jev-lab/history/calendar_reference.json
+
+# Compiled frontend is a generated release artifact (deploy/package_release.py); web/src is authoritative
+web/dist/
+web/dist.next/
+web/node_modules/

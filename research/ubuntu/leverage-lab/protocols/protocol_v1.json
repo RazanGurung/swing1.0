@@ -1,0 +1,256 @@
+{
+  "protocol": "leverage-protocol-v1",
+  "hard_limits": {
+    "max_leverage": 20,
+    "production_activation": false,
+    "real_funds": false,
+    "control_over_primary": false,
+    "min_leverage": 1
+  },
+  "account": {
+    "initial_equity_usd": 10000.0,
+    "reference_equity_usd": 10000.0,
+    "base_margin_usd": 500.0
+  },
+  "grid": {
+    "leverages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "margin_pct_of_reference": [
+      0.0025,
+      0.005,
+      0.0075,
+      0.01,
+      0.015,
+      0.02,
+      0.025,
+      0.03,
+      0.04,
+      0.05,
+      0.075,
+      0.1
+    ],
+    "margin_usd": [
+      25,
+      50,
+      75,
+      100,
+      150,
+      200,
+      250,
+      300,
+      400,
+      500,
+      750,
+      1000
+    ],
+    "fixed_notional_usd": [
+      500,
+      1000,
+      2000,
+      5000
+    ],
+    "equal_risk_pct_of_equity": [
+      0.005,
+      0.01,
+      0.02
+    ],
+    "min_margin_usd": 10.0,
+    "max_margin_usd": 1500.0,
+    "stop_sigma": 2.0,
+    "stop_horizon_hours": 8,
+    "directional": {
+      "margin_usd": [
+        250
+      ],
+      "leverages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    }
+  },
+  "simulation": {
+    "horizon_bars": 2,
+    "default_exit": {
+      "kind": "central"
+    },
+    "settle_grace_ms": 300000,
+    "unresolved_after_ms": 172800000,
+    "max_scenarios_per_run": 800,
+    "max_seconds_per_run": 200,
+    "prospective_registration_ms": 0,
+    "reconstruct_window_ms": 1209600000
+  },
+  "context": {
+    "vol_lookback_ms": 172800000,
+    "min_market_samples": 24,
+    "vol_low": 0.003,
+    "vol_high": 0.007
+  },
+  "policies": {
+    "joint@1": {
+      "kappa": 8.0,
+      "lambda_liq": 1.0,
+      "lambda_dd": 0.5,
+      "lambda_unc": 1.0,
+      "hurdle": 0.0,
+      "halflife_days": 60,
+      "min_n_eff": 3,
+      "objective": "risk_adjusted",
+      "family": "grid"
+    },
+    "leverage@1": {
+      "kappa": 8.0,
+      "lambda_liq": 1.0,
+      "lambda_dd": 0.5,
+      "lambda_unc": 1.0,
+      "hurdle": 0.0,
+      "halflife_days": 60,
+      "min_n_eff": 3,
+      "objective": "risk_adjusted",
+      "family": "grid",
+      "fixed_margin_usd": 500
+    },
+    "margin@1": {
+      "kappa": 8.0,
+      "lambda_liq": 1.0,
+      "lambda_dd": 0.5,
+      "lambda_unc": 1.0,
+      "hurdle": 0.0,
+      "halflife_days": 60,
+      "min_n_eff": 3,
+      "objective": "risk_adjusted",
+      "family": "grid",
+      "fixed_leverage": 3
+    },
+    "equal_risk@1": {
+      "kappa": 8.0,
+      "lambda_liq": 1.0,
+      "lambda_dd": 0.5,
+      "lambda_unc": 1.0,
+      "hurdle": 0.0,
+      "halflife_days": 60,
+      "min_n_eff": 3,
+      "objective": "risk_adjusted",
+      "family": "equal_risk"
+    }
+  },
+  "portfolios": {
+    "fixed": [
+      1,
+      2,
+      3,
+      5,
+      10,
+      15,
+      20
+    ],
+    "fixed_margin_usd": 500,
+    "conservative": {
+      "leverage": 1,
+      "margin_usd": 250
+    }
+  },
+  "evaluation": {
+    "windows_hours": [
+      24,
+      168,
+      720,
+      2160
+    ],
+    "bootstrap_resamples": 2000,
+    "block": 4,
+    "confidence": 0.95,
+    "alpha": 0.05,
+    "min_matched_collecting": 10,
+    "min_matched_for_conclusion": 100,
+    "min_prospective_weeks_validated": 16,
+    "equivalence_margin_usd": 1.0,
+    "max_extra_drawdown_fraction": 0.02,
+    "max_extra_liquidations": 0,
+    "min_confirmed_fraction": 0.8,
+    "conclusions": [
+      "INSUFFICIENT_EVIDENCE",
+      "COLLECTING_EVIDENCE",
+      "COMPARABLE",
+      "INCONCLUSIVE",
+      "UNDERPERFORMING",
+      "OUTPERFORMING",
+      "VALIDATED_IMPROVEMENT"
+    ]
+  },
+  "learning": {
+    "max_challengers": 4,
+    "min_recurring_mistakes": 5,
+    "max_step_fraction": 0.25,
+    "historical_min_opportunities": 30,
+    "walk_forward_folds": 4,
+    "shadow_min_matched": 40,
+    "promotion_min_matched": 100,
+    "promotion_min_weeks": 16,
+    "rollback_min_matched": 30,
+    "bounds": {
+      "kappa": [
+        2.0,
+        32.0
+      ],
+      "lambda_liq": [
+        0.25,
+        4.0
+      ],
+      "lambda_dd": [
+        0.0,
+        2.0
+      ],
+      "lambda_unc": [
+        0.25,
+        3.0
+      ],
+      "hurdle": [
+        0.0,
+        0.01
+      ],
+      "halflife_days": [
+        14,
+        180
+      ]
+    }
+  }
+}

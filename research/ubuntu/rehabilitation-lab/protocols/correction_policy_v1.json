@@ -1,0 +1,26 @@
+{
+  "version": "correction-policy-v1",
+  "description": "Failure-driven correction policy. It governs how failures are classified, remembered and followed up. It does not touch rehabilitation-protocol v1: every acceptance threshold (minimum Brier gain, bootstrap confidence, holdout, protected metrics, shadow window, promotion) is still read from protocol_v1.json and is never lowered here.",
+  "failure_classes": ["SCIENTIFIC_FAILURE", "INSUFFICIENT_EVIDENCE", "NO_NEW_INFORMATION", "NO_ALLOWED_INTERVENTION", "DATA_QUALITY_FAILURE", "INFRASTRUCTURE_FAILURE", "RESOURCE_DEFERRED"],
+  "counts_toward_repeated_failure_pause": ["SCIENTIFIC_FAILURE"],
+  "reconsideration": {
+    "evidence_growth_factor": 1.5,
+    "min_new_labeled_observations": 120,
+    "elapsed_days": 90,
+    "note": "Identical to the thresholds in knowledge/memory.py. Growth is measured on total labeled observations, never on the selection slice a screen happened to use. The same observations are never counted as confirmation twice."
+  },
+  "followup": {
+    "max_depth": 2,
+    "max_followups_per_cycle": 2,
+    "min_abs_effect_for_followup": 0.0001,
+    "ridge": {"stronger_factor": 3.0, "max_lam": 300.0},
+    "abstention_coverage_step": 0.1,
+    "abstention_coverage_cap": 0.95,
+    "note": "A follow-up is a new, separately registered and separately validated hypothesis. It is never assumed to succeed because the previous attempt failed, and it must pass every unchanged protocol stage."
+  },
+  "regime_vocabularies": {
+    "rehab-local-v1": "expanding-percentile volatility, volume and trend tags computed by diagnostics/regimes.py",
+    "mri-v1": "labels published by Market Regime Intelligence and available at the opportunity's issue time",
+    "mapping": "None. The two vocabularies describe different things (local percentile tags are not MRI regimes), so a comparison across them is NOT_COMPARABLE rather than guessed."
+  }
+}

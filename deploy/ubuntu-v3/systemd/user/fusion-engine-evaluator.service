@@ -1,0 +1,15 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard heavy /bin/sh %h/fusion-lab/current/launch.sh timer evaluator
+
+[Service]
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20.00%
+MemoryMax=268435456
+TasksMax=8
+TimeoutStartSec=5min
+NoNewPrivileges=yes
+UMask=0077
+Slice=jevlabs.slice
+ExecStart=
+ExecStart="%h/jev-capacity/guard" "heavy" "/bin/sh" "%h/fusion-lab/current/launch.sh" "timer" "evaluator"

@@ -1,0 +1,185 @@
+{
+ "schema_version": 1,
+ "snapshot_id": "ed596138e8445825da33",
+ "generated_at": "1970-03-08T12:15:00Z",
+ "expires_at": "1970-03-08T18:15:00Z",
+ "mode": "AUTONOMOUS_PAPER_ONLY",
+ "production_activation": false,
+ "banner": "AUTONOMOUS PAPER TRADING ONLY / NO REAL FUNDS / NO CONTROL OVER EXISTING CENTRAL",
+ "source_freshness": {},
+ "data": {
+  "status": "OK",
+  "deliberations_total": 2,
+  "deliberations": [
+   {
+    "deliberation_id": "DL-d1bc6189f965972f16db",
+    "purpose": "PRE_DECISION",
+    "opened_ms": 5736510000,
+    "mode": "TWO_MODEL_DELIBERATION",
+    "mode_reason": "2 model identities produced a valid independent assessment, from 1 family(ies); agreement within one family is one confirmation",
+    "models_valid": 2,
+    "models_attempted": 3,
+    "independent_families": 1,
+    "synthesis_status": "PARTIAL",
+    "usable_for_decision": false,
+    "supported_observations": 2,
+    "unresolved_disagreements": 0,
+    "rejected_claims": 0,
+    "proposed_experiments": 0,
+    "research_questions": 1,
+    "model_failures": 1
+   },
+   {
+    "deliberation_id": "DL-d963c1c8717c81f5fb5d",
+    "purpose": "PRE_DECISION",
+    "opened_ms": 5736501000,
+    "mode": "THREE_MODEL_DELIBERATION",
+    "mode_reason": "3 model identities produced a valid independent assessment, from 2 family(ies); agreement within one family is one confirmation",
+    "models_valid": 3,
+    "models_attempted": 3,
+    "independent_families": 2,
+    "synthesis_status": "COMPLETE",
+    "usable_for_decision": false,
+    "supported_observations": 3,
+    "unresolved_disagreements": 0,
+    "rejected_claims": 0,
+    "proposed_experiments": 0,
+    "research_questions": 1,
+    "model_failures": 0
+   }
+  ],
+  "current_mode": "TWO_MODEL_DELIBERATION",
+  "current_mode_reason": "2 model identities produced a valid independent assessment, from 1 family(ies); agreement within one family is one confirmation",
+  "models": {
+   "phi4_mini@sha-b": {
+    "model_id": "phi4_mini",
+    "family": "phi",
+    "roles_started": {
+     "critic": 3
+    },
+    "attempts": 3,
+    "completed": 1,
+    "failed": {
+     "TIMEOUT": 2
+    },
+    "deferred": {},
+    "assessments": 2,
+    "valid_assessments": 1,
+    "valid_output_rate": 0.3333333333333333,
+    "downgrade_rate": 0.0,
+    "issues_per_assessment": 0.5,
+    "seconds_mean": 1.0,
+    "seconds_max": 1.0,
+    "peak_mem_mb_max": null,
+    "useful_suggestion_rate": null,
+    "replicated_suggestion_rate": null,
+    "unavailable_reason": "whether a model's suggestions led to accepted or replicated experiments needs downstream outcomes, which are supplied by promotion-lab, not recorded here"
+   },
+   "qwen35_2b@sha-c": {
+    "model_id": "qwen35_2b",
+    "family": "qwen",
+    "roles_started": {
+     "investigator": 2
+    },
+    "attempts": 2,
+    "completed": 2,
+    "failed": {},
+    "deferred": {},
+    "assessments": 2,
+    "valid_assessments": 2,
+    "valid_output_rate": 1.0,
+    "downgrade_rate": 0.0,
+    "issues_per_assessment": 0.0,
+    "seconds_mean": 1.0,
+    "seconds_max": 1.0,
+    "peak_mem_mb_max": null,
+    "useful_suggestion_rate": null,
+    "replicated_suggestion_rate": null,
+    "unavailable_reason": "whether a model's suggestions led to accepted or replicated experiments needs downstream outcomes, which are supplied by promotion-lab, not recorded here"
+   },
+   "qwen35_4b@sha-a": {
+    "model_id": "qwen35_4b",
+    "family": "qwen",
+    "roles_started": {
+     "analyst": 2
+    },
+    "attempts": 2,
+    "completed": 2,
+    "failed": {},
+    "deferred": {},
+    "assessments": 2,
+    "valid_assessments": 2,
+    "valid_output_rate": 1.0,
+    "downgrade_rate": 0.0,
+    "issues_per_assessment": 0.0,
+    "seconds_mean": 1.0,
+    "seconds_max": 1.0,
+    "peak_mem_mb_max": null,
+    "useful_suggestion_rate": null,
+    "replicated_suggestion_rate": null,
+    "unavailable_reason": "whether a model's suggestions led to accepted or replicated experiments needs downstream outcomes, which are supplied by promotion-lab, not recorded here"
+   }
+  },
+  "value": {
+   "by_mode": {
+    "THREE_MODEL_DELIBERATION": {
+     "deliberations": 1,
+     "accepted": 0,
+     "replicated": 0,
+     "with_outcomes": 0,
+     "accepted_per_deliberation": null
+    },
+    "TWO_MODEL_DELIBERATION": {
+     "deliberations": 1,
+     "accepted": 0,
+     "replicated": 0,
+     "with_outcomes": 0,
+     "accepted_per_deliberation": null
+    },
+    "SINGLE_MODEL_REVIEW": {
+     "deliberations": 0,
+     "accepted": 0,
+     "replicated": 0,
+     "with_outcomes": 0,
+     "accepted_per_deliberation": null
+    },
+    "DEFERRED_RESOURCE_LIMIT": {
+     "deliberations": 0,
+     "accepted": 0,
+     "replicated": 0,
+     "with_outcomes": 0,
+     "accepted_per_deliberation": null
+    },
+    "UNAVAILABLE": {
+     "deliberations": 0,
+     "accepted": 0,
+     "replicated": 0,
+     "with_outcomes": 0,
+     "accepted_per_deliberation": null
+    },
+    "DETERMINISTIC_ONLY": {
+     "deliberations": 0,
+     "accepted": 0,
+     "replicated": 0,
+     "with_outcomes": 0,
+     "accepted_per_deliberation": null
+    }
+   },
+   "value_available": false,
+   "note": "value is UNAVAILABLE: no downstream experiment outcomes were supplied, so only counts are reported",
+   "automatic_role_reassignment": false
+  },
+  "as_of_ms": 5746500000,
+  "advisory": {
+   "influences_decision": false,
+   "consensus_is_proof": false,
+   "note": "model output is advisory: it proposes questions and experiments, never a trade, leverage, margin or threshold"
+  },
+  "unknown": [
+   "whether model assistance improves research outcomes (needs accepted or replicated experiments to compare against)",
+   "peak memory of the model server (only client-side timing is recorded)"
+  ],
+  "has_run": true
+ },
+ "_fixture": "SYNTHETIC: produced by the real publisher from fake providers and a synthetic test world; not production data"
+}

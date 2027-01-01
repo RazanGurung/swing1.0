@@ -1,0 +1,3 @@
+# Learning protocol
+
+Recurring pattern (enough independent evidence and |t| >= 2) -> hypothesis with a causal stage and mechanism -> dependency check by replaying every stored rejection with the proposed change (INEFFECTIVE, EFFECTIVE or INSUFFICIENT_STORED_INPUTS) -> an INEFFECTIVE change is rejected before it reaches shadow testing and remembered -> otherwise a bounded, immutable challenger (`EC-<digest12>`; numbers only, never code) -> walk-forward -> proposal file (only in modes that write requests) -> Fusion's existing review. At most 3 active challengers; attempts per family are capped; tried corrections are not repeated.

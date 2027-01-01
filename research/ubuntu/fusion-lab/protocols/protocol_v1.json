@@ -1,0 +1,66 @@
+{
+  "protocol": "fusion-protocol-v1",
+  "frozen_note": "Changing any value in this file is a new protocol version. The engine records this file's sha256 on first run and refuses to run against a different one. The 16-week-style independent review requirements below are never reduced by the learning loop.",
+  "hard_limits": {"max_leverage": 20, "shadow_only": true, "production_activation": false, "real_funds": false, "control_over_central": false},
+  "bar_ms": 14400000,
+  "assets": ["BTC", "ETH"],
+  "account": {"initial_equity_usd": 10000, "base_margin_usd": 500, "note": "same starting capital and base margin as the existing Central paper portfolio; Central is never reset"},
+  "decision": {
+    "horizon_bars": 2,
+    "entry_window_ms": 300000,
+    "prospective_eligibility_ms": 1800000,
+    "engine_input_max_age_ms": 43200000,
+    "model_members": ["price", "activity", "combined", "structure", "levels", "volume_reference"],
+    "families": {"ml": ["price", "activity", "combined"], "structure": ["structure", "levels", "volume_reference"]},
+    "family_prior_weight": {"ml": 0.5, "structure": 0.5},
+    "prior_correlation": {"activity|price": 0.35, "combined|price": 0.8, "activity|combined": 0.8, "levels|structure": 0.5, "structure|volume_reference": 0.5, "levels|volume_reference": 0.5},
+    "min_market_samples": 24,
+    "vol_lookback_ms": 172800000,
+    "move_per_sigma": 0.8,
+    "maintenance_note": "liquidation geometry is Central's own (simulation.rules.liquidation_ratio)",
+    "leverage_candidates": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
+  },
+  "rehabilitation_levels": {
+    "order": ["UNAVAILABLE", "REJECTED", "UNDER_REHABILITATION", "BACKTEST_PASSED", "SHADOW_TESTING", "PROSPECTIVELY_VALIDATED", "FUSION_RESEARCH_ELIGIBLE"],
+    "classification_map": {"HEALTHY": "FUSION_RESEARCH_ELIGIBLE", "INSUFFICIENT_EVIDENCE": "FUSION_RESEARCH_ELIGIBLE", "DECLINING": "FUSION_RESEARCH_ELIGIBLE", "UNDERPERFORMING": "UNDER_REHABILITATION", "REJECTED": "REJECTED", "REHABILITATION_ELIGIBLE": "UNDER_REHABILITATION", "REHABILITATION_IN_PROGRESS": "UNDER_REHABILITATION", "WAITING_FOR_DATA": "FUSION_RESEARCH_ELIGIBLE", "BLOCKED": "REJECTED", "UNSUPPORTED": "REJECTED"},
+    "influence_factor": {"UNAVAILABLE": 1.0, "REJECTED": 0.0, "UNDER_REHABILITATION": 0.5, "BACKTEST_PASSED": 0.0, "SHADOW_TESTING": 0.0, "PROSPECTIVELY_VALIDATED": 1.0, "FUSION_RESEARCH_ELIGIBLE": 1.0},
+    "note": "A candidate never replaces an incumbent forecast here: candidate forecasts are not published as decision-time inputs, so a rejected model keeps zero influence however many candidates exist. UNAVAILABLE keeps the neutral factor and is recorded as a fallback."
+  },
+  "policies": {
+    "primary@1": {"use_regime": true, "use_weighting": true, "use_rehab": true, "use_risk_engine": true, "use_exec_engine": true, "fixed_leverage": null,
+      "min_edge": 0.02, "shrink_k": 1.0, "disagreement_penalty": 1.0, "risk_aversion": 0.9, "liq_penalty": 1.0, "hurdle_usd": 0.5, "risk_budget_frac": 0.01, "stop_sigma": 2.0,
+      "portfolio_risk_frac": 0.03, "dd_scale_at": 0.03, "dd_pause_at": 0.08, "risk_notrade_hurdle_mult": 1.5, "exit": "central", "regime_shrink_min_n": 30},
+    "frozen_baseline@1": {"use_regime": true, "use_weighting": true, "use_rehab": true, "use_risk_engine": true, "use_exec_engine": true, "fixed_leverage": null,
+      "min_edge": 0.02, "shrink_k": 1.0, "disagreement_penalty": 1.0, "risk_aversion": 0.9, "liq_penalty": 1.0, "hurdle_usd": 0.5, "risk_budget_frac": 0.01, "stop_sigma": 2.0,
+      "portfolio_risk_frac": 0.03, "dd_scale_at": 0.03, "dd_pause_at": 0.08, "risk_notrade_hurdle_mult": 1.5, "exit": "central", "regime_shrink_min_n": 30}
+  },
+  "ablations": {
+    "no_regime@1": {"use_regime": false},
+    "no_weighting@1": {"use_weighting": false},
+    "no_rehabilitation@1": {"use_rehab": false},
+    "no_risk_engine@1": {"use_risk_engine": false},
+    "fixed_1x@1": {"fixed_leverage": 1},
+    "no_adaptive_entry_exit@1": {"use_exec_engine": false}
+  },
+  "evaluation": {
+    "windows_hours": {"24H": 24, "7D": 168, "30D": 720, "90D": 2160, "ALL": null},
+    "bootstrap_resamples": 2000, "block": 6, "confidence": 0.95, "alpha": 0.05,
+    "min_matched_collecting": 10, "min_matched_for_conclusion": 100, "min_prospective_weeks_validated": 16,
+    "equivalence_margin_usd": 1.0, "max_extra_drawdown_fraction": 0.01, "max_extra_liquidations": 0,
+    "conclusions": ["INSUFFICIENT_EVIDENCE", "COLLECTING_EVIDENCE", "COMPARABLE", "INCONCLUSIVE", "FUSION_UNDERPERFORMING", "FUSION_OUTPERFORMING", "VALIDATED_IMPROVEMENT"]
+  },
+  "learning": {
+    "max_challengers": 4,
+    "min_recurring_mistakes": 5,
+    "bounds": {"min_edge": [0.01, 0.06], "shrink_k": [0.5, 2.0], "disagreement_penalty": [0.5, 3.0], "risk_aversion": [0.5, 3.0], "liq_penalty": [0.5, 3.0], "hurdle_usd": [0.0, 5.0], "risk_budget_frac": [0.003, 0.02], "stop_sigma": [1.0, 3.0], "portfolio_risk_frac": [0.01, 0.05]},
+    "max_step_fraction": 0.25,
+    "historical_min_decisions": 40,
+    "walk_forward_folds": 4,
+    "shadow_min_matched": 40,
+    "promotion_min_matched": 100,
+    "promotion_min_weeks": 16,
+    "rollback_min_matched": 30,
+    "note": "Candidates are bounded parameter changes of the approved policy family only. No arbitrary code, shell command or leverage ceiling change can be generated."
+  },
+  "resources": {"max_runtime_s": 240}
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Run the execution intelligence engine observer every 5 minutes at :02/:07/... (offset from the evaluators, rehabilitation, weighting and risk)
+
+[Timer]
+OnCalendar=*:2/5
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=3min
+Persistent=true
+Unit=execution-engine-observer.service
+
+[Install]
+WantedBy=timers.target

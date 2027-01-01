@@ -1,0 +1,71 @@
+{
+  "version": "rehab-protocol-v1",
+  "description": "Frozen evaluation protocol for the Autonomous Model Rehabilitation Engine. Changing any value requires a new protocol version; completed reviews keep the version they used.",
+  "primary_metric": "paired_brier_gain",
+  "primary_metric_note": "parent Brier minus candidate Brier on matched opportunities. Positive means the candidate is better.",
+  "margin": 0.001,
+  "eligibility": {
+    "min_labeled": 200,
+    "min_labeled_for_diagnosis": 300,
+    "alpha": 0.05,
+    "block_opportunities": 42,
+    "decline_margin": 0.003,
+    "recent_opportunities": 168,
+    "cooldown_days": 14,
+    "max_failed_cycles_before_pause": 3,
+    "replay_blocks": 8,
+    "stale_source_hours": 12
+  },
+  "diagnosis": {
+    "min_regime_n": 60,
+    "bootstrap_resamples": 500,
+    "confidence": 0.95,
+    "overconfidence_slope": 0.85,
+    "bias_abs": 0.03,
+    "drift_margin": 0.01,
+    "feature_shift": 1.0,
+    "calibration_bins": 10
+  },
+  "historical": {
+    "fractions": {"train": 0.45, "development": 0.15, "selection": 0.25, "holdout": 0.15},
+    "purge_slots": 4,
+    "embargo_slots": 2,
+    "min_holdout": 60,
+    "min_selection": 60,
+    "walk_forward_folds": 4,
+    "min_fold_size": 60,
+    "min_positive_fold_fraction": 0.5,
+    "min_screen_gain": 0.0005,
+    "bootstrap_resamples": 1000
+  },
+  "shadow": {
+    "block_ms": 604800000,
+    "min_blocks": 12,
+    "min_labels_per_block": 40,
+    "min_changed": 84,
+    "change_epsilon": 1e-10,
+    "min_coverage": 0.8,
+    "bootstrap_resamples": 2000,
+    "registration_deadline": "before_target_open"
+  },
+  "protected_metrics": {
+    "max_logloss_worsening": 0.002,
+    "max_bias_worsening": 0.01,
+    "max_regime_worsening": 0.01,
+    "min_regime_n": 60,
+    "max_drawdown_worsening_fraction": 0.10,
+    "min_trades_for_financial": 30
+  },
+  "candidate_budget": {
+    "max_per_parent_per_cycle": 3,
+    "max_new_per_day": 10,
+    "max_concurrent_training_jobs": 1,
+    "cooldown_days_after_failure": 14,
+    "max_cycles_per_parent": 6
+  },
+  "promotion": {
+    "level1_research_registry": "automatic",
+    "level2_integration_eligible": "automatic_flag_only",
+    "level3_production_activation": "disabled"
+  }
+}

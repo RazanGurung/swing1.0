@@ -1,0 +1,16 @@
+[Unit]
+Description=Leverage exploration settlement (light, ISOLATED RESEARCH ONLY): bounded, checkpointed settlement through the shared simulator and the isolated portfolios
+
+[Service]
+Type=oneshot
+Slice=jevlabs.slice
+ExecStart=%h/jev-capacity/guard light /bin/sh %h/leverage-lab/current/launch.sh timer settlement
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=256M
+TasksMax=8
+TimeoutStartSec=200
+TimeoutStopSec=10
+NoNewPrivileges=yes
+UMask=0077

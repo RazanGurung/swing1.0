@@ -1,0 +1,1107 @@
+[
+  {
+    "method": "POST",
+    "route": "/api/order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/bulk-orders",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/cancel-order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/bulk-cancel",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/trigger-order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/close-position",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/modify-order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/twap-order",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/twap-cancel",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/cancel-by-cloid",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/bulk-modify-orders",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/schedule-cancel",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/update-isolated-margin",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/set-leverage",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/set-key",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/clear-key",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/hl",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/chart-candles",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/cvd-scan",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/market-subscribe",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/preload-hint",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/bot/start",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/bot/stop",
+    "auditIntercept": true
+  },
+  {
+    "method": "GET",
+    "route": "/api/bot/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/has-saved-key",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/key-address",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/metrics",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/jev/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/analyze",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/jev/signal",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/signal",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/classify-news",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/pre-trade-audit",
+    "auditIntercept": false
+  },
+  {
+    "method": "POST",
+    "route": "/api/jev/evaluate-mispricing",
+    "auditIntercept": false
+  },
+  {
+    "method": "PUT",
+    "route": "/api/color-palette-templates",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/dom-profile/reset",
+    "auditIntercept": true
+  },
+  {
+    "method": "POST",
+    "route": "/api/dom-profile/reset-policy",
+    "auditIntercept": true
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/activity",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/hypotheses",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/experiments",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/findings",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/model-evaluations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/paper-trading",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/data-sources",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/resources",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id/versions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id/evaluations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id/mistakes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/analytical-models/:id/predictions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/ml-engine",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/model-validation",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/model-improvement",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/portfolios",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/central",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/hypothesis-engine",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/ops",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/incidents",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/models",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/models/:id",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/rehabilitation/candidates",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/current",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/reliability",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/correlations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/regimes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/comparisons",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/incidents",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/integration",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/diagnostics",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/netpaper",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/integrations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/models",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/policies",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/weighting/history/:asset",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/current",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/leverage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/allocation",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/portfolios",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/drawdown",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/comparisons",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/incidents",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/trades",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/risk/integration",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/opportunities",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/entries",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/exits",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/positions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/simulations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/policies",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/portfolios",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/comparisons",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/incidents",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/trades",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/integration",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/risk-outcomes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/execution/trade/:key",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/current",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/timeline",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/transitions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/forecasts",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/taxonomy",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/models",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/risk",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/execution",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/trades",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/experiments",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/evaluation",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/versions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/integrations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/regime/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/status",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/overview",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/portfolios",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/comparison",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/positions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/trades",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/decisions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/contributions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/leverage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/missed",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/mistakes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/verification",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/corrections",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/brain",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/brain-specialists",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/brain-investigations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/brain-reasoning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/decision/:key",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/fusion/trade/:key",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/coverage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/opportunities",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/leverage-performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/margin-performance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/heatmap",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/fixed-notional",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/equal-risk",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/liquidations",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/regimes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/portfolios",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/portfolio-comparison",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/equity",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/learning",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/mistakes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/challengers",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/experiments",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/promotions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/rollbacks",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/evaluation",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/versions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/opportunity/:key",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/leverage/trade-replay/:key",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/coverage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/experiments",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/parity",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/verification",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/replay/incidents",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/decisions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/expected-value",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/calibration",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/abstentions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/mistakes",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/costs",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/comparisons",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/actions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/challengers",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/integration",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/economics/provenance",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/campaign/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/campaign/batches",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/campaign/accuracy",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/campaign/holdout",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/knowledge",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/candidates",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/evidence",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/champions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/rollbacks",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/lineage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/improvement",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/audit",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/promotion/integrity",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/summary",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/decisions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/abstentions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/thresholds",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/patterns",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/questions",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/evolution",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/verification",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/health",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/lineage",
+    "auditIntercept": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/research/decision-evaluation/detail/:key",
+    "auditIntercept": false
+  }
+]

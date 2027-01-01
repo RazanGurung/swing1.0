@@ -1,0 +1,814 @@
+{
+  "date": "2026-10-23",
+  "status": "passed",
+  "scope": "Watchlist chart history, hover target ownership, sparse history evidence, blank-load retry, cached CVD repair scheduling",
+  "frontend": {
+    "files": 199,
+    "tests": 1945,
+    "status": "passed",
+    "focusedLatest": {
+      "files": 4,
+      "tests": 37
+    },
+    "focusedCvdAndSession": {
+      "files": 5,
+      "tests": 91
+    }
+  },
+  "backend": {
+    "race": "go test -race ./... -count=1 passed with local test listeners enabled",
+    "vet": "go vet ./... passed",
+    "toolchain": "go1.26.9 darwin/arm64",
+    "sandboxAttempt": "httptest listener bindings were blocked; the approved unrestricted rerun passed"
+  },
+  "harness": {
+    "tests": 14,
+    "status": "passed"
+  },
+  "chart": {
+    "passed": 777,
+    "failures": [],
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "chart",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "summary": {
+      "finalCoin": "BTC",
+      "finalTimeframe": "2h",
+      "setDataCount": 86,
+      "updateCount": 677,
+      "reconciliationSetDataCount": 0,
+      "rejectedUpdateCount": 0,
+      "chartCreateCount": 1,
+      "seriesRecreateCount": 54,
+      "candleCount": 5084,
+      "recoveredUpstreamFailures": 0
+    }
+  },
+  "recovery": {
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "recovery",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "result": {
+      "status": "passed",
+      "app": "http://127.0.0.1:5002",
+      "startedAt": "2026-10-23T23:58:31.877Z",
+      "gates": [
+        {
+          "name": "ready rebuilt backend",
+          "status": "passed",
+          "detail": {
+            "api_healthy": true,
+            "bybit_liquidations": {
+              "ready": false,
+              "requestedTopics": 0,
+              "subscribedTopics": 0,
+              "rejectedTopics": 0
+            },
+            "cached_prices": 0,
+            "market_websocket": true,
+            "ready": true,
+            "status": "ok",
+            "stream_clients": 0,
+            "uptime_seconds": 10.358319125
+          }
+        },
+        {
+          "name": "ordered intent, socket replacement, teardown, and capacity",
+          "status": "passed",
+          "detail": {
+            "baseline": 66,
+            "final": 66,
+            "staleStatus": 409
+          }
+        },
+        {
+          "name": "failed subscription recovers without a click or reload",
+          "status": "passed",
+          "detail": {
+            "faultsUsed": 3,
+            "attempts": 4,
+            "sockets": 1
+          }
+        },
+        {
+          "name": "rapid selection changes settle on the intended live chart",
+          "status": "passed",
+          "detail": {
+            "coin": "BTC",
+            "timeframe": "1m",
+            "candles": 5000
+          }
+        },
+        {
+          "name": "upstream status recovery repairs candles without replacing the browser socket",
+          "status": "passed",
+          "detail": {
+            "before": {
+              "requests": 78,
+              "sockets": 1
+            },
+            "after": {
+              "requests": 110,
+              "sockets": 1
+            },
+            "trigger": "controlled upstream status injection; actual exchange socket unchanged"
+          }
+        },
+        {
+          "name": "delayed live history cannot roll back a newer exchange candle",
+          "status": "passed",
+          "detail": {
+            "baseline": {
+              "t": 1792799940000,
+              "T": 1792799999999,
+              "s": "BTC",
+              "i": "1m",
+              "o": "81176.0",
+              "c": "81176.0",
+              "h": "81176.0",
+              "l": "81175.0",
+              "v": "0.27634",
+              "n": 9
+            },
+            "last": {
+              "t": 1792799940000,
+              "T": 1792799999999,
+              "s": "BTC",
+              "i": "1m",
+              "o": "81176.0",
+              "c": "81176.0",
+              "h": "81176.0",
+              "l": "81175.0",
+              "v": "0.27634",
+              "n": 9
+            },
+            "regressions": []
+          }
+        },
+        {
+          "name": "downstream reconnect restores selection and live order book",
+          "status": "passed",
+          "detail": {
+            "sockets": 2,
+            "candles": 5001,
+            "book": {
+              "visible": true,
+              "rows": 57,
+              "replacementFrames": 2
+            }
+          }
+        },
+        {
+          "name": "no unexpected runtime, HTTP, or trading-mutation errors",
+          "status": "passed",
+          "detail": {
+            "expectedInjected503s": 3,
+            "unexpectedErrors": 0
+          }
+        }
+      ],
+      "errors": [],
+      "scope": "Rebuilt release, real market data, deliberate browser fault injection; no funded trading.",
+      "bookReconnect": {
+        "visible": true,
+        "rows": 57,
+        "replacementFrames": 2
+      },
+      "finishedAt": "2026-10-23T23:59:07.281Z"
+    }
+  },
+  "release": {
+    "frontendEntry": "/dist/main-AMWOWWKU.js",
+    "signature": "codesign --verify --strict passed",
+    "compressedVariantsVerified": 84,
+    "artifacts": {
+      "hyperliquid-server": {
+        "bytes": 26229632,
+        "sha256": "b0316831893db84c5ac732910771ee0f63cad36bc8e85376fc2ef1f9dd4fe86d"
+      },
+      "web/dist/chunks/chart-candle-service-2YJAT7X6.js": {
+        "bytes": 406,
+        "sha256": "20ef04d800b7300e5b9415e085dfbf5d0d27968b02e74e7acf3da0a90cd6ecad"
+      },
+      "web/dist/chunks/chart-candle-service-2YJAT7X6.js.br": {
+        "bytes": 216,
+        "sha256": "b5ef3da1a0d986c7ec29337454f9b421bca0562374b32ec313b03903a3eafd25"
+      },
+      "web/dist/chunks/chart-candle-service-2YJAT7X6.js.gz": {
+        "bytes": 249,
+        "sha256": "c855443950c24cb2936f2ed5f44d3f7f02f183d51374d36926f6ebb302f0a6ed"
+      },
+      "web/dist/chunks/chart-levels-BV2KZ6YX.js": {
+        "bytes": 278,
+        "sha256": "02ff0b289acf95615465dac48eaaaca9b3cf592dc59d62d955cffd50679d94d5"
+      },
+      "web/dist/chunks/chart-levels-BV2KZ6YX.js.br": {
+        "bytes": 160,
+        "sha256": "61b6700847dfa4758deab971c8b324d7e4f77bf81715cfaacce84482059b0090"
+      },
+      "web/dist/chunks/chart-levels-BV2KZ6YX.js.gz": {
+        "bytes": 189,
+        "sha256": "47b6df5866eaff7eded60661bc8695ad9a97390d3e2fa849c187917ed659e596"
+      },
+      "web/dist/chunks/chart-render-ZYK3PVGC.js": {
+        "bytes": 979,
+        "sha256": "f7473c1ecfbef1c4b5774d44a0eb32a0f8b8c3aafbda8804d719cdd860388259"
+      },
+      "web/dist/chunks/chart-render-ZYK3PVGC.js.br": {
+        "bytes": 419,
+        "sha256": "47346610f23328de976be9fa217238fdad998404f833d0e331757ba6ba603f21"
+      },
+      "web/dist/chunks/chart-render-ZYK3PVGC.js.gz": {
+        "bytes": 468,
+        "sha256": "fa7ac995df059897945f191afcea46c27e35c5cd3672e07c98a0fef85baead7d"
+      },
+      "web/dist/chunks/chunk-2XCGKJVW.js": {
+        "bytes": 13115,
+        "sha256": "38e5af4e2f2ff7496959f9153969fa2cf64d29a238f6187dd3109f2119b40d3c"
+      },
+      "web/dist/chunks/chunk-2XCGKJVW.js.br": {
+        "bytes": 4067,
+        "sha256": "b95556220d55178c90030adeda1559dbe146aecccfb2c1bd084d689382cea07f"
+      },
+      "web/dist/chunks/chunk-2XCGKJVW.js.gz": {
+        "bytes": 4255,
+        "sha256": "e4076e1bc27b591d2d6b47306fa6c5d87c0d0ca7a68aed7217f25df0180fa54a"
+      },
+      "web/dist/chunks/chunk-4LCZUJF2.js": {
+        "bytes": 16120,
+        "sha256": "437c6399153348708556beb611d399e89e2ac2e6a2eeddafc7ef715d30cca66c"
+      },
+      "web/dist/chunks/chunk-4LCZUJF2.js.br": {
+        "bytes": 4992,
+        "sha256": "a445c2c1ba6dc7d99bbba691c1b8519d859350bd4edc7c1d9a9266876ead4f5b"
+      },
+      "web/dist/chunks/chunk-4LCZUJF2.js.gz": {
+        "bytes": 5165,
+        "sha256": "e224c1f0a4ca77f9e7bbc5b984b69b5278c5d2de97a699b3ee116fc11fbdfa7c"
+      },
+      "web/dist/chunks/chunk-54T2CB7G.js": {
+        "bytes": 8896,
+        "sha256": "f56bcdb8e0ecc51ca88e36f4d34bfd1d032ebd16368c24d220cc0784fcbc51e5"
+      },
+      "web/dist/chunks/chunk-54T2CB7G.js.br": {
+        "bytes": 3690,
+        "sha256": "9b832edc85e42fe02660dcdf30d643703752ac620d4d7f68b2709581138c6be5"
+      },
+      "web/dist/chunks/chunk-54T2CB7G.js.gz": {
+        "bytes": 3839,
+        "sha256": "fe552946b0e4cb1d6e7bef0fff3ff674accdb42fabdcd5e3121e16abdc1d10e1"
+      },
+      "web/dist/chunks/chunk-5W3YKH3N.js": {
+        "bytes": 849,
+        "sha256": "e0150afeeadda6175a8b9b64df83d861e14fbafea00d92950697e8d15c27937b"
+      },
+      "web/dist/chunks/chunk-5W3YKH3N.js.br": {
+        "bytes": 413,
+        "sha256": "3f0ac9381b904ae1dd021815418b5c297983e283ea18d8ac8ba331b1ebc00921"
+      },
+      "web/dist/chunks/chunk-5W3YKH3N.js.gz": {
+        "bytes": 450,
+        "sha256": "e9f5bced1aef150f6bfae163f71e79b6713d85ede50ca05c8e2a34fb4b3d9e90"
+      },
+      "web/dist/chunks/chunk-7JMAR3IE.js": {
+        "bytes": 757478,
+        "sha256": "839a8e9814b31605d653ade21f2aa19f005f9276de615ef0dfae8bb5c3a4d3d7"
+      },
+      "web/dist/chunks/chunk-7JMAR3IE.js.br": {
+        "bytes": 212986,
+        "sha256": "ca36076a7e129b1c2b6caeb89a9ba3ddf47645deae60b44201c0bafdace353b6"
+      },
+      "web/dist/chunks/chunk-7JMAR3IE.js.gz": {
+        "bytes": 241189,
+        "sha256": "64e6aad4fa0228aa8c48d843b50d3bff668cedd9b653f599973afcf89d2d5eb5"
+      },
+      "web/dist/chunks/chunk-COLPMQ36.js": {
+        "bytes": 18127,
+        "sha256": "9828353565b05ed5fb60af765af7fbf9f45607f23d7a52396c15d01ff513f48f"
+      },
+      "web/dist/chunks/chunk-COLPMQ36.js.br": {
+        "bytes": 6602,
+        "sha256": "eb3ff986d96b10044ff3ced2456a299911a7186236ac6b0571579066ed70bac2"
+      },
+      "web/dist/chunks/chunk-COLPMQ36.js.gz": {
+        "bytes": 6740,
+        "sha256": "dbdd35b4a9e07c48099cedad71c6521c0060e63fac3113e2188babfba3be7fa5"
+      },
+      "web/dist/chunks/chunk-HP6YB5HD.js": {
+        "bytes": 495,
+        "sha256": "ce056b0c46fff0258d2f715a1a62082c43ae044d48ee2f4f8fabf7b4b94d055b"
+      },
+      "web/dist/chunks/chunk-HP6YB5HD.js.br": {
+        "bytes": 269,
+        "sha256": "d5f19652a9bbd4c70c7d626e9da9b7870ee7836e772fc78353585e14dab2f72a"
+      },
+      "web/dist/chunks/chunk-HP6YB5HD.js.gz": {
+        "bytes": 318,
+        "sha256": "4110adffa9868560d98857d1fe6c784e088018a3ecbee5795033e8156a537160"
+      },
+      "web/dist/chunks/chunk-HUVLYFUJ.js": {
+        "bytes": 812,
+        "sha256": "725e08d743bbe4a2cf4ae1caba7759d40c353a05b25b24f513e8b3cc576940ae"
+      },
+      "web/dist/chunks/chunk-HUVLYFUJ.js.br": {
+        "bytes": 407,
+        "sha256": "3dd134091b053a49ac10ade42d6b188d52858b00d271b2e7158982a37d72a677"
+      },
+      "web/dist/chunks/chunk-HUVLYFUJ.js.gz": {
+        "bytes": 450,
+        "sha256": "6385bb83d85690fdb6d9f102ce0c93c679a114b8b6e42d2dc879b92e80bd33cf"
+      },
+      "web/dist/chunks/chunk-IESOI4WD.js": {
+        "bytes": 4827,
+        "sha256": "e89cb829deba1caab0c3b3495236913433bec9624664d80b125cf166615e1be7"
+      },
+      "web/dist/chunks/chunk-IESOI4WD.js.br": {
+        "bytes": 1751,
+        "sha256": "7b2b075becc6c2d561493cae5709d6c079fab92a92e8079623c64aec0961106f"
+      },
+      "web/dist/chunks/chunk-IESOI4WD.js.gz": {
+        "bytes": 1863,
+        "sha256": "c59cb18456e7b83a0469266e39e7e6f44fcca540308eb2ed9fb2aebda35f337b"
+      },
+      "web/dist/chunks/chunk-KYOAJZCY.js": {
+        "bytes": 12075,
+        "sha256": "3b7b660b0da46af650d124056cf6cb328046faf743bed1df0056a3c2db3e5be1"
+      },
+      "web/dist/chunks/chunk-KYOAJZCY.js.br": {
+        "bytes": 4392,
+        "sha256": "d352095819c86b141999324a96fa895d1127adea9900375c8319037cbe3bb73b"
+      },
+      "web/dist/chunks/chunk-KYOAJZCY.js.gz": {
+        "bytes": 4601,
+        "sha256": "5a2b03c52c4815b1434e11b558a552a619d3934c18669720947f8359ba1b2414"
+      },
+      "web/dist/chunks/chunk-L5AYRPVM.js": {
+        "bytes": 6690,
+        "sha256": "4d11225be63a771bb33101dc471cc6a29b7e762a55f2e0622f25051ed9edef57"
+      },
+      "web/dist/chunks/chunk-L5AYRPVM.js.br": {
+        "bytes": 2093,
+        "sha256": "3dbde4b1ec46f799b8a9e1d930dfcdb5a17bf53b34d8ceab1b5df33e25385b7f"
+      },
+      "web/dist/chunks/chunk-L5AYRPVM.js.gz": {
+        "bytes": 2181,
+        "sha256": "3997441283cb09abaa2544328f69709c02dd31fd234bd822288848272a7b3d47"
+      },
+      "web/dist/chunks/chunk-PBZYR6Y3.js": {
+        "bytes": 2436,
+        "sha256": "a6599ca0b9055df9eff48882f7ff8c627f42a901b78c9564c6d119515c6b7643"
+      },
+      "web/dist/chunks/chunk-PBZYR6Y3.js.br": {
+        "bytes": 1169,
+        "sha256": "08f063fdd73745d6eeac2547290e62ae09d5295368319c142c5ee606aa02b285"
+      },
+      "web/dist/chunks/chunk-PBZYR6Y3.js.gz": {
+        "bytes": 1285,
+        "sha256": "59c0a823115101c3e0e7e9f5a65cc73a1f5d4ccf002b24e86c748c4b10c53118"
+      },
+      "web/dist/chunks/chunk-RZ6OZ4UY.js": {
+        "bytes": 8152,
+        "sha256": "9ef42a0e3dc33985d4f4c81bc7d9232213b005b5bfeecb510777210071569ca3"
+      },
+      "web/dist/chunks/chunk-RZ6OZ4UY.js.br": {
+        "bytes": 3123,
+        "sha256": "451e0c48d059ac3302f437d863ba0da1fc607e37eb15a97d40a4f1f03303378d"
+      },
+      "web/dist/chunks/chunk-RZ6OZ4UY.js.gz": {
+        "bytes": 3274,
+        "sha256": "56d84e5fc532a53586033091db90ba035b34c0ff1293f7a84ccc136d27fbf114"
+      },
+      "web/dist/chunks/chunk-URLWF4EI.js": {
+        "bytes": 16779,
+        "sha256": "e63bd9250bbb2f3b4f88c95e763dc50b3e930624902d6cbf2f577c8e5a5a0f63"
+      },
+      "web/dist/chunks/chunk-URLWF4EI.js.br": {
+        "bytes": 5000,
+        "sha256": "a1c6873310ceb0caeb07048c74a5cddec397fcfadfb1526f9c568057ba95b9dd"
+      },
+      "web/dist/chunks/chunk-URLWF4EI.js.gz": {
+        "bytes": 5278,
+        "sha256": "4e506a9c764059716a81496ff8869942cbe9599910db2002270927a01546e1c5"
+      },
+      "web/dist/chunks/chunk-VLBZTEDK.js": {
+        "bytes": 112094,
+        "sha256": "a6714159cfaa1f998a752409977e82b4f025e4db4f349520746859b7e881d0b0"
+      },
+      "web/dist/chunks/chunk-VLBZTEDK.js.br": {
+        "bytes": 36757,
+        "sha256": "bff8447f1268d418ac7f9e2e10afc06e6339e3c427daec32f7fa11611740e2eb"
+      },
+      "web/dist/chunks/chunk-VLBZTEDK.js.gz": {
+        "bytes": 38916,
+        "sha256": "16152a997dc0aaab00861fe004da87972f229af2004f1806db5946b75d479710"
+      },
+      "web/dist/chunks/chunk-XKTTGVNJ.js": {
+        "bytes": 2890,
+        "sha256": "482ea9e744b816cea65aa0e88c3927fdde3c0ae98e6db0d55200a08478c96bf9"
+      },
+      "web/dist/chunks/chunk-XKTTGVNJ.js.br": {
+        "bytes": 1350,
+        "sha256": "df25e05c69af40afc49afebc88f54b7cbee172c995534c7fc8e4c9f3cea78b85"
+      },
+      "web/dist/chunks/chunk-XKTTGVNJ.js.gz": {
+        "bytes": 1404,
+        "sha256": "03b8edd6f0b100f893dc9739c6f99cdec2dd2a085997b19631a52c3bb6ef84f1"
+      },
+      "web/dist/chunks/chunk-XLIYIJBE.js": {
+        "bytes": 429,
+        "sha256": "1c7d3de7b801d170536d7edf9ca118ca8fa745b83b8eb52bfcdd8aff65846483"
+      },
+      "web/dist/chunks/chunk-XLIYIJBE.js.br": {
+        "bytes": 214,
+        "sha256": "e9f05743a3f945f6516ed3edff090ccf6d277966c98a70732f9213436c77a21b"
+      },
+      "web/dist/chunks/chunk-XLIYIJBE.js.gz": {
+        "bytes": 248,
+        "sha256": "42919f79422dafe2b6248d5f80e4fa8850bddc22c5bb76f3dc5170f3541b436a"
+      },
+      "web/dist/chunks/chunk-YQK3G4YP.js": {
+        "bytes": 22262,
+        "sha256": "ed6d4674f13cb4e30d20f18f37f2f318af8c6d815248bcdfa528ffbb2fd2eed1"
+      },
+      "web/dist/chunks/chunk-YQK3G4YP.js.br": {
+        "bytes": 7826,
+        "sha256": "e2a60d6d8a2d92b5ae8849165264588b8160bb9b05388b38b574a86862bf0787"
+      },
+      "web/dist/chunks/chunk-YQK3G4YP.js.gz": {
+        "bytes": 8157,
+        "sha256": "f67ed5e6a91a0ebfe29668b8d8dae6531381a4745d9227e6095ab50c739e48d2"
+      },
+      "web/dist/chunks/controls-S4VZIJFD.js": {
+        "bytes": 877,
+        "sha256": "c8a0ba19f17309b8cbb9df97ab4e13f05626b8fbe25ede04679d7839215b4de6"
+      },
+      "web/dist/chunks/controls-S4VZIJFD.js.br": {
+        "bytes": 374,
+        "sha256": "0e280dd3de23ae2146949ef1503f4e9899c3a545748c9d19abd16505020da28d"
+      },
+      "web/dist/chunks/controls-S4VZIJFD.js.gz": {
+        "bytes": 411,
+        "sha256": "a465704210d36574f97df9b64448103f7b20d7734f7ed6d28809e13d49b5cc0c"
+      },
+      "web/dist/chunks/dom-ladder-6RMZ4W3O.js": {
+        "bytes": 896,
+        "sha256": "b3ecbe51981d0b810a040b49d86a1412ce6e94b0e502369fe70f4bee2f6f1a65"
+      },
+      "web/dist/chunks/dom-ladder-6RMZ4W3O.js.br": {
+        "bytes": 397,
+        "sha256": "bf54d6840ba5a357f04db5731f830c26546d5f48eff9decfa139f4b3d2d6ff78"
+      },
+      "web/dist/chunks/dom-ladder-6RMZ4W3O.js.gz": {
+        "bytes": 434,
+        "sha256": "7df59e8648867d9cd6a107d4ef1d404dadf3a5e802108426476a3a762754d4e6"
+      },
+      "web/dist/chunks/dom-profile-service-7VBXJH6J.js": {
+        "bytes": 611,
+        "sha256": "24edd79b50ebce0d2b73a9f822d5f36dce15113774c3d89a4f9329eabccdfd80"
+      },
+      "web/dist/chunks/dom-profile-service-7VBXJH6J.js.br": {
+        "bytes": 237,
+        "sha256": "552e89688fac15cee3926e4e62c63368c793c5ecfadba5a85fca51cc0ccbf969"
+      },
+      "web/dist/chunks/dom-profile-service-7VBXJH6J.js.gz": {
+        "bytes": 276,
+        "sha256": "43add7b53437d50388cfd62b2e527c3415a2ad4a3423d87d89d0f4fdc6c35582"
+      },
+      "web/dist/chunks/lightweight-chart-JOOGE7XN.js": {
+        "bytes": 1860,
+        "sha256": "465c20c45e6619692c94ba53c21a2c261ea692c43ffcae3a43635e0791540798"
+      },
+      "web/dist/chunks/lightweight-chart-JOOGE7XN.js.br": {
+        "bytes": 784,
+        "sha256": "d01679f575d087d5f243bbf8bca4a787e29af6cdf7a309fd030b1d6eefa1b47a"
+      },
+      "web/dist/chunks/lightweight-chart-JOOGE7XN.js.gz": {
+        "bytes": 833,
+        "sha256": "8ab0b3f885ea928f8f7e8af20ac249a5ddf1ec3b766f9e18b22eb6eba8ccf518"
+      },
+      "web/dist/chunks/market-service-LLHG72SO.js": {
+        "bytes": 1647,
+        "sha256": "eeacdf3169b55c152d3915d3d4611cef150242ae93b755aef329a094ded780d7"
+      },
+      "web/dist/chunks/market-service-LLHG72SO.js.br": {
+        "bytes": 677,
+        "sha256": "e2781c36c49ba7d0545abd264f94a5a9ae746d449a248c02e3fb40ae48a36a03"
+      },
+      "web/dist/chunks/market-service-LLHG72SO.js.gz": {
+        "bytes": 720,
+        "sha256": "51df0c3c2c00f84fbcb933c02fae405bb21a2ec5343b59624fe0344c064d8839"
+      },
+      "web/dist/chunks/market-session-VDJEKTU2.js": {
+        "bytes": 273,
+        "sha256": "aa6e01379d4fd07a147ad23d231291d55c91e4236b9eb7d2867774db8ef3f06a"
+      },
+      "web/dist/chunks/market-session-VDJEKTU2.js.br": {
+        "bytes": 167,
+        "sha256": "f6d971087760a92643f42e770c3c909b00ce3fc11280fd89b9009d4e13a52763"
+      },
+      "web/dist/chunks/market-session-VDJEKTU2.js.gz": {
+        "bytes": 198,
+        "sha256": "742fd2a50a87b3a5096b301425a09c951a79e0d8debe8a6697972c9b7cb81577"
+      },
+      "web/dist/chunks/market-ws-BH2QZVCQ.js": {
+        "bytes": 976,
+        "sha256": "f7dd49b6ba1a9ea91baf6d47063d80649cb9f002df022d40d53d3e7e58060242"
+      },
+      "web/dist/chunks/market-ws-BH2QZVCQ.js.br": {
+        "bytes": 409,
+        "sha256": "6c93a153a4a34009aca20ef96e48dc1a827fd117a9dd4a20cb2566e9e6f729f2"
+      },
+      "web/dist/chunks/market-ws-BH2QZVCQ.js.gz": {
+        "bytes": 452,
+        "sha256": "ddc052efea685f74fc27b2d4bc372bf9b1157fe64c88dce1a57447e72db68aec"
+      },
+      "web/dist/chunks/mispricing-B5VGBKDD.js": {
+        "bytes": 293,
+        "sha256": "d2771003d1a043e8c2b0b7cb88bbfe8984e3734a0c815bcc193123c3c77b605f"
+      },
+      "web/dist/chunks/mispricing-B5VGBKDD.js.br": {
+        "bytes": 143,
+        "sha256": "fce9296562f61630a891f20925b4f5552187d1ddeb52e5fd95eca88f81e7ebca"
+      },
+      "web/dist/chunks/mispricing-B5VGBKDD.js.gz": {
+        "bytes": 180,
+        "sha256": "4dd4cbee8790a23256803d695c667872127adfa590f881799b1bf40eab83738e"
+      },
+      "web/dist/chunks/optional-trading-runtime-GAJFTZGD.js": {
+        "bytes": 13212,
+        "sha256": "ef855b04fe5de41399291eb1c9ec6b40da25679661644585dbde88a8b17ad6c1"
+      },
+      "web/dist/chunks/optional-trading-runtime-GAJFTZGD.js.br": {
+        "bytes": 3996,
+        "sha256": "0e233c0e3c59d481a155107309767d557779179c272e5c0636185431eb775129"
+      },
+      "web/dist/chunks/optional-trading-runtime-GAJFTZGD.js.gz": {
+        "bytes": 4193,
+        "sha256": "43b283ad9b5053ccd3432c60067a866e4f62ec1a91838b7ffb6f79db742c5c62"
+      },
+      "web/dist/chunks/rvwap-source-service-5QL5HJRH.js": {
+        "bytes": 644,
+        "sha256": "b8283483eeb66f38bf3ce4b2e0a61206bf08c5a70b06111a16c67a9f68362e33"
+      },
+      "web/dist/chunks/rvwap-source-service-5QL5HJRH.js.br": {
+        "bytes": 313,
+        "sha256": "84d3edaf24389fb539527159f20e64188b321ce4131e86615cdc558be97b2a3d"
+      },
+      "web/dist/chunks/rvwap-source-service-5QL5HJRH.js.gz": {
+        "bytes": 344,
+        "sha256": "d90a2edaa837a905fbb5871b9c34e93dc5987e36498546822dd4378fee5b02f8"
+      },
+      "web/dist/chunks/scanner-NVIBZNJI.js": {
+        "bytes": 448,
+        "sha256": "38fab286d450e435af181f1c3478d701930ff6e70ce6c5a10890dddf159087d4"
+      },
+      "web/dist/chunks/scanner-NVIBZNJI.js.br": {
+        "bytes": 214,
+        "sha256": "381280d14facdd4a0234286eaccf6b208057df42f9dce4e2ef97e2ddfaf8c028"
+      },
+      "web/dist/chunks/scanner-NVIBZNJI.js.gz": {
+        "bytes": 253,
+        "sha256": "18a9deaefc933877c725c53aa5ed8359aacd667a1828fab23cd6be317da7be0b"
+      },
+      "web/dist/chunks/scanner-detail-AFGV6GFE.js": {
+        "bytes": 307,
+        "sha256": "8fa993d85010659219fc4f61b8a9b7cf86f87ddb7dfb6d161d7c5ecc952b2bd1"
+      },
+      "web/dist/chunks/scanner-detail-AFGV6GFE.js.br": {
+        "bytes": 151,
+        "sha256": "0f116c232636c94eb80457295d956d83a53cf5038bf3d96747730decb6c1a3a7"
+      },
+      "web/dist/chunks/scanner-detail-AFGV6GFE.js.gz": {
+        "bytes": 187,
+        "sha256": "86e5bdf8bde95c7a8c2ac438cb3ffbbfb7a706a08f8fe9dea5cbe2aa98a99514"
+      },
+      "web/dist/chunks/tabs-K6SOPJTY.js": {
+        "bytes": 1311,
+        "sha256": "8319eb410baf97979ec68f7309d361ee5df61fd6f21341b719ff02e4f3e8b667"
+      },
+      "web/dist/chunks/tabs-K6SOPJTY.js.br": {
+        "bytes": 536,
+        "sha256": "60771c10cb3c50dcd19b8041bab8f73491e37a363e377017ed12f2dfc6e4f538"
+      },
+      "web/dist/chunks/tabs-K6SOPJTY.js.gz": {
+        "bytes": 591,
+        "sha256": "6c515373d20c03249f44a6bbceaeeecb6ab8454e6e38496e16df04e9b58e44e4"
+      },
+      "web/dist/chunks/topbar-3TDL5NOY.js": {
+        "bytes": 548,
+        "sha256": "11c863fdba02cf00e1e3ccbaa06a9a1b06d9caf653d7d492757df095bbf124ae"
+      },
+      "web/dist/chunks/topbar-3TDL5NOY.js.br": {
+        "bytes": 214,
+        "sha256": "20eed2d15f53c7169105ff6e2f279956983cefe926b76e65851a3032739dfcc8"
+      },
+      "web/dist/chunks/topbar-3TDL5NOY.js.gz": {
+        "bytes": 255,
+        "sha256": "8a0f2a7064fcf8918c4edd7c0145f957245deae0edd4119cd5aeb0460110a0ad"
+      },
+      "web/dist/chunks/trades-WVAIY7NZ.js": {
+        "bytes": 360,
+        "sha256": "2af21aae07c1bed5671d9714a88b7a30f8792e31848e29d853be6715b8c98800"
+      },
+      "web/dist/chunks/trades-WVAIY7NZ.js.br": {
+        "bytes": 183,
+        "sha256": "5270c160c74e0789741156788e806002c183bd70e0c62a6add16b365e53a8064"
+      },
+      "web/dist/chunks/trades-WVAIY7NZ.js.gz": {
+        "bytes": 219,
+        "sha256": "f04228ba905b7c1ccb7ba26a4646e4bc40413e27407d2a2e3dab3c54f13f56d7"
+      },
+      "web/dist/chunks/trading-service-VNNDB6SD.js": {
+        "bytes": 858,
+        "sha256": "fa24fc3d55fae09b960585939ee7e233092dcb6c34af70789863d30911f88d71"
+      },
+      "web/dist/chunks/trading-service-VNNDB6SD.js.br": {
+        "bytes": 368,
+        "sha256": "c33b18262ec2e6cfb6d730bcb52f1acde32d38a1a94db50dd7f813be8a9f69f9"
+      },
+      "web/dist/chunks/trading-service-VNNDB6SD.js.gz": {
+        "bytes": 406,
+        "sha256": "a0eaf5229b6477f1c322acb294048e848e4548763bc217911a125ffb95960c5a"
+      },
+      "web/dist/chunks/trading-service-scale-6XKV27GQ.js": {
+        "bytes": 671,
+        "sha256": "7f7d7577c271c46b6c7871b3d8b2ac2aa833fd25b915d3d0d7de71b6c4c82176"
+      },
+      "web/dist/chunks/trading-service-scale-6XKV27GQ.js.br": {
+        "bytes": 265,
+        "sha256": "e825932f78f71e13bd0339dad3ea73a60622f0f057375ad831bd86622749b59e"
+      },
+      "web/dist/chunks/trading-service-scale-6XKV27GQ.js.gz": {
+        "bytes": 303,
+        "sha256": "d741e1114c9cb208103c806b87b9a9b8eda1c164e9dda49678edd394b8a3c4d4"
+      },
+      "web/dist/chunks/trading-service-twap-CGL2BQ2E.js": {
+        "bytes": 613,
+        "sha256": "e5f0d43192c8b5a1e22aeb9bd395ffd4e577d7dbfb1b8e7bb7e4386a298139f2"
+      },
+      "web/dist/chunks/trading-service-twap-CGL2BQ2E.js.br": {
+        "bytes": 246,
+        "sha256": "1390e6dfb9f4ddc36ee6b9ff680613a70fae0e85b5e00d02ddde4ef40be63923"
+      },
+      "web/dist/chunks/trading-service-twap-CGL2BQ2E.js.gz": {
+        "bytes": 288,
+        "sha256": "489c4bc28cc8fbb12e72ca2cffc5271d46864855ffb2011036dd2192944615da"
+      },
+      "web/dist/index.html": {
+        "bytes": 70269,
+        "sha256": "14140431ae11e84d05effa3a6d4e5f119971c51c23ee28614b5d046a051addf5"
+      },
+      "web/dist/index.html.br": {
+        "bytes": 11762,
+        "sha256": "5bc64c12320250c38007340ed9063a605348cdecff12b761674fe087bb654727"
+      },
+      "web/dist/index.html.gz": {
+        "bytes": 12615,
+        "sha256": "c9ad75e7af5d4481b84150461deb55c1cf6678a5615dd515efa10219c8375b85"
+      },
+      "web/dist/main-AMWOWWKU.js": {
+        "bytes": 83549,
+        "sha256": "4a007517fb874afd64b47500f387cf87a8ebe01049401b8068d25d60bb921185"
+      },
+      "web/dist/main-AMWOWWKU.js.br": {
+        "bytes": 25336,
+        "sha256": "84db152821540cf7675095fc133d81b7e05aab6be8cb31792160610cc8734e1a"
+      },
+      "web/dist/main-AMWOWWKU.js.gz": {
+        "bytes": 26916,
+        "sha256": "72914783c2f4414305bdf1a3757ba8a97d714c4d2ababcec90e33f28f6518061"
+      },
+      "web/dist/styles-LVH2Y4JQ.css": {
+        "bytes": 106272,
+        "sha256": "8d45618a95cf5d2de34c7900e41a383bd4359edc6bab00bd89a43c20a537ed9e"
+      },
+      "web/dist/styles-LVH2Y4JQ.css.br": {
+        "bytes": 17747,
+        "sha256": "d4100d34f945b6a6ccd98557b06d9c5f1c8f34a554f7c1a6fd45be05a19497bf"
+      },
+      "web/dist/styles-LVH2Y4JQ.css.gz": {
+        "bytes": 19195,
+        "sha256": "cf59a9f7a659230b05a1602575b5ed74c1c39a446e7fb1df144d08c47ffbc01d"
+      }
+    }
+  },
+  "sources": {
+    "cmd/server/main.go": {
+      "bytes": 36806,
+      "sha256": "d61e63d3d186222c7a2f1535f12d68230ce19494faae4f47aec4dbf3474afeba"
+    },
+    "internal/infrastructure/candlecache/readiness.go": {
+      "bytes": 11798,
+      "sha256": "eeeb2a1d5e36472d5e724aac7640ece94cc8bd3919df825a5377d0faf91c524d"
+    },
+    "internal/infrastructure/candlecache/readiness_test.go": {
+      "bytes": 14544,
+      "sha256": "95a25b5d586d4a2bd8ea75b14fea2457de01769d9062259102442340115e7bed"
+    },
+    "internal/services/warmcoordinator/warmcoordinator.go": {
+      "bytes": 13199,
+      "sha256": "54cfc0cb8a8a3f78ffda10ec76f68c9027c14740a69098636385ea732b62618b"
+    },
+    "internal/services/warmcoordinator/warmcoordinator_test.go": {
+      "bytes": 12949,
+      "sha256": "b8987a03d80b598f5bc6cf68f168c98a50d9675e0a433d31d7fa3d3602947376"
+    },
+    "web/src/services/chart-candle-service.js": {
+      "bytes": 39117,
+      "sha256": "d7d01d4f6d9da8cf79096408e26bcdf5d91594cd9468b81e77bde6cd4730971d"
+    },
+    "web/src/services/market-session.js": {
+      "bytes": 3597,
+      "sha256": "46e2c766d9dedb7a023ae0485601c8a6db01d1bc543139950fbbf3fd1433da49"
+    },
+    "web/src/services/__tests__/chart-cache-readiness.test.js": {
+      "bytes": 9902,
+      "sha256": "aad1d159b5466cf07b357d55ec74c3b3323ff60173138c5b95b3b9e0723912bf"
+    },
+    "web/src/services/__tests__/market-session.test.js": {
+      "bytes": 2883,
+      "sha256": "77b36cd1d111f5debe806d6ac8fcd958652642de0b47b5ef1be48c7539302d76"
+    },
+    "scripts/chart_live_smoke.mjs": {
+      "bytes": 159514,
+      "sha256": "f47b837be8de535a0a7cfe57e0ea5f156c54edc803961983c244ab0a10920516"
+    },
+    "scripts/lib/chart-smoke.mjs": {
+      "bytes": 2920,
+      "sha256": "fd65b4b154695002e5a9ec74a1211fd0ca4e0ee5ec45fdf3e548b2c93307b5f7"
+    },
+    "scripts/lib/chart-smoke.test.mjs": {
+      "bytes": 3240,
+      "sha256": "9267a109c2100a837f84793b4f931a566e8b612f87641d5b865e6e8972c2c975"
+    }
+  },
+  "diagnosis": {
+    "snapshotSavedAtMs": 1792798177850,
+    "hype15mRows": 5572,
+    "hype15mLastOpenUtc": "2026-10-22T21:45:00Z",
+    "initialHydrateHits": 342,
+    "initialHydratePending": 698,
+    "initialHypeCvd2hFallbackBuckets": 59,
+    "initialExpandedChart": {
+      "passed": 767,
+      "result": "failed: cached 2h CVD fallback/parity and one 504"
+    },
+    "intermediateExpandedChart": {
+      "passed": 776,
+      "result": "CVD checks passed; HTTP gate rejected one 504; final release had zero recovered gateway failures"
+    }
+  },
+  "cleanup": {
+    "obsoleteAssetsRemoved": 96,
+    "obsoleteAssetBytesRemoved": 3766994,
+    "reachableCurrentAssets": 42,
+    "reviewGoCacheRemoved": "/private/tmp/pez-chart-followup-gocache (approximately 1.1 GiB)",
+    "rawReports": "Compact results retained here; task-owned raw logs and reports removed after consolidation",
+    "savedData": "Operator data and running server preserved; isolated checks used no copied trading credentials"
+  },
+  "activation": "Restart the normal launcher and refresh browser tabs to activate the rebuilt backend and current assets",
+  "limits": [
+    "Default 4h history readiness does not imply fresh tails for every timeframe",
+    "Watchlist suffix refresh uses the shared background budget and can lag under contention",
+    "Cold source enrichment and authoritative correction may update indicators later",
+    "No funded trading tested"
+  ]
+}

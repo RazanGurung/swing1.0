@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-24",
+  "finishedAtUtc": "2026-10-24T16:13:51.274082+00:00",
+  "status": "five delay mechanisms reproduced; no production changes",
+  "operatorPID": 57781,
+  "scope": "Source tracing, ordinary live candle reads, isolated fake-upstream diagnostic tests through temporary Go overlays",
+  "probes": {
+    "expectedFailures": 5,
+    "committedReleaseSuiteChanged": false,
+    "panic": false,
+    "raceReport": false,
+    "log": "=== RUN   TestDelayAuditProductionRepairPriority\n    delay_audit_test.go:29: production repair reached HTTP transport in lane background\n    delay_audit_test.go:30: urgent repair priority is lost at the real HTTP fetcher\n--- FAIL: TestDelayAuditProductionRepairPriority (0.00s)\n=== RUN   TestDelayAuditRepairTargetBeforeAdmission\n    delay_audit_test.go:45: wire target=1792858221917 admission release=1792858221998 target lag=81ms\n    delay_audit_test.go:46: repair verification target was frozen before admission\n--- FAIL: TestDelayAuditRepairTargetBeforeAdmission (0.08s)\n=== RUN   TestDelayAuditRetryBackoffBlocksUrgentRepair\n    delay_audit_test.go:63: HTTP attempt order: [NORMAL NORMAL URGENT]\n    delay_audit_test.go:64: normal retry sleep held the shared HTTP slot ahead of urgent work\n--- FAIL: TestDelayAuditRetryBackoffBlocksUrgentRepair (0.10s)\nFAIL\nFAIL\thyperliquid-go/internal/infrastructure/candlecache\t0.698s\n=== RUN   TestDelayAuditResidentHistoryRefreshWidth\n    delay_audit_test.go:31: resident span=190d stale proof=5m upstream span=4560h\n    delay_audit_test.go:32: stale-tail refresh requested full resident display history instead of a bounded suffix\n--- FAIL: TestDelayAuditResidentHistoryRefreshWidth (0.00s)\nFAIL\nFAIL\thyperliquid-go/cmd/server\t0.538s\n=== RUN   TestDelayAuditWatchlistRefreshBehindColdWarm\n    delay_audit_test.go:20: ready watchlist tail refresh waited behind unrelated cold depth warming\n--- FAIL: TestDelayAuditWatchlistRefreshBehindColdWarm (0.05s)\nFAIL\nFAIL\thyperliquid-go/internal/services/warmcoordinator\t0.236s\nFAIL\n",
+    "sources": {
+      "candle_delay_audit_test.go": "package candlecache\n\nimport (\n \"context\"\n \"encoding/json\"\n \"io\"\n \"net/http\"\n \"strings\"\n \"sync\"\n \"testing\"\n \"time\"\n\n \"hyperliquid-go/internal/infrastructure/infogovernor\"\n)\n\ntype delayAuditTransport func(*http.Request) (*http.Response,error)\nfunc (f delayAuditTransport) RoundTrip(r *http.Request)(*http.Response,error){return f(r)}\nfunc delayAuditResponse(status int)*http.Response{return &http.Response{StatusCode:status,Header:make(http.Header),Body:io.NopCloser(strings.NewReader(\"[]\"))}}\n\nfunc TestDelayAuditProductionRepairPriority(t *testing.T){\n var lane infogovernor.Lane\n client:=&http.Client{Transport:delayAuditTransport(func(r *http.Request)(*http.Response,error){lane=infogovernor.LaneFromContext(r.Context(),infogovernor.Execution);return delayAuditResponse(200),nil})}\n s:=New(NewHTTPFetcher(client,\"https://delay-audit.invalid\",nil),1000000)\n s.OnMarketWSReconnect();s.RegisterSeries(\"TEST\",\"5m\",20*dayMs)\n now:=time.Now().UnixMilli();ser:=s.getSeries(\"TEST\",\"5m\")\n ser.coverageStartMs=now-21*dayMs;ser.verifiedThroughMs=now-3600000\n ser.candles=[]Candle{{OpenMs:now-3600000}};ser.unverifiedGapFromMs=now-3600000\n s.repairOnDemand(\"TEST\",\"5m\",now-3600000)\n t.Logf(\"production repair reached HTTP transport in lane %s\",lane.String())\n if lane==infogovernor.Background{t.Error(\"urgent repair priority is lost at the real HTTP fetcher\")}\n}\n\nfunc TestDelayAuditRepairTargetBeforeAdmission(t *testing.T){\n observed:=make(chan int64,1)\n s:=New(func(_ context.Context,coin,interval string,from,through int64)([]Candle,error){observed<-through;return nil,nil},1000000)\n s.OnMarketWSReconnect();s.RegisterSeries(\"TEST\",\"5m\",20*dayMs)\n now:=time.Now().UnixMilli();ser:=s.getSeries(\"TEST\",\"5m\")\n ser.coverageStartMs=now-21*dayMs;ser.verifiedThroughMs=now-3600000;ser.candles=[]Candle{{OpenMs:now-3600000}}\n s.budget.priorityAdmission<-struct{}{}\n done:=make(chan struct{});go func(){s.repairOnDemand(\"TEST\",\"5m\",now-3600000);close(done)}()\n deadline:=time.Now().Add(time.Second)\n for{if _,ok:=s.tailRepairs.Load(\"TEST|5m\");ok{break};if time.Now().After(deadline){t.Fatal(\"repair did not queue\")};time.Sleep(time.Millisecond)}\n time.Sleep(80*time.Millisecond);releasedAt:=time.Now().UnixMilli();<-s.budget.priorityAdmission\n through:=<-observed;<-done\n t.Logf(\"wire target=%d admission release=%d target lag=%dms\",through,releasedAt,releasedAt-through)\n if through<releasedAt{t.Error(\"repair verification target was frozen before admission\")}\n}\n\nfunc TestDelayAuditRetryBackoffBlocksUrgentRepair(t *testing.T){\n prior:=fetchRetryDelays;fetchRetryDelays=[]time.Duration{100*time.Millisecond};defer func(){fetchRetryDelays=prior}()\n var mu sync.Mutex;var order []string;first:=make(chan struct{});attempts:=0\n client:=&http.Client{Transport:delayAuditTransport(func(r *http.Request)(*http.Response,error){\n  var body struct{Req struct{Coin string `json:\"coin\"`} `json:\"req\"`};json.NewDecoder(r.Body).Decode(&body)\n  mu.Lock();order=append(order,body.Req.Coin);if body.Req.Coin==\"NORMAL\"{attempts++;if attempts==1{mu.Unlock();close(first);return delayAuditResponse(503),nil}};mu.Unlock()\n  return delayAuditResponse(200),nil\n })}\n s:=New(NewHTTPFetcher(client,\"https://delay-audit.invalid\",nil),1000000)\n now:=time.Now().UnixMilli();normal:=context.WithValue(context.Background(),backgroundWarmBudgetKey{},true);urgent:=context.WithValue(context.Background(),recentRepairBudgetKey{},true)\n var wg sync.WaitGroup;wg.Add(2)\n go func(){defer wg.Done();_,_=s.fetchChunked(normal,\"NORMAL\",\"5m\",now-300000,now)}()\n <-first\n go func(){defer wg.Done();_,_=s.fetchChunked(urgent,\"URGENT\",\"5m\",now-300000,now)}()\n wg.Wait();t.Logf(\"HTTP attempt order: %v\",order)\n if len(order)!=3||order[1]!=\"URGENT\"{t.Error(\"normal retry sleep held the shared HTTP slot ahead of urgent work\")}\n}\n",
+      "server_delay_audit_test.go": "package main\n\nimport (\n \"context\"\n \"encoding/json\"\n \"net/http\"\n \"net/http/httptest\"\n \"testing\"\n \"time\"\n\n \"hyperliquid-go/internal/infrastructure/candlecache\"\n)\n\nfunc TestDelayAuditResidentHistoryRefreshWidth(t *testing.T){\n now:=time.Now().UnixMilli();width:=int64(time.Hour/time.Millisecond);start:=now-190*24*width\n store:=candlecache.New(func(context.Context,string,string,int64,int64)([]candlecache.Candle,error){return nil,nil},1000000);store.OnMarketWSReconnect();store.RegisterSeries(\"GRAM\",\"1h\",190*24*width)\n old:=map[string]interface{}{\"type\":\"candleSnapshot\",\"req\":map[string]interface{}{\"coin\":\"GRAM\",\"interval\":\"1h\",\"startTime\":start-width,\"endTime\":now-300000}}\n current:=candlecache.Candle{OpenMs:now/width*width,CloseMs:now/width*width+width-1,Symbol:\"GRAM\",Interval:\"1h\",Open:\"1\",High:\"2\",Low:\"1\",Close:\"2\",Volume:\"10\",Trades:10}\n first:=current;first.OpenMs=start;first.CloseMs=start+width-1\n store.MergePassthroughCandles(old,[]candlecache.Candle{first,current})\n body:=map[string]interface{}{\"type\":\"candleSnapshot\",\"req\":map[string]interface{}{\"coin\":\"GRAM\",\"interval\":\"1h\",\"startTime\":start,\"endTime\":now}}\n if data,_,ok:=store.ServeChartInfoRequest(body);!ok||len(data)<=2{t.Fatal(\"resident history precondition not met\")}\n var sentStart int64\n upstream:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){\n  var req struct{Req struct{StartTime int64 `json:\"startTime\"`} `json:\"req\"`};json.NewDecoder(r.Body).Decode(&req);sentStart=req.Req.StartTime\n  w.Header().Set(\"Content-Type\",\"application/json\");json.NewEncoder(w).Encode([]candlecache.Candle{current})\n }));defer upstream.Close()\n previous:=runtime.candleStore;runtime.candleStore=store;defer func(){runtime.candleStore=previous}()\n _,_,_,_,_,err:=passthroughCandleSnapshot(context.Background(),upstream.URL,candlePassthroughSem,body)\n if err!=nil{t.Fatal(err)}\n t.Logf(\"resident span=190d stale proof=5m upstream span=%dh\",(now-sentStart)/width)\n if sentStart==start{t.Error(\"stale-tail refresh requested full resident display history instead of a bounded suffix\")}\n}\n",
+      "coordinator_delay_audit_test.go": "package warmcoordinator\n\nimport (\n \"context\"\n \"testing\"\n \"time\"\n)\n\nfunc TestDelayAuditWatchlistRefreshBehindColdWarm(t *testing.T){\n ctx,cancel:=context.WithCancel(context.Background());defer cancel()\n entered:=make(chan struct{});release:=make(chan struct{});refreshed:=make(chan struct{},1);done:=make(chan struct{})\n c:=New(Deps{Pinned:[]string{\"WATCH\",\"COLD\"},MaxCoins:2,CoreIntervals:[]string{\"1h\"},\n  Watchlist:func()[]string{return []string{\"WATCH\"}},ActiveSeries:func()[][2]string{return [][2]string{{\"WATCH\",\"1h\"}}},\n  NeedsWarm:func(coin,interval string)bool{return coin==\"COLD\"},\n  Warm:func(coin,interval string){if coin==\"COLD\"{close(entered);select{case <-release:case <-ctx.Done():}}},\n  RefreshTail:func(coin,interval string){refreshed<-struct{}{}},\n })\n go func(){c.reconcile(ctx);close(done)}()\n <-entered\n select{case <-refreshed:t.Log(\"ready watchlist tail refreshed independently\");case <-time.After(50*time.Millisecond):t.Error(\"ready watchlist tail refresh waited behind unrelated cold depth warming\")}\n close(release);<-done\n}\n"
+    },
+    "overlay": {
+      "Replace": {
+        "/Users/kevinwestlund/Desktop/pez_HL318/internal/infrastructure/candlecache/delay_audit_test.go": "/private/tmp/pez-delay-audit-20261024/candle_delay_audit_test.go",
+        "/Users/kevinwestlund/Desktop/pez_HL318/cmd/server/delay_audit_test.go": "/private/tmp/pez-delay-audit-20261024/server_delay_audit_test.go",
+        "/Users/kevinwestlund/Desktop/pez_HL318/internal/services/warmcoordinator/delay_audit_test.go": "/private/tmp/pez-delay-audit-20261024/coordinator_delay_audit_test.go"
+      }
+    }
+  },
+  "silverObserved": {
+    "verifiedThroughMs": 1792856962162,
+    "fetchedAtMs": 1792857112905,
+    "targetToCompletionMs": 150743,
+    "liveMaxAgeMs": 120000,
+    "endToEndTimeSplitKnown": false
+  },
+  "gramLiveReads": [
+    {
+      "at": "2026-10-24T16:08:16.955Z",
+      "sample": 1,
+      "status": 200,
+      "headersMs": 604,
+      "totalMs": 609,
+      "store": null,
+      "proof": "{\"verifiedThroughMs\":1792858096338,\"verifiedFromMs\":1776442096338,\"fetchedAtMs\":1792858096921,\"coverageStartMs\":1769172993259,\"gapFromMs\":0,\"revision\":1230,\"serverTimeMs\":1792858096921}",
+      "decodedBytes": 407350,
+      "rows": 2744,
+      "request": {
+        "coin": "GRAM",
+        "interval": "1h",
+        "startTime": 1776442096338,
+        "endTime": 1792858096338
+      }
+    },
+    {
+      "at": "2026-10-24T16:08:16.978Z",
+      "sample": 2,
+      "status": 200,
+      "headersMs": 10,
+      "totalMs": 12,
+      "store": "1",
+      "proof": "{\"verifiedThroughMs\":1792858096338,\"verifiedFromMs\":1776442096338,\"fetchedAtMs\":1792858096921,\"coverageStartMs\":1769172993259,\"gapFromMs\":0,\"revision\":1230,\"serverTimeMs\":1792858096966}",
+      "decodedBytes": 407350,
+      "rows": 2744,
+      "request": {
+        "coin": "GRAM",
+        "interval": "1h",
+        "startTime": 1776442096964,
+        "endTime": 1792858096964
+      }
+    }
+  ],
+  "sourceFingerprints": {
+    "internal/infrastructure/candlecache/fetcher.go": "727f5ee73fd84d44f29a219231865c9e67fcf5ce92cad49694f2de8514b5d141",
+    "internal/infrastructure/candlecache/store.go": "ab3bf3a2c4f41a5fe2cc93834fdda6b040117d1b4fa0243587e8238601dbee7b",
+    "internal/infrastructure/candlecache/preloader.go": "30b772f5872ca555ab3e5e520ff93c3143d6acaaf3b0aa5b7a0be9a4dc7ef8c7",
+    "internal/infrastructure/candlecache/budget.go": "88b498f3cc7674bd8934e226ec7113da8aa2f928ee702b02b8c95298db1f4e9e",
+    "internal/infrastructure/hlratelimit/limiter.go": "d87f6443faf9af713dd503fe4e14291656ec7147861029a24dcc90e4e7bc458c",
+    "internal/services/warmcoordinator/warmcoordinator.go": "54cfc0cb8a8a3f78ffda10ec76f68c9027c14740a69098636385ea732b62618b",
+    "cmd/server/chart_candles.go": "316ce371da86b913baa46849df5484e61a0a8e3c80fea9bb16902d38c0c009c6"
+  },
+  "driftFromAcceptedRepairSources": [],
+  "binarySha256": "007565210db66c40a93d7e738315001ee292fa3c3e841aeea51ce2d6c79d2e10",
+  "cleanup": {
+    "disposableGoCacheBytesRemoved": 401028342
+  },
+  "limits": [
+    "Diagnostic expectations intentionally fail to demonstrate remaining latency behavior",
+    "The exact queue/HTTP split of the original 155-second SILVER delay is not instrumented",
+    "The original 7.4-second browser capture did not contain network-stage timings",
+    "No fixes, rebuild, restart, or operator-browser changes were performed"
+  ]
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Fusion independent evaluator: every two hours at UTC :27:30 (odd hours)
+
+[Timer]
+OnCalendar=*-*-* 01/2:27:30 UTC
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=4min
+Persistent=true
+Unit=fusion-engine-evaluator.service
+
+[Install]
+WantedBy=timers.target

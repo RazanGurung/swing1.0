@@ -1,0 +1,687 @@
+{
+  "status": "passed",
+  "date": "2026-10-13",
+  "findings": [
+    "Successful direct feeds ignored publisher freshness and were repeatedly revalidated.",
+    "Well-formed non-feed HTML/XML bodies could be accepted as empty successful news feeds."
+  ],
+  "initialCryptoSlateHealth": {
+    "provider": "CryptoSlate",
+    "lastAttemptAt": "2026-10-13T15:48:44.976298Z",
+    "lastSuccessAt": "2026-10-13T15:48:24.93736Z",
+    "lastError": "feed returned 429",
+    "items": 10
+  },
+  "publicCryptoSlateResponseHeaders": [
+    "HTTP/2 200 ",
+    "date: Tue, 13 Oct 2026 15:49:04 GMT",
+    "content-type: application/rss+xml; charset=UTF-8",
+    "last-modified: Tue, 13 Oct 2026 15:40:44 GMT",
+    "cache-control: max-age=3600",
+    "expires: Tue, 13 Oct 2026 16:48:54 GMT",
+    "cf-cache-status: HIT"
+  ],
+  "providerRateLimitQualification": "HTTP 429 observed; exact provider rate policy and post-deployment incidence not established.",
+  "freshnessPauseCapSeconds": 300,
+  "schedulerIntervalSeconds": 20,
+  "failureBackoffCapSeconds": 1800,
+  "retryAfterCapSeconds": 86400,
+  "tests": {
+    "beforeRegressions": "--- FAIL: TestDirectFeedRejectedBodyPreservesValidators (0.00s)\n    --- FAIL: TestDirectFeedRejectedBodyPreservesValidators/HTML_error_page (0.00s)\n        market_news_http_test.go:138: invalid body was accepted\n    --- FAIL: TestDirectFeedRejectedBodyPreservesValidators/XML_error_document (0.00s)\n        market_news_http_test.go:138: invalid body was accepted\n--- FAIL: TestDirectNewsPublisherFreshnessSkipsOnlyFreshFeed (0.00s)\n    market_news_http_test.go:169: publisher freshness/isolation not honored: cached=2 other=2\nFAIL\nFAIL\thyperliquid-go/internal/services\t0.511s\nFAIL\n",
+    "goRaceTopLevel": {
+      "run": 750,
+      "output": 1664,
+      "pass": 749,
+      "skip": 1,
+      "pause": 1,
+      "cont": 1
+    },
+    "passedPackages": 22,
+    "skipped": [
+      {
+        "Time": "2026-10-13T09:17:42.380296-07:00",
+        "Action": "skip",
+        "Package": "hyperliquid-go/internal/infrastructure/exchange",
+        "Test": "TestExportSigningParity",
+        "Elapsed": 0.01
+      }
+    ],
+    "goVet": "passed",
+    "freshnessHeaderCases": 27,
+    "newTopLevelTests": 3,
+    "newTestFiles": 0
+  },
+  "sourceBeforeSHA256": {
+    "internal/services/market_news_aggregator.go": "cf7a27157fff720eaa758cf8dd56587ba46b7ba4407845b8c5c50264dbf231f9",
+    "internal/services/market_data_news.go": "58b684bd38e3ac950e2dac1d26cd625124eca336cec8f2f58176762fb365f954",
+    "internal/services/market_news_http_test.go": "3a3828c438cd63c751f2aa982f2aab02d1002038301a5e8b35a69a7265edc2db"
+  },
+  "sourceAfterSHA256": {
+    "internal/services/market_news_aggregator.go": "eacf48b320eb9f06e0a5bc88f819a8b5cf08f4d82b9fd8dcc7be8d85bb1ad3bb",
+    "internal/services/market_data_news.go": "4301424f25f9738260b70a2875be116d32233a4a0207aec40da5b3dce5c30110",
+    "internal/services/market_news_http_test.go": "6d8ced489e8bf9fedd5a9f8011a955d9f20e15da77e568cdd8cd56d15024d3b8"
+  },
+  "frontendRelease": {
+    "releaseAssets": 42,
+    "compressedVariants": 84,
+    "mismatches": []
+  },
+  "backendSHA256": "84d74cc09ac002b960fba213984e0ebc36871ef1fae58b956f07851191637188",
+  "backendBytes": 26196768,
+  "signatureVerification": "passed",
+  "live": {
+    "status": "passed",
+    "scope": "recovery",
+    "diagnosticProfile": false,
+    "exitCode": 0,
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "recovery",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "fundedTrading": "Not tested; isolated runtime without copied credentials or bot state."
+  },
+  "recovery": {
+    "status": "passed",
+    "app": "http://127.0.0.1:5002",
+    "startedAt": "2026-10-13T16:13:14.797Z",
+    "gates": [
+      {
+        "name": "ready rebuilt backend",
+        "status": "passed",
+        "detail": {
+          "api_healthy": true,
+          "bybit_liquidations": {
+            "ready": true,
+            "requestedTopics": 281,
+            "subscribedTopics": 281,
+            "rejectedTopics": 0
+          },
+          "cached_prices": 0,
+          "market_websocket": true,
+          "ready": true,
+          "status": "ok",
+          "stream_clients": 0,
+          "uptime_seconds": 18.145576625
+        }
+      },
+      {
+        "name": "ordered intent, socket replacement, teardown, and capacity",
+        "status": "passed",
+        "detail": {
+          "baseline": 66,
+          "final": 66,
+          "staleStatus": 409
+        }
+      },
+      {
+        "name": "failed subscription recovers without a click or reload",
+        "status": "passed",
+        "detail": {
+          "faultsUsed": 3,
+          "attempts": 4,
+          "sockets": 1
+        }
+      },
+      {
+        "name": "rapid selection changes settle on the intended live chart",
+        "status": "passed",
+        "detail": {
+          "coin": "BTC",
+          "timeframe": "1m",
+          "candles": 5000
+        }
+      },
+      {
+        "name": "upstream status recovery repairs candles without replacing the browser socket",
+        "status": "passed",
+        "detail": {
+          "before": {
+            "requests": 98,
+            "sockets": 1
+          },
+          "after": {
+            "requests": 100,
+            "sockets": 1
+          },
+          "trigger": "controlled upstream status injection; actual exchange socket unchanged"
+        }
+      },
+      {
+        "name": "delayed live history cannot roll back a newer exchange candle",
+        "status": "passed",
+        "detail": {
+          "baseline": {
+            "t": 1791907980000,
+            "T": 1791908039999,
+            "s": "BTC",
+            "i": "1m",
+            "o": "83451.0",
+            "c": "83453.0",
+            "h": "83453.0",
+            "l": "83450.0",
+            "v": "4.37045",
+            "n": 42
+          },
+          "last": {
+            "t": 1791907980000,
+            "T": 1791908039999,
+            "s": "BTC",
+            "i": "1m",
+            "o": "83451.0",
+            "c": "83453.0",
+            "h": "83453.0",
+            "l": "83450.0",
+            "v": "4.37045",
+            "n": 42
+          },
+          "regressions": []
+        }
+      },
+      {
+        "name": "downstream reconnect restores selection and live order book",
+        "status": "passed",
+        "detail": {
+          "sockets": 2,
+          "candles": 5000,
+          "book": {
+            "visible": true,
+            "rows": 51,
+            "replacementFrames": 4
+          }
+        }
+      },
+      {
+        "name": "no unexpected runtime, HTTP, or trading-mutation errors",
+        "status": "passed",
+        "detail": {
+          "expectedInjected503s": 3,
+          "unexpectedErrors": 0
+        }
+      }
+    ],
+    "errors": [],
+    "scope": "Rebuilt release, real market data, deliberate browser fault injection; no funded trading.",
+    "bookReconnect": {
+      "visible": true,
+      "rows": 51,
+      "replacementFrames": 4
+    },
+    "finishedAt": "2026-10-13T16:13:30.373Z"
+  },
+  "firstNewsHealth": {
+    "blueskyAccounts": 0,
+    "blueskyEnabled": false,
+    "configured": true,
+    "directFeeds": 11,
+    "health": {
+      "Bloomberg Markets": {
+        "provider": "Bloomberg Markets",
+        "lastAttemptAt": "2026-10-13T16:12:58.435529Z",
+        "lastSuccessAt": "2026-10-13T16:12:58.435529Z",
+        "items": 20
+      },
+      "CoinDesk": {
+        "provider": "CoinDesk",
+        "lastAttemptAt": "2026-10-13T16:12:57.297872Z",
+        "lastSuccessAt": "2026-10-13T16:12:57.297872Z",
+        "items": 25
+      },
+      "Cointelegraph": {
+        "provider": "Cointelegraph",
+        "lastAttemptAt": "2026-10-13T16:12:57.607672Z",
+        "lastSuccessAt": "2026-10-13T16:12:57.607672Z",
+        "items": 30
+      },
+      "CryptoSlate": {
+        "provider": "CryptoSlate",
+        "lastAttemptAt": "2026-10-13T16:12:57.753474Z",
+        "lastSuccessAt": "0001-01-01T00:00:00Z",
+        "lastError": "feed returned 429",
+        "items": 0
+      },
+      "Decrypt": {
+        "provider": "Decrypt",
+        "lastAttemptAt": "2026-10-13T16:12:57.444034Z",
+        "lastSuccessAt": "2026-10-13T16:12:57.444034Z",
+        "items": 35
+      },
+      "Federal Reserve": {
+        "provider": "Federal Reserve",
+        "lastAttemptAt": "2026-10-13T16:12:59.017549Z",
+        "lastSuccessAt": "2026-10-13T16:12:59.017549Z",
+        "items": 20
+      },
+      "U.S. CFTC": {
+        "provider": "U.S. CFTC",
+        "lastAttemptAt": "2026-10-13T16:12:58.786516Z",
+        "lastSuccessAt": "2026-10-13T16:12:58.786516Z",
+        "items": 10
+      },
+      "U.S. EIA": {
+        "provider": "U.S. EIA",
+        "lastAttemptAt": "2026-10-13T16:13:08.312924Z",
+        "lastSuccessAt": "2026-10-13T16:13:08.312924Z",
+        "items": 15
+      },
+      "U.S. SEC": {
+        "provider": "U.S. SEC",
+        "lastAttemptAt": "2026-10-13T16:12:58.634832Z",
+        "lastSuccessAt": "2026-10-13T16:12:58.634832Z",
+        "items": 25
+      }
+    },
+    "provider": "google-news-rss+direct-rss-atom",
+    "providers": [
+      "google-news-rss",
+      "direct-rss-atom"
+    ],
+    "xAccounts": 0,
+    "xEnabled": false
+  },
+  "lastNewsHealth": {
+    "blueskyAccounts": 0,
+    "blueskyEnabled": false,
+    "configured": true,
+    "directFeeds": 11,
+    "health": {
+      "Bloomberg Markets": {
+        "provider": "Bloomberg Markets",
+        "lastAttemptAt": "2026-10-13T16:12:58.435529Z",
+        "lastSuccessAt": "2026-10-13T16:12:58.435529Z",
+        "items": 20
+      },
+      "CoinDesk": {
+        "provider": "CoinDesk",
+        "lastAttemptAt": "2026-10-13T16:12:57.297872Z",
+        "lastSuccessAt": "2026-10-13T16:12:57.297872Z",
+        "items": 25
+      },
+      "Cointelegraph": {
+        "provider": "Cointelegraph",
+        "lastAttemptAt": "2026-10-13T16:12:57.607672Z",
+        "lastSuccessAt": "2026-10-13T16:12:57.607672Z",
+        "items": 30
+      },
+      "CryptoSlate": {
+        "provider": "CryptoSlate",
+        "lastAttemptAt": "2026-10-13T16:12:57.753474Z",
+        "lastSuccessAt": "0001-01-01T00:00:00Z",
+        "lastError": "feed returned 429",
+        "items": 0
+      },
+      "Decrypt": {
+        "provider": "Decrypt",
+        "lastAttemptAt": "2026-10-13T16:12:57.444034Z",
+        "lastSuccessAt": "2026-10-13T16:12:57.444034Z",
+        "items": 35
+      },
+      "European Central Bank": {
+        "provider": "European Central Bank",
+        "lastAttemptAt": "2026-10-13T16:13:18.333096Z",
+        "lastSuccessAt": "2026-10-13T16:13:18.333096Z",
+        "items": 15
+      },
+      "Federal Reserve": {
+        "provider": "Federal Reserve",
+        "lastAttemptAt": "2026-10-13T16:12:59.017549Z",
+        "lastSuccessAt": "2026-10-13T16:12:59.017549Z",
+        "items": 20
+      },
+      "U.S. CFTC": {
+        "provider": "U.S. CFTC",
+        "lastAttemptAt": "2026-10-13T16:12:58.786516Z",
+        "lastSuccessAt": "2026-10-13T16:12:58.786516Z",
+        "items": 10
+      },
+      "U.S. EIA": {
+        "provider": "U.S. EIA",
+        "lastAttemptAt": "2026-10-13T16:13:08.312924Z",
+        "lastSuccessAt": "2026-10-13T16:13:08.312924Z",
+        "items": 15
+      },
+      "U.S. EIA Press": {
+        "provider": "U.S. EIA Press",
+        "lastAttemptAt": "2026-10-13T16:13:17.783143Z",
+        "lastSuccessAt": "2026-10-13T16:13:17.783143Z",
+        "items": 12
+      },
+      "U.S. SEC": {
+        "provider": "U.S. SEC",
+        "lastAttemptAt": "2026-10-13T16:12:58.634832Z",
+        "lastSuccessAt": "2026-10-13T16:12:58.634832Z",
+        "items": 25
+      },
+      "google-news-rss": {
+        "provider": "google-news-rss",
+        "lastAttemptAt": "2026-10-13T16:13:20.281328Z",
+        "lastSuccessAt": "2026-10-13T16:13:20.281328Z",
+        "items": 6
+      }
+    },
+    "provider": "google-news-rss+direct-rss-atom",
+    "providers": [
+      "google-news-rss",
+      "direct-rss-atom"
+    ],
+    "xAccounts": 0,
+    "xEnabled": false
+  },
+  "liveSampleCount": 4,
+  "providerFetchCounterSamples": [
+    {
+      "sample": 0,
+      "counters": [
+        "pez_news_fetch_total{provider=\"Bloomberg Markets\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"CoinDesk\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"Cointelegraph\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"CryptoSlate\",result=\"error\"} 1",
+        "pez_news_fetch_total{provider=\"Decrypt\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"Federal Reserve\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. CFTC\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. EIA\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. SEC\",result=\"success\"} 1"
+      ]
+    },
+    {
+      "sample": 1,
+      "counters": [
+        "pez_news_fetch_total{provider=\"Bloomberg Markets\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"CoinDesk\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"Cointelegraph\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"CryptoSlate\",result=\"error\"} 1",
+        "pez_news_fetch_total{provider=\"Decrypt\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"European Central Bank\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"Federal Reserve\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. CFTC\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. EIA\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. EIA Press\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. SEC\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"google-news-rss\",result=\"success\"} 1"
+      ]
+    },
+    {
+      "sample": 2,
+      "counters": [
+        "pez_news_fetch_total{provider=\"Bloomberg Markets\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"CoinDesk\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"Cointelegraph\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"CryptoSlate\",result=\"error\"} 1",
+        "pez_news_fetch_total{provider=\"Decrypt\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"European Central Bank\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"Federal Reserve\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. CFTC\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. EIA\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. EIA Press\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. SEC\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"google-news-rss\",result=\"success\"} 2"
+      ]
+    },
+    {
+      "sample": 3,
+      "counters": [
+        "pez_news_fetch_total{provider=\"Bloomberg Markets\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"CoinDesk\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"Cointelegraph\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"CryptoSlate\",result=\"error\"} 1",
+        "pez_news_fetch_total{provider=\"Decrypt\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"European Central Bank\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"Federal Reserve\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. CFTC\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. EIA\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. EIA Press\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"U.S. SEC\",result=\"success\"} 1",
+        "pez_news_fetch_total{provider=\"google-news-rss\",result=\"success\"} 2"
+      ]
+    }
+  ],
+  "releaseFingerprints": {
+    "hyperliquid-server": "84d74cc09ac002b960fba213984e0ebc36871ef1fae58b956f07851191637188",
+    "web/dist/chunks/chart-candle-service-55BGQHG7.js": "8cc6a5974fc259a872751321eaab2eb4c352284e58bec3383c57458f4967de53",
+    "web/dist/chunks/chart-candle-service-55BGQHG7.js.br": "e8d992705b89b72ed453661008672b5f1c7bf03474e4cf63fc56bdb4904aab48",
+    "web/dist/chunks/chart-candle-service-55BGQHG7.js.gz": "9b8c3e94d0c60233448680dee4ce9d14d02a4e1cd1d42cf3a2bfc612e0afdd78",
+    "web/dist/chunks/chart-levels-LNBVPJBL.js": "b0eee5582b7ae5e8f7a4fae79a0e8b2a680ba30ae5150c6aa7fbfa48fa3bfcfe",
+    "web/dist/chunks/chart-levels-LNBVPJBL.js.br": "2985e09a9d5a3f58e4995d30a9f57d114e1213b8e400c55c0cc6be96b012cea8",
+    "web/dist/chunks/chart-levels-LNBVPJBL.js.gz": "2ee11e125202cf6ad8dc3e3c2fdf34de5b9272ed979d9986916d5c350e3cb259",
+    "web/dist/chunks/chart-render-2T4UJZDO.js": "ed5bf2f622e511d71f12dcb0d38239938c96a6fde6a706efb9db07ddf827d1a3",
+    "web/dist/chunks/chart-render-2T4UJZDO.js.br": "42c79f5db14d10fe5296b622325891289ea959c9aa56f90d40a5fcf4729b491e",
+    "web/dist/chunks/chart-render-2T4UJZDO.js.gz": "925bcbc5a672606b340bfc0a514e8691adafedd5f4cf83ebbf8efe730f858f0c",
+    "web/dist/chunks/chunk-3EUG3B56.js": "584dbe3d8f99c5b4d300f499ff9e8f47d1f33b4a139bb887291cd61cece20f7e",
+    "web/dist/chunks/chunk-3EUG3B56.js.br": "3c55053f081989392b9a52d4295b75b5638e628e9f7e34697af447b7dd1dc002",
+    "web/dist/chunks/chunk-3EUG3B56.js.gz": "9978852185211eed3e3a329dbfaae53f05d563d1db12906dfd297b1dd69d11ef",
+    "web/dist/chunks/chunk-44LUR4AW.js": "9af6024d9b7fcf7ca2054e2be614008c23fab081fc94820df454c7f08d72e079",
+    "web/dist/chunks/chunk-44LUR4AW.js.br": "557eb9687c36df3d367a41668f8c39484afca15ca6c0c1208c82cba0f58c2274",
+    "web/dist/chunks/chunk-44LUR4AW.js.gz": "2bc8397949876d153e7214c5c5c080f2ee53299b3562012523676b2f345cdaa0",
+    "web/dist/chunks/chunk-BNEABRG6.js": "ff02ef57bc835959b9d99cbdb8d8694d63d0f6237e6284a53a195092600b46cf",
+    "web/dist/chunks/chunk-BNEABRG6.js.br": "53c43322e9efaf71f508747dd07b6caa3f3d1dfa5c3a774d8f1037785848acda",
+    "web/dist/chunks/chunk-BNEABRG6.js.gz": "9b5e1866dd3beeb6fc3ac5fc107926411b484a0392ad0a28282a9cbc2c55265a",
+    "web/dist/chunks/chunk-GVLNI23T.js": "b27c670594acd75679e7a709a268cc2f1f62b5a0bfb16fea1e8d83a81019a1c0",
+    "web/dist/chunks/chunk-GVLNI23T.js.br": "c6d5dfdd9e5876847e8d1482aee12a737f45069f0c3ad653d63932b165cac742",
+    "web/dist/chunks/chunk-GVLNI23T.js.gz": "98dec1f04f9abbad45bbeb45c46fa05f1b834bb7eba249c0a2dc23fb26fa5095",
+    "web/dist/chunks/chunk-HNWBZKIS.js": "a39d4ca64ed7ac0c274dc2ac375721a4acb569dd7fd08f226fa3063d3cf9dcbc",
+    "web/dist/chunks/chunk-HNWBZKIS.js.br": "7a8eea1259e6a225733cf30c12833214eb2e74f70c74be5da35f3a52829e2ed6",
+    "web/dist/chunks/chunk-HNWBZKIS.js.gz": "04c14680219cda3cfa8fbabf73e48662498d5b7333a551bda6e410375b094984",
+    "web/dist/chunks/chunk-HP6YB5HD.js": "ce056b0c46fff0258d2f715a1a62082c43ae044d48ee2f4f8fabf7b4b94d055b",
+    "web/dist/chunks/chunk-HP6YB5HD.js.br": "d5f19652a9bbd4c70c7d626e9da9b7870ee7836e772fc78353585e14dab2f72a",
+    "web/dist/chunks/chunk-HP6YB5HD.js.gz": "4110adffa9868560d98857d1fe6c784e088018a3ecbee5795033e8156a537160",
+    "web/dist/chunks/chunk-HUVLYFUJ.js": "725e08d743bbe4a2cf4ae1caba7759d40c353a05b25b24f513e8b3cc576940ae",
+    "web/dist/chunks/chunk-HUVLYFUJ.js.br": "3dd134091b053a49ac10ade42d6b188d52858b00d271b2e7158982a37d72a677",
+    "web/dist/chunks/chunk-HUVLYFUJ.js.gz": "6385bb83d85690fdb6d9f102ce0c93c679a114b8b6e42d2dc879b92e80bd33cf",
+    "web/dist/chunks/chunk-HYKLBI67.js": "9a45093e1fc732e9ca11ae6ac62a8e778a1661aaa3c87170628d55f11593078b",
+    "web/dist/chunks/chunk-HYKLBI67.js.br": "34332949c928777aa712db334c239a884f0c1816a865fffbd2b221c3eda6f01b",
+    "web/dist/chunks/chunk-HYKLBI67.js.gz": "fef3e00c8266e93ae702216f831b1d1c95a1bbb34de81ad5883af0f6a577e53b",
+    "web/dist/chunks/chunk-JDKRWNOI.js": "2f26ded38d776c87442e1b19e2ff17e869ab24efa0226969d77948614c83dff8",
+    "web/dist/chunks/chunk-JDKRWNOI.js.br": "5bc473c3a165c7d5fe7fc55bc9facf073e1e1e388a25ae7243b35bcbcbd57f02",
+    "web/dist/chunks/chunk-JDKRWNOI.js.gz": "02a593dd1440c93b8767210d6db836005d7792f0122cf5b1f0fad4926bde03b9",
+    "web/dist/chunks/chunk-L5AYRPVM.js": "4d11225be63a771bb33101dc471cc6a29b7e762a55f2e0622f25051ed9edef57",
+    "web/dist/chunks/chunk-L5AYRPVM.js.br": "3dbde4b1ec46f799b8a9e1d930dfcdb5a17bf53b34d8ceab1b5df33e25385b7f",
+    "web/dist/chunks/chunk-L5AYRPVM.js.gz": "3997441283cb09abaa2544328f69709c02dd31fd234bd822288848272a7b3d47",
+    "web/dist/chunks/chunk-LCLEXI3C.js": "f64703157bcee1cb40183fd4250b5494bffaef1d1476c25204bad033763ccfcf",
+    "web/dist/chunks/chunk-LCLEXI3C.js.br": "c3425e4c13692e6b8a2cc2591e241ad930b1d5507bb14f317ea3a057a658b284",
+    "web/dist/chunks/chunk-LCLEXI3C.js.gz": "132a50379dfb2cb051eaccd9283896cd1c454b2aed837b4daf63d37fd4aa0276",
+    "web/dist/chunks/chunk-NU57ILKI.js": "a0c6415ddd52113c0fe0a6e4efd2026fbe999ab8f54331643dcedf76d23c1969",
+    "web/dist/chunks/chunk-NU57ILKI.js.br": "522ed7014e105df2f99ff464d6fb8c5ed6517b40424ae4800670e32931c9348d",
+    "web/dist/chunks/chunk-NU57ILKI.js.gz": "7c96f473a60839c77135214b07fe9dac5b3da3908782f5f973797bd3da581450",
+    "web/dist/chunks/chunk-P5DSEW2J.js": "4fea1edf4fb174e32532d56448c3b409b8044655fcebadb3630f324842c3dd94",
+    "web/dist/chunks/chunk-P5DSEW2J.js.br": "ffbd6ca92d59d6b42dbf0a10df02485c16c3b101ea0530b745a1e0d8470c2390",
+    "web/dist/chunks/chunk-P5DSEW2J.js.gz": "1575fd42e508c040ac6471b75f228af8d1708a10446d90197fad916adcc58654",
+    "web/dist/chunks/chunk-RMH7WTYF.js": "aa2b16844fc65e14a9d82249ffad5a3fdb2b0a13c783e5b7a75f749ea79c59fd",
+    "web/dist/chunks/chunk-RMH7WTYF.js.br": "ed84717247e63c348561d667ea4287bccc9345c30931060f403704e6f0e8ec21",
+    "web/dist/chunks/chunk-RMH7WTYF.js.gz": "62ec5c3f995afe1027a8da2ef759f8628e32abfd6303df39ea6601731ef8db76",
+    "web/dist/chunks/chunk-WOPUXSTV.js": "0e3ce8b09c1290015e6eee6b4ea9107ab84fcea671cd55fe32a00385649e1645",
+    "web/dist/chunks/chunk-WOPUXSTV.js.br": "65f630a8ec12f18b7bf620ea4420cbcf8dadc99b873143cdc2b65162c0caeb0a",
+    "web/dist/chunks/chunk-WOPUXSTV.js.gz": "d702f2f4f22e53c04a2c4d2268cced2175414b3a11972350e1b07ba7134ed677",
+    "web/dist/chunks/chunk-XLV4FASP.js": "28aa61a66b8c624ddfb17f922011134c22cfd2894f04f022717c61da9820716f",
+    "web/dist/chunks/chunk-XLV4FASP.js.br": "b125e0559f607703bfdb01aea3c4d7eb6568d1ed6172605c2028ecf233aeadc5",
+    "web/dist/chunks/chunk-XLV4FASP.js.gz": "d2a1ea31bb9916af4a4b172b62a21401b6adf7ba65efd7b2cb0284793332186c",
+    "web/dist/chunks/chunk-YEOXFAQZ.js": "4fb7a585e44994b8170ca8103e3b8f7569e1782c4163a1dccea89be5d611bfc1",
+    "web/dist/chunks/chunk-YEOXFAQZ.js.br": "5ebc11b4e28376f79b5e704aa941185fe5ff13e6b4717c03d52076b9d9012d3b",
+    "web/dist/chunks/chunk-YEOXFAQZ.js.gz": "14265f05209f8e763016133344b5183d699389ae2c4c0d8feb20a0f1a66ce9e3",
+    "web/dist/chunks/chunk-ZKNIN5TW.js": "7f58aae42985ba16e19c4f564fa4837c93ba0ee4c7a6fdacfc93429847442893",
+    "web/dist/chunks/chunk-ZKNIN5TW.js.br": "85a594706c03bac94c2d8c1c7a189aeb160ba9de6bb256c1d9fcc65058e30ecb",
+    "web/dist/chunks/chunk-ZKNIN5TW.js.gz": "196ed8c81083e008d49ceb6a6bf84396ff451a4a1e315dfa046ea9e4ca3e28ef",
+    "web/dist/chunks/controls-2AMZ6CPM.js": "2ce76f4532c06f1188a62b812d30fdea29252fab09cac5ce35d59dab6555fcbe",
+    "web/dist/chunks/controls-2AMZ6CPM.js.br": "b6a9822981134490ea53784931233d126ac84fb98f40480214234483c9dd9ffb",
+    "web/dist/chunks/controls-2AMZ6CPM.js.gz": "a5c33a2a526930c6ecd636d013938560ae92adc5fdc1cfebbd2b8680b77f30e3",
+    "web/dist/chunks/dom-ladder-CXYU2SLM.js": "562ec2ce0f0bef8a60b8f0d2572fc989ee47edec5e4a6817c85dfbb7e45f37f7",
+    "web/dist/chunks/dom-ladder-CXYU2SLM.js.br": "fdc136a6adcd4431b55afd749228360d8b27a696ba8ad076826b33b75287562d",
+    "web/dist/chunks/dom-ladder-CXYU2SLM.js.gz": "71b79962f31f99275a38132ee2dbbffb2be9fdfad7e1e1a029d439e12bba2019",
+    "web/dist/chunks/dom-profile-service-TWXBCO7M.js": "cf8e68bb57cb3b1c927e37bd4d586fe4f45e773d45cd86c53ffafff860f4b09e",
+    "web/dist/chunks/dom-profile-service-TWXBCO7M.js.br": "e72a9a6a551c0bd00797321d1487638e95eedf3c81ce5948f47d61b644a698b3",
+    "web/dist/chunks/dom-profile-service-TWXBCO7M.js.gz": "ebfebfed60bf2112a45aa61bf93d5a93cb5044aaf6c983ca54329a1caad47dcb",
+    "web/dist/chunks/lightweight-chart-6C2LASTM.js": "4ef1becab283d2353b9078abbb52e043d527811568b30d68a6f661a26b2e1907",
+    "web/dist/chunks/lightweight-chart-6C2LASTM.js.br": "01158220df06f3973c06be2b0362b956ba3bb251372f5d7debc6a01a821789bd",
+    "web/dist/chunks/lightweight-chart-6C2LASTM.js.gz": "b02b82a0335dc684351138d52c4a483df7e799c13776c452b3032589cb4e1e4b",
+    "web/dist/chunks/market-service-UR2FPHPS.js": "709a7fc84ef768761ff9a58434d9e94f84cd9cbfa1ae1d64f6a6c3331ded77f2",
+    "web/dist/chunks/market-service-UR2FPHPS.js.br": "9c830fd9f442aaa8f9cbd064579ea1298aa643489119298a5e5bdd747d63a412",
+    "web/dist/chunks/market-service-UR2FPHPS.js.gz": "0f4ad855a1277f6d03499553d1d97e800643c48f11a88d33d8e49c8c54e5d208",
+    "web/dist/chunks/market-session-BLRDOO7L.js": "0216502d56675a814d7691952dfa8faf4e953fa2c7a110afaf09e01367b20e38",
+    "web/dist/chunks/market-session-BLRDOO7L.js.br": "1004684a9387bc7bc40063b86b3f37e1cc215c7fb4073c56761880741323e8ca",
+    "web/dist/chunks/market-session-BLRDOO7L.js.gz": "414bbaeebdb327f16c530fe44f9f65f203013477866c9aade28a945b55946b56",
+    "web/dist/chunks/market-ws-45FLXYDO.js": "362d8e0b9a3cdc07d97a1d1289143d828e8ee8e9e904f23e2ea677815cd1b46f",
+    "web/dist/chunks/market-ws-45FLXYDO.js.br": "b9ffc583d36f71e66588ed937de1c9a2b947e06bc49e9760ab21f834ae2904fe",
+    "web/dist/chunks/market-ws-45FLXYDO.js.gz": "bd48b31174d70b3e07438f29347e271f6f2327d8f498ef5890c5d907f3962c29",
+    "web/dist/chunks/mispricing-3YELYEDB.js": "9620e9a108c45c176fe13d0914aa2acce96e60c454b347fb7b6ea70e25fb4d75",
+    "web/dist/chunks/mispricing-3YELYEDB.js.br": "c232bc1653a2a03d2528de847a6513e3d95bffed9fcc1a78826387bfb0dc685e",
+    "web/dist/chunks/mispricing-3YELYEDB.js.gz": "24a06e6ff0842a773c1361e2cf65483062b217c383c560a58a8b9ba2a7d78643",
+    "web/dist/chunks/optional-trading-runtime-UMH2FKMB.js": "608d36c3179d0c09908194cb05454d91b9d9d3f6d82450418e55d8d56ed421f4",
+    "web/dist/chunks/optional-trading-runtime-UMH2FKMB.js.br": "7968400ac087808406255e9647841e72f4dcf0aabc735456944b66d653d317c1",
+    "web/dist/chunks/optional-trading-runtime-UMH2FKMB.js.gz": "30be623beb4773b96ab63fe30cf9266f70e5a0882ad3b9804af4271b0ffb411c",
+    "web/dist/chunks/rvwap-source-service-F5AVU4JW.js": "6b7b222a3749dc2306281bb4e00611bb0396cb7508c42ebb49bfd7123ad35c8c",
+    "web/dist/chunks/rvwap-source-service-F5AVU4JW.js.br": "1829e039de9f3b9c2828fbf889c3bb527c8739083ba5b1e9bcd9529c4794cdf1",
+    "web/dist/chunks/rvwap-source-service-F5AVU4JW.js.gz": "755df443ab33cae22d0fdd9ef3d4c10859da2bc5c2b664fd252cf21a59842d00",
+    "web/dist/chunks/scanner-Z4BYAQVV.js": "acabbb0d959ea02759477133ab025a2f44fb9250edd9c9b5b27da6952c436a00",
+    "web/dist/chunks/scanner-Z4BYAQVV.js.br": "1add2b69b5d6e5c6061bc7a63b5483fba576188bc411163995a34eb26d262ec5",
+    "web/dist/chunks/scanner-Z4BYAQVV.js.gz": "25875407f23569aa6571f9dcdd3766574e30660ee8237013958f3c39eda5fc2e",
+    "web/dist/chunks/scanner-detail-I7SSSFJT.js": "296fcb1441884737a3ea0f52d79c9a190008a20ef420202b5cefe71a5ccbeaa1",
+    "web/dist/chunks/scanner-detail-I7SSSFJT.js.br": "2f0e7ef0febf150e59b47676b6ab7564cf99f7f4e9b58f4129e12adc1ec34314",
+    "web/dist/chunks/scanner-detail-I7SSSFJT.js.gz": "3b6ec8baf5f249648bda4af4454c6e2884286104153d1e7c1e076dbab8b759b9",
+    "web/dist/chunks/tabs-ZTR6ITXI.js": "6186c96e70f5db49cb887b6678fab66baf2bbee0304389b8e2db7a82b7f67413",
+    "web/dist/chunks/tabs-ZTR6ITXI.js.br": "94bfa0868fec856fab802e7e9609b7d19d89db6946bbed490e5312a6f86b21fa",
+    "web/dist/chunks/tabs-ZTR6ITXI.js.gz": "2445f3f20e617927b8c6b113a7779bd4d3aa3943c949bcdb6989f6f9a3d2409a",
+    "web/dist/chunks/topbar-DTWOFFFK.js": "36a72dcefd12a98ca9a61d9c9a3590db7ac6721b7c8574199ccb5645d06971be",
+    "web/dist/chunks/topbar-DTWOFFFK.js.br": "052aef4ceea535e901fd704e0820da3a88dac524989b9dbd253b3eb5a50fe5dd",
+    "web/dist/chunks/topbar-DTWOFFFK.js.gz": "80f00074e0ee7f67b8506bf46c8c0ed94daf0b1fe633fdb04c30b23e0bc78c52",
+    "web/dist/chunks/trades-AF2IJS63.js": "0b4b027ea77e04ccd2d7d5cdf608d73706c6dd81f253b226dab1a262f0f20816",
+    "web/dist/chunks/trades-AF2IJS63.js.br": "8f106ac0e6e11c662789d11e39133fa8d2ae72ef90a3f71d8c5d9f0db8be4be1",
+    "web/dist/chunks/trades-AF2IJS63.js.gz": "c9d29ef1eb47de1b5909321163dc54cb335545e2b66e266d85a3c8ce7b27e434",
+    "web/dist/chunks/trading-service-PEQN2YD6.js": "8cc0dabf1048148ba52e6bca4a972937dcd319a2063044dc9cd7e3fce836a9a3",
+    "web/dist/chunks/trading-service-PEQN2YD6.js.br": "323919d3fd4086dfa4d2755bbffe84a900785d635f73301dadb7432bddd46dbe",
+    "web/dist/chunks/trading-service-PEQN2YD6.js.gz": "8b4ff110ab7358072e7ee21931a1c9a0fdcd474e45c9073833e53232bea7573e",
+    "web/dist/chunks/trading-service-scale-RFWDDAUP.js": "5f1a6f3cf0a13e9117bbebb085f2b72bb91c68e0a9b68736e0839dd7c91cd537",
+    "web/dist/chunks/trading-service-scale-RFWDDAUP.js.br": "7aca23b99ea6323b9f37dcdaf2aea2f4b082852c2e1249ba1680572771f5e9e2",
+    "web/dist/chunks/trading-service-scale-RFWDDAUP.js.gz": "aabe578ebecebcf9df2dea01f244389d53d96a1fef429502ae69792aa870fcc3",
+    "web/dist/chunks/trading-service-twap-CTSZTYWA.js": "f25a9db65318f3bdbfcd5f23599dd7d44158375e400bd56a80c0e1ee33eecde4",
+    "web/dist/chunks/trading-service-twap-CTSZTYWA.js.br": "c4e1c6e3af44f851b124935eb8ebee19a70e60351449642c5971cf52d1c26361",
+    "web/dist/chunks/trading-service-twap-CTSZTYWA.js.gz": "cf6e88ebd5806c59ceb9ea3b8c2a2a84c564acaff480d4875ab4885be648459c",
+    "web/dist/index.html": "29812e3526ef6cbb113232a4dbcd2894d61b1596c2ef7074f2de6af11d22d05d",
+    "web/dist/index.html.br": "d0ebf0837c44ef2a42bb6910b09a4fd74c5c886e28105fc2ed2ef65cfe2e08d6",
+    "web/dist/index.html.gz": "ddfb6f7e58ed95db3111fbe703faa0dd6bad094e7b37622a7974d393652d0211",
+    "web/dist/main-WODHRDXC.js": "6ebb418f378b942e23c1cb1d2ecc25a5afd013c3425a0886b994c51b4ab1302a",
+    "web/dist/main-WODHRDXC.js.br": "f6f85f41de10a204c263b639f48d1483c7f86310249045e1123935f65534e015",
+    "web/dist/main-WODHRDXC.js.gz": "c09cfc8d2c36bd26188f880bf38ce38d06ad07d7c3f107f5877c412c5dcf02d8",
+    "web/dist/styles-CDL3EN2U.css": "ae8bb6121d882fedbb2b7ac25a93192917d47ac56540acd4a1c69e0cf25ad911",
+    "web/dist/styles-CDL3EN2U.css.br": "ac6ea13b7019f79f3a01426f0745dec2e6cfbb1090ab1dda67a10719f1711bed",
+    "web/dist/styles-CDL3EN2U.css.gz": "4d22833216ff9b6b4cf9a73ca5014e967adfb2d4c1f643268fbf914faef135f1",
+    "scripts/live_smoke.sh": "2da0ff49aec3f8cdcc7c62e9a7d8f0b7b756266c0a4de1f50a2b1de9c8cf6baf",
+    "scripts/dom_profile_live_smoke.mjs": "c22c94603567f576f29e397f21d70c3d37a531b9871bab3e143bf3ca3b4ef55e",
+    "scripts/recovery_live_smoke.mjs": "f8613165d77790689e71538c8c03a678e8f25d82033aa22e3438f047c8fc1f85",
+    "scripts/chart_live_smoke.mjs": "2c2c378c81ab4a1088ea87c21102b4ec2d941ae9fa9ec04e2a3791a47577a336",
+    "scripts/scanner_live_smoke.mjs": "4bcb435d7efd7cc3ae3a691186875ada8248b8283289c0e904bc91a978e45cea",
+    "scripts/setup-chrome.mjs": "9e5e4cc479c0fc13eb8846329b3cd928b3cde984630f144454cae30d52762005",
+    "scripts/devtools_diagnostic.mjs": "351a915a9601f78fadf36292f391e5d83ee96f7a78f5473ad77b7cc7e8a04528",
+    "scripts/lighthouse_diagnostic.mjs": "a22e73d4e8ff03ed6963b72e3799d0d2eae8a580b8a1378a5274e262f15b4d58",
+    "scripts/validate_saved_candles.py": "8cfb1d9566394c32a0ac9a927ec68b4af3bb9dfa005161c6135cd10791344b55",
+    "scripts/lib/cdp-browser.mjs": "bcaa9cf63481f2f511a092f0664879358b87a85a97b39396d27912f505f0ea31",
+    "scripts/lib/cdp-session.mjs": "378dec04af6d813c639730bfd03394414a819e0041867a090abba90dff9ddc60",
+    "scripts/lib/cdp-session.test.mjs": "3f6ec6fd8833305d2ce557113cbb7df64facaf3ba923a85b8ac4f53b830ef7fe",
+    "scripts/lib/chart-smoke.mjs": "27153d29b296c25378fb63b26b46a720c35e61ca919ed9001f2f89bcc27df303",
+    "scripts/lib/chart-smoke.test.mjs": "a058b8adfb9a3330206197a9e6095bc3e9fb9999d080b9ab4e1c3bef536bf4e9",
+    "scripts/lib/recovery-smoke.mjs": "90f1d3a7f0b883dad5c7bd63b8302a818418b0c90c9328f211451b35e964047c",
+    "scripts/lib/recovery-smoke.test.mjs": "ba90c0856e190810be73d63f323f9e3f0f12c91feeb2ad87ea1c57413c775505"
+  },
+  "intermediate": [
+    "Initial focused check stopped on a sandbox httptest bind restriction; permitted repeat passes.",
+    "Initial race run passes 748 top-level tests with one unchanged clock-sensitive hydration test inside its existing boundary guard and the optional exporter skipped; final run passes that hydration test."
+  ],
+  "activation": "Port 5001 was preserved. Restart the normal launcher to activate the rebuilt backend.",
+  "rawReportsRemovedAfterEvidence": true,
+  "rawSHA256": {
+    "news-live-0.prom": "83e1b9a2aafc20e345c1cff4d129864d559a89dc846032be257a2e6d783a8a27",
+    "news-tests.log": "6dc1f38c150821e6d826c296cc6bce3b0d71ac123e7ea3b471fdb04a3710af91",
+    "go-vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release-validation.json": "e25cdfb8254f52db3fe2845783e94bfe857f31e9194342923fae6f16fbe09d0a",
+    "pez-news-metrics-20261013.prom": "5b77cd52d01bcf555a3c8ee921ad7cb0dbf5c7e6c83605438ae7317afe5624f3",
+    "news-live-1.prom": "8904b9df012a012cc2c8991435eab34e94a86e33cd008d2fc9ab4438c2a7f2e1",
+    "live.log": "8b534aec38d13555b92b8116d1d29d85dd29a163727c7d7beca482498380b9a0",
+    "news-tests-permitted.log": "41a2661871163c673c9a22837aa845446198e49093d9de654209d036435a677d",
+    "targeted-tests.log": "1bb716438fa782475a3a7da03a7249537a6de5d4680d9114cbfcb64e6daf8cbe",
+    "news-live-2.json": "f27e601ac865df9bea5443234ff1033d6d8d248dcaeb0be1aed658dfa15eb711",
+    "before-tests.log": "866f6a789ba7b6042c523c86b83f4ac70cdba9634b130b4adfba6cf233165576",
+    "news-metrics.tmp": "13bba36e69bbf4ee837cd12de90de1da43638c2e88bde0ecd4768956d42396ee",
+    "go-race-final.jsonl": "8f25ee7baed352e91aab42a8b9f52742e27d9e423dc6006feb32ffcfee833847",
+    "news-live-3.json": "f27e601ac865df9bea5443234ff1033d6d8d248dcaeb0be1aed658dfa15eb711",
+    "market_news_http_test.go": "3a3828c438cd63c751f2aa982f2aab02d1002038301a5e8b35a69a7265edc2db",
+    "pez-cryptoslate-headers-20261013.txt": "b879ab621251ddcee9860b6847c35c7097b84bc13a5a1adb8070bd50899ecff0",
+    "live-news.log": "3d52de76e7e98d18de1e37c15e2265c69a18063f4426b32c5f932b42f0603cfc",
+    "market_data_news.go": "58b684bd38e3ac950e2dac1d26cd625124eca336cec8f2f58176762fb365f954",
+    "news-live-0.json": "3b116287c215e92fa0832565a5903e2aa5f0162e5b49afa1868db2c8ffe965e3",
+    "news-live-1.json": "0de007d8b60d3bb6ea6385af3a0b8e7638e65c4376d506833de8894e776a0fbb",
+    "live-news.sh": "fb15fedd60755d5a49bc56265fbba7f0744d1b9658ae9f99044332d9964b33a5",
+    "go-race.jsonl": "11e20269c1e577f69267f8c9496807e3a03dd06e45346562deea45b0368982ca",
+    "pez-news-config-20261013.json": "b84f21fca4066fc09638a70672a72f8e7d46daf4af66c59443018b8f154460ac",
+    "news-config.tmp": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "news-live-2.prom": "592e831782042d15af80d71ad8e41e34fe7d24dce8db487868e3c4c7cdb25fac",
+    "go-vet-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "market_news_aggregator.go": "cf7a27157fff720eaa758cf8dd56587ba46b7ba4407845b8c5c50264dbf231f9",
+    "news-live-3.prom": "13bba36e69bbf4ee837cd12de90de1da43638c2e88bde0ecd4768956d42396ee",
+    "build.log": "c31ef17479611d4dd945f09d141f8882647b65014071b28b6a1b23305bf77935",
+    "live/summary.json": "291b81ab763d52439cfafb6d038abed10c70dd377af12a2c64131f641b2856eb",
+    "live/harness-tests.log": "0b56cd014ba30690d47303cc0a163dc1a44939f876950c96f42c59fc023fc8c8",
+    "live/gates.tsv": "ede07eda5262b27d2bc9bd90d033589cc86c9ba305bbf97257912d5b816ee968",
+    "live/initial-artifacts.json": "e5f1e9457835e7774fd10582924b04bd44602a4f12f4f3e07a46b37316a2d910",
+    "live/readiness.json": "09821b4cb950b7d9b718096b66685f4b91c021f97bb394acc53e4a0ce82ec27c",
+    "live/recovery.log": "89d0018eec630b6a9fc5c36e7afd04f8e69327c0d0119768de84a6c7d51c9557",
+    "live/recovery.json": "9c1fff0aabe229b5e01e98badf59ae1146c6658f0bf478255763c79e37840e15",
+    "live/server.log": "9fb5dc48321179c22a6cca983aedb6c80452862c3e8d2acb20dfa81ced3d50c9",
+    "live/health.log": "f28cc1c2a2c697a672c7fd4d0b1114743cc9d3b050ccdbe0191c8a242e19999b"
+  },
+  "sourceReferences": [
+    "https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2.1",
+    "https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2.3"
+  ],
+  "operatorFollowup": {
+    "date": "2026-10-13",
+    "port": 5001,
+    "uptimeSeconds": 3914.200101792,
+    "health": "ok",
+    "ready": true,
+    "marketWebSocket": true,
+    "marketClients": 1,
+    "bybitTopics": {
+      "requested": 281,
+      "subscribed": 281,
+      "rejected": 0
+    },
+    "allNewsProvidersCurrentlyHealthy": true,
+    "cryptoSlate": {
+      "success": 8,
+      "notModified": 6,
+      "errors": 0,
+      "lastAttemptAt": "2026-10-13T18:03:03.367637Z"
+    },
+    "historicalOtherProviderErrors": {
+      "Federal Reserve": 5,
+      "U.S. EIA": 1
+    },
+    "qualification": "Read-only operator-session snapshot; polling cadence is consistent with the new policy. Future provider availability, overnight stability and funded execution are not established."
+  },
+  "finalDocumentationCleanup": {
+    "date": "2026-10-13",
+    "removedFinderFiles": 5,
+    "removedFinderBytes": 36884,
+    "protectedFilesUnchanged": 6303,
+    "savedDataFilesPresent": 54,
+    "generatedCachesRemaining": 0,
+    "obsoleteHashedOutputs": 0,
+    "serverRestarted": false,
+    "productionCodeChanged": false
+  }
+}

@@ -1,0 +1,674 @@
+{
+  "date": "2026-10-24",
+  "finishedAtUtc": "2026-10-24T16:52:41.898371+00:00",
+  "status": "repaired, tested, rebuilt, live accepted and activated on port 5001",
+  "frontend": {
+    "tests": 1945,
+    "files": 199,
+    "sourceChanged": false,
+    "log": "/private/tmp/pez-delay-repair-20261024/web-tests.log"
+  },
+  "backend": {
+    "raceResults": 1078,
+    "topLevelTests": 780,
+    "packages": 22,
+    "vet": "passed",
+    "sourceDriftAfterTesting": [],
+    "initialRaceFailure": "Existing real-clock refill assertion observed 196.029 vs 196 \u00b10.01; test now uses a fixed clock; final full suite passed",
+    "raceLog": "/private/tmp/pez-delay-repair-20261024/go-race-final.jsonl"
+  },
+  "release": {
+    "sha256": "f56b4960b7ba9be9e3304c4a8ad6c189331fcbbbce5b4f989d6d13e26ba042bf",
+    "signature": "codesign --verify --strict passed",
+    "compressionVariants": 84,
+    "reachableAssets": 42,
+    "obsoleteAssets": 0,
+    "entry": "/dist/main-AMWOWWKU.js"
+  },
+  "live": {
+    "scope": "live",
+    "status": "passed",
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "chart-history",
+        "status": "passed"
+      },
+      {
+        "name": "recovery",
+        "status": "passed"
+      },
+      {
+        "name": "chart",
+        "status": "passed"
+      },
+      {
+        "name": "scanner",
+        "status": "passed"
+      },
+      {
+        "name": "book",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "harnessTests": 19,
+    "historyChecks": 14,
+    "comparedClosedCandles": 360,
+    "cvdObservations": [
+      {
+        "coin": "BTC",
+        "observedAt": "2026-10-24T16:41:20.849Z",
+        "closed": 34,
+        "fallback": 0,
+        "ms": 234,
+        "proof": "{\"verifiedThroughMs\":1792860080614,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860080839,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":1030773,\"serverTimeMs\":1792860080839}"
+      },
+      {
+        "coin": "ETH",
+        "observedAt": "2026-10-24T16:41:20.986Z",
+        "closed": 34,
+        "fallback": 34,
+        "ms": 137,
+        "proof": "{\"verifiedThroughMs\":1792860080849,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860080985,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":653956,\"serverTimeMs\":1792860080985}"
+      },
+      {
+        "coin": "HYPE",
+        "observedAt": "2026-10-24T16:41:21.174Z",
+        "closed": 34,
+        "fallback": 34,
+        "ms": 187,
+        "proof": "{\"verifiedThroughMs\":1792860080987,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860081171,\"coverageStartMs\":1718985599999,\"gapFromMs\":0,\"revision\":890087,\"serverTimeMs\":1792860081171}"
+      },
+      {
+        "coin": "xyz:SILVER",
+        "observedAt": "2026-10-24T16:41:21.753Z",
+        "closed": 34,
+        "fallback": 0,
+        "ms": 579,
+        "proof": "{\"verifiedThroughMs\":1792860081174,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860081751,\"coverageStartMs\":1734472306912,\"gapFromMs\":0,\"revision\":231131,\"serverTimeMs\":1792860081751}"
+      },
+      {
+        "coin": "xyz:SP500",
+        "observedAt": "2026-10-24T16:41:22.988Z",
+        "closed": 34,
+        "fallback": 0,
+        "ms": 1235,
+        "proof": "{\"verifiedThroughMs\":1792860081753,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860082984,\"coverageStartMs\":1734472307079,\"gapFromMs\":0,\"revision\":315221,\"serverTimeMs\":1792860082984}"
+      },
+      {
+        "coin": "ETH",
+        "observedAt": "2026-10-24T16:41:27.999Z",
+        "closed": 34,
+        "fallback": 34,
+        "ms": 8,
+        "proof": "{\"verifiedThroughMs\":1792860080849,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860080985,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":653966,\"serverTimeMs\":1792860087996}"
+      },
+      {
+        "coin": "HYPE",
+        "observedAt": "2026-10-24T16:41:28.005Z",
+        "closed": 34,
+        "fallback": 34,
+        "ms": 5,
+        "proof": "{\"verifiedThroughMs\":1792860080987,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860081171,\"coverageStartMs\":1718985599999,\"gapFromMs\":0,\"revision\":890094,\"serverTimeMs\":1792860088002}"
+      },
+      {
+        "coin": "ETH",
+        "observedAt": "2026-10-24T16:41:33.014Z",
+        "closed": 34,
+        "fallback": 34,
+        "ms": 8,
+        "proof": "{\"verifiedThroughMs\":1792860080849,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860080985,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":653970,\"serverTimeMs\":1792860093011}"
+      },
+      {
+        "coin": "HYPE",
+        "observedAt": "2026-10-24T16:41:33.019Z",
+        "closed": 34,
+        "fallback": 34,
+        "ms": 5,
+        "proof": "{\"verifiedThroughMs\":1792860080987,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860081171,\"coverageStartMs\":1718985599999,\"gapFromMs\":0,\"revision\":890098,\"serverTimeMs\":1792860093017}"
+      },
+      {
+        "coin": "ETH",
+        "observedAt": "2026-10-24T16:41:38.027Z",
+        "closed": 34,
+        "fallback": 0,
+        "ms": 6,
+        "proof": "{\"verifiedThroughMs\":1792860080849,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860080985,\"coverageStartMs\":1720251949077,\"gapFromMs\":0,\"revision\":653974,\"serverTimeMs\":1792860098024}"
+      },
+      {
+        "coin": "HYPE",
+        "observedAt": "2026-10-24T16:41:38.032Z",
+        "closed": 34,
+        "fallback": 0,
+        "ms": 5,
+        "proof": "{\"verifiedThroughMs\":1792860080987,\"verifiedFromMs\":1792843200000,\"fetchedAtMs\":1792860081171,\"coverageStartMs\":1718985599999,\"gapFromMs\":0,\"revision\":890101,\"serverTimeMs\":1792860098029}"
+      }
+    ],
+    "recoveryGates": 8,
+    "chartChecks": 777,
+    "scannerChecks": 26,
+    "scannerPeakHydration": {
+      "ready": 32,
+      "total": 32,
+      "pending": 0
+    },
+    "scannerPendingSources": [],
+    "bookChecks": 52,
+    "visibleSlowAttempts": [
+      {
+        "time": "2026-10-24T09:41:35.665166-07:00",
+        "coin": "ETH",
+        "interval": "5m",
+        "lane": "visible_chart",
+        "budgetWaitMs": 11745,
+        "slotWaitMs": 2810,
+        "fetchMs": 123,
+        "targetLagMs": 124
+      },
+      {
+        "time": "2026-10-24T09:41:35.796951-07:00",
+        "coin": "HYPE",
+        "interval": "5m",
+        "lane": "visible_chart",
+        "budgetWaitMs": 14493,
+        "slotWaitMs": 0,
+        "fetchMs": 131,
+        "targetLagMs": 131
+      },
+      {
+        "time": "2026-10-24T09:41:35.918883-07:00",
+        "coin": "xyz:SILVER",
+        "interval": "5m",
+        "lane": "visible_chart",
+        "budgetWaitMs": 14045,
+        "slotWaitMs": 0,
+        "fetchMs": 121,
+        "targetLagMs": 121
+      },
+      {
+        "time": "2026-10-24T09:41:37.353596-07:00",
+        "coin": "xyz:SILVER",
+        "interval": "30m",
+        "lane": "visible_chart",
+        "budgetWaitMs": 15479,
+        "slotWaitMs": 0,
+        "fetchMs": 122,
+        "targetLagMs": 123
+      },
+      {
+        "time": "2026-10-24T09:41:51.452599-07:00",
+        "coin": "xyz:SP500",
+        "interval": "5m",
+        "lane": "visible_chart",
+        "budgetWaitMs": 28346,
+        "slotWaitMs": 0,
+        "fetchMs": 122,
+        "targetLagMs": 122
+      },
+      {
+        "time": "2026-10-24T09:41:52.956105-07:00",
+        "coin": "xyz:SP500",
+        "interval": "30m",
+        "lane": "visible_chart",
+        "budgetWaitMs": 29846,
+        "slotWaitMs": 0,
+        "fetchMs": 125,
+        "targetLagMs": 126
+      },
+      {
+        "time": "2026-10-24T09:42:14.779342-07:00",
+        "coin": "GRAM",
+        "interval": "5m",
+        "lane": "visible_chart",
+        "budgetWaitMs": 1933,
+        "slotWaitMs": 0,
+        "fetchMs": 125,
+        "targetLagMs": 126
+      },
+      {
+        "time": "2026-10-24T09:42:16.293327-07:00",
+        "coin": "GRAM",
+        "interval": "30m",
+        "lane": "visible_chart",
+        "budgetWaitMs": 3434,
+        "slotWaitMs": 0,
+        "fetchMs": 138,
+        "targetLagMs": 139
+      },
+      {
+        "time": "2026-10-24T09:43:55.640345-07:00",
+        "coin": "xyz:GOLD",
+        "interval": "5m",
+        "lane": "visible_chart",
+        "budgetWaitMs": 70350,
+        "slotWaitMs": 0,
+        "fetchMs": 189,
+        "targetLagMs": 189
+      }
+    ],
+    "rawReport": "/private/tmp/pez-delay-repair-20261024/live-final"
+  },
+  "initialAttempt": {
+    "status": "passed",
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "chart-history",
+        "status": "passed"
+      },
+      {
+        "name": "recovery",
+        "status": "passed"
+      },
+      {
+        "name": "chart",
+        "status": "passed"
+      },
+      {
+        "name": "scanner",
+        "status": "passed"
+      },
+      {
+        "name": "book",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "sha256": "04a99448262d6184cacd5bcc95a141a39f6be284755351d1c945f65a6cb2b515",
+    "finding": "Visible source repair queued 127.5\u2013130.7s locally despite fresh dispatch targets; fixed local visible admission, promotion, and prefetch intent before final acceptance",
+    "rawReport": "/private/tmp/pez-delay-repair-20261024/live"
+  },
+  "timing": {
+    "initialGram": {
+      "metricsBefore": [
+        "pez_candle_serve_total{source=\"hydrate_hit\"} 11",
+        "pez_candle_serve_total{source=\"hydrate_pending\"} 82",
+        "pez_candle_serve_total{source=\"passthrough\"} 1",
+        "pez_candle_serve_total{source=\"store\"} 23",
+        "pez_candle_serve_total{source=\"tail_revalidated\"} 19"
+      ],
+      "reads": [
+        {
+          "coin": "GRAM",
+          "observedAt": "2026-10-24T16:32:21.376178+00:00",
+          "status": 200,
+          "headersMs": 134.56,
+          "totalMs": 141.19,
+          "rows": 2744,
+          "decodedBytes": 407332,
+          "firstTime": 1782982800000,
+          "lastTime": 1792857600000,
+          "store": null,
+          "proof": "{\"verifiedThroughMs\":1792859541235,\"verifiedFromMs\":1792854000000,\"fetchedAtMs\":1792859541362,\"coverageStartMs\":1769172993259,\"gapFromMs\":0,\"revision\":1234,\"serverTimeMs\":1792859541362}"
+        },
+        {
+          "coin": "GRAM",
+          "observedAt": "2026-10-24T16:32:21.392372+00:00",
+          "status": 200,
+          "headersMs": 7.09,
+          "totalMs": 14.99,
+          "rows": 2744,
+          "decodedBytes": 407332,
+          "firstTime": 1782982800000,
+          "lastTime": 1792857600000,
+          "store": "1",
+          "proof": "{\"verifiedThroughMs\":1792859541235,\"verifiedFromMs\":1792854000000,\"fetchedAtMs\":1792859541362,\"coverageStartMs\":1769172993259,\"gapFromMs\":0,\"revision\":1234,\"serverTimeMs\":1792859541377}"
+        }
+      ],
+      "metricsAfter": [
+        "pez_candle_serve_total{source=\"hydrate_hit\"} 14",
+        "pez_candle_serve_total{source=\"hydrate_pending\"} 82",
+        "pez_candle_serve_total{source=\"passthrough\"} 1",
+        "pez_candle_serve_total{source=\"store\"} 24",
+        "pez_candle_serve_total{source=\"tail_revalidated\"} 20"
+      ]
+    },
+    "initialGramClosedParity": {
+      "request": {
+        "coin": "GRAM",
+        "interval": "1h",
+        "startTime": 1792771200000,
+        "endTime": 1792859573570
+      },
+      "compared": 22,
+      "differences": []
+    },
+    "finalGram": {
+      "startedAt": "2026-10-24T16:42:12.348Z",
+      "reads": [
+        {
+          "observedAt": "2026-10-24T16:42:12.733Z",
+          "headersMs": 333,
+          "totalMs": 339,
+          "rowCount": 2744,
+          "decodedBytes": 407331,
+          "store": null,
+          "proof": {
+            "verifiedThroughMs": 1792860132394,
+            "verifiedFromMs": 1792854000000,
+            "fetchedAtMs": 1792860132718,
+            "coverageStartMs": 1769172993259,
+            "gapFromMs": 0,
+            "revision": 1242,
+            "serverTimeMs": 1792860132718
+          },
+          "closed": 21,
+          "fallback": 0
+        },
+        {
+          "observedAt": "2026-10-24T16:42:12.750Z",
+          "headersMs": 10,
+          "totalMs": 16,
+          "rowCount": 2744,
+          "decodedBytes": 407331,
+          "store": "1",
+          "proof": {
+            "verifiedThroughMs": 1792860132394,
+            "verifiedFromMs": 1792854000000,
+            "fetchedAtMs": 1792860132718,
+            "coverageStartMs": 1769172993259,
+            "gapFromMs": 0,
+            "revision": 1242,
+            "serverTimeMs": 1792860132736
+          },
+          "closed": 21,
+          "fallback": 0
+        }
+      ],
+      "cvd": [
+        {
+          "observedAt": "2026-10-24T16:42:12.733Z",
+          "headersMs": 333,
+          "totalMs": 339,
+          "rowCount": 2744,
+          "decodedBytes": 407331,
+          "store": null,
+          "proof": {
+            "verifiedThroughMs": 1792860132394,
+            "verifiedFromMs": 1792854000000,
+            "fetchedAtMs": 1792860132718,
+            "coverageStartMs": 1769172993259,
+            "gapFromMs": 0,
+            "revision": 1242,
+            "serverTimeMs": 1792860132718
+          },
+          "closed": 21,
+          "fallback": 0
+        },
+        {
+          "observedAt": "2026-10-24T16:42:12.750Z",
+          "headersMs": 10,
+          "totalMs": 16,
+          "rowCount": 2744,
+          "decodedBytes": 407331,
+          "store": "1",
+          "proof": {
+            "verifiedThroughMs": 1792860132394,
+            "verifiedFromMs": 1792854000000,
+            "fetchedAtMs": 1792860132718,
+            "coverageStartMs": 1769172993259,
+            "gapFromMs": 0,
+            "revision": 1242,
+            "serverTimeMs": 1792860132736
+          },
+          "closed": 21,
+          "fallback": 0
+        }
+      ],
+      "metricsBefore": [
+        "pez_candle_serve_total{source=\"hydrate_hit\"} 20",
+        "pez_candle_serve_total{source=\"hydrate_pending\"} 13",
+        "pez_candle_serve_total{source=\"store\"} 22",
+        "pez_candle_serve_total{source=\"tail_revalidated\"} 15"
+      ],
+      "enrichmentElapsedMs": 357,
+      "metricsAfter": [
+        "pez_candle_serve_total{source=\"hydrate_hit\"} 20",
+        "pez_candle_serve_total{source=\"hydrate_pending\"} 13",
+        "pez_candle_serve_total{source=\"store\"} 23",
+        "pez_candle_serve_total{source=\"tail_revalidated\"} 16"
+      ],
+      "ok": true,
+      "finishedAt": "2026-10-24T16:42:12.755Z"
+    }
+  },
+  "activation": {
+    "startedAtUtc": "2026-10-24T16:50:14.469893+00:00",
+    "launcherPID": 67337,
+    "expectedBinarySha256": "f56b4960b7ba9be9e3304c4a8ad6c189331fcbbbce5b4f989d6d13e26ba042bf",
+    "oldOperatorPID": 57781,
+    "oldOperatorStatus": "No longer running before activation; reason not established",
+    "log": "/private/tmp/pez-delay-repair-20261024/activation-launcher.log",
+    "healthz": {
+      "httpStatus": 200,
+      "body": {
+        "status": "ok",
+        "uptime_seconds": 65.922082208
+      }
+    },
+    "readyz": {
+      "httpStatus": 200,
+      "body": {
+        "bybitLiquidations": {
+          "ready": true,
+          "requestedTopics": 282,
+          "subscribedTopics": 282,
+          "rejectedTopics": 0
+        },
+        "ready": true
+      }
+    },
+    "health": {
+      "httpStatus": 200,
+      "body": {
+        "api_healthy": true,
+        "bybit_liquidations": {
+          "ready": true,
+          "requestedTopics": 282,
+          "subscribedTopics": 282,
+          "rejectedTopics": 0
+        },
+        "cached_prices": 1527,
+        "market_websocket": true,
+        "ready": true,
+        "status": "ok",
+        "stream_clients": 1,
+        "uptime_seconds": 66.046395208
+      }
+    },
+    "serverPID": 68063,
+    "loadedBinaryInode": 28111122,
+    "binarySha256": "f56b4960b7ba9be9e3304c4a8ad6c189331fcbbbce5b4f989d6d13e26ba042bf",
+    "frontendEntry": "/dist/main-AMWOWWKU.js",
+    "candleReads": [
+      {
+        "httpStatus": 200,
+        "rows": 48,
+        "totalMs": 1.3,
+        "store": "1",
+        "proof": {
+          "verifiedThroughMs": 1792860675297,
+          "verifiedFromMs": 1792854000000,
+          "fetchedAtMs": 1792860676730,
+          "coverageStartMs": 1774251949077,
+          "gapFromMs": 0,
+          "revision": 201619,
+          "serverTimeMs": 1792860724226
+        }
+      },
+      {
+        "httpStatus": 200,
+        "rows": 48,
+        "totalMs": 0.82,
+        "store": "1",
+        "proof": {
+          "verifiedThroughMs": 1792860675297,
+          "verifiedFromMs": 1792854000000,
+          "fetchedAtMs": 1792860676730,
+          "coverageStartMs": 1774251949077,
+          "gapFromMs": 0,
+          "revision": 201619,
+          "serverTimeMs": 1792860724227
+        }
+      }
+    ],
+    "finishedAtUtc": "2026-10-24T16:52:04.228322+00:00",
+    "status": "ready; exact accepted release running on port 5001"
+  },
+  "cleanup": {
+    "removedBytes": 852706889,
+    "removed": [
+      {
+        "path": "/private/tmp/pez-delay-repair-20261024/gocache",
+        "bytes": 852687756
+      },
+      {
+        "path": "/Users/kevinwestlund/Desktop/pez_HL318/web/node_modules/.vite",
+        "bytes": 19133
+      },
+      {
+        "path": "/Users/kevinwestlund/Desktop/pez_HL318/web/node_modules/.vite-temp",
+        "bytes": 0
+      }
+    ],
+    "retained": "release, compressed assets, dependencies, saved application data, baseline/review evidence and raw validation logs"
+  },
+  "sources": {
+    "internal/infrastructure/candlecache/budget.go": "9773b5c43db342b4d757475efcccc2bebb8b97a10065b779fa8b2f9a8da0dcc7",
+    "internal/infrastructure/candlecache/fetcher.go": "f462b09b3d855afb2c97d5cd49dff88f33b87fc0f84314907ae4e7be4b4f14a3",
+    "internal/infrastructure/candlecache/preloader.go": "2c068190b488181507dc889b9159aa83f9ba7c592481b573e170466673f6426e",
+    "internal/infrastructure/candlecache/store.go": "7357f402451c10cbacdf667d311c0e3e537990eaca4086d93498138a8c29b4a2",
+    "internal/infrastructure/candlecache/chart_tail.go": "dd3bccd2fcfc0c36b22ff5aedf81ca471d4ae6f638a64f0a0cbbacc3b8a33975",
+    "internal/infrastructure/candlecache/delay_recovery_test.go": "4c4356ed3e04db76e7639f569d32696dbea11a511cfd379bb5d19d1ec9294864",
+    "internal/infrastructure/hlratelimit/limiter.go": "658d5f71db41650ca22f97af137dfa82db38d2c61669b2b77b1084d9323efda4",
+    "internal/infrastructure/hlratelimit/limiter_test.go": "608e9fbe61abf5ce853880bc37efaadefcd737658f6cc4012b96a9de6183bbb7",
+    "internal/services/warmcoordinator/warmcoordinator.go": "036113641b2f2edc4ea86476ea16dbba6cd45f5c6b299184b0d6e713e9dbb086",
+    "internal/services/warmcoordinator/warmcoordinator_test.go": "640a5548826be66c6d224479a8e9c36f8ee2a2aa9faeef9953675031ca05dd71",
+    "internal/services/warmcoordinator/tail_schedule_test.go": "10dce5e722fd71ea3cd1f067a9e83f6efa3b272082abb5dece9f2d6fb18188ba",
+    "cmd/server/chart_candles.go": "bffbf369f5e995f85cc31275a8509f694da6c9f798e507cccb41844ea86a8b1a",
+    "cmd/server/chart_tail_test.go": "6dfedc777159a9855fa115cff4c4a6d202c5813e3c63fb2fde994d722fe3aa9c"
+  },
+  "limits": [
+    "Not a fixed cold-load or every-timeframe freshness guarantee.",
+    "Shared budgets, retention/listing boundaries, outages, and sleep can still delay preparation.",
+    "Initial and final live observations use different runtime/network conditions; no controlled percentage speedup claimed.",
+    "Funded trading was not exercised by acceptance.",
+    "The old port-5001 process exited before activation; its exit reason was not established."
+  ],
+  "runningFollowUp": {
+    "checkedAtUtc": "2026-10-24T17:50:06.156229+00:00",
+    "localTime": "2026-10-24 10:50:06 America/Vancouver",
+    "scope": "Read-only health/readiness/feed and candle samples on operator port 5001; no changes or restart",
+    "serverPID": 69006,
+    "uptimeSeconds": 3170.217114334,
+    "samePIDAsEarlierNineMinuteCheck": true,
+    "operatorRestartLog": {
+      "firstServiceLogLocal": "2026-10-24T09:57:17.086987-07:00",
+      "snapshotRestoreSeconds": 6.186,
+      "defaultMarketsReady": 59,
+      "defaultMarketsTotal": 59
+    },
+    "healthzHttp": 200,
+    "readinessHttp": 200,
+    "healthHttp": 200,
+    "apiHealthy": true,
+    "marketWebsocketConnected": true,
+    "bybit": {
+      "ready": true,
+      "requestedTopics": 282,
+      "subscribedTopics": 282,
+      "rejectedTopics": 0
+    },
+    "streamClients": 1,
+    "binarySha256": "f56b4960b7ba9be9e3304c4a8ad6c189331fcbbbce5b4f989d6d13e26ba042bf",
+    "onDiskBinaryMatchesAcceptedRelease": true,
+    "candleSamples": [
+      {
+        "coin": "BTC",
+        "interval": "4h",
+        "lookbackDays": 2,
+        "http": 200,
+        "ms": 125.9,
+        "rows": 12,
+        "orderedUnique": true,
+        "gapFromMs": 0,
+        "proofAgeMs": 126,
+        "closedRows": 11,
+        "closedCvdFallback": 0
+      },
+      {
+        "coin": "NEAR",
+        "interval": "2h",
+        "lookbackDays": 2,
+        "http": 200,
+        "ms": 130.0,
+        "rows": 24,
+        "orderedUnique": true,
+        "gapFromMs": 0,
+        "proofAgeMs": 130,
+        "closedRows": 23,
+        "closedCvdFallback": 0
+      },
+      {
+        "coin": "xyz:STRC",
+        "interval": "15m",
+        "lookbackDays": 2,
+        "http": 200,
+        "ms": 127.1,
+        "rows": 185,
+        "orderedUnique": true,
+        "gapFromMs": 0,
+        "proofAgeMs": 127,
+        "closedRows": 185,
+        "closedCvdFallback": 0
+      }
+    ],
+    "successfulTailRevalidationsCounter": 50,
+    "suppliedLogVisiblePreparationExample": {
+      "coin": "NEAR",
+      "interval": "30m",
+      "lane": "visible_chart",
+      "budgetWaitMs": 34797,
+      "slotWaitMs": 0,
+      "fetchMs": 133,
+      "targetLagMs": 133
+    },
+    "operatorObservation": "Chart loading appears fixed",
+    "limits": [
+      "Spot checks at approximately nine and 53 minutes; not continuous uptime monitoring.",
+      "Candle order, gap provenance, freshness and CVD presence checked; no independent exchange-content comparison in this follow-up.",
+      "Background/scanner and visible source preparation can still queue under finite shared weight.",
+      "Large target lag on a fixed historical query does not measure live-tail staleness.",
+      "No funded trading or trading mutations exercised."
+    ]
+  }
+}

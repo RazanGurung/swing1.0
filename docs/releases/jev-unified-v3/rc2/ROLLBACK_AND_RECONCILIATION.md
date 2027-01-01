@@ -1,0 +1,5 @@
+# Rollback And Reconciliation
+
+Verification status: NOT_RUN_TESTING_FREEZE. Nothing below was executed, built, compiled or browser-checked; it describes source as written. Production observations are supplied by Codex (read-only) and are marked as such.
+
+`rollback-intelligence-dashboard.sh` (rewritten) takes the same activation lock, reads the journal, refuses ambiguous or foreign releases, verifies backup digests for the binary and the frontend tree, checks the installed binary is either the release or its predecessor, records ROLLBACK_REQUIRED then ROLLING_BACK, restores only what differs, restores the previous receipt, restarts only with `--restart` inside the candle window, and records ROLLED_BACK after a healthy restart (otherwise MANUAL_RECOVERY_REQUIRED). It never touches research data. Database rollback is separate and never automatic. Rehabilitation rejects a newer schema, so its class is REQUIRES_DATABASE_RESTORE; newer evidence must be exported first. Never discarded by any of this: trades, decisions, hypotheses, predictions, settlements, pending research, experiment results, corrections, lineage.

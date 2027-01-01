@@ -1,0 +1,3 @@
+# Evidence protocol
+
+Classes never pool: LEVEL_1_CANDLE (direction and magnitude only, never a confirmed execution outcome), LEVEL_3_EXECUTION (shared simulator), PROSPECTIVE. Replay classes stay separate: ORIGINAL_VERSION_REPLAY, RETRAINED_HISTORICAL_REPLAY, RECORDED_INPUT_REPLAY, HISTORICAL_RECONSTRUCTION, PROSPECTIVE_SHADOW. An outcome is "complete" only for a confirmable execution class with no missing/stale/approximate/unresolved flag (mirrors Fusion's evidence gate). Historical evidence never creates prospective weeks. Decision-time snapshots store inputs, usage and hashes; a snapshot missing any contract field is a HISTORICAL_RECONSTRUCTION, not a recorded-input replay.

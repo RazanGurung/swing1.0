@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the risk engine analysis hourly at :23 (away from :00/:30 worker, :08/:38 verification and the other labs)
+
+[Timer]
+OnCalendar=*:23
+AccuracySec=60s
+RandomizedDelaySec=20s
+Persistent=true
+Unit=risk-engine-analysis.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,58 @@
+{
+ "data": {
+  "decisions": [
+   {
+    "asset": "BTC",
+    "decision": "NO_TRADE",
+    "evidence_status": "EARLY_OBSERVATION",
+    "maximum_feasible_leverage": 5,
+    "maximum_leverage": 20,
+    "mode": "SHADOW_ONLY",
+    "notional_usd": 0.0,
+    "policy_id": "adaptive_leverage@1",
+    "production_activation": false,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "recommended_leverage": 0,
+    "recommended_margin_usd": 0.0,
+    "registered_at": "1970-01-31T09:00:30Z",
+    "risk_budget_usd": 100.0,
+    "schema_version": 1,
+    "target_open": "1970-01-31T00:00:00Z"
+   },
+   {
+    "asset": "ETH",
+    "decision": "NO_TRADE",
+    "evidence_status": "EARLY_OBSERVATION",
+    "maximum_feasible_leverage": 5,
+    "maximum_leverage": 20,
+    "mode": "SHADOW_ONLY",
+    "notional_usd": 0.0,
+    "policy_id": "adaptive_leverage@1",
+    "production_activation": false,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "recommended_leverage": 0,
+    "recommended_margin_usd": 0.0,
+    "registered_at": "1970-01-31T09:00:30Z",
+    "risk_budget_usd": 100.0,
+    "schema_version": 1,
+    "target_open": "1970-01-31T00:00:00Z"
+   }
+  ],
+  "note": "Illustrative interface for a future, separately approved integration. Nothing reads this to place or change an order."
+ },
+ "expires_at": "1970-01-31T09:22:30Z",
+ "generated_at": "1970-01-31T09:02:30Z",
+ "mode": "SHADOW_ONLY",
+ "production_activation": false,
+ "schema_version": 1,
+ "snapshot_id": "14095d307a0a046f6e70",
+ "source_freshness": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central_ledger": {
+   "detail": "0 opportunities visible",
+   "latest_source": "1970-01-31T08:00:30Z",
+   "read_at": "1970-01-31T09:02:30Z",
+   "status": "available"
+  }
+ }
+}

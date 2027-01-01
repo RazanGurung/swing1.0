@@ -1,0 +1,1237 @@
+{
+ "schema_version": 1,
+ "models": [
+  {
+   "timeframe": "4h",
+   "data_sources": [
+    "Frozen JEV 4h candle snapshot (BTC, ETH), SHA-256 pinned in protocol.json"
+   ],
+   "leakage_prevention": "Only labels completed by each quarter-start cutoff enter training; a 30-minute observation delay is assumed for every bar; no model uses future volume. The historical snapshot had already been inspected, so results are retrospective and exploratory.",
+   "evaluation_types": [
+    "walk_forward",
+    "retrospective"
+   ],
+   "adapter": "historical",
+   "id": "stat-response",
+   "name": "Statistical response (direction + relative volume)",
+   "family": "statistical",
+   "subfamily": "statistical_response",
+   "extra_subfamilies": [
+    "volume_continuation",
+    "conditional_distribution"
+   ],
+   "description": "Forecasts the full distribution of the next eight-hour return by splitting past candles by direction and by whether volume is at least 1.5x the previous 20-bar median.",
+   "predicts": "Eight-hour signed return distribution (quantiles, dispersion, mean and probability of a positive return).",
+   "purpose": "Test whether relative volume adds information beyond candle direction when forecasting return distributions.",
+   "assumptions": [
+    "A bar closing at 12:00 UTC is available at 12:30",
+    "Past return distributions of similar candles are informative about the next eight hours",
+    "No fees, slippage or fills are modelled"
+   ],
+   "assets": [
+    "BTC",
+    "ETH"
+   ],
+   "horizon": "8h",
+   "target": "Signed return from the next strictly future 4h open to the close 8h later",
+   "inputs": [
+    "Candle direction",
+    "Volume relative to previous 20-bar median"
+   ],
+   "outputs": [
+    "Empirical quantiles",
+    "Dispersion",
+    "Mean",
+    "P(return>0)"
+   ],
+   "limitations": [
+    "Retrospective, exploratory evidence on a previously inspected snapshot",
+    "Actual historical arrival times are unknown",
+    "26 occupied 14-day blocks limit interval precision"
+   ],
+   "algorithm": "Empirical conditional distributions with fallback direction -> pooled -> abstain",
+   "features": [
+    "candle direction",
+    "relative volume >= 1.5x 20-bar median"
+   ],
+   "feature_definitions": {
+    "relative volume": "candle volume divided by the median volume of the previous 20 bars"
+   },
+   "training_config": "Four expanding training sets frozen at each 2026 quarter start; groups need 100 observations and 10 occupied 14-day blocks",
+   "label_definition": "Return from next strictly future 4h open to close 8h later",
+   "training_window": "Expanding, matured labels up to each quarter start",
+   "testing_window": "2026 quarters Q1-Q4 (through Dec 24)",
+   "minimum_samples": "100 observations and 10 occupied 14-day blocks per group",
+   "calibration": "Not calibrated; coverage of the central 80% interval is reported",
+   "baselines": [
+    "Unconditional pooled distribution",
+    "Direction-only distribution"
+   ],
+   "acceptance_criteria": "Provisional engineering safeguards; v1.1 required >=0.25 bp CRPS improvement over direction only with calibration tolerances met",
+   "rejection_criteria": "Retain simpler benchmarks if criteria locked before scoring are not met",
+   "primary_metric": {
+    "id": "crps_bp",
+    "name": "CRPS",
+    "unit": "bp",
+    "direction": "lower_is_better",
+    "explain": "Distance between the forecast distribution and the realized return, in basis points of return. Not trading profit."
+   },
+   "baseline_name": "Direction-only CRPS",
+   "lifecycle": "rejected",
+   "lifecycle_explanation": "Both the original (v1) and blended (v1.1) versions failed to beat the direction-only benchmark; the report retains the simpler benchmarks.",
+   "lifecycle_sources": [
+    "README.md",
+    "Challenger-report.md"
+   ]
+  },
+  {
+   "timeframe": "4h",
+   "data_sources": [
+    "Frozen JEV 4h candle snapshot (BTC, ETH), SHA-256 pinned in protocol.json"
+   ],
+   "leakage_prevention": "Only labels completed by each quarter-start cutoff enter training; a 30-minute observation delay is assumed for every bar; no model uses future volume. The historical snapshot had already been inspected, so results are retrospective and exploratory.",
+   "evaluation_types": [
+    "walk_forward",
+    "retrospective"
+   ],
+   "adapter": "historical",
+   "id": "stat-volatility-horizon",
+   "name": "Trailing volatility second-moment estimate (7-day vs 30-day)",
+   "family": "statistical",
+   "subfamily": "volatility_estimation",
+   "description": "Estimates the second moment of the next eight-hour return from the mean squared close-to-close return over a trailing window.",
+   "predicts": "Second moment (variance proxy) of the eight-hour return.",
+   "purpose": "Test whether a faster 7-day window responds to volatility better than the slow 30-day reference.",
+   "assumptions": [
+    "Scaling the trailing mean square by two approximates the eight-hour second moment (zero-mean approximation)",
+    "The realized square is a noisy proxy for the second moment"
+   ],
+   "assets": [
+    "BTC",
+    "ETH"
+   ],
+   "horizon": "8h",
+   "target": "Squared eight-hour return (basis points squared)",
+   "inputs": [
+    "Trailing close-to-close returns"
+   ],
+   "outputs": [
+    "Second-moment forecast"
+   ],
+   "limitations": [
+    "Realized square does not measure intrabar variance",
+    "Loss values are dimensionless and not comparable to CRPS"
+   ],
+   "algorithm": "Twice the mean squared close-to-close return over the latest 42 four-hour bars (7 days); references use 180 bars (30 days) and the expanding training mean",
+   "features": [
+    "trailing 42-bar mean squared return"
+   ],
+   "training_config": "No fitted parameters beyond window length (fixed before scoring)",
+   "label_definition": "Square of the same eight-hour return used by statistical-response v1",
+   "training_window": "Trailing 42 bars",
+   "testing_window": "2026 Q1-Q4",
+   "minimum_samples": "Not specified in source",
+   "calibration": "None",
+   "baselines": [
+    "30-day trailing estimate",
+    "Expanding training mean squared target"
+   ],
+   "acceptance_criteria": "Improvement of at least 0.01 loss against both references",
+   "rejection_criteria": "Keep both references if the improvement is missed",
+   "primary_metric": {
+    "id": "second_moment_loss",
+    "name": "log(v)+y^2/v loss",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Second-moment loss; lower is better. Dimensionless and not comparable with CRPS."
+   },
+   "baseline_name": "30-day trailing estimate",
+   "lifecycle": "rejected",
+   "lifecycle_explanation": "Missed the required 0.01 improvement against both references; the report found no convincing evidence for a preferred horizon.",
+   "lifecycle_sources": [
+    "Challenger-report.md"
+   ]
+  },
+  {
+   "timeframe": "4h",
+   "data_sources": [
+    "Frozen JEV 4h candle snapshot (BTC, ETH), SHA-256 pinned in protocol.json"
+   ],
+   "leakage_prevention": "Only labels completed by each quarter-start cutoff enter training; a 30-minute observation delay is assumed for every bar; no model uses future volume. The historical snapshot had already been inspected, so results are retrospective and exploratory.",
+   "evaluation_types": [
+    "walk_forward",
+    "retrospective"
+   ],
+   "adapter": "historical",
+   "id": "regime-large-move-state",
+   "name": "Volatility-state large-move probability",
+   "family": "market_regime",
+   "subfamily": "volatility_classification",
+   "description": "Adds three volatility states (and combinations with continuous volatility) to a probability model for an eight-hour large absolute move.",
+   "predicts": "Probability that the absolute eight-hour return exceeds the asset's training 75th percentile.",
+   "purpose": "Test whether discrete volatility states improve on continuous seven-day volatility.",
+   "assumptions": [
+    "The 75th-percentile threshold is recalculated each quarter from training data",
+    "Move magnitude in either direction is the target"
+   ],
+   "assets": [
+    "BTC",
+    "ETH"
+   ],
+   "horizon": "8h",
+   "target": "Absolute eight-hour return strictly above the training 75th percentile",
+   "inputs": [
+    "Seven-day volatility",
+    "30-day volatility",
+    "Volatility state"
+   ],
+   "outputs": [
+    "P(large move)"
+   ],
+   "limitations": [
+    "Reused historical sample with only 2,132 distinct forecast times",
+    "Six planned tests adjusted for multiplicity"
+   ],
+   "algorithm": "Probability models over volatility windows and states (see Large-move-report)",
+   "features": [
+    "7-day volatility",
+    "30-day volatility",
+    "volatility state"
+   ],
+   "training_config": "Quarterly refits on matured labels",
+   "label_definition": "1 if absolute return > training 75th percentile",
+   "training_window": "Expanding, quarterly",
+   "testing_window": "2026 Q1-Q4",
+   "minimum_samples": "Not specified in source",
+   "calibration": "None reported",
+   "baselines": [
+    "Seven-day volatility",
+    "30-day volatility",
+    "Both windows",
+    "State frequency alone",
+    "Historical event rate"
+   ],
+   "acceptance_criteria": "Brier reduction of at least 0.001 against each control, improvement on both assets and alternating offsets, negative adjusted one-sided upper bounds across six tests",
+   "rejection_criteria": "Keep the seven-day volatility reference if criteria are not met",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the event probability. 0 is perfect; 0.25 equals always forecasting 50%. Not trading profit."
+   },
+   "baseline_name": "Seven-day volatility",
+   "lifecycle": "rejected",
+   "lifecycle_explanation": "Neither the states alone nor states added to continuous volatility qualified; seven-day volatility stays the reference.",
+   "lifecycle_sources": [
+    "Large-move-report.md"
+   ]
+  },
+  {
+   "timeframe": "4h",
+   "data_sources": [
+    "Frozen JEV 4h candle snapshot (BTC, ETH), SHA-256 pinned in protocol.json"
+   ],
+   "leakage_prevention": "Only labels completed by each quarter-start cutoff enter training; a 30-minute observation delay is assumed for every bar; no model uses future volume. The historical snapshot had already been inspected, so results are retrospective and exploratory.",
+   "evaluation_types": [
+    "walk_forward",
+    "retrospective"
+   ],
+   "adapter": "historical",
+   "id": "regime-market-v1",
+   "name": "Market regime v1 (volatility thirds + trend)",
+   "family": "market_regime",
+   "subfamily": "volatility_classification",
+   "extra_subfamilies": [
+    "trending_markets"
+   ],
+   "description": "Classifies each candle into volatility thirds and a trend state, fitted on matured labels only, and scores QLIKE and probability forecasts.",
+   "predicts": "Eight-hour volatility (QLIKE) and exploratory probabilities of a large move or positive return.",
+   "purpose": "Test whether regime labels improve rolling-volatility benchmarks.",
+   "assumptions": [
+    "30-minute observation delay",
+    "Calendar quarters are descriptive, not verified regimes"
+   ],
+   "assets": [
+    "BTC",
+    "ETH"
+   ],
+   "horizon": "8h",
+   "target": "Eight-hour volatility (QLIKE); secondary exploratory Brier targets",
+   "inputs": [
+    "Volatility terciles",
+    "Trend frequencies"
+   ],
+   "outputs": [
+    "Volatility forecast",
+    "Event probabilities"
+   ],
+   "limitations": [
+    "Reused historical period limits generalization",
+    "Secondary results cannot override the primary rule"
+   ],
+   "algorithm": "Volatility thirds and trend frequencies fitted per fold",
+   "features": [
+    "volatility tercile",
+    "trend state"
+   ],
+   "training_config": "Four quarterly folds using only matured labels",
+   "label_definition": "Eight-hour return statistics",
+   "training_window": "Expanding, quarterly",
+   "testing_window": "2026 Q1-Q4",
+   "minimum_samples": "Fallback counts are reported (none used)",
+   "calibration": "None",
+   "baselines": [
+    "Constant",
+    "7-day rolling",
+    "30-day rolling"
+   ],
+   "acceptance_criteria": "QLIKE reduction of at least 0.01 with the upper interval below zero against each benchmark",
+   "rejection_criteria": "Keep the rolling benchmarks otherwise",
+   "primary_metric": {
+    "id": "qlike",
+    "name": "QLIKE",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Volatility forecast loss; lower is better."
+   },
+   "baseline_name": "Constant benchmark",
+   "lifecycle": "inconclusive",
+   "lifecycle_explanation": "Passed one of three required comparisons (vs constant); the 7-day and 30-day comparisons were inconclusive, so the rolling benchmarks were kept.",
+   "lifecycle_sources": [
+    "Regime-report.md"
+   ]
+  },
+  {
+   "timeframe": "4h",
+   "data_sources": [
+    "Frozen JEV 4h candle snapshot (BTC, ETH), SHA-256 pinned in protocol.json"
+   ],
+   "leakage_prevention": "Only labels completed by each quarter-start cutoff enter training; a 30-minute observation delay is assumed for every bar; no model uses future volume. The historical snapshot had already been inspected, so results are retrospective and exploratory.",
+   "evaluation_types": [
+    "walk_forward",
+    "retrospective"
+   ],
+   "adapter": "historical",
+   "id": "tech-direction-features",
+   "name": "Technical directional features (momentum, strength, reversal)",
+   "family": "technical",
+   "subfamily": "momentum",
+   "extra_subfamilies": [
+    "trend_strength",
+    "reversal"
+   ],
+   "description": "Subdivides candle-direction groups by one binary technical feature each: 24-hour momentum, seven-day trend strength, or candle reversal.",
+   "predicts": "Probability of a positive eight-hour return.",
+   "purpose": "Test whether any of three simple technical features improves on candle direction alone.",
+   "assumptions": [
+    "Features are binary definitions fixed before scoring",
+    "Frequencies are fitted per asset on matured labels at quarter start"
+   ],
+   "assets": [
+    "BTC",
+    "ETH"
+   ],
+   "horizon": "8h",
+   "target": "Positive eight-hour return",
+   "inputs": [
+    "Candle direction",
+    "24h momentum",
+    "7-day trend strength",
+    "Reversal flag"
+   ],
+   "outputs": [
+    "P(return>0)"
+   ],
+   "limitations": [
+    "Applies to these definitions and this sample only",
+    "Eight flat candles per feature used the direction control"
+   ],
+   "algorithm": "Group frequencies by direction x binary feature",
+   "features": [
+    "24-hour momentum",
+    "seven-day trend strength",
+    "candle reversal"
+   ],
+   "feature_definitions": {
+    "strength": "net movement relative to total movement",
+    "reversal": "candle opposing the preceding 24-hour move"
+   },
+   "training_config": "Quarterly frequency fits",
+   "label_definition": "1 if eight-hour return > 0",
+   "training_window": "Expanding, quarterly",
+   "testing_window": "2026 Q1-Q4",
+   "minimum_samples": "Direction control used when a group lacks support",
+   "calibration": "None",
+   "baselines": [
+    "Asset historical rate",
+    "Candle direction"
+   ],
+   "acceptance_criteria": "Brier reduction of at least 0.001 vs both controls, improvement on each asset and alternating offsets, adjusted upper bounds below zero",
+   "rejection_criteria": "No candidate qualifies if criteria are unmet",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared probability error; lower is better."
+   },
+   "baseline_name": "Candle direction",
+   "lifecycle": "rejected",
+   "lifecycle_explanation": "No candidate qualified; every feature slightly worsened the average forecast.",
+   "lifecycle_sources": [
+    "Technical-report.md"
+   ]
+  },
+  {
+   "family": "machine_learning",
+   "subfamily": "directional_prediction",
+   "extra_subfamilies": [
+    "logistic_regression",
+    "price_models",
+    "activity_models",
+    "combined_feature_models",
+    "probability_corrected"
+   ],
+   "timeframe": "4h",
+   "horizon": "Next strictly future 4h open to the second close (8h)",
+   "adapter": "ml_engine",
+   "description": "An autonomous research engine that trains logistic-regression candidates (price, activity, combined, and bias-adjusted versions), compares them with a historical-frequency baseline and a 50% baseline, and issues shadow forecasts.",
+   "predicts": "Probability that the return from the next strictly future 4h open to the second close is positive.",
+   "purpose": "Find out whether any supervised directional candidate beats trivial baselines on untouched folds and live matured forecasts, without any production use.",
+   "assumptions": [
+    "Features use only information available at issue time",
+    "Shadow forecasts only; production is false"
+   ],
+   "target": "Positive return from the next strictly future 4h open to the second close",
+   "inputs": [
+    "One-bar return",
+    "Six-bar return",
+    "Body divided by range",
+    "Log relative volume",
+    "Six-bar RMS return"
+   ],
+   "outputs": [
+    "Per-candidate probabilities",
+    "Selected research choice"
+   ],
+   "limitations": [
+    "Research selection is not authorization for live trading",
+    "Young history: few matured live forecasts",
+    "Failed cycles are not persisted by the engine; attempts come from the service journal"
+   ],
+   "algorithm": "Logistic regression per feature family with a half-residual bias correction",
+   "features": [
+    "price [0,1,2]",
+    "activity [3,4]",
+    "combined [0..4]"
+   ],
+   "feature_definitions": {
+    "0": "one bar log return",
+    "1": "six bar summed return",
+    "2": "body divided by range",
+    "3": "log1p(volume / median previous volume)",
+    "4": "six bar RMS return"
+   },
+   "training_config": "train=1680 rows, fold=168, folds=3; retrain after 42 newly matured rows (12 if live Brier is degraded)",
+   "label_definition": "Positive return from the next strictly future 4h open to the second close",
+   "training_window": "Latest 1680 matured eligible rows",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the final untouched fold tests one winner",
+   "minimum_samples": "1680 training rows per fold",
+   "calibration": "Half the mean signed residual on the last 168 matured rows, capped at +/-0.05",
+   "baselines": [
+    "Historical training frequency",
+    "0.5 probability"
+   ],
+   "acceptance_criteria": "Brier improvement >= 0.001 on both stages vs frequency and 0.5, both offsets improve vs frequency on the last fold, absolute bias <= 0.05, no drift or overfit flag",
+   "rejection_criteria": "Otherwise the training-frequency baseline is retained",
+   "leakage_prevention": "Training labels must mature before the first simulated issue of each test fold; features use only closed bars; forecasts are issued only inside the slot window.",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Training frequency",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). No candidate has beaten the baseline, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-ml/ml/design.json",
+    "trackb-ml/state/status.json"
+   ],
+   "id": "ml-direction-btc",
+   "name": "Directional ML engine - BTC",
+   "assets": [
+    "BTC"
+   ],
+   "engine_asset": "BTC"
+  },
+  {
+   "family": "machine_learning",
+   "subfamily": "directional_prediction",
+   "extra_subfamilies": [
+    "logistic_regression",
+    "price_models",
+    "activity_models",
+    "combined_feature_models",
+    "probability_corrected"
+   ],
+   "timeframe": "4h",
+   "horizon": "Next strictly future 4h open to the second close (8h)",
+   "adapter": "ml_engine",
+   "description": "An autonomous research engine that trains logistic-regression candidates (price, activity, combined, and bias-adjusted versions), compares them with a historical-frequency baseline and a 50% baseline, and issues shadow forecasts.",
+   "predicts": "Probability that the return from the next strictly future 4h open to the second close is positive.",
+   "purpose": "Find out whether any supervised directional candidate beats trivial baselines on untouched folds and live matured forecasts, without any production use.",
+   "assumptions": [
+    "Features use only information available at issue time",
+    "Shadow forecasts only; production is false"
+   ],
+   "target": "Positive return from the next strictly future 4h open to the second close",
+   "inputs": [
+    "One-bar return",
+    "Six-bar return",
+    "Body divided by range",
+    "Log relative volume",
+    "Six-bar RMS return"
+   ],
+   "outputs": [
+    "Per-candidate probabilities",
+    "Selected research choice"
+   ],
+   "limitations": [
+    "Research selection is not authorization for live trading",
+    "Young history: few matured live forecasts",
+    "Failed cycles are not persisted by the engine; attempts come from the service journal"
+   ],
+   "algorithm": "Logistic regression per feature family with a half-residual bias correction",
+   "features": [
+    "price [0,1,2]",
+    "activity [3,4]",
+    "combined [0..4]"
+   ],
+   "feature_definitions": {
+    "0": "one bar log return",
+    "1": "six bar summed return",
+    "2": "body divided by range",
+    "3": "log1p(volume / median previous volume)",
+    "4": "six bar RMS return"
+   },
+   "training_config": "train=1680 rows, fold=168, folds=3; retrain after 42 newly matured rows (12 if live Brier is degraded)",
+   "label_definition": "Positive return from the next strictly future 4h open to the second close",
+   "training_window": "Latest 1680 matured eligible rows",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the final untouched fold tests one winner",
+   "minimum_samples": "1680 training rows per fold",
+   "calibration": "Half the mean signed residual on the last 168 matured rows, capped at +/-0.05",
+   "baselines": [
+    "Historical training frequency",
+    "0.5 probability"
+   ],
+   "acceptance_criteria": "Brier improvement >= 0.001 on both stages vs frequency and 0.5, both offsets improve vs frequency on the last fold, absolute bias <= 0.05, no drift or overfit flag",
+   "rejection_criteria": "Otherwise the training-frequency baseline is retained",
+   "leakage_prevention": "Training labels must mature before the first simulated issue of each test fold; features use only closed bars; forecasts are issued only inside the slot window.",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Training frequency",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). No candidate has beaten the baseline, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-ml/ml/design.json",
+    "trackb-ml/state/status.json"
+   ],
+   "id": "ml-direction-eth",
+   "name": "Directional ML engine - ETH",
+   "assets": [
+    "ETH"
+   ],
+   "engine_asset": "ETH"
+  },
+  {
+   "timeframe": "4h",
+   "id": "ml-frozen-vol7-move",
+   "name": "Frozen seven-day volatility logistic regression (large move)",
+   "family": "machine_learning",
+   "subfamily": "logistic_regression",
+   "extra_subfamilies": [
+    "supervised_future"
+   ],
+   "description": "A single-fit logistic regression on seven-day volatility, frozen on 2026-12-24 and evaluated only on fresh data.",
+   "predicts": "Probability that the absolute eight-hour return exceeds a fixed historical threshold per asset.",
+   "purpose": "Independent prospective test of whether the retained seven-day volatility reference beats the training event frequency on genuinely unseen data.",
+   "assumptions": [
+    "Model, thresholds and protocol are locked and hashed",
+    "Pairs missing or late are removed; no imputation or retraining"
+   ],
+   "assets": [
+    "BTC",
+    "ETH"
+   ],
+   "horizon": "8h",
+   "target": "Absolute eight-hour return strictly above the frozen asset threshold, from the next boundary open",
+   "inputs": [
+    "Seven-day volatility from 43 closed candles available at the 30-minute issue deadline"
+   ],
+   "outputs": [
+    "P(large move)"
+   ],
+   "limitations": [
+    "Ten 14-day blocks limit precision",
+    "Passing permits further review only; promotion is false"
+   ],
+   "algorithm": "Logistic regression on a single volatility feature (scale and coefficients frozen in locked_move.json)",
+   "features": [
+    "seven-day volatility"
+   ],
+   "training_config": "One final fit on all matured development labels through the cutoff",
+   "label_definition": "1 if absolute 8h return > frozen threshold",
+   "training_window": "Development candles through 2026-12-24T04:30Z",
+   "testing_window": "840 paired forecast times, fresh data only",
+   "minimum_samples": "At least 90% paired coverage overall and 80% in each block",
+   "calibration": "Expected calibration error with ten fixed probability bins (<=0.05)",
+   "baselines": [
+    "Frozen training event frequency per asset"
+   ],
+   "acceptance_criteria": "Paired Brier difference <= -0.001 with upper 95% bootstrap bound < 0, improvement on each asset and offset, >=6 negative blocks, per-asset |bias| <= 0.03 and ECE <= 0.05",
+   "rejection_criteria": "Criteria unmet or insufficient coverage -> not validated",
+   "leakage_prevention": "Only first-recorded JEV candles; feature candles must be current within 30 minutes of issue; model hash locked before the first holdout slot.",
+   "evaluation_types": [
+    "independent_prospective"
+   ],
+   "primary_metric": {
+    "id": "brier_delta",
+    "name": "Paired Brier difference vs training frequency",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean paired difference (model minus baseline) in Brier score; negative is better. Sealed until the final evaluation."
+   },
+   "baseline_name": "Training event frequency",
+   "adapter": "validation",
+   "lifecycle": "awaiting_independent_validation",
+   "lifecycle_explanation": "Derived from the protocol clock.",
+   "lifecycle_sources": [
+    "track-b-validation/validation_local/status.json"
+   ]
+  },
+  {
+   "timeframe": "4h",
+   "adapter": "structure_engine",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "horizon": "8h",
+   "data_sources": [
+    "JEV first-observed 4h candles (read-only copy of jev_market.db)"
+   ],
+   "leakage_prevention": "Features use 48 consecutive candles observed by close +30 minutes; chronological split with three 168-row tests each preceded by 1680 matured rows; no cross-model selection.",
+   "training_config": "Smoothed event frequencies with 40 pseudo-observations from the latest candle-direction baseline; groups below 30 observations use their parent. Refit after 42 newly eligible outcomes; every fit and every issued candidate is retained.",
+   "training_window": "Preceding 1680 matured rows per fold",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the last tests one winner",
+   "minimum_samples": "Groups below 30 observations fall back to the parent; at least 30 final-fold events are required for selection",
+   "calibration": "Smoothing toward the direction baseline (40 pseudo-observations)",
+   "baselines": [
+    "Candle direction",
+    "Training frequency",
+    "50% (coin flip)"
+   ],
+   "acceptance_criteria": "Mean Brier gain of at least 0.001 on the first two folds and the last against direction, unconditional and 0.5; both final alternating offsets better than direction; absolute bias <= 0.05; at least 30 final events",
+   "rejection_criteria": "Otherwise the direction baseline is retained",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Candle direction",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). The candidate has not met the selection criteria, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-structure/state/registry.json",
+    "trackb-structure/protocol_structure.json"
+   ],
+   "limitations": [
+    "Exploratory; research only",
+    "Young history: few matured live forecasts",
+    "The engine does not persist failed cycles"
+   ],
+   "inputs": [
+    "48 consecutive 4h candles"
+   ],
+   "outputs": [
+    "P(positive 8h return)"
+   ],
+   "assumptions": [
+    "All features are observed by close +30 minutes"
+   ],
+   "label_definition": "Positive return from the first 4h boundary strictly after issue, over 8 hours",
+   "id": "struct-market-structure-btc",
+   "name": "Market structure (pivots, breaks, sweeps) - BTC",
+   "family": "technical",
+   "subfamily": "market_structure",
+   "extra_subfamilies": [],
+   "description": "Classifies confirmed 2-left/2-right pivots, the first closing break of the latest pivot, wick rejection and later failure or retest into structure events, and estimates the probability of a positive eight-hour return after each event.",
+   "predicts": "Probability of the engine's target for this family (see the model's target field).",
+   "purpose": "Test whether market-structure events carry directional information beyond candle direction.",
+   "assets": [
+    "BTC"
+   ],
+   "target": "Positive 8h return (see engine registry for the family-specific target)",
+   "algorithm": "Smoothed event frequency; event plus structural-trend frequency",
+   "features": [
+    "confirmed pivots",
+    "previous two highs and lows",
+    "break of structure / change of character",
+    "wick rejection",
+    "failure or retest"
+   ],
+   "engine_id": "structure_BTC",
+   "engine_family": "structure",
+   "engine_asset": "BTC"
+  },
+  {
+   "timeframe": "4h",
+   "adapter": "structure_engine",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "horizon": "8h",
+   "data_sources": [
+    "JEV first-observed 4h candles (read-only copy of jev_market.db)"
+   ],
+   "leakage_prevention": "Features use 48 consecutive candles observed by close +30 minutes; chronological split with three 168-row tests each preceded by 1680 matured rows; no cross-model selection.",
+   "training_config": "Smoothed event frequencies with 40 pseudo-observations from the latest candle-direction baseline; groups below 30 observations use their parent. Refit after 42 newly eligible outcomes; every fit and every issued candidate is retained.",
+   "training_window": "Preceding 1680 matured rows per fold",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the last tests one winner",
+   "minimum_samples": "Groups below 30 observations fall back to the parent; at least 30 final-fold events are required for selection",
+   "calibration": "Smoothing toward the direction baseline (40 pseudo-observations)",
+   "baselines": [
+    "Candle direction",
+    "Training frequency",
+    "50% (coin flip)"
+   ],
+   "acceptance_criteria": "Mean Brier gain of at least 0.001 on the first two folds and the last against direction, unconditional and 0.5; both final alternating offsets better than direction; absolute bias <= 0.05; at least 30 final events",
+   "rejection_criteria": "Otherwise the direction baseline is retained",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Candle direction",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). The candidate has not met the selection criteria, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-structure/state/registry.json",
+    "trackb-structure/protocol_structure.json"
+   ],
+   "limitations": [
+    "Exploratory; research only",
+    "Young history: few matured live forecasts",
+    "The engine does not persist failed cycles"
+   ],
+   "inputs": [
+    "48 consecutive 4h candles"
+   ],
+   "outputs": [
+    "P(positive 8h return)"
+   ],
+   "assumptions": [
+    "All features are observed by close +30 minutes"
+   ],
+   "label_definition": "Positive return from the first 4h boundary strictly after issue, over 8 hours",
+   "id": "struct-market-structure-eth",
+   "name": "Market structure (pivots, breaks, sweeps) - ETH",
+   "family": "technical",
+   "subfamily": "market_structure",
+   "extra_subfamilies": [],
+   "description": "Classifies confirmed 2-left/2-right pivots, the first closing break of the latest pivot, wick rejection and later failure or retest into structure events, and estimates the probability of a positive eight-hour return after each event.",
+   "predicts": "Probability of the engine's target for this family (see the model's target field).",
+   "purpose": "Test whether market-structure events carry directional information beyond candle direction.",
+   "assets": [
+    "ETH"
+   ],
+   "target": "Positive 8h return (see engine registry for the family-specific target)",
+   "algorithm": "Smoothed event frequency; event plus structural-trend frequency",
+   "features": [
+    "confirmed pivots",
+    "previous two highs and lows",
+    "break of structure / change of character",
+    "wick rejection",
+    "failure or retest"
+   ],
+   "engine_id": "structure_ETH",
+   "engine_family": "structure",
+   "engine_asset": "ETH"
+  },
+  {
+   "timeframe": "4h",
+   "adapter": "structure_engine",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "horizon": "8h",
+   "data_sources": [
+    "JEV first-observed 4h candles (read-only copy of jev_market.db)"
+   ],
+   "leakage_prevention": "Features use 48 consecutive candles observed by close +30 minutes; chronological split with three 168-row tests each preceded by 1680 matured rows; no cross-model selection.",
+   "training_config": "Smoothed event frequencies with 40 pseudo-observations from the latest candle-direction baseline; groups below 30 observations use their parent. Refit after 42 newly eligible outcomes; every fit and every issued candidate is retained.",
+   "training_window": "Preceding 1680 matured rows per fold",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the last tests one winner",
+   "minimum_samples": "Groups below 30 observations fall back to the parent; at least 30 final-fold events are required for selection",
+   "calibration": "Smoothing toward the direction baseline (40 pseudo-observations)",
+   "baselines": [
+    "Candle direction",
+    "Training frequency",
+    "50% (coin flip)"
+   ],
+   "acceptance_criteria": "Mean Brier gain of at least 0.001 on the first two folds and the last against direction, unconditional and 0.5; both final alternating offsets better than direction; absolute bias <= 0.05; at least 30 final events",
+   "rejection_criteria": "Otherwise the direction baseline is retained",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Candle direction",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). The candidate has not met the selection criteria, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-structure/state/registry.json",
+    "trackb-structure/protocol_structure.json"
+   ],
+   "limitations": [
+    "Exploratory; research only",
+    "Young history: few matured live forecasts",
+    "The engine does not persist failed cycles"
+   ],
+   "inputs": [
+    "48 consecutive 4h candles"
+   ],
+   "outputs": [
+    "P(positive 8h return)"
+   ],
+   "assumptions": [
+    "All features are observed by close +30 minutes"
+   ],
+   "label_definition": "Positive return from the first 4h boundary strictly after issue, over 8 hours",
+   "id": "struct-levels-btc",
+   "name": "Support and resistance level proximity - BTC",
+   "family": "technical",
+   "subfamily": "support_resistance",
+   "extra_subfamilies": [],
+   "description": "Clusters confirmed highs and lows within 0.25 of the mean 14-bar range into support and resistance and compares proximity alone with proximity plus repeated touches.",
+   "predicts": "Probability of the engine's target for this family (see the model's target field).",
+   "purpose": "Test whether being near a repeatedly touched level predicts direction.",
+   "assets": [
+    "BTC"
+   ],
+   "target": "Positive 8h return (see engine registry for the family-specific target)",
+   "algorithm": "Frequency by proximity group (parent fallback)",
+   "features": [
+    "proximity to clustered support/resistance",
+    "independent touches separated by 3 bars"
+   ],
+   "engine_id": "levels_BTC",
+   "engine_family": "levels",
+   "engine_asset": "BTC"
+  },
+  {
+   "timeframe": "4h",
+   "adapter": "structure_engine",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "horizon": "8h",
+   "data_sources": [
+    "JEV first-observed 4h candles (read-only copy of jev_market.db)"
+   ],
+   "leakage_prevention": "Features use 48 consecutive candles observed by close +30 minutes; chronological split with three 168-row tests each preceded by 1680 matured rows; no cross-model selection.",
+   "training_config": "Smoothed event frequencies with 40 pseudo-observations from the latest candle-direction baseline; groups below 30 observations use their parent. Refit after 42 newly eligible outcomes; every fit and every issued candidate is retained.",
+   "training_window": "Preceding 1680 matured rows per fold",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the last tests one winner",
+   "minimum_samples": "Groups below 30 observations fall back to the parent; at least 30 final-fold events are required for selection",
+   "calibration": "Smoothing toward the direction baseline (40 pseudo-observations)",
+   "baselines": [
+    "Candle direction",
+    "Training frequency",
+    "50% (coin flip)"
+   ],
+   "acceptance_criteria": "Mean Brier gain of at least 0.001 on the first two folds and the last against direction, unconditional and 0.5; both final alternating offsets better than direction; absolute bias <= 0.05; at least 30 final events",
+   "rejection_criteria": "Otherwise the direction baseline is retained",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Candle direction",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). The candidate has not met the selection criteria, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-structure/state/registry.json",
+    "trackb-structure/protocol_structure.json"
+   ],
+   "limitations": [
+    "Exploratory; research only",
+    "Young history: few matured live forecasts",
+    "The engine does not persist failed cycles"
+   ],
+   "inputs": [
+    "48 consecutive 4h candles"
+   ],
+   "outputs": [
+    "P(positive 8h return)"
+   ],
+   "assumptions": [
+    "All features are observed by close +30 minutes"
+   ],
+   "label_definition": "Positive return from the first 4h boundary strictly after issue, over 8 hours",
+   "id": "struct-levels-eth",
+   "name": "Support and resistance level proximity - ETH",
+   "family": "technical",
+   "subfamily": "support_resistance",
+   "extra_subfamilies": [],
+   "description": "Clusters confirmed highs and lows within 0.25 of the mean 14-bar range into support and resistance and compares proximity alone with proximity plus repeated touches.",
+   "predicts": "Probability of the engine's target for this family (see the model's target field).",
+   "purpose": "Test whether being near a repeatedly touched level predicts direction.",
+   "assets": [
+    "ETH"
+   ],
+   "target": "Positive 8h return (see engine registry for the family-specific target)",
+   "algorithm": "Frequency by proximity group (parent fallback)",
+   "features": [
+    "proximity to clustered support/resistance",
+    "independent touches separated by 3 bars"
+   ],
+   "engine_id": "levels_ETH",
+   "engine_family": "levels",
+   "engine_asset": "ETH"
+  },
+  {
+   "timeframe": "4h",
+   "adapter": "structure_engine",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "horizon": "8h",
+   "data_sources": [
+    "JEV first-observed 4h candles (read-only copy of jev_market.db)"
+   ],
+   "leakage_prevention": "Features use 48 consecutive candles observed by close +30 minutes; chronological split with three 168-row tests each preceded by 1680 matured rows; no cross-model selection.",
+   "training_config": "Smoothed event frequencies with 40 pseudo-observations from the latest candle-direction baseline; groups below 30 observations use their parent. Refit after 42 newly eligible outcomes; every fit and every issued candidate is retained.",
+   "training_window": "Preceding 1680 matured rows per fold",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the last tests one winner",
+   "minimum_samples": "Groups below 30 observations fall back to the parent; at least 30 final-fold events are required for selection",
+   "calibration": "Smoothing toward the direction baseline (40 pseudo-observations)",
+   "baselines": [
+    "Candle direction",
+    "Training frequency",
+    "50% (coin flip)"
+   ],
+   "acceptance_criteria": "Mean Brier gain of at least 0.001 on the first two folds and the last against direction, unconditional and 0.5; both final alternating offsets better than direction; absolute bias <= 0.05; at least 30 final events",
+   "rejection_criteria": "Otherwise the direction baseline is retained",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Candle direction",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). The candidate has not met the selection criteria, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-structure/state/registry.json",
+    "trackb-structure/protocol_structure.json"
+   ],
+   "limitations": [
+    "Exploratory; research only",
+    "Young history: few matured live forecasts",
+    "The engine does not persist failed cycles"
+   ],
+   "inputs": [
+    "48 consecutive 4h candles"
+   ],
+   "outputs": [
+    "P(positive 8h return)"
+   ],
+   "assumptions": [
+    "All features are observed by close +30 minutes"
+   ],
+   "label_definition": "Positive return from the first 4h boundary strictly after issue, over 8 hours",
+   "id": "struct-volume-reference-btc",
+   "name": "Volume-weighted price reference (VWAP proxy) - BTC",
+   "family": "technical",
+   "subfamily": "vwap",
+   "extra_subfamilies": [
+    "volume_profile"
+   ],
+   "description": "Uses a 24-bar typical price weighted by candle volume, normalized by the previous 14-bar mean range, and compares displacement above or below 0.5 ranges with and without slope. This is a proxy: true VWAP and volume-at-price need finer data.",
+   "predicts": "Probability of the engine's target for this family (see the model's target field).",
+   "purpose": "Test whether displacement from a volume-weighted reference predicts direction.",
+   "assets": [
+    "BTC"
+   ],
+   "target": "Positive 8h return (see engine registry for the family-specific target)",
+   "algorithm": "Frequency by displacement group (parent fallback)",
+   "features": [
+    "24-bar volume-weighted typical price",
+    "displacement in range units",
+    "slope"
+   ],
+   "engine_id": "volume_reference_BTC",
+   "engine_family": "volume_reference",
+   "engine_asset": "BTC"
+  },
+  {
+   "timeframe": "4h",
+   "adapter": "structure_engine",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "horizon": "8h",
+   "data_sources": [
+    "JEV first-observed 4h candles (read-only copy of jev_market.db)"
+   ],
+   "leakage_prevention": "Features use 48 consecutive candles observed by close +30 minutes; chronological split with three 168-row tests each preceded by 1680 matured rows; no cross-model selection.",
+   "training_config": "Smoothed event frequencies with 40 pseudo-observations from the latest candle-direction baseline; groups below 30 observations use their parent. Refit after 42 newly eligible outcomes; every fit and every issued candidate is retained.",
+   "training_window": "Preceding 1680 matured rows per fold",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the last tests one winner",
+   "minimum_samples": "Groups below 30 observations fall back to the parent; at least 30 final-fold events are required for selection",
+   "calibration": "Smoothing toward the direction baseline (40 pseudo-observations)",
+   "baselines": [
+    "Candle direction",
+    "Training frequency",
+    "50% (coin flip)"
+   ],
+   "acceptance_criteria": "Mean Brier gain of at least 0.001 on the first two folds and the last against direction, unconditional and 0.5; both final alternating offsets better than direction; absolute bias <= 0.05; at least 30 final events",
+   "rejection_criteria": "Otherwise the direction baseline is retained",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Candle direction",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). The candidate has not met the selection criteria, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-structure/state/registry.json",
+    "trackb-structure/protocol_structure.json"
+   ],
+   "limitations": [
+    "Exploratory; research only",
+    "Young history: few matured live forecasts",
+    "The engine does not persist failed cycles"
+   ],
+   "inputs": [
+    "48 consecutive 4h candles"
+   ],
+   "outputs": [
+    "P(positive 8h return)"
+   ],
+   "assumptions": [
+    "All features are observed by close +30 minutes"
+   ],
+   "label_definition": "Positive return from the first 4h boundary strictly after issue, over 8 hours",
+   "id": "struct-volume-reference-eth",
+   "name": "Volume-weighted price reference (VWAP proxy) - ETH",
+   "family": "technical",
+   "subfamily": "vwap",
+   "extra_subfamilies": [
+    "volume_profile"
+   ],
+   "description": "Uses a 24-bar typical price weighted by candle volume, normalized by the previous 14-bar mean range, and compares displacement above or below 0.5 ranges with and without slope. This is a proxy: true VWAP and volume-at-price need finer data.",
+   "predicts": "Probability of the engine's target for this family (see the model's target field).",
+   "purpose": "Test whether displacement from a volume-weighted reference predicts direction.",
+   "assets": [
+    "ETH"
+   ],
+   "target": "Positive 8h return (see engine registry for the family-specific target)",
+   "algorithm": "Frequency by displacement group (parent fallback)",
+   "features": [
+    "24-bar volume-weighted typical price",
+    "displacement in range units",
+    "slope"
+   ],
+   "engine_id": "volume_reference_ETH",
+   "engine_family": "volume_reference",
+   "engine_asset": "ETH"
+  },
+  {
+   "timeframe": "4h",
+   "adapter": "structure_engine",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "horizon": "8h",
+   "data_sources": [
+    "JEV first-observed 4h candles (read-only copy of jev_market.db)"
+   ],
+   "leakage_prevention": "Features use 48 consecutive candles observed by close +30 minutes; chronological split with three 168-row tests each preceded by 1680 matured rows; no cross-model selection.",
+   "training_config": "Smoothed event frequencies with 40 pseudo-observations from the latest candle-direction baseline; groups below 30 observations use their parent. Refit after 42 newly eligible outcomes; every fit and every issued candidate is retained.",
+   "training_window": "Preceding 1680 matured rows per fold",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the last tests one winner",
+   "minimum_samples": "Groups below 30 observations fall back to the parent; at least 30 final-fold events are required for selection",
+   "calibration": "Smoothing toward the direction baseline (40 pseudo-observations)",
+   "baselines": [
+    "Candle direction",
+    "Training frequency",
+    "50% (coin flip)"
+   ],
+   "acceptance_criteria": "Mean Brier gain of at least 0.001 on the first two folds and the last against direction, unconditional and 0.5; both final alternating offsets better than direction; absolute bias <= 0.05; at least 30 final events",
+   "rejection_criteria": "Otherwise the direction baseline is retained",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Candle direction",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). The candidate has not met the selection criteria, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-structure/state/registry.json",
+    "trackb-structure/protocol_structure.json"
+   ],
+   "limitations": [
+    "Exploratory; research only",
+    "Young history: few matured live forecasts",
+    "The engine does not persist failed cycles"
+   ],
+   "inputs": [
+    "48 consecutive 4h candles"
+   ],
+   "outputs": [
+    "P(positive 8h return)"
+   ],
+   "assumptions": [
+    "All features are observed by close +30 minutes"
+   ],
+   "label_definition": "Positive return from the first 4h boundary strictly after issue, over 8 hours",
+   "id": "struct-transition-btc",
+   "name": "Trend-state transition - BTC",
+   "family": "market_regime",
+   "subfamily": "regime_transition",
+   "extra_subfamilies": [
+    "trending_markets"
+   ],
+   "description": "Predicts whether the 42-return normalized trend state (above 1, below -1, or neutral) differs at the end of the delayed eight-hour window from the current state.",
+   "predicts": "Probability of the engine's target for this family (see the model's target field).",
+   "purpose": "Test whether distance to a trend-state boundary (alone, or with the state) predicts a change of state.",
+   "assets": [
+    "BTC"
+   ],
+   "target": "Positive 8h return (see engine registry for the family-specific target)",
+   "algorithm": "Frequency by boundary distance and state (parent fallback)",
+   "features": [
+    "42-return normalized net log change",
+    "distance to boundary"
+   ],
+   "engine_id": "transition_BTC",
+   "engine_family": "transition",
+   "engine_asset": "BTC"
+  },
+  {
+   "timeframe": "4h",
+   "adapter": "structure_engine",
+   "evaluation_types": [
+    "walk_forward",
+    "prospective"
+   ],
+   "horizon": "8h",
+   "data_sources": [
+    "JEV first-observed 4h candles (read-only copy of jev_market.db)"
+   ],
+   "leakage_prevention": "Features use 48 consecutive candles observed by close +30 minutes; chronological split with three 168-row tests each preceded by 1680 matured rows; no cross-model selection.",
+   "training_config": "Smoothed event frequencies with 40 pseudo-observations from the latest candle-direction baseline; groups below 30 observations use their parent. Refit after 42 newly eligible outcomes; every fit and every issued candidate is retained.",
+   "training_window": "Preceding 1680 matured rows per fold",
+   "testing_window": "Three consecutive 168-row folds; the first two rank candidates, the last tests one winner",
+   "minimum_samples": "Groups below 30 observations fall back to the parent; at least 30 final-fold events are required for selection",
+   "calibration": "Smoothing toward the direction baseline (40 pseudo-observations)",
+   "baselines": [
+    "Candle direction",
+    "Training frequency",
+    "50% (coin flip)"
+   ],
+   "acceptance_criteria": "Mean Brier gain of at least 0.001 on the first two folds and the last against direction, unconditional and 0.5; both final alternating offsets better than direction; absolute bias <= 0.05; at least 30 final events",
+   "rejection_criteria": "Otherwise the direction baseline is retained",
+   "primary_metric": {
+    "id": "brier",
+    "name": "Brier score",
+    "unit": "",
+    "direction": "lower_is_better",
+    "explain": "Mean squared error of the up-probability; 0.25 is a coin flip. Not trading profit."
+   },
+   "baseline_name": "Candle direction",
+   "lifecycle": "experimental",
+   "lifecycle_explanation": "Research-only shadow engine (production=false). The candidate has not met the selection criteria, and live matured evidence is still accumulating.",
+   "lifecycle_sources": [
+    "trackb-structure/state/registry.json",
+    "trackb-structure/protocol_structure.json"
+   ],
+   "limitations": [
+    "Exploratory; research only",
+    "Young history: few matured live forecasts",
+    "The engine does not persist failed cycles"
+   ],
+   "inputs": [
+    "48 consecutive 4h candles"
+   ],
+   "outputs": [
+    "P(positive 8h return)"
+   ],
+   "assumptions": [
+    "All features are observed by close +30 minutes"
+   ],
+   "label_definition": "Positive return from the first 4h boundary strictly after issue, over 8 hours",
+   "id": "struct-transition-eth",
+   "name": "Trend-state transition - ETH",
+   "family": "market_regime",
+   "subfamily": "regime_transition",
+   "extra_subfamilies": [
+    "trending_markets"
+   ],
+   "description": "Predicts whether the 42-return normalized trend state (above 1, below -1, or neutral) differs at the end of the delayed eight-hour window from the current state.",
+   "predicts": "Probability of the engine's target for this family (see the model's target field).",
+   "purpose": "Test whether distance to a trend-state boundary (alone, or with the state) predicts a change of state.",
+   "assets": [
+    "ETH"
+   ],
+   "target": "Positive 8h return (see engine registry for the family-specific target)",
+   "algorithm": "Frequency by boundary distance and state (parent fallback)",
+   "features": [
+    "42-return normalized net log change",
+    "distance to boundary"
+   ],
+   "engine_id": "transition_ETH",
+   "engine_family": "transition",
+   "engine_asset": "ETH"
+  }
+ ]
+}

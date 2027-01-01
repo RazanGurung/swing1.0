@@ -1,0 +1,29 @@
+#!/bin/bash
+set -eu
+mode=$1
+shift
+case "$mode" in heavy|light) ;; *) exit 64;; esac
+[[ $# -gt 0 ]] || exit 64
+defer() { echo "DEFER $mode $1"; exit 0; }
+grep -q '/jevlabs.slice/' /proc/self/cgroup || { echo "missing jevlabs.slice" >&2; exit 70; }
+if [[ $mode == heavy ]]; then
+  exec 9>"$HOME/jev-capacity/heavy.lock"
+  flock -n 9 || defer busy
+  for check in system user; do
+    if [[ $check == system ]]; then
+      state=$(systemctl show jev-research-worker.service -p ActiveState --value)
+    else
+      state=$(systemctl --user show jev-verification.service -p ActiveState --value)
+    fi
+    [[ $state == inactive ]] || defer "$check-priority-$state"
+  done
+  awk '$1+0 < 2 {exit 0} {exit 1}' /proc/loadavg || defer load
+  minmem=2097152
+else
+  minmem=524288
+fi
+awk -v min="$minmem" '/^MemAvailable:/ {ok=($2>=min)} END{exit !ok}' /proc/meminfo || defer memory
+disk=$(df -Pk "$HOME" | awk 'NR==2 {print $4}')
+[[ $disk -ge 20971520 ]] || defer disk
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+"$@"

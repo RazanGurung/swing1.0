@@ -1,0 +1,70 @@
+{
+ "data": {
+  "conclusion": "INSUFFICIENT_EVIDENCE",
+  "levels_note": "Level 3 (active paper integration) is disabled and cannot be enabled by this engine.",
+  "promotions": [],
+  "protocol": {
+   "hard_limits": {
+    "daily_loss_limit_fraction": 0.03,
+    "inspected_central_defaults": "USD 500 margin (5% of USD 10000), loss budget min(USD 100, 10 + 1000*|p-0.5|), one position per coin, pause entries at USD 500 realized loss",
+    "max_aggregate_notional_to_equity": 4.0,
+    "max_committed_margin_fraction": 0.3,
+    "max_concurrent_positions": 2,
+    "max_leverage": 20,
+    "max_margin_fraction_of_equity": 0.1,
+    "min_cash_fraction": 0.5,
+    "min_liquidation_buffer_fraction": 0.004,
+    "per_trade_loss_budget_fraction": 0.01
+   },
+   "review": {
+    "alpha": 0.05,
+    "block_days": 7,
+    "bootstrap_resamples": 2000,
+    "correction": "bonferroni over the registered challenger family",
+    "max_drawdown_worsening_fraction": 0.25,
+    "max_liquidation_rate_increase": 0.0,
+    "min_blocks": 12,
+    "min_effect_usd_per_opportunity": 0.5,
+    "min_opportunities_per_block": 6,
+    "must_beat": [
+     "central_incumbent",
+     "fixed_1x"
+    ],
+    "primary_metric": "mean net PnL per eligible opportunity, paired against Central on the same opportunities",
+    "window_ms": {
+     "last_24_hours": 86400000,
+     "last_30_days": 2592000000,
+     "last_60_days": 5184000000,
+     "last_7_days": 604800000,
+     "last_90_days": 7776000000,
+     "lifetime": null
+    },
+    "windows": [
+     "last_24_hours",
+     "last_7_days",
+     "last_30_days",
+     "last_60_days",
+     "last_90_days",
+     "lifetime"
+    ]
+   },
+   "version": "risk-protocol-1"
+  },
+  "reviews": []
+ },
+ "expires_at": "1970-01-31T09:22:30Z",
+ "generated_at": "1970-01-31T09:02:30Z",
+ "mode": "SHADOW_ONLY",
+ "production_activation": false,
+ "schema_version": 1,
+ "snapshot_id": "95185bafb4294bfabd8b",
+ "source_freshness": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central_ledger": {
+   "detail": "0 opportunities visible",
+   "latest_source": "1970-01-31T08:00:30Z",
+   "read_at": "1970-01-31T09:02:30Z",
+   "status": "available"
+  }
+ }
+}

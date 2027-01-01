@@ -1,0 +1,16 @@
+[Unit]
+Description=Decision evaluation evaluation (light, READ-ONLY EVALUATION): register new decisions, link settled evidence from Fusion, Central and the leverage engine, evaluate matured decisions, coverage, health and publication
+
+[Service]
+Type=oneshot
+Slice=jevlabs.slice
+ExecStart=%h/jev-capacity/guard light /bin/sh %h/decision-evaluation/current/launch.sh timer evaluate
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=20%
+MemoryMax=256M
+TasksMax=8
+TimeoutStartSec=200
+TimeoutStopSec=10
+NoNewPrivileges=yes
+UMask=0077

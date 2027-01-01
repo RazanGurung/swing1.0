@@ -1,0 +1,623 @@
+{
+  "aliases": {
+    "BTC": [
+      "bitcoin",
+      "btc"
+    ],
+    "ETH": [
+      "ethereum",
+      "eth"
+    ],
+    "SOL": [
+      "solana",
+      "sol"
+    ],
+    "XRP": [
+      "xrp",
+      "ripple"
+    ],
+    "HYPE": [
+      "hyperliquid"
+    ],
+    "BNB": [
+      "binance coin",
+      "bnb"
+    ],
+    "INJ": [
+      "injective",
+      "inj"
+    ],
+    "ARB": [
+      "arbitrum",
+      "arb"
+    ],
+    "LINK": [
+      "chainlink",
+      "link"
+    ],
+    "AVAX": [
+      "avalanche",
+      "avax"
+    ],
+    "DOGE": [
+      "dogecoin",
+      "doge"
+    ],
+    "SUI": [
+      "sui"
+    ],
+    "TIA": [
+      "celestia",
+      "tia"
+    ],
+    "MATIC": [
+      "polygon",
+      "matic"
+    ],
+    "POL": [
+      "polygon"
+    ],
+    "ATOM": [
+      "cosmos",
+      "atom"
+    ],
+    "PEPE": [
+      "pepe"
+    ],
+    "DOT": [
+      "polkadot",
+      "dot"
+    ],
+    "UNI": [
+      "uniswap",
+      "uni"
+    ],
+    "LTC": [
+      "litecoin",
+      "ltc"
+    ],
+    "BCH": [
+      "bitcoin cash",
+      "bch"
+    ],
+    "NEAR": [
+      "near protocol",
+      "near token",
+      "near crypto"
+    ],
+    "APT": [
+      "aptos",
+      "apt"
+    ],
+    "OP": [
+      "optimism crypto",
+      "optimism token"
+    ],
+    "TAO": [
+      "bittensor",
+      "tao"
+    ],
+    "SEI": [
+      "sei network",
+      "sei"
+    ],
+    "RUNE": [
+      "thorchain",
+      "rune"
+    ],
+    "FET": [
+      "fetch.ai",
+      "fet"
+    ],
+    "WIF": [
+      "dogwifhat",
+      "wif"
+    ],
+    "FLOKI": [
+      "floki"
+    ],
+    "BONK": [
+      "bonk"
+    ],
+    "BOME": [
+      "book of meme",
+      "bome"
+    ],
+    "ADA": [
+      "cardano",
+      "ada"
+    ],
+    "SHIB": [
+      "shiba inu",
+      "shib"
+    ],
+    "AAVE": [
+      "aave"
+    ],
+    "MKR": [
+      "makerdao",
+      "maker dao",
+      "mkr"
+    ],
+    "CRV": [
+      "curve finance",
+      "crv"
+    ],
+    "LDO": [
+      "lido",
+      "ldo"
+    ],
+    "RENDER": [
+      "render network",
+      "render token"
+    ],
+    "RNDR": [
+      "render network",
+      "rndr"
+    ],
+    "ENS": [
+      "ethereum name service",
+      "ens crypto"
+    ],
+    "JUP": [
+      "jupiter exchange",
+      "jupiter dex",
+      "jup"
+    ],
+    "PYTH": [
+      "pyth network",
+      "pyth"
+    ],
+    "JTO": [
+      "jito",
+      "jto"
+    ],
+    "WLD": [
+      "worldcoin",
+      "world network"
+    ],
+    "ENA": [
+      "ethena",
+      "ena"
+    ],
+    "ONDO": [
+      "ondo finance",
+      "ondo"
+    ],
+    "TON": [
+      "toncoin"
+    ],
+    "HBAR": [
+      "hedera",
+      "hbar"
+    ],
+    "XLM": [
+      "stellar lumens",
+      "stellar crypto",
+      "xlm"
+    ],
+    "ICP": [
+      "internet computer",
+      "icp"
+    ],
+    "ALGO": [
+      "algorand",
+      "algo"
+    ],
+    "FIL": [
+      "filecoin",
+      "fil"
+    ],
+    "TURBO": [
+      "turbo coin",
+      "turbo crypto"
+    ],
+    "VIRTUAL": [
+      "virtuals protocol",
+      "virtuals"
+    ],
+    "AI16Z": [
+      "ai16z"
+    ],
+    "AIXBT": [
+      "aixbt"
+    ],
+    "PUMP": [
+      "pump.fun",
+      "pumpfun"
+    ],
+    "TRUMP": [
+      "official trump",
+      "trump coin",
+      "trump token",
+      "trump meme"
+    ],
+    "MELANIA": [
+      "melania meme",
+      "melania coin",
+      "melania token"
+    ],
+    "FARTCOIN": [
+      "fartcoin"
+    ],
+    "PENGU": [
+      "pudgy penguins",
+      "pengu"
+    ],
+    "POPCAT": [
+      "popcat"
+    ],
+    "MOODENG": [
+      "moo deng",
+      "moodeng"
+    ],
+    "PNUT": [
+      "peanut the squirrel",
+      "pnut"
+    ],
+    "CHILLGUY": [
+      "chill guy",
+      "chillguy"
+    ],
+    "BRETT": [
+      "brett coin",
+      "brett crypto"
+    ],
+    "MEW": [
+      "cat in a dogs world",
+      "mew coin"
+    ],
+    "GOAT": [
+      "goatseus maximus",
+      "goatseus"
+    ],
+    "BERA": [
+      "berachain"
+    ],
+    "SAND": [
+      "the sandbox",
+      "sandbox crypto"
+    ],
+    "GALA": [
+      "gala games",
+      "gala crypto"
+    ],
+    "SKY": [
+      "sky protocol",
+      "sky crypto"
+    ],
+    "S": [
+      "sonic labs",
+      "sonic crypto",
+      "sonic blockchain"
+    ],
+    "ME": [
+      "magic eden"
+    ],
+    "MOVE": [
+      "movement labs",
+      "movement crypto"
+    ],
+    "NOT": [
+      "notcoin"
+    ],
+    "IO": [
+      "io.net"
+    ],
+    "IP": [
+      "story protocol"
+    ],
+    "W": [
+      "wormhole"
+    ],
+    "OM": [
+      "mantra crypto",
+      "mantra om"
+    ],
+    "BABY": [
+      "babylon crypto",
+      "babylon token"
+    ],
+    "VINE": [
+      "vine coin",
+      "vine crypto"
+    ],
+    "TSLA": [
+      "tesla",
+      "tsla"
+    ],
+    "NVDA": [
+      "nvidia",
+      "nvda"
+    ],
+    "AAPL": [
+      "apple",
+      "aapl"
+    ],
+    "MSFT": [
+      "microsoft",
+      "msft"
+    ],
+    "GOOGL": [
+      "alphabet",
+      "google",
+      "googl"
+    ],
+    "AMZN": [
+      "amazon",
+      "amzn"
+    ],
+    "META": [
+      "meta platforms",
+      "meta"
+    ],
+    "ORCL": [
+      "oracle corp",
+      "oracle stock",
+      "orcl"
+    ],
+    "AMD": [
+      "advanced micro devices",
+      "amd"
+    ],
+    "INTC": [
+      "intel",
+      "intc"
+    ],
+    "MU": [
+      "micron"
+    ],
+    "QCOM": [
+      "qualcomm",
+      "qcom"
+    ],
+    "AVGO": [
+      "broadcom",
+      "avgo"
+    ],
+    "MRVL": [
+      "marvell",
+      "mrvl"
+    ],
+    "WDC": [
+      "western digital",
+      "wdc"
+    ],
+    "SNDK": [
+      "sandisk",
+      "sndk"
+    ],
+    "DELL": [
+      "dell technologies",
+      "dell stock"
+    ],
+    "IBM": [
+      "ibm",
+      "international business machines"
+    ],
+    "NOW": [
+      "servicenow"
+    ],
+    "NFLX": [
+      "netflix",
+      "nflx"
+    ],
+    "ZM": [
+      "zoom video",
+      "zoom communications"
+    ],
+    "EBAY": [
+      "ebay"
+    ],
+    "COST": [
+      "costco"
+    ],
+    "LLY": [
+      "eli lilly",
+      "lly"
+    ],
+    "HIMS": [
+      "hims & hers",
+      "hims and hers",
+      "hims"
+    ],
+    "HOOD": [
+      "robinhood",
+      "hood stock"
+    ],
+    "COIN": [
+      "coinbase"
+    ],
+    "MSTR": [
+      "microstrategy",
+      "mstr"
+    ],
+    "CRCL": [
+      "circle internet",
+      "circle stock",
+      "circle ipo"
+    ],
+    "PLTR": [
+      "palantir",
+      "pltr"
+    ],
+    "CRWV": [
+      "coreweave",
+      "crwv"
+    ],
+    "NBIS": [
+      "nebius",
+      "nbis"
+    ],
+    "RKLB": [
+      "rocket lab",
+      "rklb"
+    ],
+    "DKNG": [
+      "draftkings",
+      "dkng"
+    ],
+    "GME": [
+      "gamestop",
+      "gme"
+    ],
+    "RIVN": [
+      "rivian",
+      "rivn"
+    ],
+    "BX": [
+      "blackstone"
+    ],
+    "USAR": [
+      "usa rare earth",
+      "usar"
+    ],
+    "LITE": [
+      "lumentum"
+    ],
+    "BE": [
+      "bloom energy"
+    ],
+    "BB": [
+      "blackberry"
+    ],
+    "BIRD": [
+      "allbirds"
+    ],
+    "SPCX": [
+      "spacex"
+    ],
+    "SKHX": [
+      "sk hynix",
+      "skhynix"
+    ],
+    "SMSN": [
+      "samsung"
+    ],
+    "TSM": [
+      "taiwan semiconductor",
+      "tsmc"
+    ],
+    "ASML": [
+      "asml"
+    ],
+    "ARM": [
+      "arm holdings"
+    ],
+    "NOK": [
+      "nokia"
+    ],
+    "BABA": [
+      "alibaba",
+      "baba"
+    ],
+    "KIOXIA": [
+      "kioxia"
+    ],
+    "SOFTBANK": [
+      "softbank"
+    ],
+    "HYUNDAI": [
+      "hyundai"
+    ],
+    "ZHIPU": [
+      "zhipu"
+    ],
+    "MINIMAX": [
+      "minimax"
+    ],
+    "DRAM": [
+      "dram"
+    ],
+    "XYZ100": [
+      "nasdaq 100",
+      "nasdaq",
+      "ndx",
+      "tech stocks"
+    ],
+    "SP500": [
+      "s&p 500",
+      "sp 500",
+      "spx",
+      "wall street",
+      "u.s. stocks",
+      "us stocks"
+    ],
+    "KR200": [
+      "kospi"
+    ],
+    "JP225": [
+      "nikkei"
+    ],
+    "EWY": [
+      "south korea etf",
+      "korea etf"
+    ],
+    "EWJ": [
+      "japan etf"
+    ],
+    "EWZ": [
+      "brazil etf"
+    ],
+    "EWT": [
+      "taiwan etf"
+    ],
+    "XLE": [
+      "energy select sector",
+      "energy stocks"
+    ],
+    "SMH": [
+      "semiconductor etf",
+      "semiconductor stocks"
+    ],
+    "URNM": [
+      "uranium miners",
+      "sprott uranium"
+    ],
+    "GOLD": [
+      "gold"
+    ],
+    "SILVER": [
+      "silver"
+    ],
+    "PLATINUM": [
+      "platinum"
+    ],
+    "PALLADIUM": [
+      "palladium"
+    ],
+    "COPPER": [
+      "copper"
+    ],
+    "NATGAS": [
+      "natural gas"
+    ],
+    "CL": [
+      "wti",
+      "crude oil",
+      "oil"
+    ],
+    "BRENTOIL": [
+      "brent crude",
+      "brent oil"
+    ],
+    "JPY": [
+      "usd/jpy",
+      "yen",
+      "bank of japan"
+    ],
+    "EUR": [
+      "eur/usd",
+      "euro currency",
+      "european central bank"
+    ],
+    "GBP": [
+      "gbp/usd",
+      "british pound",
+      "bank of england"
+    ]
+  },
+  "marketPattern": "\\b(stock|shares?|earnings|revenue|profit|guidance|dividends?|buybacks?|acquisition|merger|investments?|inflows?|outflows?|etfs?|ipo|sec|cftc|regulat\\w*|tariffs?|exports?|imports?|opec|oil|crude|yields?|rates?|inflation|funding|liquidations?|price|rally|rallies|selloff|sell-off|trading|market|token|crypto|blockchain|protocol|mainnet|partnership|upgrade|custody|hack|exploit|breach|unlocks?|staking|listing|delisting|foundry|semiconductor|production|supply|demand|sanctions?)\\b",
+  "retailPattern": "\\b(tv|television|soundbar|monitor|smartphone|headphones?|speaker|coupon|discount|off-brand|shopping|product review|deal)\\b|\\d+\\s*(?:-\\s*)?inch|\\d+\\s*%\\s*off",
+  "fundamentalPattern": "\\b(stock|shares?|earnings|revenue|profit|guidance|dividends?|buybacks?|acquisition|merger|investments?|foundry|semiconductor|production|supply|demand)\\b"
+}

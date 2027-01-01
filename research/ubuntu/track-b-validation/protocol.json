@@ -1,0 +1,20 @@
+{
+  "id": "statistical_response_v1",
+  "stage": "retrospective_exploratory",
+  "data_sha256": "82cffc455e356c0f91b66433fe59be860b3fc638d66d7e1987dc6df5b9fa1c84",
+  "artifact_sha256": "1c3dfc0365370d0417f4b7e0d8c3c5ab149d20028885e4fd9716683cdd2e9300",
+  "manifest_sha256": "cbdc6f292e3087e9064abbb5de7133031f73cfd33d309118560a50205562e0a6",
+  "assets": ["BTC","ETH"],
+  "fold_starts_utc": ["2026-01-01","2026-04-01","2026-07-01","2026-10-01"],
+  "bar_hours": 4, "delay_minutes": 30, "horizon_hours": 8,
+  "target": "open_of_next_strictly_future_boundary_to_close_8h_later",
+  "training": "expanding_history_frozen_at_each_quarter_start",
+  "lookback": 20, "relative_volume_cut": 1.5,
+  "min_observations": 100, "min_occupied_blocks": 10,
+  "primary_score": "mean empirical CRPS in basis points",
+  "primary_contrast": "direction_volume minus direction, equal weight BTC and ETH at matched dates",
+  "secondary_contrast": "direction_volume minus unconditional",
+  "block_days": 14, "bootstrap_draws": 2000, "seed": 42,
+  "sensitivity": "nonoverlapping targets on even UTC 4h slots",
+  "promotion": "disabled"
+}

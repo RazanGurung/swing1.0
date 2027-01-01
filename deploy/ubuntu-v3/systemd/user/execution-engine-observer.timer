@@ -1,0 +1,10 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard light /bin/sh %h/execution-lab/current/launch.sh timer light
+
+[Timer]
+OnCalendar=*:2/5
+AccuracySec=30s
+RandomizedDelaySec=15s
+Persistent=false
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,3184 @@
+{
+  "date": "2026-10-12",
+  "completedAtUTC": "2026-10-12T14:30:18.668339+00:00",
+  "scope": {
+    "apiOperations": 53,
+    "uniqueAPIPaths": 51,
+    "staticShellActions": 81,
+    "unregisteredFrontendPaths": [],
+    "unresolvedHandlers": [],
+    "productionModules": 320,
+    "productionLines": 90424,
+    "productionByTree": {
+      "cmd": 10,
+      "internal": 89,
+      "pkg": 2,
+      "web": 219
+    },
+    "remainingImportCycleSizes": [
+      38
+    ],
+    "manualReview": "API-family/ownership/origin review, supported by structural inventory and verification; not a claim of line-by-line proof."
+  },
+  "source": {
+    "frozenFiles": 685,
+    "sha256ByPath": {
+      "cmd/server/architecture_repair_test.go": "a28a34718f49f57c73cdcb1fd6b2174c8e43ee670debe8a5f8d0edd5bd9965e3",
+      "cmd/server/candle_passthrough_sem_test.go": "c12f0a2816847253e5d6e385ac464a4b9d36640b76aa2bffdd81323d6f447764",
+      "cmd/server/candle_response.go": "ade18dc6f7b2929b9ee471c6790e020c577fc58a9056d50a349dbe2b75bb712b",
+      "cmd/server/candle_response_test.go": "feda12182292a349d0cfb9e6334b81b8ee8bc46f5a89562f348f3ebe179d4245",
+      "cmd/server/chart_candle_hydrate_test.go": "40d74b89503426f3974d3bc6ddc42cc57ff429be88b0ac83e8bd8cc0b25b7a26",
+      "cmd/server/chart_candles.go": "71d98bdac2b0b814e22634037da02c310ef01b3c2d539ed4ffcfd6f88806d967",
+      "cmd/server/cvd_scan.go": "e58955c536b8f4b92e2a171b9135bf1f48f3c1147c2e514c32d1316c3ee85a8d",
+      "cmd/server/cvd_scan_test.go": "fa20bc34847105469c11f9be6b88d8a09172d86896e06ebca73154e15ef22132",
+      "cmd/server/main.go": "ce2be153b7a7e654ef875a2cd3dd25465e6831e872b58663d20c405f11cda218",
+      "cmd/server/metrics.go": "a9229650019f6046ebedd62a04bfbd577f8415fe5de997b3f1cef5ca06cc4d03",
+      "cmd/server/metrics_test.go": "3cec46aa1d33713cd592b9305f212be32cbc415eea6c6a05dcc24b5d4043288f",
+      "cmd/server/passthrough_candle_snapshot_test.go": "3b095152c61c696d07939858cb86efd3bc20d31dec166fa14973568c363fcc1c",
+      "cmd/server/preload_hint.go": "7a1a2632b801dddfce867b4023e19dfac4b92420e2b4a30c6a86c550425d04b4",
+      "cmd/server/preload_hint_test.go": "41382a3fd440aee9ed199045d60e066b7a5fe3ac067874062e89f37f77c7174e",
+      "cmd/server/proxy_allowlist_test.go": "de496f1c42cd8eef5ff1d5dab6ca925bbcc798e6aa425a3dc60847ec33563dd8",
+      "cmd/server/proxy_info.go": "870ec703c69a9015faf38aa1c4e6abc840cbe058f5c7a87969587552f0174baa",
+      "cmd/server/proxy_response_test.go": "54f3bf90903c21303a277e1be1807f8a38cad55af9c752f83c3e7d642837ea7f",
+      "cmd/server/readiness_test.go": "fbbcad2c3d8cffb217d01b226af01bcebb4f74f78ec8599ab5639fbd6cdca141",
+      "cmd/server/session_key.go": "119a8137d07ffb62009ee99e8b6aefcfaa715d3ad4f6ecefbcbc41fbc3f26769",
+      "cmd/server/shutdown.go": "7ec195a764c0f8ef0dcf4be1b8637ca644183a595de50d8db75bdd021553cf98",
+      "cmd/server/shutdown_test.go": "89c610412f1d39ee599e9504c5ae423f4b20d630640ffd49840a44e9eb92ce88",
+      "cmd/server/static_precompressed_test.go": "0ad4eae8b5e9605393ab72490920891932aa0aa0fa4669b1810f3c3e98887a06",
+      "cmd/server/static_web.go": "b6556eb15fc7ee28cad5732a022cd9ffbb8bb9a76e6afe3796775bd42b91c819",
+      "cmd/server/wiring_followup_test.go": "9185331f27f3dc5c22885d4bb39182cf091bf2a4623e69fb72a4369de81a28f6",
+      "go.mod": "e9349c7b13afb418604b5d353239b3c1ad98e26835b93a697439082f3da83df3",
+      "go.sum": "47651153398fd9354a82dc1486b0269fbbb279c7d769ef4dc0b10fadef30d1ba",
+      "internal/accountcache/accountcache.go": "1ba59dcf89864d9930991b5dbc0303bedba3fb3e9756b9d6cb2d633043297143",
+      "internal/accountcache/accountcache_test.go": "b2fb1b6fcae82eb817b371d7f83b8f85692c38f2eb3bc984921fe4344148f5cb",
+      "internal/chartrequirements/requirements.go": "7ef37247ac3f133a72e7caa83db42f7fc624cb3a94c14c4fa07763b8919d07bb",
+      "internal/chartrequirements/requirements_test.go": "c297c37f045313afd6a7bdd1dd36339a5a88e946fcb9e0401955f3d2c34900da",
+      "internal/config/config.go": "89204723c080f41f07d2229800b1e7c3e64ea1bb277f3042aa124399d96f24d2",
+      "internal/config/config_test.go": "bafdb39785cdca0cf732357072a862cdbef086bb4b7eb9de8e58ef49ad4228bd",
+      "internal/domain/errors/errors.go": "36d11f02e6255ca38702ff2dd0c550c3715e5af643640c1285944ed86e4fd2c6",
+      "internal/domain/models/bot.go": "bd5b9d2d0cce6197f80c255e7bf978e20eda2230118b7fe7aee17d483b9167fe",
+      "internal/domain/models/journal.go": "3a92b6280f6f25fb5c590d6c43664436dc9a6ea840c2c6bcc53f402e9a02a8e8",
+      "internal/domain/models/order.go": "4c7c1b6303866ca1a0af5488581d05a1b6509e68b831f934a277b1fce6313119",
+      "internal/domain/models/position.go": "b90933dc71979cef346a5fff18d2149d44e777cd18d7d0502e84b78e630fc91f",
+      "internal/handlers/http/account_handler.go": "8c4fdeea70f3d2cb6f106fe0c059c7b079d144bdafa9dc5f3d232e31cf77dbe4",
+      "internal/handlers/http/account_network_repair_test.go": "ab34a80bddf6dbb59ebb20597a14d1319e96f2cc6df18c6442d10c4fa89624d7",
+      "internal/handlers/http/bot_handler.go": "590c1b98edb69f164c8d3a1800bf57771222fec17de057399b5a62bea51a4b04",
+      "internal/handlers/http/helpers.go": "24373c7b2c9f730cae2041cf3f4d418712b27af449c5a6b0796a982c11914d62",
+      "internal/handlers/http/jev_handler.go": "dc3220dd079ec3993f7b82af0fd8116095afe2414e9b31a718641a47e6d2fcb0",
+      "internal/handlers/http/jev_handler_test.go": "fe68103acf37c4ca4f76de02c81497b854ac9c42488b279740768df8cf9ce686",
+      "internal/handlers/http/market_handler.go": "b9322d7d248c8316c9006baf38f2c1cfd326b54727928e4adbbdafb4eec5dfe8",
+      "internal/handlers/http/order_handler.go": "dfc539fe0902d4495aae5363e51831ca006c0234da80e55a0afc57d91c6dc03d",
+      "internal/handlers/http/order_handler_test.go": "bf88bca0c8793c4f48ab32a57c4ff5c321c35296304eb2d28d5271d3e3b60b30",
+      "internal/handlers/http/signing_session.go": "534bce9aae663ed750829b5637a07d3d6c4751b67f43f5e6f53cd54a9fc1d282",
+      "internal/handlers/http/signing_session_test.go": "245538b8b2aa799e19659e732ed7faba81dd61b98bdf3b698bc516f5053e5b0b",
+      "internal/handlers/http/trading_input_validation_test.go": "4eaa6e660a43070524c41b3f9dd4acf97d735e15107c27b3b2eec3b7c4f42155",
+      "internal/handlers/http/wiring_audit_test.go": "4a777f0dec7cfece94a88a5b3ce74d84f344659c24f41fdf0ee0b102aa180766",
+      "internal/handlers/websocket/account_refresh_test.go": "b33c7a46181c3e8d8793f1cb2d70b489af01512ec1405e11f1ec59334dcda6fd",
+      "internal/handlers/websocket/account_stream.go": "b541b0caaa8dba8d20721c96fe098337bb411bf2d433a7035124b6c63cbe6217",
+      "internal/handlers/websocket/builder_refresh_test.go": "92dd06efd3480160a2a4722668c2180c158a49831437c0e66b537e8da2b6aca9",
+      "internal/handlers/websocket/candle_sink_test.go": "5f1b5c3f7f86ac226d0f3e082f9614c8e9e4c84de893ab261d0e64729203e830",
+      "internal/handlers/websocket/coin_flow.go": "0addfc58d20af7e8329b54de4a09b32a70831be1dc2a565808677b2d4eaa1955",
+      "internal/handlers/websocket/dom_profile.go": "cd7a75717cbee74a9a30c58e5c01e2e1de3ed9909eaf5bcc6b9ac7f6108c3aca",
+      "internal/handlers/websocket/dom_profile_test.go": "1f561b18b9992a3f2d4309fd20928c0369a21147fabc3109f0ec09307d358e8a",
+      "internal/handlers/websocket/liquidation_feed.go": "5c70220b9ec0479c068261b03c73f6e9cf3730e46e1d3cc87ffddfdc8cc86900",
+      "internal/handlers/websocket/liquidation_feed_lifecycle_test.go": "00c480d4480b308a1a3177f314411b4d8675e54721b687261d219967d9f29faf",
+      "internal/handlers/websocket/liquidation_feed_test.go": "6fdf982dfea0782ce50268d3906c774a268e806bddeb4c09621b3cda8d70ce27",
+      "internal/handlers/websocket/manager.go": "77a309b63447d9dc3b5bdc8370651e2705ffe6f7209fec4ff8710f62f5b3471e",
+      "internal/handlers/websocket/market_book_feeds_test.go": "b9adc8562d761903ce894493041ccd99a460d6750a43be9c1c5d1ef522154eb4",
+      "internal/handlers/websocket/market_recovery_test.go": "346007c30528af56bbe02ebefdb65f1e4d17963d06953e30dc2d63caeb171cc2",
+      "internal/handlers/websocket/market_ws.go": "2281aa1ad7b4810d4a763eaeb14727a2cecca4439070ccbed5c5b194445c0d18",
+      "internal/handlers/websocket/news_broadcast.go": "a5f7c90676a13fc1f6b8bd0cda5e360d254cf5fa1f66b7f843db257dc46dd372",
+      "internal/handlers/websocket/quicknode_liq_test.go": "6e0719a8e3813f01f89330c4396568e9380f0634066eca81c905468a2d1330b2",
+      "internal/handlers/websocket/reconnect_backoff.go": "384029829411b0dbe396b5572d646a38862bf916c1db1d567ff03b0e93e2eac5",
+      "internal/handlers/websocket/reconnect_backoff_test.go": "7a2acc5e51e5d3a9c61a0a5b2ebb9dcc22aaf1c64b1dae12da90d9c724ef8f07",
+      "internal/handlers/websocket/review_regression_test.go": "3760bacf682948d5048facb3dad0f7d1c3fba9e039c6f1885c78e208f33e9a49",
+      "internal/handlers/websocket/routing_helpers_test.go": "9a236e8cc2b799b31d9df588e10c3dfefe8b797ee5dd86ccb74f157057e590e8",
+      "internal/handlers/websocket/runtime_feeds.go": "550df682bb93f369e873c6eef1ce4c8bd228c18034abf3a4e3441370c7e0de78",
+      "internal/handlers/websocket/runtime_helpers.go": "5b7197325fa18a9411bbef873c0140c3038fc60ea91c76cdbedce45d8996b284",
+      "internal/handlers/websocket/stream_backpressure_test.go": "a00c5780cd41af5f7a0397ed982b2bb65352925681e43e366aae9939af463dc0",
+      "internal/handlers/websocket/stream_client.go": "015dec5013697d183e1efc69017f7f9aaa90d93621627dae88df9522a273cf00",
+      "internal/handlers/websocket/stream_client_test.go": "6115016557deef5ee10d1bcbd43934755975452af63da2067f0d0bc6194c32df",
+      "internal/handlers/websocket/user_session_epoch_test.go": "e4342c5bb972c7dd636888731758ee7f0db80fe9060d90c2e5eac7a3caed952a",
+      "internal/handlers/websocket/user_ws.go": "c7d0239919c418dbc837524bf8caf2a7314e32e030561bd0dd5cace0ef80ce60",
+      "internal/handlers/websocket/websocket_test.go": "0e6e45403052b9992cc695451f7ca363cc26ceddfe0546260a12eba577df001a",
+      "internal/handlers/websocket/whale_position_sample.go": "21d3745f9a94cefee8238d55d999eac59a6e96f8cd36e7de02859728f5f1820e",
+      "internal/handlers/websocket/whale_position_sample_test.go": "0bbc5e1f1dbb9efe5137d51c87215962722c79bacd54ee6e4f8441440aa95d4d",
+      "internal/handlers/websocket/whale_positions.go": "b6c776ddf3ac95bb4f67efce5b173ef13929514f4ca2e16cfb198d62b58bb6dd",
+      "internal/handlers/websocket/whale_positions_test.go": "0c73d57847b7f7ac8132c5f5adb44b10eee2ffcf44ef4c05f5b61af92f8089e6",
+      "internal/infrastructure/cache/memory.go": "629f9edc5f3886a3d97b20e7b9b0b08452674def2edcf97bfce42bc682662c53",
+      "internal/infrastructure/cache/memory_test.go": "af27b4bf9c00cd5e82e630517b5b45688f3d21ff1df4300fd9a7d66c57252f1d",
+      "internal/infrastructure/candlecache/architecture_repair_test.go": "64180aa12cad133943196fa6fb127f045cc1ce9bbd885bc3a0fa71e63c20777c",
+      "internal/infrastructure/candlecache/budget.go": "ef6fa645889fe9aaafdc7f7bb3076152fe4a834fbd5fcc96b3988289b537d0af",
+      "internal/infrastructure/candlecache/candle.go": "34ded85ccbd74119b49ae0cc469a6140fb774d12ff12835d06504ce0597034fc",
+      "internal/infrastructure/candlecache/candle_test.go": "214071214a448dfefa98ad41b0f6038c254c10b882f3f377877611f7f6cfd2f8",
+      "internal/infrastructure/candlecache/cvd.go": "b3eba49e99fad712840102c5de78e1e43f13d9362f9314b965a601a2c423e795",
+      "internal/infrastructure/candlecache/cvd_delta_test.go": "f6769a9e3c5dbfa9836cf10362f82762e02c8ab62a269ebbf732677e2cac7e08",
+      "internal/infrastructure/candlecache/cvd_oscillator.go": "6b32feb44e046b5ced5399efdd652738dae9f601c9aa8bddb6ddff345d16e46e",
+      "internal/infrastructure/candlecache/cvd_oscillator_test.go": "84c3195affa29e9c4d756ef95d6a86d310572cebc17ca2b08503d91b2cf55ddb",
+      "internal/infrastructure/candlecache/cvd_weekly.go": "29672445c786de4fa3437933820a2b07e37274ca6e1bd8a1aa1ee02d80351707",
+      "internal/infrastructure/candlecache/cvd_weekly_test.go": "a91085b3068572db47013c6f32ffbefc1bbd6f66e81a7d16d9e2e52dd2680351",
+      "internal/infrastructure/candlecache/evict_test.go": "e1ba07481c721f4ea81c617e98a1a9891021fcbb61a2c418fadfe2cef934084a",
+      "internal/infrastructure/candlecache/fetcher.go": "339c0c9bc349a456c62cba5b86d147514f1948094e91074f5c18501bbb8d126d",
+      "internal/infrastructure/candlecache/passthrough_budget_test.go": "c2a74e47dee31a5885eddb11d3d1f285e8f6f1bf84e325e1c8ad3c9944d79f42",
+      "internal/infrastructure/candlecache/persist.go": "1714510a7c56c0188c37e0677a4a63c7d90721216f8821240c0f88d18762f2fe",
+      "internal/infrastructure/candlecache/persist_test.go": "9a59569c91defb208ad606fc8489a3e90ab898b6c8a68c68d15f6226e09d1ea6",
+      "internal/infrastructure/candlecache/preloader.go": "78782e87529c9da081faa29706708357c214f97faed9e52016ffb355da38956e",
+      "internal/infrastructure/candlecache/preloader_test.go": "e837ac835ac1b5790cde6ba5303c98fad6b324fbd94e787193a9c0841e162d81",
+      "internal/infrastructure/candlecache/readiness.go": "bb7065b70e10f400450e038a2bf9348fda50514a41be18465d42647805bb587a",
+      "internal/infrastructure/candlecache/readiness_test.go": "834c2c3344da7f678b2c2ee0140f2be221f49dec21ce3e7641364e2ef46f67e1",
+      "internal/infrastructure/candlecache/restore_recovery_test.go": "fd3b3e95424ed01913f987b407566858cefa6a0a1965484c17f7d581999c2ccb",
+      "internal/infrastructure/candlecache/scanner_freshness_test.go": "8435b1600c4883f5f70a1244437c63851f7bf20f0c2b56fae2a634cbfd1c8cc7",
+      "internal/infrastructure/candlecache/store.go": "a908c73c3e068e3b736b19cb396cd867a86433db7ada532ff823465e4708a176",
+      "internal/infrastructure/candlecache/store_test.go": "36bad0d5c6ad4dd8651d8894c5b9fa318c8ce9c4da80d01ca9c3ffeed1e4109c",
+      "internal/infrastructure/candlecache/warmset_test.go": "500e2fb24f4302e985c4c3b9f9f1928ff1ae6c986cc16801b399026882cedc73",
+      "internal/infrastructure/domprofile/persist.go": "d435b9a9af5c19d7bd9c18e66e81210e40ae76709b0d5fffa3464bacab918c15",
+      "internal/infrastructure/domprofile/store.go": "5d02c05d63ab799563704a801c973f109e75e6d9d85077388d7386f0578a6c6f",
+      "internal/infrastructure/domprofile/store_test.go": "0ed5d7846e2f05bac79b449a0913e4df9fecfbc07b2ab927a1790dc69b52d4f9",
+      "internal/infrastructure/exchange/account_mode_test.go": "61dba9534e18c58449d165ace5f671d29517ea1d1527ad00bf65863bfa90a84d",
+      "internal/infrastructure/exchange/action_concurrency_test.go": "ab36e6117f220b363d1ddd7d7a825402b78d346549628f9d2f444179f50a9fcb",
+      "internal/infrastructure/exchange/architecture_repair_test.go": "68c991aa703ce6dc9dac04f2c040d080a62e672e6480129555f7c6683202e82e",
+      "internal/infrastructure/exchange/hlwire.go": "4ed17b9e8812ed54fd69dfa50ea718962397abfed6d0ac042bc979fea2aaf868",
+      "internal/infrastructure/exchange/hlwire_golden_test.go": "2dfc30fe2a2d625a95323d09e8041a977cfad69f76aac8db7e02d4338390e7d2",
+      "internal/infrastructure/exchange/hlwire_isolated_margin_test.go": "8063dc86e983d0ec42fa39d1eaf1f6079a7019374079a43bf9d0232c090cfc23",
+      "internal/infrastructure/exchange/hyperliquid.go": "9c387bf3a18096537c2e0d7efdc3faed4e8b4daa083fb80f953883278d314d57",
+      "internal/infrastructure/exchange/hyperliquid_account.go": "27b01d4bc32f789bc6f8899c2f21bc89418f1f3f159884de68941a2956a93907",
+      "internal/infrastructure/exchange/hyperliquid_account_available_test.go": "31e84b021b65697cd51a0055d27acc0b94598cf4e51a73e556248dec2693ea5d",
+      "internal/infrastructure/exchange/hyperliquid_account_mode.go": "30b89fbf8588c708ac459cdb3671a466a06d610fe890c4d6f29fb95b4f657519",
+      "internal/infrastructure/exchange/hyperliquid_account_mode_test.go": "6eb9c34f8df8dea6d1de58f63756252e7ff86817a9ad8806ce377b30961d588f",
+      "internal/infrastructure/exchange/hyperliquid_cache_eviction_test.go": "0eff2548aa4c710156f0b487bcc5d0ae62e3af0ead877343f5217ff9ca504b78",
+      "internal/infrastructure/exchange/hyperliquid_cancel_status_test.go": "a0e30fbfbea8cd5c3e698226bd5615729ef6ce9824a3d039f0107b502a7cac41",
+      "internal/infrastructure/exchange/hyperliquid_client.go": "bba2bc516cceef8c7cbdb5f027dde18966bbe5e96886bfd7f0d3451324200686",
+      "internal/infrastructure/exchange/hyperliquid_close_size_test.go": "2126d2f105acfab7e561b3ec43e6d81189c2b2fe84514c6f51166e0b87e9ee3c",
+      "internal/infrastructure/exchange/hyperliquid_execution.go": "a84b3f364cc802351dc5d81a0ca3b6d783c947eb6f76cf215166eb9fbb46a00e",
+      "internal/infrastructure/exchange/hyperliquid_execution_hip3.go": "4a799c8b1fc6975d9f628d26b8e75d2cd1b4e3e42d0512023347f382f087d518",
+      "internal/infrastructure/exchange/hyperliquid_execution_rounding_test.go": "1111e4cfef0e6a07a2aa1d33e325f621d58a8d4bd58b5ca26a68e3e64c8cd055",
+      "internal/infrastructure/exchange/hyperliquid_market.go": "7c335aba3e38c72f9fc8992a221a302ec0f9eb7ced9f8a84375a28af60746bb1",
+      "internal/infrastructure/exchange/hyperliquid_market_cache_test.go": "e8f9f9b5bc730d787cc79330e9c7fb4239b037752b7bc676de1682eed1de2c8b",
+      "internal/infrastructure/exchange/hyperliquid_notional_test.go": "5d897583711e6e16e6ce076281d1f983d7585314952c3d23d03aa7f3823bf3aa",
+      "internal/infrastructure/exchange/hyperliquid_test.go": "a34ad718f3f37fcccd597895b4046fe21696d5caafe915148db396f18d390a75",
+      "internal/infrastructure/exchange/info_response_test.go": "fb55e82c2da5c7fb6731e9a22c40b69a9598edf9a0ae1913281ba6bbcfe6b4da",
+      "internal/infrastructure/exchange/market_venue.go": "54004cbc1ae135a10d813dea45a117724fbd6eb172b4c39e8cdf69866de0961b",
+      "internal/infrastructure/exchange/market_venue_test.go": "445b42eb6150bc48743afd92ddf162e586a1953212470261fea17c54234f3ba6",
+      "internal/infrastructure/exchange/review_regression_test.go": "0cf2112e4023e6188df49ea7e5eb3c25cae67d7f71bfaa31aec096ec839aa421",
+      "internal/infrastructure/hlratelimit/limiter.go": "3b525a07a09e22082fce2f16768342ea1d7bdb8ed74183122291681ce3dd2cd1",
+      "internal/infrastructure/hlratelimit/limiter_test.go": "d7429c87aa18ee5c8ff33627205e7197785e572d5c57949669bf7c7c0c6ec8f2",
+      "internal/infrastructure/infogovernor/governor.go": "38b09bd448c997b751feb64445670d87ec8f684491416cf98d06970c195833cd",
+      "internal/infrastructure/infogovernor/governor_test.go": "84506b53f585885eec77dda74870659caf813c789d3c4878e911e8c6399694f0",
+      "internal/infrastructure/preload/preload.go": "ae0761a3cbb260970ffd56a3c4716b54a9b5c66d3967e5d1765960689e23ccf5",
+      "internal/infrastructure/preload/preload_test.go": "d76385e8bdb396135cb14ebdc0147a01aa9ee593e49ad0c1bf1222bdd3b5ab91",
+      "internal/infrastructure/signing/l1action.go": "bb843dd59be0c6d7d10bf0324c7621f487a4347661584913f3333238d627d232",
+      "internal/infrastructure/signing/signing.go": "71d5b11a7a4d52112d7ebae5a899850285537548aff531659ab347bab1f8b001",
+      "internal/infrastructure/signing/signing_test.go": "6d6b0d9963b73c2c50652f91bb1925d3b43f89892c8b2b399954d358378332a5",
+      "internal/infrastructure/streaming/eventbus.go": "016c7bd03dc53c4d9735d75031b1601891c08a4b970349595ffde080ed8cae1e",
+      "internal/infrastructure/streaming/eventbus_test.go": "5684ff4cc087d0fefbbe55857edf27aa7eb954bb887366ababdb4296bf28eca8",
+      "internal/infrastructure/typesafe/client.go": "5fa1f064528be8971de8c77891f7f0d03a26314a718d18441919d732e9ce69b4",
+      "internal/infrastructure/typesafe/client_test.go": "9c7906322a70869b1be4338caa7bc39702e024c28a59a7a253f2850a6c19c816",
+      "internal/infrastructure/typesafe/harness.go": "58cb5282e7c105b479a04630829b68cb384a6fea51a7a60c4f0d73194865323c",
+      "internal/infrastructure/typesafe/harness_test.go": "b8722612df9eb56511951ac244d71122753fa7d9b569941a306eed4a2cd1c0a3",
+      "internal/keycache/keycache.go": "2f0e7f533dbc8e2e9cf0975d47de8bea592007889c73d355d7925a8555e125f6",
+      "internal/keycache/keycache_test.go": "fd6b9cbda41f41886aed43e9587fabee231652ed14e5ff08a6b75d9fe3079d17",
+      "internal/middleware/api-route-policy.json": "07caf3c30be8615a19a6be0a99da4f79efbfb06dbdf5166ea55254005c6e4a87",
+      "internal/middleware/api_route_policy.go": "ecec516a62678b5710c39748afd91163b92bd71a2ebb99ee290960a5524adbf2",
+      "internal/middleware/api_token_test.go": "d2e502099684e3f7d5187d308eef246d67838fef813531af6e356c65e382d1a1",
+      "internal/middleware/architecture_repair_test.go": "5617b55bb1b41c55bd2569e4f02b282e3ecf8511c19a27266608a31740183710",
+      "internal/middleware/security.go": "091c64f1512f775309e775080a1f8f88c2be46fa2606e6f574a1176f0f176de7",
+      "internal/middleware/security_test.go": "ab471fac696ae53ffc4929c42e2f7c610742d5d998049d06d73f8c58d8900b9c",
+      "internal/ports/cache/cache.go": "16c79528c284183a84a74523fad45c2775c08fe923d39c30151a4115eaaadd27",
+      "internal/ports/exchange/exchange.go": "9d658d7153cd525003b344d255954e52f07125d7f75d285fa450acbf22d7fa40",
+      "internal/ports/streaming/publisher.go": "e739032353c3876e597accb5a20f2030e050b99e93124d15b4ad218f1923ef7d",
+      "internal/preferences/color_templates.go": "1bd7fb72aecbc12cba5bd84ce21df3183ec741b48d7ebca227b0e8557d480f1b",
+      "internal/preferences/color_templates_test.go": "b0f624140eb5bff31cacb53d9c4e4f20bf1e7ffa7531b8c04cb826938ccdbc7b",
+      "internal/services/account_runtime.go": "5a5aafa7795fa0f914e997daf7a61160e18492faff27c9821d64211f0ace4296",
+      "internal/services/account_runtime_stream.go": "881cf74d463fbbbefe0398dcbb14e195d77d68c979c0e0c70ac4d75c60946c4b",
+      "internal/services/account_runtime_test.go": "0b7b8dd6b3abcb6b938da8a4dfc10a758da8aa60240f1e8da78574a40ef9e2e3",
+      "internal/services/account_service.go": "4faa6a5ea833f472388fca3037aacb3e7e4294a402cff2ef759ed385a9334345",
+      "internal/services/account_service_normalize_test.go": "2b53d0366a6e1c2084bf40c159fe5ac9d18c69e7139d0389fd710e6ed24ae7b1",
+      "internal/services/account_service_runtime_test.go": "384d8dce0e45e01c205a311f80ce6edc51bfe6ace549df113ca06509d9ca91d2",
+      "internal/services/architecture_repair_test.go": "e99185cf5ecf16dfff27d5a991e1ea43cfeb5555de183609993ee7b39e6c58eb",
+      "internal/services/bot_service.go": "74ea8a8bcc526ce92a36085d9ffd23106a797aa1fffd8bc151165f1c22020423",
+      "internal/services/bot_service_candle_test.go": "d45a3f99ce0fdf9c12f18827f6da330e724663f81d94f690336e2ca6116d8240",
+      "internal/services/bot_service_runtime.go": "eeac094330e26b48063d5173ca1a260f12be61478588d9306cafec5c0adf30a6",
+      "internal/services/bot_service_test.go": "b2660c70bfed1a6a6eb7a92491207395690518a13a86b3843239578ef385af7e",
+      "internal/services/cached_account_service.go": "a20ff5a8754b220b06592fa2a476888253cfb9657670264c34cfdb0fe6b68531",
+      "internal/services/cached_account_service_test.go": "7c843c1eea7fca5373c7494d5411352c61eebca72a41d0e35246d49690bb1e5d",
+      "internal/services/edge_audit_test.go": "c5a1b7b0ecc17221ac3ea13178b9f3f05c29356c09085e49400c8b3649a06794",
+      "internal/services/execution_journal.go": "907d49fdb615374dbfd4f939952586d4da622037b5d650d2cb2b694a9c90f437",
+      "internal/services/execution_journal_test.go": "e8283ad946bf046e98ca0a705e898da9cc1f84eb518b5c7beb99aa8b95799c05",
+      "internal/services/jev_pretrade_book.go": "85a8d050d803b6c8c07950f977b4aebaa3eea16ed029fe7c2de3dacf4a760e25",
+      "internal/services/jev_service.go": "c0b0a7a5286bf9680d56bd59b650d605e7aea37f8f0f0d8c092fcc5fcf922d12",
+      "internal/services/jev_service_test.go": "f01f662acc87b9bd5368363edee90ef4717bcffa43927b4241c5370dad724313",
+      "internal/services/market_data_news.go": "58b684bd38e3ac950e2dac1d26cd625124eca336cec8f2f58176762fb365f954",
+      "internal/services/market_data_service.go": "3c8e97c248fb8e91ffd10f2da680999b8ba2056ac22bf30dfbf0b8d4f873f8ed",
+      "internal/services/market_data_service_test.go": "df08910fb4781fe4dc4484f331676c4e220a3dff12abbeaa0f2832138f85e5d2",
+      "internal/services/market_hours.go": "3a1a4574017035ca1369b9ff600d30c046a613a302c1b142ad8ed05be031780a",
+      "internal/services/market_hours_test.go": "241af7b1fae24271ed6a0a5e37c6a21eb0c0a46d082e2c197cb2fc5d3183b107",
+      "internal/services/market_movers_test.go": "16bfb2c1846d31be771b28ae412ca6f4019a11f324eff50ad8c9c7f0983ef7d9",
+      "internal/services/market_news_aggregator.go": "cf7a27157fff720eaa758cf8dd56587ba46b7ba4407845b8c5c50264dbf231f9",
+      "internal/services/market_news_http_test.go": "3a3828c438cd63c751f2aa982f2aab02d1002038301a5e8b35a69a7265edc2db",
+      "internal/services/metadata_helpers.go": "5754d583a51736485cb22aff7b980ccdc4e8c8049887cf2e2e8ffa1b8740b8a5",
+      "internal/services/mispricing.go": "3a7f95a139d14b938406a4d7556e7f85bca3ef11fc264059b0e23004e92faf61",
+      "internal/services/mispricing_test.go": "71295e048a6b4a4bc148aeb588a112835feb990836e8095edaa087b26c946a97",
+      "internal/services/order_service.go": "dcef706336795c3daa7098e74f9d2201c13a58a2f4862e7196d26764d10370d5",
+      "internal/services/order_service_exchange.go": "d7e461c4af131a7067503e9da2eec7784dcce294b50f98cdc9de98e92b196371",
+      "internal/services/order_service_modify_test.go": "5f3c8fc5f16469f47a28f0380505407c94796ef148000f3168048f4b118eb964",
+      "internal/services/order_service_place.go": "e2725ad9766547feab26447181e0d59954c2b81d5932f7a97ff162001811ab12",
+      "internal/services/order_service_protection.go": "f4d783d085ac9210070e0afe2aa087da8d2dbb1d199aab73cc628a78fada7ab7",
+      "internal/services/order_service_protection_pending.go": "66c9c9d7ec6e9b80858f436892bb35ba55d28b295968abc427501ad1bf187056",
+      "internal/services/order_service_protection_retry_test.go": "81416534772675a787cb89bbb074e8e8a45eff2363be008bcad72293fa73a9e6",
+      "internal/services/order_service_test.go": "87e11bf1b1822f333c609183e5d39e09b9dc56366d0ed8ecb8093e17ed56d27b",
+      "internal/services/rate_limiter.go": "4f84b8343f55e5a9544a7fb10d063b37f86d99c52146aa3829865e8e5350e083",
+      "internal/services/review_regression_test.go": "70b03762fdeba00b1865d2e4b7d6985bfda833ae497afb74f78feee084a775e6",
+      "internal/services/testutil/mocks.go": "28baab91c147ae4b9f5d192caa13c63d999c57454853dd9dc3ea5d4a6a3158f0",
+      "internal/services/warmcoordinator/warmcoordinator.go": "1fd48a7b84877c4d40a551b652b3f0c29998f54af9ba59dcdfbf94d241738d68",
+      "internal/services/warmcoordinator/warmcoordinator_test.go": "f7a76d30b85447f4785db15483f476ced4930d134682f21728bec27a2b7e5e38",
+      "internal/services/wiring_audit_test.go": "e0254cfccf16a99c585fb6a40f0f13f607b19c1f0993e4ded3a7a8cd1f663b9f",
+      "internal/signingsession/session.go": "59d21436f1f4865a4e1abc5ea921b5e721c0f3ae1405a2b2ebf9f68b3851c9c2",
+      "pkg/utils/helpers.go": "f80ce51b8b892e005ad7dba5997fb53dccae48887e913e11ed59474a9168a0db",
+      "pkg/utils/helpers_test.go": "e3f5498bc1fb4d7cd5dddba558a15e748d5eb5cb9169ebea162202a1307bd641",
+      "pkg/utils/margin.go": "efd64d26c39cc375f27237b73784844fd5fb590c6ff9d4a640162fadefb973a1",
+      "pkg/utils/margin_calcs_test.go": "483f168641879436668b5455c00063232c17d09a83c61f95300cbde66995a941",
+      "scripts/architecture_audit/browser_probe.mjs": "19a8aa5316a97d5e792c4581d231e97a6db18342d564f7e85a1a73e3c503ac09",
+      "scripts/architecture_audit/endpoint_inventory.py": "002ca8ce0c5be0fe9764f90d32a268b1cf910c65da6ab0afafa88c9a07a5893a",
+      "scripts/architecture_audit/inventory.py": "57cdff8030c8f65fda247974f193ad73acd1c4a549e8b8cde684a7496c939fcb",
+      "scripts/architecture_audit/profile_ui.mjs": "6e22e20ee8693ffd7336bfddaa935eeeaf28f87334753448428f887a1079fd94",
+      "scripts/architecture_audit/sdk_parity.py": "9df1fe245a0c34e0a19ff923dd8f8fc7a3ee66c0590450e01c4277df576dafc3",
+      "scripts/architecture_audit/soak.mjs": "9a53090253bd286233c76f55d7417751ce4eaab634c3d16743abf310d190f85e",
+      "scripts/architecture_audit/summarize_soak.py": "2ea8cb78aca0e823df10a36289d215750d5b3562a81083bcc77b12a2a9117d3e",
+      "scripts/audit-mispricing-universe.sh": "ed4ac165ed48fae0a163fa6631c8de4a364a5240508f005e322379078404b2cf",
+      "scripts/chart_live_smoke.mjs": "d06e0a8f1da63bae14a29dcbf6b55821f9f9cecbfa1c69a60720d516de873f87",
+      "scripts/cvd_validation/__init__.py": "3599118a686e0f21f4600afee0500f8a03780f4c0efb9a69d49abf6cf6acfb9d",
+      "scripts/cvd_validation/client_sim.py": "6fe8a68757e58593757cfe91fdb550fcd7c837b7fe83ef3d47d502bfa09439c8",
+      "scripts/cvd_validation/hl_client.py": "331df3f33ddaaa3c0f0586641fae56b8acf2ea096260c11b5368ddd333e5215f",
+      "scripts/cvd_validation/reference.py": "b88858d56c16148352e121f37a78f6070e1b45d8b9bbf092abce5af5bfdeb1ba",
+      "scripts/cvd_validation/run_validation.py": "3e69bc7bb5e294807d6446d8381d3e8126bd61c59dce7b9e0cd36434e534426a",
+      "scripts/cvd_validation/test_validation.py": "ffc4001eee59f1dd1559d63356015bbcf85f3f8c112c2753089b1856fc421b0f",
+      "scripts/cvd_validation/universe.py": "c25fb61f2c14e4e7f04469f2393296484c0a47affa87777ab0e4a06c5a4c187c",
+      "scripts/deps-check.sh": "dd95296f4be785189bb55c7cec00cb8fe5d2c591a9202837fc1ca1409e18c71d",
+      "scripts/devtools_diagnostic.mjs": "351a915a9601f78fadf36292f391e5d83ee96f7a78f5473ad77b7cc7e8a04528",
+      "scripts/dom_profile_live_smoke.mjs": "c22c94603567f576f29e397f21d70c3d37a531b9871bab3e143bf3ca3b4ef55e",
+      "scripts/jev_validation/__init__.py": "5a6b5b1376dafb4c5d3d77b7b3f13e70df18e876c358d335b62de1a75199322f",
+      "scripts/jev_validation/backtest.py": "bbf59a643a0f3197cec07924ab09146437f7c5eeb91c971a816e5ec4bd2e0bdf",
+      "scripts/jev_validation/jev_harness.py": "a64f6a32e2d8a60a25813a399894e522ae7f4cb2410741ae1c50894948a31f67",
+      "scripts/jev_validation/jev_model.py": "4a58c974bb794a6437cb43f1bf491bf897ccf8b3023aad55e5c1fa1c97f3ee9f",
+      "scripts/jev_validation/run_audit.py": "4c4c4c839134e0351ccae03a5873e49138df7ec933bec085028c493308a8ec49",
+      "scripts/jev_validation/test_jev_harness.py": "ef40c96bb6ba72dbc76645f9b55fda6f00e5e67022c4c2ad6ed73ea73f91900c",
+      "scripts/jev_validation/test_jev_signal.py": "890ac52aa818d836f98348113ab11602d8ab2a79074ae53f9f3f40f69393d64c",
+      "scripts/lib/cdp-browser.mjs": "bcaa9cf63481f2f511a092f0664879358b87a85a97b39396d27912f505f0ea31",
+      "scripts/lib/cdp-session.mjs": "378dec04af6d813c639730bfd03394414a819e0041867a090abba90dff9ddc60",
+      "scripts/lib/cdp-session.test.mjs": "3f6ec6fd8833305d2ce557113cbb7df64facaf3ba923a85b8ac4f53b830ef7fe",
+      "scripts/lib/chart-smoke.mjs": "27153d29b296c25378fb63b26b46a720c35e61ca919ed9001f2f89bcc27df303",
+      "scripts/lib/chart-smoke.test.mjs": "a058b8adfb9a3330206197a9e6095bc3e9fb9999d080b9ab4e1c3bef536bf4e9",
+      "scripts/lib/recovery-smoke.mjs": "90f1d3a7f0b883dad5c7bd63b8302a818418b0c90c9328f211451b35e964047c",
+      "scripts/lib/recovery-smoke.test.mjs": "ba90c0856e190810be73d63f323f9e3f0f12c91feeb2ad87ea1c57413c775505",
+      "scripts/lighthouse_diagnostic.mjs": "a22e73d4e8ff03ed6963b72e3799d0d2eae8a580b8a1378a5274e262f15b4d58",
+      "scripts/liquidation_validation/__init__.py": "e6d641f55753ed67f504a137ab6669434bdcefc6e5ed43f10fc982708a7a01f9",
+      "scripts/liquidation_validation/liquidation_model.py": "b39bc1fa8ead645e908078cb45dbfb3f377c1b8eef7aa198a516b126a4de6d1d",
+      "scripts/liquidation_validation/run_audit.py": "27d832060778c14d75a10a151748f43821a9afba0b3aa42755e153351c88ee32",
+      "scripts/liquidation_validation/test_liquidation_clusters.py": "55aa1e7d48784216278ce1c360f0b8de2869e5b9045b23d87a65de13653b142e",
+      "scripts/live_smoke.sh": "2da0ff49aec3f8cdcc7c62e9a7d8f0b7b756266c0a4de1f50a2b1de9c8cf6baf",
+      "scripts/price_projection_validation.mjs": "102c44fac3cb2e7f4d238ad444dcf23c21615cd2707dc8e0cf43c1781a51fc45",
+      "scripts/primitive_paint_smoke.mjs": "8868c71d65b6fbeda25421a48c9c6b0670a771a2f65b6c4269543586dca66738",
+      "scripts/recovery_live_smoke.mjs": "f8613165d77790689e71538c8c03a678e8f25d82033aa22e3438f047c8fc1f85",
+      "scripts/scanner_live_smoke.mjs": "4bcb435d7efd7cc3ae3a691186875ada8248b8283289c0e904bc91a978e45cea",
+      "scripts/scanner_validation/__init__.py": "deddab0941bb527e4f8930acd6198a46a55e9b395b73db94bcb560508ae2d18e",
+      "scripts/scanner_validation/backtest_scanner.py": "25dc63b1999fa79a776c3ae4a671eb59b4be2ca9169d32d42cc2e4bfa18e07ee",
+      "scripts/scanner_validation/scanner_model.py": "65e2e7e3e7aad0719e4c0cc768cedb428362914a3ce5c0559051c66a9bf2588b",
+      "scripts/scanner_validation/test_backtest_scanner.py": "c97caa5b985673df6ad6e571f253395c9fd2e2e393ec6e746354736c84ecbb18",
+      "scripts/scanner_validation/test_backtest_simulation.py": "3ac856260f8fa6592734af6bc455e4b03ccb4c375004bb5ecb2f0a46dbef445f",
+      "scripts/scanner_validation/test_scanner_model.py": "f8932f9690a26640d884fe17cd9110e77861163b83fb3962a984a1af21363113",
+      "scripts/scanner_validation/test_scoring_simulation.py": "7deb5ceb5c2e3d8154969f5d395f538a48cc3f0e7084f172f2904ae35a07dc7a",
+      "scripts/setup-chrome.mjs": "9e5e4cc479c0fc13eb8846329b3cd928b3cde984630f144454cae30d52762005",
+      "scripts/test_saved_candles.py": "63eec5e6fc2d0a721e8f330935c428ddab4a07c57e310750d16652e420356533",
+      "scripts/trading_validation/live_readonly.py": "5d10003e64453a08cea06d9640f4a9080fb61ff7738b96f230182a3b6e4a33d6",
+      "scripts/validate_saved_candles.py": "8cfb1d9566394c32a0ac9a927ec68b4af3bb9dfa005161c6135cd10791344b55",
+      "scripts/verify-vendor.sh": "9669055166cf3b77ebbe9802a3314bfb7e602e8632718a60bf55e1a71feba921",
+      "scripts/week_path_projection_validation.mjs": "25b0c1cfe299906572b9d97643218cc635d8124883442838809d88b91ff12dc0",
+      "scripts/whale_validation/__init__.py": "b9032413f74feae40db354af688aa257871c0b7316b82e49a8e12d95f0d83bb4",
+      "scripts/whale_validation/test_whale_markers.py": "f142b3653d52b72579032c6a9b2d5e247c11fcc2f0e7467986177f99dd11d5d1",
+      "scripts/whale_validation/whale_model.py": "e161d90b9b56cbda0e815eb76311450e35360426c7a1ef6e8c0cdeec6b0587af",
+      "web/build.mjs": "e6eb09933c54609aa35b971ec5570df50a5b42ab8f1b5326093b891eb8c6555d",
+      "web/index.html": "dc4119f8daca8782b7b9e19a62a6ee31a0e16659f17148aef7394d9cc644c5c6",
+      "web/src/bootstrap/__tests__/app-bindings.test.js": "9d13325f55008a14a6b6fbc4c8ba1d41540c5c9bdd703f54f26f71bad2d67d70",
+      "web/src/bootstrap/__tests__/app-lifecycle.test.js": "c908010e76d91cb1b584fae92ecd5e573defa9714f7e8f57f7206259ed00401c",
+      "web/src/bootstrap/__tests__/app-runtime-delegation.test.js": "a6334c2c06457f5fa9a6883e9b4fe86cb9246ffd67ee7371e8c196962f105b1c",
+      "web/src/bootstrap/__tests__/app-runtime.test.js": "c60e979558f9976334933748567db42d95f83221a9d3f73d4c9faa8eee1ec073",
+      "web/src/bootstrap/__tests__/ui-action-manifest.test.js": "80772c81748446cf65ef98d43b990df8e6d54d4a090cb9fe50ed19dd1df1bac4",
+      "web/src/bootstrap/__tests__/window-state.test.js": "13ec9ed88593b6e37bfd6cb0a1799db5f9e3a916560b38ea4a21d22b10639335",
+      "web/src/bootstrap/action-delegation.js": "126c109d6b354783707cdb006cd00e943165b65145193b84409e5359cbf412a8",
+      "web/src/bootstrap/app-bindings.js": "fbd3878ebd18214fe4c39574b327714f3b72800dace1482bdab90a250e2fe994",
+      "web/src/bootstrap/app-lifecycle.js": "cd7c4883eac9df69b1f12e693cf265e05f7278e89799ed7a80ffc480f91a381e",
+      "web/src/bootstrap/app-runtime.js": "11dbd0b4a6042035831c28d937a7101d15c3d50197518b054a5cc5b3d4c6c88a",
+      "web/src/bootstrap/optional-trading-loader.js": "5113cdcb90de8ba40615c3e68a86b92b62e7704163704e0761026e9e3fabd6dc",
+      "web/src/bootstrap/optional-trading-runtime.js": "bc4790d75b80bd4b2505d85bd741101decceea25f0cc2b59407fb4a5e293c06b",
+      "web/src/bootstrap/ui-action-manifest.js": "393c082cddc0b4160e4c17aa996540edae64f1c4695e32fd3471a39e6c36d29b",
+      "web/src/bootstrap/window-state.js": "0b23667e05f3dca224600f660d5d87caef86016542e10baefe9860e2f2f8f9ed",
+      "web/src/chart/__tests__/candle-overlay.test.js": "36ccc4dbff909416d1cbce2faadbb2f6874a7bc97635a8625526b85e80db86cf",
+      "web/src/chart/__tests__/chart-history-loader.test.js": "49646c51ddd630219c8f094d56183cc0a51be9658e29fe4e2098cba26357a0ef",
+      "web/src/chart/__tests__/chart-history-requirements.test.js": "efe8a417e1b80883292dcf97c9fc30ac2579f829cbfb390741efaf5db2a92f01",
+      "web/src/chart/__tests__/chart-interactions.test.js": "c7b6be448aff31be044c40d26516dd82657740932f29da538479571f52855317",
+      "web/src/chart/__tests__/chart-levels.test.js": "674dc4eff46ba838bcbbbe46f4385f5b3eb02716c7da71b9469b42bd5bfe2821",
+      "web/src/chart/__tests__/chart-loading-state.test.js": "06a987e675ffd11becc1d83249d8cfcdad81c9d30f5d0359f0943040972c685f",
+      "web/src/chart/__tests__/chart-navigation.test.js": "a356369a7b6363e9d05a141056929c8155a69a996f3a27ac29efc09e018eb22c",
+      "web/src/chart/__tests__/chart-preview-state.test.js": "0aa14909ef9e7f06ebb857cd407b00662b00b340c30bebc438a8b89340c7f0d3",
+      "web/src/chart/__tests__/chart-render-model.test.js": "507852139f6520d5e0b055e39b7a7972f7f300aca4ea6f30001a769c313188ec",
+      "web/src/chart/__tests__/chart-render-scheduler.test.js": "4373f3550ebfd997e29a7fa043afef57eafc3c94bee431c1928257f0043de5b9",
+      "web/src/chart/__tests__/chart-render.test.js": "9e477e6b1476326939ceb17f4318084e99ea541825c07de181f0b33bae398065",
+      "web/src/chart/__tests__/chart-time-formatter.test.js": "c9af055d54b2ea6fad1164bd608c198b1c5a511e6e433ec5514ec4f420ea6189",
+      "web/src/chart/__tests__/cvd-oscillator.test.js": "c0e0f96143e954754e2f8a0c5a93d69a01b925b2b1ceae6483b030ed778ebe86",
+      "web/src/chart/__tests__/cvd.test.js": "12a33652aa0babeaf39d6ff78b9aec3b4e1bf1b605441afb91dde9dd213a520e",
+      "web/src/chart/__tests__/drawing-router.test.js": "8eee77537aea453dc3a2aee0d8a44a32c8c7b7fca64a8d40c7dfa7255771dc82",
+      "web/src/chart/__tests__/drawing-tools.test.js": "0cdfc6692391741d16b44905aa8dfd758e24c1838052eb8d2189eee88d7c792e",
+      "web/src/chart/__tests__/indicator-worker-bundle.test.js": "edbdc0873da5d2a6e1a4e60bbbb735f8878d007db7ef2ffe3088ec1eb79ae09b",
+      "web/src/chart/__tests__/indicator-worker-pool.test.js": "61ad816bbe46c07543fed36973e010cc8b941e8de6643cad487a40ca7eb125e9",
+      "web/src/chart/__tests__/lightweight-chart-lines.test.js": "c6efc1a1d25ee6c58a7d0ecdb1ba88b31aaee1a90dd260e4344bdae8ff311179",
+      "web/src/chart/__tests__/lightweight-chart-series.test.js": "be49e7b7a8790eedcfe5d7fce9f8e0a9132fe9d45fdd7193edf00eb7631be350",
+      "web/src/chart/__tests__/lightweight-chart-theme.test.js": "cb7c49ed5e9e320425c2d140e1a19139819a9f42a51c511b7fb9058c3052c5ba",
+      "web/src/chart/__tests__/lightweight-chart.test.js": "0aa202035316166b5cd8a22a6b8384d129b9cc1b8a648232368b0f857c51d440",
+      "web/src/chart/__tests__/liquidation-clusters.test.js": "4d31d5ac52fbfb211a1fcce38170aab5b69078f645e9392328c6646e26f283f5",
+      "web/src/chart/__tests__/live-candle-projection.test.js": "66f9b170cd378d239019241ed2418c0006800c777fa6295aaf50fa60afe4fe9f",
+      "web/src/chart/__tests__/manual-anchored-vwap.test.js": "96186f1b12b98f1c812b4a497fe1889d632c218c827d0c52afb6f86c561b9c54",
+      "web/src/chart/__tests__/monthly-volume-profile.test.js": "c3e9479aa107ffcb8337be7fea7ec4e63926a619b8f58df171d40e36f31d050b",
+      "web/src/chart/__tests__/ny-session-breakout.test.js": "6c1d9c17b6d027805aefbb13bd5bee0c696311e24dd4fbc342483f71856a2960",
+      "web/src/chart/__tests__/overlay-series-mutate.test.js": "da6d371eaa547ce4d96661638462138289832187914347c1f8e66cee717fff14",
+      "web/src/chart/__tests__/price-projection-indicator.test.js": "ecbe69bff8dc2680e1442c52d106396241cbb2288087667168d70bc89ea44368",
+      "web/src/chart/__tests__/price-projection.test.js": "f459377f9ce91f8bec8038ecfbe6be13bd6b3f9e06bc996114cd40024ec5eb9d",
+      "web/src/chart/__tests__/primitive-paint-cache.test.js": "45fe11f00f14dae902101b54b7e103f768447ccd2e821619f6c3b08df915506c",
+      "web/src/chart/__tests__/projection-worker-ownership.test.js": "6c533b97412ec472b5a0bd06e9671d6646c0b5e328dc4c4c0716b026c041ea0d",
+      "web/src/chart/__tests__/release-stuck-chart-gestures.test.js": "9601674f6ac54547f9e925930e2b23f05d76963c16cfe3cacfce4819bd5f46eb",
+      "web/src/chart/__tests__/session-vwap.test.js": "9cafa74dead1a29d697b9df55fb4b55615b7ac0402d49479e8f7e89516bacb15",
+      "web/src/chart/__tests__/vwap-bands.test.js": "65143ffcf5fa665619a7117a4b1e02ffc08ebff7ff90c5a227adb6023d8f6c79",
+      "web/src/chart/__tests__/week-path-projection-indicator.test.js": "2627bb6a1f7b0301c7616b0c748e8e95477dd441619f2008b7fa0ba393fb28aa",
+      "web/src/chart/__tests__/week-path-projection.test.js": "f8e86271a7bb5ae72f8685e462bdbf730e14e9b4673b89b6a2c4f5ee9c045771",
+      "web/src/chart/__tests__/whale-markers.test.js": "2d9542d491a7deaeb0051599961bb154a17c8902518e36f91b632e1081658f71",
+      "web/src/chart/candle-overlay.js": "cd812089840c3ecf0bdf41f3aac763e7e08fd77b819f656b9099ac01f51454bd",
+      "web/src/chart/chart-history-loader.js": "c87b553dc38aab7e4bf837e62418a915cc49e7e6880dd281e09e28b1b0015c5b",
+      "web/src/chart/chart-history-requirements.js": "046345760c7bfb9f097e484813fe3c06f86e1e68d498920d8e2d70eaffee2b06",
+      "web/src/chart/chart-interactions.js": "91ca70200393f8b364b4bee2728a6d89c705fbf021772e4722e08145ee37dc75",
+      "web/src/chart/chart-levels.js": "bd3c0a7f91427f7680b2e169d3ea039304ae1b4bd9f50fbe18904b840057f529",
+      "web/src/chart/chart-loading-state.js": "ee6830c00e2e656eeac05036c8d8b3e0a9f614b191828593635a64944e384bb2",
+      "web/src/chart/chart-navigation.js": "aac19f0f41884e53b91bf115f36d985a81a8990b9c55938ce744a562dda7fd40",
+      "web/src/chart/chart-preview-state.js": "0647ce3e41ea4c3c677ecb1bc6a5797d88a5bfeefa21ef95efaebafcc7dd9561",
+      "web/src/chart/chart-render-model.js": "e4a4d4df6caa26cd788de926caaaf17a4f56987fb03cda2838c3b4cc090e7e72",
+      "web/src/chart/chart-render-scheduler.js": "2b8b79a1d2319a76712ebeb47f92071c32a8a317ba542d3840313e9edf50cffc",
+      "web/src/chart/chart-render.js": "ab424f84cd09e84e69ec919fc72a7ea99215e5736e407247752d193a3001c1a7",
+      "web/src/chart/chart-state.js": "8646ed50319b5de286c80f86626e72fd6d769074c3cc7e59cfae5f5c76f47ce1",
+      "web/src/chart/chart-time-formatter.js": "0c1d2c3f02cc0bedbb48f231f1877de6de1c3b383c4827271b2f2b366f79e86b",
+      "web/src/chart/compiled-indicator-worker.js": "719af4fd69eaeeb39b315db753eadc42619793b02d00992454cb277dac3189dd",
+      "web/src/chart/cvd-candles.js": "6a69191990736a457a943398fd9bc1734ef03844fb093d3fcb57b2f2995f290b",
+      "web/src/chart/cvd-indicators.js": "6e572ddddd41492f9363346fce31b8fecb3b4485c80f7ebabc856e07156dfe0c",
+      "web/src/chart/cvd-oscillator-indicator.js": "c5f6cf2e51f8ab8bf2e10d3b042823ef4ac49ab449c9242de21a967fe6323780",
+      "web/src/chart/cvd-oscillator.js": "4b228ba3922ae84e18aca143356cedad9b68ff20956a188cf5da5fe9ee85a952",
+      "web/src/chart/cvd.js": "143b04dcaf5dd395a83773f273ee5ec0192060d794e77bd9637751b1d4b8b049",
+      "web/src/chart/drawing-geometry.js": "ca9a0d91ab411dc67d3f68b4189319a9c9c890635a73dfd6abc7e03d7f8a91ac",
+      "web/src/chart/drawing-model.js": "16df5852e43a65bff90d441de2022cdf053708f587ab004a0cde8c25f56effe1",
+      "web/src/chart/drawing-render.js": "1aed1a0538401a928c13e7ef8d5e2fa83285964690a5027316df068c4dce1500",
+      "web/src/chart/drawing-router.js": "b266ccd33214efa781f792122cc5078f649f5abe8bbb3d78b675edac78fa5b4f",
+      "web/src/chart/drawing-tools.js": "8e522f255789a88cd971166ba3967114afae0a28333b86fb4785db61540ff873",
+      "web/src/chart/indicator-worker-code.js": "7822adc03b4f29b3f7696c9b009b4a088e30ecbd68b7a9d2e83948144c39a4b4",
+      "web/src/chart/indicator-worker-entry.js": "9749b62d422d98c578ba463d5570e60b9b5335b4e01edad5c7f1bc86026eb81e",
+      "web/src/chart/indicator-worker-pool.js": "3c3ad477a468f45422dd6eaad20573ed52f8d4168a661f1d84d56058941d8899",
+      "web/src/chart/lightweight-chart-core.js": "258fd23f45add514e9e72d1b327e6b08df4078826474cedda18f2db3dad9e4a6",
+      "web/src/chart/lightweight-chart-lines.js": "8d740b10aec7af8cd6511cdbec2d2ea8581186c6d96e7484ffc0c42f5eeb4825",
+      "web/src/chart/lightweight-chart-series.js": "5670ccf21dea4ec697c0309c411cbd68c264590d266542a3f301bfdac2dd0262",
+      "web/src/chart/lightweight-chart-theme.js": "11100b8ee6476f71e3a6f9a7de7efdddc41b5d945e7ba9fd795d1a1e864a1c71",
+      "web/src/chart/lightweight-chart.js": "aebb40382c4acc00537e745bb3d74e94ed55d0fd31905b41f617eeca5d0ea047",
+      "web/src/chart/liquidation-clusters.js": "2d3372da9fb2f6d1d504504b6e5d896ee11a91ddcdc4e59dd3f80f63e029011b",
+      "web/src/chart/live-candle-projection.js": "b551eeca46e61bd0f8a19c44d56a4cd08408a69643921dbf765f3f7dd5fc1c54",
+      "web/src/chart/manual-anchored-vwap.js": "75a09eeaaf4aafe94e72c6290f0d3dc6598ae076f03da8a8d78b0917618e5c08",
+      "web/src/chart/monthly-volume-profile.js": "7e3bd2ca5d0c9dc69c88638a162684ee5874e8aeb339a7f4de0468dbc2cb4780",
+      "web/src/chart/ny-session-breakout.js": "52d091a96e08165e23f59255051d8f5d9d38f14877d0c99cd891d4408be4c0c3",
+      "web/src/chart/overlay-series-mutate.js": "eab05895a278f6f26da5d167d02c55a02e89d023b3ca8edf3bc3dd63a2bea160",
+      "web/src/chart/price-projection-indicator.js": "c452e489e3347087fe8723f613c729380d00dfd42e4246b44c66ee11b9b9163d",
+      "web/src/chart/price-projection.js": "e2978b310824d008d99242d04c3fb1c873c555b43a73c2cf76dc2ebb85a5c47e",
+      "web/src/chart/primitive-paint-cache.js": "578c5bed910646929f44a74bae8b4f998232d60ff6bf14223ed7195ea9a268a5",
+      "web/src/chart/session-vwap.js": "7f66bef80fdfebfc4d85f437a398f816728d9e56a43234eade637d3b6ed1958e",
+      "web/src/chart/vwap-bands.js": "4c1af7abfbe478ef5cfb04da0d0558c38457bc33c860b33bace2965df8a003e5",
+      "web/src/chart/vwap-colors.js": "040c88dfc6ccd7ea63b9e9f8515de0261b0c44fe2cd793be3da4759d43a34ee8",
+      "web/src/chart/week-path-projection-indicator.js": "6868c706d33618837701cfac4cb0bf4a7f620c0f58dba85d26bd261056c6bd52",
+      "web/src/chart/week-path-projection.js": "9a57602ddbb0d44aa3be67056a5fe485c75332529e4b7f4a60bd2b0b9e3960d6",
+      "web/src/chart/whale-markers.js": "4d04bc453fbdac6c695e490b4c19e04a939ed982a1dda2c37069584d2b827334",
+      "web/src/main.js": "87a26a5ed8df2d2b305db160514406f009ff85d626218c60c233343062e14af3",
+      "web/src/render/__tests__/dom-ladder.test.js": "0b21557774dbe438017b8c90b9fb944bcfcde6491ea2abf40076a8d980577c03",
+      "web/src/render/__tests__/dom-profile-render.test.js": "5e9943485b23af25f230a8ea17bcc59383117aaca26684460236e8be131d2424",
+      "web/src/render/__tests__/layout-scheduler.test.js": "11ec476dccc183b04662c55ffa98abdb3b0245c16255cb140be00418eb88b8f0",
+      "web/src/render/__tests__/liquidations.test.js": "5f623c2d0391bf9369ea9c77fe4409f2558382476a86708bffb38cdce8a8ac44",
+      "web/src/render/__tests__/mispricing.test.js": "d6c29653a83f3bd2384cda1ee87118ce55b95f5e88c13c3ad7c18a1add394fe0",
+      "web/src/render/__tests__/orders.test.js": "6a4163b27924def8bc7dce651b9b4466ed9b01dfb53a45e56fdcaf407735f111",
+      "web/src/render/__tests__/positions.test.js": "868f1a656f19b113a9fb27a98d04c2a88a1d1428afbc8f9c9145b9c0b10d2c5f",
+      "web/src/render/__tests__/scanner-background.test.js": "e6e89ef99e7b96e8fab5c3f6524fc520f2d1844d07e1484af1d345cfdb6dced1",
+      "web/src/render/__tests__/scanner.test.js": "09b871e3cdf5816ba837f1d8a34154cc435006958580f9185f05d586f423c370",
+      "web/src/render/__tests__/scheduler.test.js": "94ac8f4ffbf8f5e6ace59a7895672f47efbb10f7f3cdfd3b1828f9bb2b657e1e",
+      "web/src/render/__tests__/trades-header.test.js": "54dd0233bbab0100969964dfcf44f674b5570105003a38dd89aac8d4df9a131d",
+      "web/src/render/__tests__/ui-state.test.js": "dfef1340c1479c4e79db16d7e45a3006ca82babc6f33d269b85373cafc0c9c99",
+      "web/src/render/__tests__/whale-position-detail.test.js": "5756567a31faef60dab4bb0af5e1c049b30bfd74179b136819104997f0c7dd86",
+      "web/src/render/__tests__/whale-wallets.test.js": "71cb9feda830c4709b8ffefe14c6a438274dbe56c3f09d3e4096353ad2c667ff",
+      "web/src/render/dom-ladder.js": "4b468067b34d22a58e9bfd84df7175d0cd5443e53339ef12d8e5323cfb71faa7",
+      "web/src/render/fills.js": "d0da06931eae80d3ffb62981a47c00c87e73f0a556d89ac04b5a99b5adb6209a",
+      "web/src/render/funding.js": "2125d5ee77b3dff27c8aada7f247fd768adc62aca42673573ba5dd97cd178129",
+      "web/src/render/layout-scheduler.js": "173ffdc4287ce41589d2a028900997b2c6890de82ed40d569358563911da2c09",
+      "web/src/render/mispricing.js": "a19894c8d5cf158b1bf9b10dd13f2aa690e90163efc850f6a32b3eb1c80dd709",
+      "web/src/render/orders.js": "2af6904ac59aab1dd5be5ebc04283b8590346f30ccdce2f64be52587a5616f20",
+      "web/src/render/positions.js": "7ceba1c14b476ccff1eb10e68153705bad6a01630ded1dcad6c86a0e2d3a23f5",
+      "web/src/render/scanner-detail.js": "025e6a84beb84c171d3374087bea1a1a0bc9325ec6264ab0a65f15f0f1b98af8",
+      "web/src/render/scanner.js": "b34f4129dd85807b5fcfcbfbb65444c811b946ddd48ff2576ffbfb112ff9392c",
+      "web/src/render/scheduler.js": "96ab0ee1eaac27270d1e1007af2cbd2216ac7b9726027c5eb5a7e24a33323143",
+      "web/src/render/trades.js": "9ac69470d1a50d33326dd16eb0a528eeedf9db871d5bba452e18aa358f245c0a",
+      "web/src/render/ui-state.js": "02c3f0f2dce9ecbed278be7281e04605050412ac661f6d15fa0693042fe7f6e5",
+      "web/src/render/whale-wallets.js": "c991e4e363a4eb9f2fa8cfd5dad89041f35fc2262be1de0b9504a60d3891ad6f",
+      "web/src/research/price-projection.js": "85990ca5f707f01c64b5815e7770a473beec2ced05d0a08c0b8479723a014dce",
+      "web/src/research/week-path-projection.js": "97d7df10f7a0b8f65da04aebde2863a2ba0ae77419064c9a49103cbf16305d70",
+      "web/src/services/__tests__/account-service.test.js": "af1a54461003df0a13da6b2c52ac8593d7d79aaff8328d2949ce667908909557",
+      "web/src/services/__tests__/account-session.test.js": "cf289d43313b9f8fca1d951837e97fed5401174d5f912f9fb7efcd77f0b9a7f6",
+      "web/src/services/__tests__/api-admission.test.js": "affcde8f9db6eb4e3aa423904ab6403106535e08403f850b78b0849289887288",
+      "web/src/services/__tests__/api.test.js": "af6838d4f9d0231bc5774abd071be51e9ae94c22dbc5600733e3ba48dc186ee2",
+      "web/src/services/__tests__/candle-recovery.test.js": "c34786f501a4b6884bdbafcc9354da496c3a99b2388eee8a9c72f05187f96109",
+      "web/src/services/__tests__/chart-candle-history.test.js": "34f14603f5b1cfbf2d66d7c6ac0b886483aa260134d5526e45d06b7ea6f4a671",
+      "web/src/services/__tests__/chart-load-session.test.js": "db1568c98fe203f554ad70b4217a23a7b653f838cc214920b0d84fb2dfd839a1",
+      "web/src/services/__tests__/chart-prefetch-ownership.test.js": "a55ecfcfc15fc4717b89f4a419ae4263b2d81e0ee7794eafd1215e1671868388",
+      "web/src/services/__tests__/coin-switch.test.js": "4361bcb49fcfbeae64e5df89115031f25c9e5db36f82222b327bbc80ccc57e5b",
+      "web/src/services/__tests__/color-palette-templates.test.js": "0a2648ea479e78f031ca1ba9acbc46b84662be37a0bf88216e9787c4b891e631",
+      "web/src/services/__tests__/color-palette.test.js": "4665912a84d91b701f3dc9b987e0b9549441f9e7ed8ed6ce4c69e5ccb023cbed",
+      "web/src/services/__tests__/cvd-alert-monitor.test.js": "5893c05046026fba7d2c2f1060d4daefe1a0d33af1778c6e324c14a62b94337a",
+      "web/src/services/__tests__/deploy-config.test.js": "53a46d62cf905629b0dfc5ab4c569977e400222011fd96fe1fc8f1841e213856",
+      "web/src/services/__tests__/deploy-plan.test.js": "58aa8bd65bb57a293668ee452e228fbfc8ebc48c2ae893c45f1edc53b6d5c159",
+      "web/src/services/__tests__/dom-profile-service.test.js": "c5a90aadf8cc031762ed2c78a032a9b5e5dec221b698e44e2169003ea8c39595",
+      "web/src/services/__tests__/execution-journal-service.test.js": "7f94b75a949b6b0603c320a85b7d1b56c7c51e93b7e35d0ff1061eaeb08540c1",
+      "web/src/services/__tests__/fill-actions.test.js": "84b9e4038331a9c81a817e423abe01264a8d628347c5e7ef035e59d58f2c1de7",
+      "web/src/services/__tests__/fills-service.test.js": "41739b415a29a1f303bb775efa99c979cb4f302d76176bb507059cf38348d099",
+      "web/src/services/__tests__/hide-list-store.test.js": "ef70d28ec2ffc63de59460669e4d5fbaada6818c9785bcd905e6c5ab4f2ef661",
+      "web/src/services/__tests__/hover-prefetch.test.js": "87af2eadac558f4a0845522a170ec9b626e93f5ce52daac9e973d6b1e9f2af88",
+      "web/src/services/__tests__/jev-service.test.js": "23b28e54d61e9cdf94f8e2e202131a6062bf7585e2dbb7a2dbf3ffb07e9bef45",
+      "web/src/services/__tests__/market-24h-polling.test.js": "95903a80afe2eae38c82f1ba937bca61d71955e768519e36c6494d1f1a06a383",
+      "web/src/services/__tests__/market-chrome-channel.test.js": "a8878ba3827a2e296a205c8908b3706a5b3c18481b67b4a429d6bc8b7ea88475",
+      "web/src/services/__tests__/market-reference-data.test.js": "8e3959be1dd42b133b0081d50b7ad2ad84e211bb54df5f990227bd6a80b50096",
+      "web/src/services/__tests__/market-service.test.js": "7c668be14f5446fb00effeb9efb0d0733d26ae5ae57cfa8f70a52ba23b4f10ea",
+      "web/src/services/__tests__/market-session.test.js": "015c607ec7a411ce04dc140640e5f60d573bc232a2a3de7805b1063d534f8672",
+      "web/src/services/__tests__/mispricing-service.test.js": "c8470d9862d21bc30285245bd58dcfbcb6441f91c09816cce3033d096873362e",
+      "web/src/services/__tests__/news-service.test.js": "1e39f0eda38f42115476433746084f4c04aea8294ee249a4b70e07f3d161712f",
+      "web/src/services/__tests__/order-cancel-normalize.test.js": "bc6d8cdd44c7262fc9086fd6e0526b7a68560afa2a46342c66e42f7e08f3de55",
+      "web/src/services/__tests__/order-cancel.test.js": "37ea4c9cb69f0aac70d74b64f6f159c22bd90b7706159fb5def25557bcc7d231",
+      "web/src/services/__tests__/order-modify.test.js": "630c0ea29fa1eaa3497998819c90d1a64c70c551b1af8b0a3e0d6ab710f9600a",
+      "web/src/services/__tests__/playbooks.test.js": "74299dd2ae892207b1ba88d896c55064d8d5f51038bd27929852a48d244cfbd7",
+      "web/src/services/__tests__/position-close.test.js": "8251b32f3dae94439bed86c9d835c891bab81e1763ddd622a9fd0df6c1a5390c",
+      "web/src/services/__tests__/preload-hint-service.test.js": "ecbd2e332f185409ca81c92b7ef0053e8e1af3148353606756374f3f415c38f3",
+      "web/src/services/__tests__/risk-engine.test.js": "8f293ee60099f63d4ea0e3e145801a140a45b8b90f5fe5581a46c76945982d6e",
+      "web/src/services/__tests__/runtime-compat.test.js": "93d6ae4d561de84363a8ab66a3ca8544c0718dc004dcae6c50f25ad293c2d22a",
+      "web/src/services/__tests__/scanner-audit.test.js": "bb9fba888aa761289f3f7a04ac78c50541d6d76d522c7520c7f0948dcd407ca7",
+      "web/src/services/__tests__/scanner-ranking.test.js": "e9e19dd9b04392fb5e094e3ae82bc7faa405f1d13a9ac98f74592a3b35357118",
+      "web/src/services/__tests__/scanner-repair.test.js": "939604ed71861fdaf73e1adaa9eadb44806f5d9fd746ace8007e44324193ed84",
+      "web/src/services/__tests__/scanner-service.test.js": "e7a663498e0206e6c1436d3f9ea5eab7253ceb03c2ccabb71d053c55a5122558",
+      "web/src/services/__tests__/stream-handler.test.js": "cfd240efb6646e11a826bece65935f7f137a7788c0ab5e5480c7793493656bab",
+      "web/src/services/__tests__/tab-leader.test.js": "df8bdb3af8a20f882e16c7b88ada923fc2b07cc3aa04e4f56726e9771bd5da8c",
+      "web/src/services/__tests__/tab-resume-soak.test.js": "e17197c3e22c3934481d3576ea53048b3a49c1cbd83bd2cb321402f294fc0a33",
+      "web/src/services/__tests__/tab-resume.test.js": "581c9c6371928f02000799d80dfd4fef1c60d419a5084f0772db9a0ee8be2aa4",
+      "web/src/services/__tests__/top-movers-service.test.js": "3b2d004e9c645a5b7077b68ad9ef656f6c3f78b2bcc14f1f2a372bdebad5611f",
+      "web/src/services/__tests__/trading-service-helpers-rounding.test.js": "25894f590e375d214f431f2de63c3ba92bd0140ce95fbe500e5a246feaea3aea",
+      "web/src/services/__tests__/trading-service-order-api-pure.test.js": "d2b4228a4ab78c3e05cf90e3f31beda079c77b95a88cc16605fcd8c78d33f73e",
+      "web/src/services/__tests__/trading-service-order-api.test.js": "a7774557b1458c03eb02d021112c8caaa8ede9465931b20e767c59492e3ce2b9",
+      "web/src/services/__tests__/trading-service-scale.test.js": "0ec61f51d09e415e36acf3d93c4445ecd729933b2bea8205af1ce17f9e75785c",
+      "web/src/services/__tests__/trading-service-twap.test.js": "2e7a517c021dcf6c72bcbc66e9eef0b564f3a2f2a8b034cd41c1ad97b9b99f06",
+      "web/src/services/__tests__/trading-service.test.js": "4dc8a922522a7addd2a841b9abbcafd6368c54223f06f4a34806a999a79e3dff",
+      "web/src/services/__tests__/transport-metrics.test.js": "e7e1131b8263ec34775399ddf7993cce538f2aba773f0e49e90d8eeaa980c838",
+      "web/src/services/__tests__/wallet-service.test.js": "d4b6dd11a72bb0a558a5aaa276631233e889e04375f2e4f0c29dc9318d8ea1c8",
+      "web/src/services/__tests__/watchlist-store.test.js": "a59c031bcae813627570942ec8e55e4f40e6a9f7d383cbc6f0358c73f7ec8313",
+      "web/src/services/__tests__/whale-position-growth.test.js": "483fbd3f5ac3c86bfd7bdbb6bd43218b630a220244a816810a3cf5bf36158f10",
+      "web/src/services/__tests__/whale-position-sample.test.js": "217253eef1a0062b80fea7f15af25f8797985a6d6aa7ad66ad75dce2b93c3f13",
+      "web/src/services/__tests__/wiring-followup.test.js": "a685162a92ec499b64ae20f6073fd652e669035140872afb58ac6bfcc0976379",
+      "web/src/services/__tests__/wiring-stress.test.js": "f620ba47cb315eb18f7df5a134758cbdf6286a8e70f38c08911f43045348d42a",
+      "web/src/services/account-metrics.js": "7e1201d7b910199a1ff655be837806ea81546884ab050074eb90bb10fd92a48d",
+      "web/src/services/account-service.js": "290d3111d19182544ab5021d8c723c518f03406bfbebec846c9db6544c005a38",
+      "web/src/services/action-feedback.js": "48a4678d7b6d088bced98933f335295b105b27690c80217ff6543722342cb6d9",
+      "web/src/services/api.js": "55b4e4df4b31ef57b3ceecdb2488bcff32ec94c5c908636f408a941264ca28f7",
+      "web/src/services/bot.js": "a4a81c202ea7f5c7dd75fac09e94de93c5840cd56c1135ab55e3cc475af877ad",
+      "web/src/services/chart-candle-service.js": "fa484f0235a9f3e7b2aaa94e02c4d1a9247ae8dacf63cb984ead1c73d3955805",
+      "web/src/services/chart-data.js": "7cfb195907e57ee13f8cb5a5d441318c3be393facd481f2b8db6ed3e21983cd0",
+      "web/src/services/chart-load-session.js": "cf17acbe0036c0e94f36b5660f7d79ccfce46712690fc39545feec85397871f8",
+      "web/src/services/coin-switch.js": "1d4e0ba35de260d7ff7c61be63008194dff9db60a7ba46505b0a19924e9597d9",
+      "web/src/services/color-palette-templates.js": "51512b7974fb32efb60e5462439db280659f8101837c8b258294927209e0cecd",
+      "web/src/services/color-palette.js": "c7c8be80ec576a3b2f37410d1402f80136f152813399e5a1e4577275095df775",
+      "web/src/services/cvd-alert-monitor.js": "7551bb9b2c9b7275b55a3c590329f7eec5058086179d6dbc8f972bc4394b3dc7",
+      "web/src/services/deploy-config.js": "9b907468d8e7ab69025ff1598ef61dbb7d515a0f145d03f17d1890149ce72bc4",
+      "web/src/services/deploy-plan.js": "683170be0670f8a8ff844bacb919baeb731f58214721c4406ffc96ba3b58f907",
+      "web/src/services/dom-profile-service.js": "833c5450285db59ee7d30037d88a9ccc54644a9bb914a903c1e4283bf9606dbb",
+      "web/src/services/exchange-auth.js": "a4e25113b76466f6b26638744b73c10bf575f8b70f2176b211abfdbef5132c57",
+      "web/src/services/execution-journal-service.js": "3a7aec09e9d54340e77ab778171fd0550a5f50f7dc96b05b356ec694231bd73e",
+      "web/src/services/fill-actions.js": "74a41ba77c6750fffe4ec1680f466bfa19436c9dc5121f312dda738ac384d7f1",
+      "web/src/services/fills-service.js": "567f8648dd09394400c3a088b629ad8a4b93f59a6cfc44fc7f86205eff136664",
+      "web/src/services/hide-list-store.js": "5444dce0be41080af20e38d9a9cecc100d07e501f7ed6d725be06cf97373579a",
+      "web/src/services/hover-prefetch.js": "ff244f2e7fd9ffb8c4327378f9e515506d3c53d41b8183f583156d9e4b25547d",
+      "web/src/services/jev-service.js": "d6b1d71ef5e32a18eef52759fcb15afb59bc3a7048298cc17e61cf49a57140d9",
+      "web/src/services/market-24h-polling.js": "a42584aec5db63025e8d188f46e6280b630c53b80cefa23b2140acddd39c4753",
+      "web/src/services/market-chrome-channel.js": "e42e7e26c03bbed8367bf1d9d6de4041d8dcd9b6276dd83aa7f706dda866bdba",
+      "web/src/services/market-pollers.js": "ac254d52b97d5fd6ca793a1d83f3788d7ce3807d1160092c34a524111caff632",
+      "web/src/services/market-reference-data.js": "31148e4913617af1bfadc2d4beea6cdfa863765328f32ff235b2c32d21322216",
+      "web/src/services/market-service.js": "f96490133fd1982a6b11123a643dfee5ef39663fa1f482303b07cbc350477f61",
+      "web/src/services/market-session.js": "a43b32ae3b38b50fb208106e056bee289def045ab5f98003aa7b440867b01302",
+      "web/src/services/mispricing-service.js": "7017eb59e264b92ab60c76181a63081edf8c3ab66ba1fa8fd602bf59c51894b4",
+      "web/src/services/news-service.js": "c197cae7247fe5aece01310925cfa0f377b07f57625690caec570a201ba32ac4",
+      "web/src/services/order-cancel.js": "2fbeb10d5d24ccd0d64b5a3f79bd6c226f1cd5497b5d0c74b9306a7605146986",
+      "web/src/services/order-modify.js": "1ef8a5c77bf844f3f441c4a7172107ff9c68f29549c446b35451efff39fa046f",
+      "web/src/services/playbooks.js": "2f0ba48f6585b0894b9cc88b1287a317e7c0bc8d5d3e6a55ec55a8ae79416355",
+      "web/src/services/position-close.js": "16ffcf63ced051be02bb6af4fc1d366a932176ca98d5fe9a2e48ece276e75e07",
+      "web/src/services/preload-hint-service.js": "ab978085dd50a490eed11517da6f283da7982b0364d5003db1452cc7a3061cfa",
+      "web/src/services/recovery-overlay.js": "a17ddecb73b209311f7f3b6bea4c590b64c9b675ea0dce934a2224e30d76f7ba",
+      "web/src/services/risk-engine.js": "39e5341633a0767fe90af7461b9ee21b296c165eecd3d15e69f94b3989e63143",
+      "web/src/services/runtime-compat.js": "9b74d5914699e3d92c003d626a8fca19a4cdb47b77af7c3e57658eeb720450e3",
+      "web/src/services/rvwap-source-service.js": "a1691a01af15e1f7b76e06527c4ec284c0cdb71f3212c807085f617405989379",
+      "web/src/services/scanner-news-policy.json": "525b2ff65bd157816624cb0850c55bda6ed3da43e57f57d5634c2316d12412dd",
+      "web/src/services/scanner-service.js": "69aa0a2c6c0d586ff545a7880975b620ff5095286b7e764ec6f90f8d956daac1",
+      "web/src/services/scanner-source-policy.js": "b66da41a516f9c7319849f02893261f59e8bfabd746e248d530e185a0ddfbec2",
+      "web/src/services/stream-handler.js": "9c436e7ccc685625e7db67f1c592ec63fb731dbc965d6dc91ed1b7cf506196d7",
+      "web/src/services/tab-leader.js": "9ca9c8b8a3ab5d3b33b8f672a8918021e1358df1c7e43a317f0c60d0955cd03d",
+      "web/src/services/tab-resume.js": "b0ad9182fa5fe20f4d4604f439e50adcf3b40dc0844b8b4882cac89379b7766e",
+      "web/src/services/top-movers-service.js": "c7a1e15f1331851bd57038c3af56662ed92b9fd4bc8aac686668775803314152",
+      "web/src/services/trading-service-helpers.js": "74223bb97a20521f8ae7a839f45da1b8c0a881b432d8d3cea11377f7698f3010",
+      "web/src/services/trading-service-order-api.js": "7a6ae309599af701b556fcb6b9fe364c725632e09ce4f87d3da42c55a7519320",
+      "web/src/services/trading-service-scale.js": "531a9b847db188417505a58da765837a243c956143d38b5aa0afbdb1a5125d36",
+      "web/src/services/trading-service-twap.js": "3c528a1999465ac681044a837a766806694f2c001106aa42fed3692afb849e79",
+      "web/src/services/trading-service.js": "584a6d4d0d3422f6d9cce743c185d2edd9fe14cfa8735b62fc3fe990e6eb72a6",
+      "web/src/services/trading-visual-sync.js": "93771dcfd225a0bf410c08bc05a189a06fce2745859d3fb746c0659d875474e2",
+      "web/src/services/transport-metrics.js": "defbbb1f3a353b2e9fe913840bfcec1b6a36953bb7f1630289c6b78232178f75",
+      "web/src/services/wallet-service.js": "58465230067e29b4e612f7b6185ee7c6300e511d3fae4bc81e4ba498e1607f2f",
+      "web/src/services/watchlist-store.js": "323441960f3396a798b16c0d0152bf8f4e4c3f919ab679b0cca651aa4d624a83",
+      "web/src/services/whale-position-growth.js": "4f2103161c3c7c065e828cf816278aa1bb0125905d2b3e11117d9e34b69558b1",
+      "web/src/services/whale-position-sample.js": "0740239bcfe5035ce1bb6258f3de69609c5c1273957eca82c7e6eca9189d7fa3",
+      "web/src/state/__tests__/account-state-orders.test.js": "3856a7a739c3d99577b45b7c5d03ac48548aba2c7c37dd76a0cbe0b50ad4f7ba",
+      "web/src/state/__tests__/account-state.test.js": "2161082e71adb79ce1376ca4c01b7807ecfb6c3760ebe63ff65c769ae8edc459",
+      "web/src/state/__tests__/app-host.test.js": "0b3736cbfebf4839349a961bda11678131e56bc54a046928762b87d2a8348b2f",
+      "web/src/state/__tests__/coin-meta-price-precision.test.js": "f56ec1d6ae8af542e5796b08183e13cd30baedd7f68a97262769d0469ce26fb0",
+      "web/src/state/__tests__/connection-health.test.js": "f63d0dffd88be01c05fe167b3e0d26c4c09b1a8d3ffdeadc1c655e3f2b58e423",
+      "web/src/state/__tests__/dom-ladder-state.test.js": "6304b154f4075998596fee4139f1ffc9d1b4a69b37460858b5badd12258449fa",
+      "web/src/state/__tests__/dom-pressure.test.js": "cb744772eeed09db08c62a7a00d6531fa00566d0a36880b5b31307eb51d8967a",
+      "web/src/state/__tests__/dom-profile.test.js": "26f3d9a68f8098a465a6307dd11a394ce116badffcc64eda0786855a936aa388",
+      "web/src/state/__tests__/legacy-globals.test.js": "026e48053c206a7e900b7f15780c3931539b31164b5b1689a954949a43518195",
+      "web/src/state/__tests__/market-book.test.js": "eb3b3e1a095adbad50f1fd7a1ba554dfd86b1f5af8b7867066527761e27c8a04",
+      "web/src/state/__tests__/market-candles.test.js": "8a78ed80f9f031bdf9d54b69894eb20d974542cee54b34602e02c64aeaf58cc0",
+      "web/src/state/__tests__/market-state.test.js": "c24905d3a7ff4dbff313f503e0e615ec904e026cf8afe5ad0e072d2f6c43df98",
+      "web/src/state/__tests__/market-subscription-state.test.js": "3b709394d35181322d1cdee304856290712450f44ea9f044492f99dbb8f4dd12",
+      "web/src/state/__tests__/market-trades.test.js": "6b15c0217ef211328638ebd70d9382a3706c307af9016e32a2547bc73f2bd0af",
+      "web/src/state/__tests__/runtime-mirrors.test.js": "43e09314f29a597869bd06bd6d1f03fe02ad59ac3a3dd84b0e464e7a550760b9",
+      "web/src/state/__tests__/scale-preview-state.test.js": "ea0d4004ba4451582a0b56ac6c99769cf4dcb2bd70f2b19d80d9fd270f19a5cd",
+      "web/src/state/__tests__/selectors.test.js": "c7a443d58bf37259f18f6b3c652985ffb026dedcfdf8b6ab849508b27af3c592",
+      "web/src/state/__tests__/store.test.js": "a414f9e7976b68735707edd227fbe94c9bd250650a2021453ae18eef98c04b09",
+      "web/src/state/__tests__/strategy-host.test.js": "355903ba5977d52abf783876a4b4db558bcdb4c6d3dd05f31d600bb034b1eb07",
+      "web/src/state/__tests__/trading-runtime.test.js": "c05c2927ca76e0404d37af7ee6843c82852aecfb73095c909b7a50961ea110b6",
+      "web/src/state/__tests__/whale-response.test.js": "293664c60b7e62469f181080cb8b56e28528bfbee3229a39a23c80fc202a2cc0",
+      "web/src/state/account-selectors.js": "5affad25e7a9b71480dcf935580acbadc55f6a09ae56413ddb287dd2fbabf0e3",
+      "web/src/state/account-session.js": "8eb42838de8bd7618bf0cbf8415b44fd29982120f0e016b761568d3affdc6872",
+      "web/src/state/account-state-orders.js": "4f8b3a9742bd332ab74324498eed5add188675e391333ee7831e2877129aec0d",
+      "web/src/state/account-state.js": "f6235ff0c6280fff8d2529045cec11d98bbf3c02c9b7b8400816585cf2938848",
+      "web/src/state/app-host.js": "b4627ea26671920867e6362d821d7ae0cb874a4d2d21646391f706acd1b9744b",
+      "web/src/state/app-state.js": "37fbd9e05c9939e17421fe4ca75840991b44ea1307dac06632713c61ae9a9cdf",
+      "web/src/state/chart-session.js": "a593a1249a90fcc32101bc2c8b812bed278d379419c62b023e33d554446b7420",
+      "web/src/state/coin-meta.js": "c9340d2e79b74b36ffa976b9df00c34ad134ffac078285961ad8669f05f4d1b1",
+      "web/src/state/connection-health.js": "4e79a2035994a6fee2742f467b6c9608f515ee405d2bd17f3a7c62ab1f643885",
+      "web/src/state/dom-ladder-state.js": "fcc837fe59b1b1148de73e9a35473a1703141c64d8558924e6282055e067b257",
+      "web/src/state/dom-pressure.js": "ad245677044727c394c30e2bea6d916f890a871da3fa15de435ac103b0c765a2",
+      "web/src/state/dom-profile.js": "2c88ef47a0e6cd6fdd9e8b6411b3f8f87d20516777af2a5b226368c3ebf9e1fb",
+      "web/src/state/effective-trading.js": "4392a8370ff9cd3e19397fb02f01d00dc945557f813b590b477138a2df047e73",
+      "web/src/state/legacy-globals.js": "66fb5cf2e73ccbb2e3264a1457008480dbf80b0e5cc13728685368cc2f2d9f0d",
+      "web/src/state/market-book.js": "ea0677364b2ba670374637c7cb791dede62a1702189abb7760c8a4b963ba97e1",
+      "web/src/state/market-candles.js": "5e98e7980e226a153c4532c58aa5de272ec5fbd75ac7980a0b8b88937203abf4",
+      "web/src/state/market-selectors.js": "e0da705e3ab44383e9043636945c2236f0a6cf6dbc32bab1bc4a33879c317bce",
+      "web/src/state/market-state.js": "2d9b71baefb1eb2d9e1d1f65bd2139c18706071c8eea03ccbc88a60faf6acec9",
+      "web/src/state/market-subscription-state.js": "3eb625a94b01b93dd00b262cc6d544fe9c537bd5bd036718723353c8a6dba29e",
+      "web/src/state/market-trades.js": "2e3c402e251a3c0aeb6898e37afff7878021ced97a6f2e60ddc116f56ba75a40",
+      "web/src/state/preview-state.js": "179ad8fa93a17bf4d94a1f20817de64020942e5836eb71710d096f2253c8bb92",
+      "web/src/state/runtime-mirrors.js": "c64ef13ffd99a72cf3e1e951580f25b5ede7ad149e6f528d8640a5e2b5f3f8da",
+      "web/src/state/scale-preview-state.js": "091dfa4f4db6f7499f3eb42a9460bc40921916fb293ff8b1671c6b944d778f56",
+      "web/src/state/store.js": "33358cc47caabac7f8f3e8c8dbb68df101c09d24c26887fef9dec3ddc8eeef31",
+      "web/src/state/strategy-host.js": "b0c8a0bf874950551045e8fe77bf7f1eac21550558bbbe4854465e6238b499de",
+      "web/src/state/trading-runtime.js": "7e104563d8d1e3b1740bf45efb0c7f0d57cd77fb878738334d92f5b22647c6ec",
+      "web/src/state/trading-selectors.js": "c0e62465b58821a49439074917996f203f5a5078058bbe2edf7c46729ace4ff6",
+      "web/src/state/whale-response.js": "b4e32ea5797bcdb2a3734e21e8472b0e2b4e4ed1d7a5fcf4d76a04a3ca07746a",
+      "web/src/strategies/__tests__/bot-lifecycle.test.js": "0fbe776adbe1a32d0457c4e6a0ffd33d679d7ad15fc3f23f293a1528a96481cf",
+      "web/src/strategies/__tests__/price-feed.test.js": "88ec009dd45a0d94ff4829f2a0e75bba09d37f4d8c9d2dff6f460f86bf6abe84",
+      "web/src/strategies/price-feed.js": "19deafa4ffc7c0942d98faf860aea2b793cf3b7e3c50b077644b24870543a344",
+      "web/src/streams/__tests__/account-stream-ui.test.js": "1ffd369a593e5ab6b30db98948a1ca31c97566f357c70a28fe61c6aaed590856",
+      "web/src/streams/__tests__/account-stream.test.js": "71ace010c0aa798d71e248e4e27e35d0be18d7bbb75b30e3f9ee6618f629f897",
+      "web/src/streams/__tests__/client-id.test.js": "5bcaf8905341461331ba62b3d367f0058c74d3882b3c578b1ae0652c82ee6299",
+      "web/src/streams/__tests__/event-id-dedupe.test.js": "d06e906cd73c01769953e2a4491938b63e14f42d6c72dc2bf16705fbc857d042",
+      "web/src/streams/__tests__/market-price-runtime.test.js": "090a97102e7fc5f831275dba72a26b706daa68e85db1f23e90884c8521dfd174",
+      "web/src/streams/__tests__/market-recovery.test.js": "c5cef9fa27c2b87e01376dfe3347a5864b67e116a9c8214d2451339086a5fedf",
+      "web/src/streams/__tests__/market-render-runtime.test.js": "fdd4a09c07e715aea0559233515106b392b3ad80b43bf3e532efde71d05ddb88",
+      "web/src/streams/__tests__/market-stream.test.js": "28b8451b993b95d2d82b71f9ca72ea7c80a2fbd314bd8cf1a3c3c3f2e911d0f0",
+      "web/src/streams/__tests__/market-subscribe-client.test.js": "437faff787a709b6b797d34ea94de8bc5e84dd4dd35af542fa9e8edce330bda7",
+      "web/src/streams/__tests__/market-subscription.test.js": "360549c275611a9ef085d29aa14b7856a00fff1065d424a4169790e3039b9cf3",
+      "web/src/streams/__tests__/market-ws.test.js": "819d8e6e8f4c7fa7088f5366ca76352913295b96f82065c577596ce792e4606a",
+      "web/src/streams/__tests__/module-contracts.test.js": "d67ae4d3b6d6fd899ccca3fe7985f37f0c3da2e8e5f0fa53ccf367958bd77568",
+      "web/src/streams/account-stream-ui.js": "d5a3f665d296b9cf529c5a3825726f4198b697506273c2d06039f0f530c48a91",
+      "web/src/streams/account-stream.js": "f3288d01e51bc3f0fd98b201940535d33a08e6e497d8239f77b4ae12ff980955",
+      "web/src/streams/client-id.js": "42fa0fd40c51f17356594d1d8fa559a9fb8f5c2876a17f469a7c099d61c2167a",
+      "web/src/streams/event-id-dedupe.js": "3aee1b767c693b72e7159b37872f75ce66405c074d113c57b56856e1d29fd08b",
+      "web/src/streams/market-price-runtime.js": "f9d818bf7f0095bb215df55a5cc4668bf29a602adcd6cde01146ed396547acac",
+      "web/src/streams/market-render-runtime.js": "022245abca8b55703754886f0ca5621ae1aeb7c8471715f460236fd54615ef3c",
+      "web/src/streams/market-stream.js": "481e8e9127231f2c426efb726a3fd66873f28e8246cb0c3d21f5a0c84fb85de2",
+      "web/src/streams/market-subscribe-client.js": "a012b5a189a4b784ca3b50082548e026f0af0f1a61699b922cd8c57f9ba4928c",
+      "web/src/streams/market-subscription.js": "c4aba3c3e7cacc1cba924cc25e31996a88f2227707f082bfcd6344a487726592",
+      "web/src/streams/market-ws.js": "c63b483fd793e9c3883b0d676735cc0f953746d44981ca08b357aef6e17ed299",
+      "web/src/test-utils/canonical-state.js": "91bf5ec05b385d5d5cb95d92d5468fc136221cdadb53a854026799ecea82f17a",
+      "web/src/ui/__tests__/candle-overlay-ui.test.js": "14445124d50da1edc3d0897da359514061fa91ab6cf7e497125a0117e78d3af2",
+      "web/src/ui/__tests__/chart-drawing-ui.test.js": "f70549776df6773d6e14ff98cb34d7add3d0e6f2f5cdec1def4fcff1abe3d97a",
+      "web/src/ui/__tests__/chart-indicator-ui.test.js": "e17f6332efbd70520cab9dbe75d99dd797ef733df0f5b6959348da98d537fd7f",
+      "web/src/ui/__tests__/chart-line-labels.test.js": "e07adb06c425f8535976a1543e5ff439172179f024567401f41685b7dabf0eca",
+      "web/src/ui/__tests__/color-palette-ui.test.js": "943efd42f375062ae65f3799d5b58f50c1aeff01d1a09c335864b1ac78b3f5fb",
+      "web/src/ui/__tests__/controls.test.js": "e38c27103e1b583476c1f369183c67d45eec6c4d8c0fdc28fbab4fdec6b2cd25",
+      "web/src/ui/__tests__/design-system-shell.test.js": "a43d37dfe20c01a84a34e296de1619e05a67fb99622da796df6a9e6244cace7b",
+      "web/src/ui/__tests__/layout-density.test.js": "828d22695c0fda3d19092ee6b72cb73f690ea8a0d3531de7c294b275792515da",
+      "web/src/ui/__tests__/layout-prefs.test.js": "8e2904782f2f8140792007ac13431adfcf0fdee586f56a2a5c1f89541a87bc91",
+      "web/src/ui/__tests__/market-display.test.js": "43beedc05e846266e132e3e5cb0462569bf6f27340cfd8d07cbe3a1c19140b08",
+      "web/src/ui/__tests__/market-ui-funding.test.js": "8f30e78b95ad8b013a9db818b7e078357677ab8260004e815fc1c91bbf8e97b5",
+      "web/src/ui/__tests__/market-ui.test.js": "1e92bdd89423db6f45575bc1cea7ac53dce06ca2c4b4d6751594bfca8c13420b",
+      "web/src/ui/__tests__/order-ui.test.js": "ff573ed952c04df73a9df4a25e99be0ffdde98ed2a0768c9c40715adfe8a5c5f",
+      "web/src/ui/__tests__/popover-controller.test.js": "af5dec24c368fd355f087d10201368e22dbf963516a379a292629a83ca56a538",
+      "web/src/ui/__tests__/signal-radar.test.js": "584b1680d467c0664a03f56ed9f0a3570cd134b270181d1c43c42833a9843e4b",
+      "web/src/ui/__tests__/tabs.test.js": "86b55f0ddb36bb8914077646e680c395747c0c9a22684619e8dbaeaedbe3fda4",
+      "web/src/ui/__tests__/ticket-chart-actions.test.js": "d8bf55d2accc615e7656e3df8ad1a48173ecf2f38984174fef1bc096f57a853e",
+      "web/src/ui/__tests__/ticket-fields.test.js": "76e5b81ad3f8f68cc987ef5d96c40ddd40756a78a5e70defdf249ccda11c5780",
+      "web/src/ui/__tests__/ticket-form-layout.test.js": "a23159fc2952e7bf952b6a83dd5a595372642c2f590db2b7784f5c9c37301928",
+      "web/src/ui/__tests__/ticket-input-runtime.test.js": "12ec35c5777db6e83ec85e79820983711416dbe2bf9dca6825613c7de5b6ca40",
+      "web/src/ui/__tests__/ticket-limit-auto-track.test.js": "675a0fa7d1475def7605e07f6982f883e9b7c8616fc70f26587757a5c1cc57c6",
+      "web/src/ui/__tests__/ticket-mode-actions.test.js": "97995e5f2080a54e7c0e6ba6cfd60692084ac376853e8231694437efc0fdaa2f",
+      "web/src/ui/__tests__/ticket-mode-runtime.test.js": "50d63a1ec50338921fff518c8b4ab772acdf5bac96ab1af98264cf9634fb0356",
+      "web/src/ui/__tests__/ticket-order-preview-runtime.test.js": "a174ec3cc1301fe8655efe7e5a959122e0ab08b89b12a8774d4dc4eea09c16cb",
+      "web/src/ui/__tests__/ticket-order-preview.test.js": "ac9e0e9925d9896be8807e1994695d8f1ad526eb9237a9ddfb6ff111a6294454",
+      "web/src/ui/__tests__/ticket-size-actions.test.js": "c7d597ae78424e8ccb6fcd03368b7091c28a0fdd420f1a8fb2edbb105d18ddfb",
+      "web/src/ui/__tests__/ticket-sizing-runtime.test.js": "7402788cc21a77b4149588c573451000df528db139fdf5b4474064d139c23340",
+      "web/src/ui/__tests__/ticket-summary-runtime.test.js": "88c385d3ebef245217d7b1e5bf68c4333662363b66fd41929e89f3ee80d157c5",
+      "web/src/ui/__tests__/ticket-summary.test.js": "5ea8b3c05f29dcf11152af572443f32d614b01cb113d07e0110295659d14c998",
+      "web/src/ui/__tests__/ticket-timeframe-runtime.test.js": "98dac6936c8b45354c377e51ed760195e644691742b2323b1e7fbee8f3330a9a",
+      "web/src/ui/__tests__/ticket-trading-runtime.test.js": "b6e62f2779b50b70011dd48a655a94059c6dd448e846c540f699478e0ed9b3ae",
+      "web/src/ui/__tests__/topbar.test.js": "9700f1e721b8928206f9526aa876dc262f2019fe1bea8e7c6d4ca6a66cab4d71",
+      "web/src/ui/__tests__/wallet-connection-ui.test.js": "f0ff2ac398d68f496fc246483294913867dec0d5f541a23baba3095769b39d07",
+      "web/src/ui/account-ui.js": "ee5433c18de6d3d105f470e662bc989454962c6bb70db330e4697bfe191363f0",
+      "web/src/ui/alert-sound.js": "f8d6125e949a30c4e9459087411c4d33d030870ed288487dcdcaf83575000e3f",
+      "web/src/ui/async-prompt.js": "fe6b108daf32c8901a53962b4637a7e25e305105c1b53f28316bebaeb51c5a4e",
+      "web/src/ui/bottom-panel-resize.js": "220b8e7043345b547e956d4d2c4d4d53b697c847e4d9fb3fcd279150a885409c",
+      "web/src/ui/candle-overlay-ui.js": "2695d157c76e4b0eb6f500759730c7072e47b9c020cdf6818e6e37bfe24d4c02",
+      "web/src/ui/chart-avwap-editor.js": "de1de2a29e3955c3fcc26dff2ab8e094fe52de51fdca18d05c9b7d9a5ad81ec3",
+      "web/src/ui/chart-drawing-ui.js": "0ebe774ab5a23a9c40e84274e135aea5147745f03f0da36991b25dea1dcdd4db",
+      "web/src/ui/chart-indicator-ui.js": "dad529c3cef20bf7b7f7807eb0bf7beae5661aa17f9f2646a5366b8a0f522eea",
+      "web/src/ui/chart-line-labels.js": "dce1c76342957be576de87e6cc11067cb148fb01e1fff24287cd91117eb968f3",
+      "web/src/ui/color-palette-ui.js": "90dbb06082a70fe5670f38c80bb22865ecf1a98574b9e4b913961a8f117afbea",
+      "web/src/ui/column-resize.js": "ad99f1f9cd39d2150a9414c9d858dc3a0ce4b8bc7bb4b748d217033df4b252a1",
+      "web/src/ui/control-surface.js": "c89ee906b7eb0a5fa134c6daadf9bbc6be791c320ebbfc83ba7e34ed34d38a7e",
+      "web/src/ui/controls.js": "f66566be1a30d78f1b022cd1753494c2f2716dc9bf0cafe718ac99e945ac05d9",
+      "web/src/ui/drawing-text-dialog.js": "c9928c06fd6a3974c228cc78fedb712c706861b62ba61bbe4a0d8d9cb79d81e0",
+      "web/src/ui/layout-density.js": "7a4929200af0babfe559f51a9607d240597ad577ecd854f499cfaa6f17b517df",
+      "web/src/ui/layout-prefs.js": "8a386f5a80ad403e1016070537f840ce5f8ff20bb90c43da7366ca0984f766de",
+      "web/src/ui/market-display.js": "ef5ca10152cac2659b90a7e6958afc251609048a8b501e12ef32071645c68ff8",
+      "web/src/ui/market-ui.js": "646a8fd540457a319d888a8effed59378951858aa3652975f7285f2f8e2cab5d",
+      "web/src/ui/order-ui.js": "d8daa86ce289eb3978c970890f82374296f35cd63bb5f7fc7182f9fa08bfe7de",
+      "web/src/ui/popover-controller.js": "e2a99f011c3f67c50fc1ee6d53b726e207766a8328f389bc35fb5e6da722bddd",
+      "web/src/ui/signal-radar.js": "c255ba6ef3a905960a6f2fcc3ce4ca0b44b6a981d3fe5ee2a80640c0e69a49b9",
+      "web/src/ui/tabs-preview.js": "b4eef2ce796d7bc2bb38f7e37334cb659ed74f7ad72f73accde695539cd21af3",
+      "web/src/ui/tabs.js": "d2e5fcef1a3ccc25c59ca4d86de1f666b69e350dfca20e4c2174cd41f0359473",
+      "web/src/ui/ticket-chart-actions.js": "8f3f15459a1f75f04d154bd9b96bddabe94cf3d2cdafd06920a81a32dad3aeb3",
+      "web/src/ui/ticket-fields.js": "44545907e10dcbb00525b00f13e6a90e69d2e83462a965ec855be7d6e40af617",
+      "web/src/ui/ticket-form-layout.js": "0e3cfc223d96f993f6884a3405f42ebc2ccc3116b51f270d73abd5e9cd9c8b28",
+      "web/src/ui/ticket-input-runtime.js": "7ffd894149d6cf132a2c40ea4abf1441131f6526fe7ee6095e0d282be80c3964",
+      "web/src/ui/ticket-limit-auto-track.js": "78970e95352a51dd04c6e8700b12a6ca33d002362f4eda34b851fc93bc6780ea",
+      "web/src/ui/ticket-manual-state.js": "0b71c43da12eeeade8cd4dd13aab50c2595564d2c240e3e23b80119165ff19f8",
+      "web/src/ui/ticket-mode-actions.js": "29762cf0eb29005d0d49142700fd8ad1d5f191ad7eddaa0c04b27e8146afc615",
+      "web/src/ui/ticket-mode-runtime.js": "80f62556bbe60b2963c8928ababcd633700f8320ad4001f4119f966307dadc39",
+      "web/src/ui/ticket-order-preview-runtime.js": "00da4a422eb02e9b77ccc06835c8cd7465afad9ac5ef8e645a820360145fc873",
+      "web/src/ui/ticket-order-preview.js": "1f19cc0818d1170850b5dc2c9ee78ce92e1245b33e8bcf2e950dfe9279277d57",
+      "web/src/ui/ticket-size-actions.js": "56eaf4ce3df76b5649ad72038d404c8acabd7b84f4325ad362112106cb9efbb8",
+      "web/src/ui/ticket-sizing-runtime.js": "fff3437bc32716b6caca1c54bfad4488b30497c40d1d13ab4f18a71b4d05ed71",
+      "web/src/ui/ticket-submit-state.js": "c2006cdedca4c6c4c81362b75a36d178f58ccca82c4a052bbe271f62d197b79c",
+      "web/src/ui/ticket-summary-runtime.js": "568eab769077329a96889b533162082e09ca0ee6b796dc4043cb24b203bba003",
+      "web/src/ui/ticket-summary.js": "fca597aa2c465a77b50f877d7a988ee3ff90eba3a88d689917e250b3d75a646a",
+      "web/src/ui/ticket-timeframe-runtime.js": "edc530826c897ece396723c0af313e4ef55fc250f9b2d83d528a3c48f865b24d",
+      "web/src/ui/ticket-trading-runtime.js": "8eab478fc836d6c2b1569a67a52db71fc86fc5a9e4f827b11e3379af3f74ef46",
+      "web/src/ui/ticket-transitions.js": "3a8d1f5fd7cf678da17c35b32343b4dc8702586ab64b75e70199c5f681cf87fa",
+      "web/src/ui/toast.js": "d794b6ea80ab1b5e377c5d09282f3d67ae7c0dd3a2590b1cd4214480c4cc13c0",
+      "web/src/ui/topbar.js": "55eaae8bb7c2757f2c686e797d936ecf841770de921c218c79c08ae0a62becc9",
+      "web/src/ui/wallet-connection-ui.js": "dd2dc34f7b7a7184a3a4698cb042029f51d4cfa9d5dc168081294b87d8608b5e",
+      "web/src/ui/wallet-modal.js": "012bbcb09f4bf110a5e815ac4c3b31d5e59cd2cd0b680a1f31f9ba5c403325a3",
+      "web/src/utils/__tests__/format.test.js": "8f0896e0388757af1a0a1eb12e447ceca1d747562574c408b46828ce53bf12d5",
+      "web/src/utils/__tests__/frame.test.js": "e7781a48f4a865e20b993b712a7cd33a36ad02997f453ca8f619d67ba2761821",
+      "web/src/utils/__tests__/helpers.test.js": "56410199c77239871da34358fd56cbe07dc12cd4d7c744927b325ef79584c377",
+      "web/src/utils/__tests__/html.test.js": "c6a401f0e05c229cb8820db2bbd612cb7730d773dd5131dac9ee1deccdafaa85",
+      "web/src/utils/__tests__/performance.test.js": "bf4cd6e144dcdb99168ddf6639cfd92ee9d39d1aa6daf2531cdb9964713c3834",
+      "web/src/utils/api-resolver.js": "00cb7749e33dbfe5edac7f0076a9fd475759f27f0b8c47820750c3a2685c2389",
+      "web/src/utils/candle-time.js": "e3963f82dc95ea2a4c84d42e1238e13bc40b6e8783c301262edf8d9863df1cab",
+      "web/src/utils/fill-side.js": "a0769842896a70f127c8f6d0e7a1408c03a6edd81e97225bd16aed9d352b044c",
+      "web/src/utils/format.js": "a6112f13a6b0457776e5da6f9ba93485e97afd6b24f5ba9f799cd7072f201946",
+      "web/src/utils/frame.js": "4a36717f0bc2493ff03839442a6adb139f8f5e3ee738042e3b305f6f8ef3e0e5",
+      "web/src/utils/helpers.js": "62be1dfd36f18a3b79499e9a7aafbcc26e5d4a1b62c9d83166570cabff44b4da",
+      "web/src/utils/html.js": "a51145b772a1d922ff82121e71c34d2f3dd5d3240921bf72cbeae6c351fded7a",
+      "web/src/utils/performance.js": "7c0c36d7fec9b00e546f20ea56cb297c95ef1158df6389d3bb217e6c00dabe16"
+    },
+    "manifestSHA256": "8aaf26688e338fc6742ed3bdbdaeecbbc7fecc6ffc1de86cc94bffa641ba7361",
+    "drift": []
+  },
+  "changes": {
+    "totalFiles": 91,
+    "productionOrSupportFiles": 58,
+    "testFiles": 33,
+    "files": [
+      {
+        "path": "cmd/server/chart_candles.go",
+        "oldSHA256": "e715143db8eecdfcca793bba15d4920d8a49e27652b881cf866b8da8b966815a",
+        "newSHA256": "71d98bdac2b0b814e22634037da02c310ef01b3c2d539ed4ffcfd6f88806d967",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "cmd/server/main.go",
+        "oldSHA256": "f3f644132817eecc123d285f3378424ecae9eb717ed5704edae88ea24894ce0b",
+        "newSHA256": "ce2be153b7a7e654ef875a2cd3dd25465e6831e872b58663d20c405f11cda218",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "cmd/server/proxy_info.go",
+        "oldSHA256": "26eef7a0a0b49c17e98f30ef3cc457cc109bce9d149d49af9d57ae94cdc4dc87",
+        "newSHA256": "870ec703c69a9015faf38aa1c4e6abc840cbe058f5c7a87969587552f0174baa",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "cmd/server/session_key.go",
+        "oldSHA256": "51ff62c0c58536e7a19d047100f0a8a6f0ce58791d664225f335590b4b921dbe",
+        "newSHA256": "119a8137d07ffb62009ee99e8b6aefcfaa715d3ad4f6ecefbcbc41fbc3f26769",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "cmd/server/wiring_followup_test.go",
+        "oldSHA256": null,
+        "newSHA256": "9185331f27f3dc5c22885d4bb39182cf091bf2a4623e69fb72a4369de81a28f6",
+        "newFile": true,
+        "test": true
+      },
+      {
+        "path": "internal/domain/models/bot.go",
+        "oldSHA256": "9290bebcddc1d9867279fff947236116d06a0afa23e7b74170605f1afacaafdd",
+        "newSHA256": "bd5b9d2d0cce6197f80c255e7bf978e20eda2230118b7fe7aee17d483b9167fe",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/handlers/http/account_handler.go",
+        "oldSHA256": "84ad20a480123f3b27ee2b486faf62c1165ccb270fc798323308a2bae6484c4a",
+        "newSHA256": "8c4fdeea70f3d2cb6f106fe0c059c7b079d144bdafa9dc5f3d232e31cf77dbe4",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/handlers/http/bot_handler.go",
+        "oldSHA256": "7c6c8221f040aa9328db7dc1f556f3152ff8eabeee4ba4578ac8aa4371553d14",
+        "newSHA256": "590c1b98edb69f164c8d3a1800bf57771222fec17de057399b5a62bea51a4b04",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/handlers/http/jev_handler_test.go",
+        "oldSHA256": "efdf597c06be71f673c58a7e6cf8bfc7e1d9975198c017159cf1aa17949809d8",
+        "newSHA256": "fe68103acf37c4ca4f76de02c81497b854ac9c42488b279740768df8cf9ce686",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "internal/handlers/http/wiring_audit_test.go",
+        "oldSHA256": null,
+        "newSHA256": "4a777f0dec7cfece94a88a5b3ce74d84f344659c24f41fdf0ee0b102aa180766",
+        "newFile": true,
+        "test": true
+      },
+      {
+        "path": "internal/handlers/websocket/account_stream.go",
+        "oldSHA256": "5e58bc1f814434366f849f3cc600bb6ff612f9fbfdc7e9c52d124561a6f07517",
+        "newSHA256": "b541b0caaa8dba8d20721c96fe098337bb411bf2d433a7035124b6c63cbe6217",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/handlers/websocket/user_ws.go",
+        "oldSHA256": "ef6f81b451e3e02f18d2c420a5fa691adf49ac5f9a62669c0cf92a43ec2a66df",
+        "newSHA256": "c7d0239919c418dbc837524bf8caf2a7314e32e030561bd0dd5cace0ef80ce60",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/infrastructure/exchange/hyperliquid_account.go",
+        "oldSHA256": "a67e4624afec9bcc26bb73ade58c07c816e556fce9404f282b01c4f962c2dd4f",
+        "newSHA256": "27b01d4bc32f789bc6f8899c2f21bc89418f1f3f159884de68941a2956a93907",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/infrastructure/exchange/hyperliquid_cache_eviction_test.go",
+        "oldSHA256": "6d26de62f4a3d15eea48538515584112469f8870b4f9f1e00ce3fafb7bce6fea",
+        "newSHA256": "0eff2548aa4c710156f0b487bcc5d0ae62e3af0ead877343f5217ff9ca504b78",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "internal/ports/exchange/exchange.go",
+        "oldSHA256": "9f60f007376b7e56683e5df538595bf647bd54fb8bb80aa94c01eee269a6666e",
+        "newSHA256": "9d658d7153cd525003b344d255954e52f07125d7f75d285fa450acbf22d7fa40",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/preferences/color_templates.go",
+        "oldSHA256": "f40d51fe501da20419dadbc341be867152f772e0997373bc038421a0880de7c6",
+        "newSHA256": "1bd7fb72aecbc12cba5bd84ce21df3183ec741b48d7ebca227b0e8557d480f1b",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/preferences/color_templates_test.go",
+        "oldSHA256": "792936dd9ae0060524fbb1a9d84f6261373d139e7a29f18576c87c0fc91ee9f6",
+        "newSHA256": "b0f624140eb5bff31cacb53d9c4e4f20bf1e7ffa7531b8c04cb826938ccdbc7b",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "internal/services/account_runtime.go",
+        "oldSHA256": "4c076e615a16ffa1348005f6a5f1e410f42c30bd4781c1b7fcbc2c394b09dc7f",
+        "newSHA256": "5a5aafa7795fa0f914e997daf7a61160e18492faff27c9821d64211f0ace4296",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/services/account_service.go",
+        "oldSHA256": "342d654f26166c1eea57069c23e0b9eb83b7b83b9012092bc32d5bc67c0f8233",
+        "newSHA256": "4faa6a5ea833f472388fca3037aacb3e7e4294a402cff2ef759ed385a9334345",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/services/architecture_repair_test.go",
+        "oldSHA256": "16202ea9d4385511d002caa61757eca5ac00c819b8559d93683fe5128b99b21c",
+        "newSHA256": "e99185cf5ecf16dfff27d5a991e1ea43cfeb5555de183609993ee7b39e6c58eb",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "internal/services/bot_service.go",
+        "oldSHA256": "9e6527d3b2f29a454cb4640d5a99c8dcf753f64024a0e45455330c1b0794217a",
+        "newSHA256": "74ea8a8bcc526ce92a36085d9ffd23106a797aa1fffd8bc151165f1c22020423",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/services/cached_account_service.go",
+        "oldSHA256": "2fd7e9600fe164cda06c6c5a9a63607eb153044c907576fd874aae939832f580",
+        "newSHA256": "a20ff5a8754b220b06592fa2a476888253cfb9657670264c34cfdb0fe6b68531",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/services/jev_service.go",
+        "oldSHA256": "bef401b0e15ec31df57fa7cc41506f5817e57e867f40658cb669e124d43433d1",
+        "newSHA256": "c0b0a7a5286bf9680d56bd59b650d605e7aea37f8f0f0d8c092fcc5fcf922d12",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "internal/services/jev_service_test.go",
+        "oldSHA256": "28c8c585e3397fa119778924416412acea20d4bf929651764d475bbe6d29ade3",
+        "newSHA256": "f01f662acc87b9bd5368363edee90ef4717bcffa43927b4241c5370dad724313",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "internal/services/metadata_helpers.go",
+        "oldSHA256": null,
+        "newSHA256": "5754d583a51736485cb22aff7b980ccdc4e8c8049887cf2e2e8ffa1b8740b8a5",
+        "newFile": true,
+        "test": false
+      },
+      {
+        "path": "internal/services/order_service_protection_retry_test.go",
+        "oldSHA256": "a1f7d1d34098429153698bcee14fd83d5da4ce0278eb042a5e5906777e27d9e1",
+        "newSHA256": "81416534772675a787cb89bbb074e8e8a45eff2363be008bcad72293fa73a9e6",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "internal/services/wiring_audit_test.go",
+        "oldSHA256": null,
+        "newSHA256": "e0254cfccf16a99c585fb6a40f0f13f607b19c1f0993e4ded3a7a8cd1f663b9f",
+        "newFile": true,
+        "test": true
+      },
+      {
+        "path": "scripts/architecture_audit/endpoint_inventory.py",
+        "oldSHA256": null,
+        "newSHA256": "002ca8ce0c5be0fe9764f90d32a268b1cf910c65da6ab0afafa88c9a07a5893a",
+        "newFile": true,
+        "test": false
+      },
+      {
+        "path": "scripts/chart_live_smoke.mjs",
+        "oldSHA256": "1914eb12fc10679da2a65a7ed082bc7fba8da7a319ddf25eb71383e27445889f",
+        "newSHA256": "d06e0a8f1da63bae14a29dcbf6b55821f9f9cecbfa1c69a60720d516de873f87",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/index.html",
+        "oldSHA256": "bcb92f2d9db7484cdfbe608959a2eef759042caa6a7cc38b6ac8081fbda4bffd",
+        "newSHA256": "dc4119f8daca8782b7b9e19a62a6ee31a0e16659f17148aef7394d9cc644c5c6",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/bootstrap/__tests__/app-runtime.test.js",
+        "oldSHA256": "e149570b582de641d595cf8da968854185f80dd5c5355bd0a86b16f5e1807c25",
+        "newSHA256": "c60e979558f9976334933748567db42d95f83221a9d3f73d4c9faa8eee1ec073",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/bootstrap/app-runtime.js",
+        "oldSHA256": "7916ff263ade10d1c40e50853fe5181941c1e0397c7f29479fb2d97f91257335",
+        "newSHA256": "11dbd0b4a6042035831c28d937a7101d15c3d50197518b054a5cc5b3d4c6c88a",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/main.js",
+        "oldSHA256": "3596e7fd85f43ecfa4b5ee168604b97bb1098f072995a473a600eac63966cf4e",
+        "newSHA256": "87a26a5ed8df2d2b305db160514406f009ff85d626218c60c233343062e14af3",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/render/__tests__/trades-header.test.js",
+        "oldSHA256": "d239eeab4e8b8f2b44f72671a245b9bd79c1ca0f0d0d302ed21fda505093a733",
+        "newSHA256": "54dd0233bbab0100969964dfcf44f674b5570105003a38dd89aac8d4df9a131d",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/render/dom-ladder.js",
+        "oldSHA256": "d2433ee1e049cad8e81e0eb0f375344f72f848bff3835b90e34930c0e0e6ec02",
+        "newSHA256": "4b468067b34d22a58e9bfd84df7175d0cd5443e53339ef12d8e5323cfb71faa7",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/render/funding.js",
+        "oldSHA256": "7e6312f7a4530ad33a23b78f2c683e900c586b143dcf9dc427590239b4588b96",
+        "newSHA256": "2125d5ee77b3dff27c8aada7f247fd768adc62aca42673573ba5dd97cd178129",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/render/trades.js",
+        "oldSHA256": "64d0c797538255f5669694d6bd8cb669111ba1ec61aef099e877cb451ff1c0f2",
+        "newSHA256": "9ac69470d1a50d33326dd16eb0a528eeedf9db871d5bba452e18aa358f245c0a",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/__tests__/api.test.js",
+        "oldSHA256": "fd0f7708fdd091a733759078be95776b96b8576ef6349fe4bbffa1da656d6730",
+        "newSHA256": "af6838d4f9d0231bc5774abd071be51e9ae94c22dbc5600733e3ba48dc186ee2",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/candle-recovery.test.js",
+        "oldSHA256": "86f30b9c3a6652b3a9aa4b725ce6d1eb7f0090ad21460461f4026727b7eeb509",
+        "newSHA256": "c34786f501a4b6884bdbafcc9354da496c3a99b2388eee8a9c72f05187f96109",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/chart-load-session.test.js",
+        "oldSHA256": "314856c3e6c7032280d9b0772eafdd8f6d4ee0ae4a32e342b88e96cb9c0e2842",
+        "newSHA256": "db1568c98fe203f554ad70b4217a23a7b653f838cc214920b0d84fb2dfd839a1",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/cvd-alert-monitor.test.js",
+        "oldSHA256": "75ee562eee7edd881f511b3b4d44ac0f3deb19dd7fac3e88b79965c1e69739ef",
+        "newSHA256": "5893c05046026fba7d2c2f1060d4daefe1a0d33af1778c6e324c14a62b94337a",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/fills-service.test.js",
+        "oldSHA256": "ca8cfa1af92859b827e320adf3e4ac9997dbf2785c1114fd399e66f0923bcd4a",
+        "newSHA256": "41739b415a29a1f303bb775efa99c979cb4f302d76176bb507059cf38348d099",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/jev-service.test.js",
+        "oldSHA256": "4f34e06f705710cb7db530416e96fe5ea396df323f0169967c1ac0c9839d7409",
+        "newSHA256": "23b28e54d61e9cdf94f8e2e202131a6062bf7585e2dbb7a2dbf3ffb07e9bef45",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/market-24h-polling.test.js",
+        "oldSHA256": "d6c22619529c41d2bd0ad7ffa4c309dd3f7ed508dc57100a31f9db397b07c613",
+        "newSHA256": "95903a80afe2eae38c82f1ba937bca61d71955e768519e36c6494d1f1a06a383",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/market-chrome-channel.test.js",
+        "oldSHA256": null,
+        "newSHA256": "a8878ba3827a2e296a205c8908b3706a5b3c18481b67b4a429d6bc8b7ea88475",
+        "newFile": true,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/market-reference-data.test.js",
+        "oldSHA256": "59a6c88cef598d3f24c3c006003d70d93d0879c0ab7e828648123cd9fdea75f4",
+        "newSHA256": "8e3959be1dd42b133b0081d50b7ad2ad84e211bb54df5f990227bd6a80b50096",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/news-service.test.js",
+        "oldSHA256": "c65e1a2ca019d48a22358769365e2ec21e9bc7493608d2151903b1378d1c6384",
+        "newSHA256": "1e39f0eda38f42115476433746084f4c04aea8294ee249a4b70e07f3d161712f",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/order-cancel.test.js",
+        "oldSHA256": "f5b4db2ca4dca2a189e0b631cca2285a5618fcd12fbfcf018935bf5c73a268af",
+        "newSHA256": "37ea4c9cb69f0aac70d74b64f6f159c22bd90b7706159fb5def25557bcc7d231",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/order-modify.test.js",
+        "oldSHA256": "42f6f28afe328ae0c1f6b989486b93d062e817ee81502aea922e1e92a4b22ae9",
+        "newSHA256": "630c0ea29fa1eaa3497998819c90d1a64c70c551b1af8b0a3e0d6ab710f9600a",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/preload-hint-service.test.js",
+        "oldSHA256": "b303a445c5c195131bcfc82c8f16743ec50de0990d823b006350b77f9a07cfb3",
+        "newSHA256": "ecbd2e332f185409ca81c92b7ef0053e8e1af3148353606756374f3f415c38f3",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/tab-leader.test.js",
+        "oldSHA256": "3136914198497b158c16a5893c5f3b1594d8316e27261df0556301cd91b0d8b3",
+        "newSHA256": "df8bdb3af8a20f882e16c7b88ada923fc2b07cc3aa04e4f56726e9771bd5da8c",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/tab-resume.test.js",
+        "oldSHA256": "8d93dff87483e92afbb2b761e67c29a3f41aa6f3ca76487b02f99d87ea2aa572",
+        "newSHA256": "581c9c6371928f02000799d80dfd4fef1c60d419a5084f0772db9a0ee8be2aa4",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/top-movers-service.test.js",
+        "oldSHA256": "406294eb17435737a9916685c8fd2a6b943bce4c872ffe221db1c853b1bcbd5d",
+        "newSHA256": "3b2d004e9c645a5b7077b68ad9ef656f6c3f78b2bcc14f1f2a372bdebad5611f",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/trading-service.test.js",
+        "oldSHA256": "7f4a591b3be7eb86e97edd89aa739e9620625bd7f6ab1a9cc573a26a3a568aec",
+        "newSHA256": "4dc8a922522a7addd2a841b9abbcafd6368c54223f06f4a34806a999a79e3dff",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/services/__tests__/wiring-followup.test.js",
+        "oldSHA256": null,
+        "newSHA256": "a685162a92ec499b64ae20f6073fd652e669035140872afb58ac6bfcc0976379",
+        "newFile": true,
+        "test": true
+      },
+      {
+        "path": "web/src/services/api.js",
+        "oldSHA256": "40ebc3899fc5aafba441ed2f909c39a3882d52fda2ba9a0560582b16afb35e10",
+        "newSHA256": "55b4e4df4b31ef57b3ceecdb2488bcff32ec94c5c908636f408a941264ca28f7",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/bot.js",
+        "oldSHA256": "e16a01d53ccc955c6f99d5528696fecc3a50c12a524ab16f2863f28e90e5fce6",
+        "newSHA256": "a4a81c202ea7f5c7dd75fac09e94de93c5840cd56c1135ab55e3cc475af877ad",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/chart-candle-service.js",
+        "oldSHA256": "beb87853a625b84b4cece5fd54ab80922dd0cee34d0a5df3c5eb384a92c3d7e1",
+        "newSHA256": "fa484f0235a9f3e7b2aaa94e02c4d1a9247ae8dacf63cb984ead1c73d3955805",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/chart-load-session.js",
+        "oldSHA256": "3c24a0fdb07a482c8234ec771898731228969d32b26b0f5114dfe93b26b5a107",
+        "newSHA256": "cf17acbe0036c0e94f36b5660f7d79ccfce46712690fc39545feec85397871f8",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/color-palette-templates.js",
+        "oldSHA256": "5b77c629c6041078185be4011dee844a24d510523701cb84012a10fcdfbdb39c",
+        "newSHA256": "51512b7974fb32efb60e5462439db280659f8101837c8b258294927209e0cecd",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/cvd-alert-monitor.js",
+        "oldSHA256": "196b71234e01e6bebd5fbb5f3bb451026e5efb445174888fc70a84b7aac16ebc",
+        "newSHA256": "7551bb9b2c9b7275b55a3c590329f7eec5058086179d6dbc8f972bc4394b3dc7",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/execution-journal-service.js",
+        "oldSHA256": "14e1d9672f6efc54006d1809a4cbb9d6f584c203b9e90a99a5f736215b547096",
+        "newSHA256": "3a7aec09e9d54340e77ab778171fd0550a5f50f7dc96b05b356ec694231bd73e",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/fills-service.js",
+        "oldSHA256": "bb74c9f7c39654b124d85f688f98cf6652fd25cf6cc2ef8642e82b486a044361",
+        "newSHA256": "567f8648dd09394400c3a088b629ad8a4b93f59a6cfc44fc7f86205eff136664",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/jev-service.js",
+        "oldSHA256": "87c509804a34f2401dd104818cb4c1174e0ebe0c650844fbcae3f0eafb4927a5",
+        "newSHA256": "d6b1d71ef5e32a18eef52759fcb15afb59bc3a7048298cc17e61cf49a57140d9",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/market-24h-polling.js",
+        "oldSHA256": "33e58b58c13846175d9d2fa74c2fcaa16dcca0862c05e3e443d68239f169746b",
+        "newSHA256": "a42584aec5db63025e8d188f46e6280b630c53b80cefa23b2140acddd39c4753",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/market-chrome-channel.js",
+        "oldSHA256": null,
+        "newSHA256": "e42e7e26c03bbed8367bf1d9d6de4041d8dcd9b6276dd83aa7f706dda866bdba",
+        "newFile": true,
+        "test": false
+      },
+      {
+        "path": "web/src/services/market-pollers.js",
+        "oldSHA256": "3acbb8cbd664f264dc7e414891d69262866e452ff73ba767c67b75f73ee39559",
+        "newSHA256": "ac254d52b97d5fd6ca793a1d83f3788d7ce3807d1160092c34a524111caff632",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/market-reference-data.js",
+        "oldSHA256": "516ce136232a54058d8ba41d5251a1c0be182182b9402280cf12a1a2f5d16bda",
+        "newSHA256": "31148e4913617af1bfadc2d4beea6cdfa863765328f32ff235b2c32d21322216",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/market-service.js",
+        "oldSHA256": "6151c31da0111438c38281faf0c860cc9a6a6c9f7f6c7ea498e30f3b5423ae4b",
+        "newSHA256": "f96490133fd1982a6b11123a643dfee5ef39663fa1f482303b07cbc350477f61",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/news-service.js",
+        "oldSHA256": "68a822bd6d2a7e2ea451ea3c94771e160bf3a30a6da1d01560280478f36ef102",
+        "newSHA256": "c197cae7247fe5aece01310925cfa0f377b07f57625690caec570a201ba32ac4",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/order-cancel.js",
+        "oldSHA256": "af6fc0344b5c8d99301099fb9616d407067d58686eaf3e02f9d9c368a58b13ea",
+        "newSHA256": "2fbeb10d5d24ccd0d64b5a3f79bd6c226f1cd5497b5d0c74b9306a7605146986",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/order-modify.js",
+        "oldSHA256": "e41377e2fa4ff812a862db6f171f35065551ee028041eca4bec54060c3466455",
+        "newSHA256": "1ef8a5c77bf844f3f441c4a7172107ff9c68f29549c446b35451efff39fa046f",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/preload-hint-service.js",
+        "oldSHA256": "34509251898720533a003ec781a6cb2a10f9dbb3aac4c8026b68376f52a7ccea",
+        "newSHA256": "ab978085dd50a490eed11517da6f283da7982b0364d5003db1452cc7a3061cfa",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/stream-handler.js",
+        "oldSHA256": "ea964e350fc73d089d0751ed67c8953731c8968f785114c6423fdc9d58a560ec",
+        "newSHA256": "9c436e7ccc685625e7db67f1c592ec63fb731dbc965d6dc91ed1b7cf506196d7",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/tab-leader.js",
+        "oldSHA256": "5a5969481a74523e1cc71d9f025e8e1066f7958b74a8a8e3ac736f79ba1cf37c",
+        "newSHA256": "9ca9c8b8a3ab5d3b33b8f672a8918021e1358df1c7e43a317f0c60d0955cd03d",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/tab-resume.js",
+        "oldSHA256": "18da516a3184b1172e84cc5e59bfd90a2f6dd380cea5b4ea6ed65a189a60866c",
+        "newSHA256": "b0ad9182fa5fe20f4d4604f439e50adcf3b40dc0844b8b4882cac89379b7766e",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/top-movers-service.js",
+        "oldSHA256": "b96860ad295ed454650d7b3e29f82ee7cf3834ff591527e6afdcbb8e4c63e017",
+        "newSHA256": "c7a1e15f1331851bd57038c3af56662ed92b9fd4bc8aac686668775803314152",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/trading-service-scale.js",
+        "oldSHA256": "001e6e2c3594887785ede80d4b88eeecf57145e294e8691ebd2033cd9e2eca4d",
+        "newSHA256": "531a9b847db188417505a58da765837a243c956143d38b5aa0afbdb1a5125d36",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/trading-service-twap.js",
+        "oldSHA256": "442383813d193f9b064aa8119ddef08bfcd74cffe40be32279d9d8485cbe5c51",
+        "newSHA256": "3c528a1999465ac681044a837a766806694f2c001106aa42fed3692afb849e79",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/services/trading-service.js",
+        "oldSHA256": "3bdaa070df01c5fb7c9605d1bc097ab7ff0e693b6be6ba3d497e81d3df26877e",
+        "newSHA256": "584a6d4d0d3422f6d9cce743c185d2edd9fe14cfa8735b62fc3fe990e6eb72a6",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/state/__tests__/dom-pressure.test.js",
+        "oldSHA256": "d10c3839f15df0f96d99e30d3721520b824a6d6d9b93e863590ce63570799005",
+        "newSHA256": "cb744772eeed09db08c62a7a00d6531fa00566d0a36880b5b31307eb51d8967a",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/state/__tests__/store.test.js",
+        "oldSHA256": "a6dfb81564c52ce5b5409b5df7f4858d4ed820b9eb3b5385ba8c71362ec84b3e",
+        "newSHA256": "a414f9e7976b68735707edd227fbe94c9bd250650a2021453ae18eef98c04b09",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/state/account-session.js",
+        "oldSHA256": "46799bf150d1e9d56479f453153d596b73855f48a61e8e95c09ebf1f5c497b8d",
+        "newSHA256": "8eb42838de8bd7618bf0cbf8415b44fd29982120f0e016b761568d3affdc6872",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/state/account-state.js",
+        "oldSHA256": "26657b06b2601c7f25bc9e69e6b16abbdcf07c108e7472c16f9b1cd5e9e67c54",
+        "newSHA256": "f6235ff0c6280fff8d2529045cec11d98bbf3c02c9b7b8400816585cf2938848",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/state/dom-pressure.js",
+        "oldSHA256": "fb57f04014ffe4a2b7d79a46a52700ccd3ec5f2b4306ca5290c9109a310c263c",
+        "newSHA256": "ad245677044727c394c30e2bea6d916f890a871da3fa15de435ac103b0c765a2",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/state/market-state.js",
+        "oldSHA256": "efa9d1e2c32a5ae631bff30fa1a57ef04842828807ac18bbf62d85b6452f1970",
+        "newSHA256": "2d9b71baefb1eb2d9e1d1f65bd2139c18706071c8eea03ccbc88a60faf6acec9",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/state/store.js",
+        "oldSHA256": "4f2c306b85bcbe4db094e4c9a3c0ba194d0c77873b7795ce4afa1eabf5433196",
+        "newSHA256": "33358cc47caabac7f8f3e8c8dbb68df101c09d24c26887fef9dec3ddc8eeef31",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/streams/market-subscribe-client.js",
+        "oldSHA256": "40f39a5e6966b9301f215d76f88208f6c19f7b792fc96c920d15bf644c3a7e0b",
+        "newSHA256": "a012b5a189a4b784ca3b50082548e026f0af0f1a61699b922cd8c57f9ba4928c",
+        "newFile": false,
+        "test": false
+      },
+      {
+        "path": "web/src/ui/__tests__/tabs.test.js",
+        "oldSHA256": "d86d33c1e232f3d5c72af17539de2de88ce1076f1231b5c40ac26b33926d9740",
+        "newSHA256": "86b55f0ddb36bb8914077646e680c395747c0c9a22684619e8dbaeaedbe3fda4",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/ui/__tests__/ticket-order-preview-runtime.test.js",
+        "oldSHA256": "9f42e55eaa18298311604b8e8e53a8e2b0d67efbedd577c7dafdb0fed2b66a91",
+        "newSHA256": "a174ec3cc1301fe8655efe7e5a959122e0ab08b89b12a8774d4dc4eea09c16cb",
+        "newFile": false,
+        "test": true
+      },
+      {
+        "path": "web/src/ui/ticket-order-preview-runtime.js",
+        "oldSHA256": "5b738609e5ddb2da4b6e1aba07e21a61ed659a062df3c514e9caaab7905bf5bc",
+        "newSHA256": "00da4a422eb02e9b77ccc06835c8cd7465afad9ac5ef8e645a820360145fc873",
+        "newFile": false,
+        "test": false
+      }
+    ],
+    "patch": "FRONTEND_ORIGIN_WIRING_CHANGES_2026-10-12.patch",
+    "patchSHA256": "b6e899619540d45e80bb147c80ef52b27b9e7af63e9869d8c6d9c4f3e9913fea"
+  },
+  "automated": {
+    "frontend": {
+      "log": "web-final-complete.log",
+      "sha256": "2a9d872349f33e161b09c62c68136fe0a4c771d2e358175875087081d1d78f80",
+      "status": "passed",
+      "files": 190,
+      "tests": 1815,
+      "durationSeconds": 246.18
+    },
+    "goRace": {
+      "status": "passed",
+      "packages": [
+        "hyperliquid-go/cmd/server",
+        "hyperliquid-go/internal/accountcache",
+        "hyperliquid-go/internal/chartrequirements",
+        "hyperliquid-go/internal/config",
+        "hyperliquid-go/internal/handlers/http",
+        "hyperliquid-go/internal/handlers/websocket",
+        "hyperliquid-go/internal/infrastructure/cache",
+        "hyperliquid-go/internal/infrastructure/candlecache",
+        "hyperliquid-go/internal/infrastructure/domprofile",
+        "hyperliquid-go/internal/infrastructure/exchange",
+        "hyperliquid-go/internal/infrastructure/hlratelimit",
+        "hyperliquid-go/internal/infrastructure/infogovernor",
+        "hyperliquid-go/internal/infrastructure/preload",
+        "hyperliquid-go/internal/infrastructure/signing",
+        "hyperliquid-go/internal/infrastructure/streaming",
+        "hyperliquid-go/internal/infrastructure/typesafe",
+        "hyperliquid-go/internal/keycache",
+        "hyperliquid-go/internal/middleware",
+        "hyperliquid-go/internal/preferences",
+        "hyperliquid-go/internal/services",
+        "hyperliquid-go/internal/services/warmcoordinator",
+        "hyperliquid-go/pkg/utils"
+      ],
+      "testedPackages": 22,
+      "logSHA256": "5b9bca1753dfcd00d75b117e9e4c9833bef631e5df1b03e5e6a9db436a905a05",
+      "flags": "-race ./... -count=1",
+      "toolchain": "go1.26.9",
+      "dependencyMode": "offline vendor"
+    },
+    "goVet": {
+      "status": "passed",
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "python": {
+      "status": "passed",
+      "tests": 166,
+      "logSHA256": "22f31502d7059cf6a894c9f1e01897a20bd1831edb3622241546925104ffe666"
+    },
+    "harness": {
+      "status": "passed",
+      "tests": 12,
+      "logSHA256": "1e86a62b22aea926ede3ebf6a584576eede4b27567825ea577dace39918d6665"
+    },
+    "regressionsAdded": {
+      "javascript": 44,
+      "go": 14,
+      "retiredBookMeterTests": 2
+    },
+    "focused": [
+      {
+        "log": "no-book-meter-focused.log",
+        "sha256": "9db38a03cff54a09949f8b5f1eeecc7da31a0fccc101b0efc32872d29ecc20b1",
+        "status": "passed",
+        "files": 6,
+        "tests": 66,
+        "durationSeconds": 26.85
+      },
+      {
+        "log": "chrome-resume-focused.log",
+        "sha256": "f8723ee7b338c3ad701a5bb2e82a586269da89b818947768e624bb780248ddc3",
+        "status": "passed",
+        "files": 4,
+        "tests": 30,
+        "durationSeconds": 1.59
+      },
+      {
+        "log": "palette-initial-read-focused.log",
+        "sha256": "29104f59fb5fc501e472f8a99abee210caac8c4e45722c6355443affed106670",
+        "status": "passed",
+        "files": 2,
+        "tests": 16,
+        "durationSeconds": 5.4
+      }
+    ]
+  },
+  "build": {
+    "entry": "main-XW5334JK.js",
+    "stylesheet": "styles-CDL3EN2U.css",
+    "reachableJSAssets": 42,
+    "heuristicImportEdges": 142,
+    "compressionVariantsVerified": 88,
+    "serverSHA256": "8549be690cae71f4bcb7643220cfe66723a54573fc9e0ec80c2af7cd463129b5",
+    "sourceManifestSHA256": "8aaf26688e338fc6742ed3bdbdaeecbbc7fecc6ffc1de86cc94bffa641ba7361",
+    "sourceManifest": "expanded-final-source.json",
+    "bookMeterAbsent": true,
+    "command": "PATH=<Go 1.26.9 bin>:$PATH GOTOOLCHAIN=local make release",
+    "status": "passed",
+    "signature": "codesign --verify --strict: passed",
+    "logSHA256": "f057778b0ac30169e71209ee9984cc32a4347606a5fd825f8997635cc4d0aef5"
+  },
+  "live": {
+    "final": {
+      "checkpoint": "live-accepted",
+      "status": "passed",
+      "exitCode": 0,
+      "gates": [
+        {
+          "name": "harness-tests",
+          "status": "passed"
+        },
+        {
+          "name": "readiness",
+          "status": "passed"
+        },
+        {
+          "name": "health",
+          "status": "passed"
+        },
+        {
+          "name": "recovery",
+          "status": "passed"
+        },
+        {
+          "name": "chart",
+          "status": "passed"
+        },
+        {
+          "name": "scanner",
+          "status": "passed"
+        },
+        {
+          "name": "book",
+          "status": "passed"
+        },
+        {
+          "name": "artifacts unchanged",
+          "status": "passed"
+        }
+      ],
+      "summarySHA256": "84b1c1316e2f9ed92275195c0f27dfdad8e8c224c487d11ee3c2ef808a3472d1",
+      "serverSHA256": "8549be690cae71f4bcb7643220cfe66723a54573fc9e0ec80c2af7cd463129b5",
+      "entryBundles": {
+        "web/dist/main-3SAEHACE.js": "0cf238fc34b128ed035bb66bfc0b9b36866fbdebaab95a6de55ef97f9d05aba0",
+        "web/dist/main-4QXXZCX4.js": "546dd599a9b6cf6bfcc753270f77794de5b050f3b0491a4f61262adf1f917b41",
+        "web/dist/main-5EBHD3UT.js": "c7d4c6de8427a9c02413f9a55142708828e65883bef2cc8ef6f9e81506fe2eca",
+        "web/dist/main-5L34OLSQ.js": "45275d41c0c56758158f36c19df31de5d8fbc5f0ca95d5b2ab0c6a262aee064c",
+        "web/dist/main-6UKTWDG3.js": "87c6d5c3a152bcd98b36c04e7c502a537f364bf30896f1af469ee717e2a9f7d2",
+        "web/dist/main-AEL2OJOJ.js": "22eee77021ad07816e2ef262993581f0f6b050f0d55619cef152c9e2ec979c8a",
+        "web/dist/main-ALLCCZIQ.js": "00f57479b438ade11efe55710a7e9c74e8c178d585f560acf5d73d626db1113f",
+        "web/dist/main-ATWRJQMJ.js": "e20142982f02981c0e58f91f8c4bf12af9f4ce2bfb0f54e80b0ed10146063ee8",
+        "web/dist/main-AWPY4JIS.js": "53b446b20bfb597a48011f28764534dd2b457f77c271ff458d3d96d148d1dc49",
+        "web/dist/main-AZAG6KNF.js": "4fd96ebd4d278a8054f5260a2028f8b2ccfdad711049c8277d52dd03b6e051c0",
+        "web/dist/main-CDYQE5AY.js": "d5fd7adf3b644ec9df706918509025088fa38fbee12344c7dce3d3fac5f2f8c0",
+        "web/dist/main-HODGYJTV.js": "07943b2df3b94fb1430aa737b9aca1c4d3e2c6565c3888850fd2e9043fa888fc",
+        "web/dist/main-HYHTFHAM.js": "defe32f41b317396e68fb579270c9c9566a1cf5f7962b97e813b37e1b086d4e7",
+        "web/dist/main-INYA7SB2.js": "5af4096d412f390179d4e6825531752f11e9f40c958d4e741336de51d054590a",
+        "web/dist/main-KFNHOPQX.js": "5604229fad2b0cf47a3da0250047ff35c18901488c93a1a25d1f929991befb40",
+        "web/dist/main-M5JN6KOQ.js": "5464101558258387bc9d109c623e3db37ba5afa6fba5409c56b9048833a2de44",
+        "web/dist/main-OXFUXBAJ.js": "d975dd7d66eda5264f4feaeaa2551d37be7eb4542f041f225a282991126111ea",
+        "web/dist/main-R3FFVNLK.js": "38fc58b2cda692e445a32a6a543e9d969a4bb9094b2a48346812420ee1ced3dd",
+        "web/dist/main-RF564AWW.js": "06a0e22f7532022d679be9dd4dbfc3a8dabc1fd01e4371bfadb3f3da5c12d410",
+        "web/dist/main-RRTPMVCI.js": "2faeba0c0b77cc04736b1cfeaa62d33aeb985de995253caf2349d1fe23c613fe",
+        "web/dist/main-SDTGP447.js": "ff1f40f026ac55790d8ffef8a83adecfcad368fa674fd2ce37f77e9c8b2378ce",
+        "web/dist/main-TDZW6P7C.js": "ee78230618ebdf6180f0f0673572dce970d9a705cba7ef3afd3c28885c67a909",
+        "web/dist/main-WQ3ZGGVC.js": "554988e23d38b94766dfe184644293051cd5310b7b1380aa99eec50a2a0cfc9c",
+        "web/dist/main-WXOHSGMC.js": "a95072a74f53218e6b4277909c403e5771b50e0051009fb7570adf0130dac39c",
+        "web/dist/main-XKGJRRZK.js": "45cd426e1a8d8f7ca38bfa5f547fc1fba3f82e66af19c1b82120c593f5479593",
+        "web/dist/main-XW5334JK.js": "c3eeca4a51acbc2b7ff5308315ec2b1a4b38c4deca6d0e49f8c245ac4abcd05f",
+        "web/dist/main-YFQR65S3.js": "0c6ba8edf32af3e8bc8a73c1c1c25019a0250cc99fe11eb516bcf0b5ee20f7a3"
+      },
+      "recovery": {
+        "status": "passed",
+        "passed": 8,
+        "failures": []
+      },
+      "chart": {
+        "ok": true,
+        "passed": 363,
+        "failures": []
+      },
+      "scanner": {
+        "passed": 25,
+        "failures": [],
+        "pageErrors": [],
+        "durationMs": 360000,
+        "backgroundMs": 60000
+      },
+      "book": {
+        "ok": true,
+        "passed": 42,
+        "failures": []
+      },
+      "reportFiles": {
+        "summary.json": {
+          "sha256": "84b1c1316e2f9ed92275195c0f27dfdad8e8c224c487d11ee3c2ef808a3472d1",
+          "bytes": 96618
+        },
+        "harness-tests.log": {
+          "sha256": "2ade94eb01f4bbc748d38efe63e62d6422a3a82751a82683dc8d255ffdde44e6",
+          "bytes": 1214
+        },
+        "dom-sell-flash.png": {
+          "sha256": "66f37fc68d45fc4bd9a60ff7389cf0885bd903cbecee47a100b842f6fae5a6e8",
+          "bytes": 18454
+        },
+        "dom-buy-flash.png": {
+          "sha256": "173b6f39fde7918f39e66afef6dcb6c93f09287ff4fe6fa13b48cc64b26d423b",
+          "bytes": 18476
+        },
+        "dom-panel.png": {
+          "sha256": "990e664da1c9b9d3fb93b60dead42d1c6a7f091c6b06cbcef3269da74a7d2224",
+          "bytes": 16957
+        },
+        "scanner.log": {
+          "sha256": "aeddedc70e21380979a656c20d09eeb1dc8859c4f82fd9baef710aebeea9ff3b",
+          "bytes": 17182
+        },
+        "gates.tsv": {
+          "sha256": "cad7ed802f6f34fa5951eda69fee4bad1753d6c2d5861af2c9f9875b87a56cf5",
+          "bytes": 108
+        },
+        "initial-artifacts.json": {
+          "sha256": "f848c8b9198a8f818d5b57405d8a9dce80d88109e4463a16afaac6fa77c2cdb9",
+          "bytes": 94201
+        },
+        "readiness.json": {
+          "sha256": "a2f2cc33322dda67186c0de443af31033264fe0ef9138c288a472dd900a1ae77",
+          "bytes": 110
+        },
+        "chart.log": {
+          "sha256": "0c890bf4a4b2e4fb20e3b843fd3b2ce02c0e8e7b373726c5e1a9597bebcab516",
+          "bytes": 33671
+        },
+        "scanner.json": {
+          "sha256": "3f62a1ddd30446755d1c4294ec2c5c2b8678acc32a48c32b39430623c89cb941",
+          "bytes": 4079362
+        },
+        "recovery.log": {
+          "sha256": "07426b3d61af2d3c49c82cad211d59d2cc1a9a205034a5cb3b2c9f44d7caf58e",
+          "bytes": 580
+        },
+        "recovery.json": {
+          "sha256": "6438570f18437f864c3949a7cd2143794328fc600c8ef16dc541503c021acc5b",
+          "bytes": 3127
+        },
+        "book.log": {
+          "sha256": "58405e237e46fbaae5405ba13dd0b90bfde7c49d44da605df3f7f1e5b4cc8fa2",
+          "bytes": 9502
+        },
+        "server.log": {
+          "sha256": "bd0fbcc67b4db8b8ce99864bbffe8eb9f7aaf664d79b0e44f7c3bca317c5deea",
+          "bytes": 22788
+        },
+        "health.log": {
+          "sha256": "e454c577bf13b6571f5af3f70b658bef02ddb99f747305bd4152f627c984c2d5",
+          "bytes": 235
+        }
+      }
+    },
+    "method": "Rebuilt repository artifacts; isolated credentials-free runtime/profile; headless managed Chrome; scanner 360s + background 60s, book 60s per market. No retained thresholds relaxed.",
+    "twoTab": {
+      "passed": true,
+      "checks": [
+        {
+          "label": "leader fetches chrome",
+          "passed": true,
+          "detail": {
+            "movers": [
+              "W",
+              "ZRO",
+              "GRASS",
+              "NEAR",
+              "VVV",
+              "ZEC",
+              "xyz:META",
+              "ONDO",
+              "kPEPE",
+              "AVAX",
+              "xyz:CL",
+              "xyz:AAPL",
+              "ENA",
+              "xyz:BRENTOIL",
+              "TAO",
+              "ETH",
+              "LINK",
+              "LIT",
+              "FARTCOIN",
+              "XMR",
+              "xyz:MSFT",
+              "xyz:GOOGL",
+              "xyz:MSTR",
+              "LTC",
+              "SOL",
+              "DOGE",
+              "xyz:JPY",
+              "STRK",
+              "PONS",
+              "xyz:CBRS",
+              "xyz:SNDK",
+              "xyz:CXMT",
+              "xyz:SOXL",
+              "AERO",
+              "WLD",
+              "xyz:NBIS",
+              "xyz:DRAM",
+              "xyz:SMSN",
+              "xyz:MU",
+              "xyz:SKHY",
+              "xyz:ZHIPU",
+              "xyz:SKHX",
+              "GRAM",
+              "xyz:INTC",
+              "CASHCAT",
+              "XPL",
+              "xyz:ORCL",
+              "xyz:NVDA",
+              "AAVE",
+              "PUMP",
+              "ASTER",
+              "xyz:GOLD",
+              "xyz:SILVER",
+              "xyz:CRCL",
+              "PAXG",
+              "xyz:XYZ100",
+              "MON",
+              "XRP",
+              "xyz:TSLA",
+              "HYPE",
+              "UNI",
+              "ADA",
+              "xyz:AMZN",
+              "xyz:SPCX",
+              "BNB",
+              "BTC",
+              "xyz:EUR"
+            ],
+            "chrome": [
+              "/api/market-movers",
+              "/api/24h-changes",
+              "/api/stock-mispricing"
+            ],
+            "errors": []
+          }
+        },
+        {
+          "label": "follower receives chrome with no duplicate polling",
+          "passed": true,
+          "detail": {
+            "movers": [
+              "W",
+              "ZRO",
+              "GRASS",
+              "NEAR",
+              "VVV",
+              "ZEC",
+              "xyz:META",
+              "ONDO",
+              "kPEPE",
+              "AVAX",
+              "xyz:CL",
+              "xyz:AAPL",
+              "ENA",
+              "xyz:BRENTOIL",
+              "TAO",
+              "ETH",
+              "LINK",
+              "LIT",
+              "FARTCOIN",
+              "XMR",
+              "xyz:MSFT",
+              "xyz:GOOGL",
+              "xyz:MSTR",
+              "LTC",
+              "SOL",
+              "DOGE",
+              "xyz:JPY",
+              "STRK",
+              "PONS",
+              "xyz:CBRS",
+              "xyz:SNDK",
+              "xyz:CXMT",
+              "xyz:SOXL",
+              "AERO",
+              "WLD",
+              "xyz:NBIS",
+              "xyz:DRAM",
+              "xyz:SMSN",
+              "xyz:MU",
+              "xyz:SKHY",
+              "xyz:ZHIPU",
+              "xyz:SKHX",
+              "GRAM",
+              "xyz:INTC",
+              "CASHCAT",
+              "XPL",
+              "xyz:ORCL",
+              "xyz:NVDA",
+              "AAVE",
+              "PUMP",
+              "ASTER",
+              "xyz:GOLD",
+              "xyz:SILVER",
+              "xyz:CRCL",
+              "PAXG",
+              "xyz:XYZ100",
+              "MON",
+              "XRP",
+              "xyz:TSLA",
+              "HYPE",
+              "UNI",
+              "ADA",
+              "xyz:AMZN",
+              "xyz:SPCX",
+              "BNB",
+              "BTC",
+              "xyz:EUR"
+            ],
+            "chrome": [],
+            "errors": []
+          }
+        },
+        {
+          "label": "both tabs render shared mover membership",
+          "passed": true,
+          "detail": {
+            "leader": [
+              "W",
+              "ZRO",
+              "GRASS",
+              "NEAR",
+              "VVV",
+              "ZEC",
+              "xyz:META",
+              "ONDO",
+              "kPEPE",
+              "AVAX",
+              "xyz:CL",
+              "xyz:AAPL",
+              "ENA",
+              "xyz:BRENTOIL",
+              "TAO",
+              "ETH",
+              "LINK",
+              "LIT",
+              "FARTCOIN",
+              "XMR",
+              "xyz:MSFT",
+              "xyz:GOOGL",
+              "xyz:MSTR",
+              "LTC",
+              "SOL",
+              "DOGE",
+              "xyz:JPY",
+              "STRK",
+              "PONS",
+              "xyz:CBRS",
+              "xyz:SNDK",
+              "xyz:CXMT",
+              "xyz:SOXL",
+              "AERO",
+              "WLD",
+              "xyz:NBIS",
+              "xyz:DRAM",
+              "xyz:SMSN",
+              "xyz:MU",
+              "xyz:SKHY",
+              "xyz:ZHIPU",
+              "xyz:SKHX",
+              "GRAM",
+              "xyz:INTC",
+              "CASHCAT",
+              "XPL",
+              "xyz:ORCL",
+              "xyz:NVDA",
+              "AAVE",
+              "PUMP",
+              "ASTER",
+              "xyz:GOLD",
+              "xyz:SILVER",
+              "xyz:CRCL",
+              "PAXG",
+              "xyz:XYZ100",
+              "MON",
+              "XRP",
+              "xyz:TSLA",
+              "HYPE",
+              "UNI",
+              "ADA",
+              "xyz:AMZN",
+              "xyz:SPCX",
+              "BNB",
+              "BTC",
+              "xyz:EUR"
+            ],
+            "follower": [
+              "W",
+              "ZRO",
+              "GRASS",
+              "NEAR",
+              "VVV",
+              "ZEC",
+              "xyz:META",
+              "ONDO",
+              "kPEPE",
+              "AVAX",
+              "xyz:CL",
+              "xyz:AAPL",
+              "ENA",
+              "xyz:BRENTOIL",
+              "TAO",
+              "ETH",
+              "LINK",
+              "LIT",
+              "FARTCOIN",
+              "XMR",
+              "xyz:MSFT",
+              "xyz:GOOGL",
+              "xyz:MSTR",
+              "LTC",
+              "SOL",
+              "DOGE",
+              "xyz:JPY",
+              "STRK",
+              "PONS",
+              "xyz:CBRS",
+              "xyz:SNDK",
+              "xyz:CXMT",
+              "xyz:SOXL",
+              "AERO",
+              "WLD",
+              "xyz:NBIS",
+              "xyz:DRAM",
+              "xyz:SMSN",
+              "xyz:MU",
+              "xyz:SKHY",
+              "xyz:ZHIPU",
+              "xyz:SKHX",
+              "GRAM",
+              "xyz:INTC",
+              "CASHCAT",
+              "XPL",
+              "xyz:ORCL",
+              "xyz:NVDA",
+              "AAVE",
+              "PUMP",
+              "ASTER",
+              "xyz:GOLD",
+              "xyz:SILVER",
+              "xyz:CRCL",
+              "PAXG",
+              "xyz:XYZ100",
+              "MON",
+              "XRP",
+              "xyz:TSLA",
+              "HYPE",
+              "UNI",
+              "ADA",
+              "xyz:AMZN",
+              "xyz:SPCX",
+              "BNB",
+              "BTC",
+              "xyz:EUR"
+            ]
+          }
+        },
+        {
+          "label": "follower resumes chrome polling after leader closes",
+          "passed": true,
+          "detail": {
+            "movers": [
+              "W",
+              "ZRO",
+              "GRASS",
+              "NEAR",
+              "VVV",
+              "ZEC",
+              "ONDO",
+              "xyz:META",
+              "kPEPE",
+              "AVAX",
+              "ENA",
+              "xyz:CL",
+              "xyz:AAPL",
+              "TAO",
+              "xyz:BRENTOIL",
+              "LINK",
+              "ETH",
+              "LIT",
+              "FARTCOIN",
+              "XMR",
+              "xyz:MSFT",
+              "xyz:GOOGL",
+              "xyz:MSTR",
+              "DOGE",
+              "SOL",
+              "LTC",
+              "xyz:JPY",
+              "SUI",
+              "xyz:HOOD",
+              "STRK",
+              "PONS",
+              "xyz:CBRS",
+              "xyz:SNDK",
+              "xyz:CXMT",
+              "xyz:SOXL",
+              "AERO",
+              "WLD",
+              "xyz:NBIS",
+              "xyz:DRAM",
+              "xyz:SMSN",
+              "xyz:MU",
+              "xyz:SKHY",
+              "xyz:ZHIPU",
+              "xyz:SKHX",
+              "GRAM",
+              "xyz:INTC",
+              "CASHCAT",
+              "XPL",
+              "xyz:ORCL",
+              "xyz:NVDA",
+              "PUMP",
+              "AAVE",
+              "ASTER",
+              "xyz:GOLD",
+              "PAXG",
+              "xyz:XYZ100",
+              "xyz:CRCL",
+              "xyz:SILVER",
+              "xyz:TSLA",
+              "HYPE",
+              "MON",
+              "XRP",
+              "xyz:SPCX",
+              "xyz:AMZN",
+              "UNI",
+              "ADA",
+              "xyz:EUR",
+              "BNB",
+              "BTC"
+            ],
+            "chrome": [
+              "/api/market-movers",
+              "/api/24h-changes"
+            ],
+            "errors": []
+          }
+        }
+      ],
+      "probeSHA256": "eeb164291e06a63a608d08bac7e9a45009825aa904019b14288703d2a5efa6fa",
+      "probeSource": "import { ensureCdpEndpoint } from '${WORKSPACE}/scripts/lib/cdp-browser.mjs';\nimport { CdpSession } from '${WORKSPACE}/scripts/lib/cdp-session.mjs';\nimport {writeFile} from 'node:fs/promises';\nconst base='http://127.0.0.1:5002',cdp='http://127.0.0.1:9225';\nconst delay=ms=>new Promise(r=>setTimeout(r,ms));const pages=[];const observations=[];let lifecycle;\nconst snapshot=page=>page.session.evaluate(`({movers:Array.from(document.querySelectorAll('#gainersRow [data-arg],#losersRow [data-arg]')).map(e=>e.dataset.arg),chrome:performance.getEntriesByType('resource').filter(e=>/\\\\/api\\\\/(?:market-movers|24h-changes|stock-mispricing)(?:$|\\\\?)/.test(new URL(e.name).pathname)).map(e=>new URL(e.name).pathname),errors:window.getChartDebugState?.().smokeErrors||[]})`);\nasync function page(){const target=await fetch(`${cdp}/json/new?about:blank`,{method:'PUT',signal:AbortSignal.timeout(10000)}).then(r=>r.json());const session=await CdpSession.connect(target.webSocketDebuggerUrl);await session.call('Page.enable');await session.call('Runtime.enable');await session.call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});const loaded=session.event('Page.loadEventFired');loaded.catch(()=>{});await session.call('Page.navigate',{url:base});await loaded;const value={session,target};pages.push(value);return value;}\nasync function wait(label,predicate,ms=30000){const end=Date.now()+ms;while(Date.now()<end){if(await predicate())return;await delay(250);}throw Error(label+' timed out');}\nfunction check(pass,label,detail){observations.push({label,passed:!!pass,detail});if(!pass)throw Error(label);}\nlet error;\ntry{\n await wait('isolated backend readiness',async()=> { try { return (await fetch(base+'/readyz',{signal:AbortSignal.timeout(3000)})).ok; } catch { return false; } },300000);\n lifecycle=await ensureCdpEndpoint(cdp);\n const leader=await page();await wait('leader movers',async()=> (await snapshot(leader)).movers.length>0);\n const follower=await page();await wait('follower receives replay',async()=> (await snapshot(follower)).movers.length>0,10000);\n await delay(17000);\n const a=await snapshot(leader),b=await snapshot(follower);\n check(a.chrome.includes('/api/market-movers'),'leader fetches chrome',a);\n check(b.chrome.length===0,'follower receives chrome with no duplicate polling',b);\n check(a.movers.length>0&&JSON.stringify(a.movers)===JSON.stringify(b.movers),'both tabs render shared mover membership',{leader:a.movers,follower:b.movers});\n await leader.session.call('Page.close').catch(()=>{});leader.session.close();\n await wait('follower promotion',async()=> (await snapshot(follower)).chrome.includes('/api/market-movers'),15000);\n check(true,'follower resumes chrome polling after leader closes',await snapshot(follower));\n}catch(e){error=e.stack||String(e);}finally{for(const p of pages){await p.session.call('Page.close').catch(()=>{});p.session.close();}await lifecycle?.cleanup();}\nconst result={passed:!error,observations,error};await writeFile(process.env.PEZ_MULTITAB_REPORT||'/private/tmp/pez-wiring-audit-20261011/multitab.json',JSON.stringify(result,null,2)+'\\n');console.log(JSON.stringify(result));if(error)process.exitCode=1;\n",
+      "reportSHA256": "c470cc9b6504579e56ad80078f7546371f949bdf17ce0453645b6ff408a237ea"
+    },
+    "intermediateCheckpoints": [
+      {
+        "checkpoint": "live",
+        "status": "passed",
+        "exitCode": 0,
+        "gates": [
+          {
+            "name": "harness-tests",
+            "status": "passed"
+          },
+          {
+            "name": "readiness",
+            "status": "passed"
+          },
+          {
+            "name": "health",
+            "status": "passed"
+          },
+          {
+            "name": "recovery",
+            "status": "passed"
+          },
+          {
+            "name": "chart",
+            "status": "passed"
+          },
+          {
+            "name": "scanner",
+            "status": "passed"
+          },
+          {
+            "name": "book",
+            "status": "passed"
+          },
+          {
+            "name": "artifacts unchanged",
+            "status": "passed"
+          }
+        ],
+        "summarySHA256": "050d3576732bcdf797cba209551e72d885a4b4b23656dc1d62813177f8a28c3c",
+        "serverSHA256": "c54a39bded2cee9e3bc61915f8e654a7009318116ea886226d87820961b40dad",
+        "entryBundles": {
+          "web/dist/main-PCXG63JQ.js": "be0467d233341e5d458e2ceffa15e89605d813c6801b004861509cdf551023b5"
+        },
+        "recovery": {
+          "status": "passed",
+          "passed": 8,
+          "failures": []
+        },
+        "chart": {
+          "ok": true,
+          "passed": 363,
+          "failures": []
+        },
+        "scanner": {
+          "passed": 25,
+          "failures": [],
+          "pageErrors": [],
+          "durationMs": 120000,
+          "backgroundMs": 30000
+        },
+        "book": {
+          "ok": true,
+          "passed": 41,
+          "failures": []
+        },
+        "reportFiles": {
+          "summary.json": {
+            "sha256": "050d3576732bcdf797cba209551e72d885a4b4b23656dc1d62813177f8a28c3c",
+            "bytes": 17648
+          },
+          "harness-tests.log": {
+            "sha256": "a700e0f543c614af9f540db4b39f620db134fa36312c17c5b510f7e6a76f22e5",
+            "bytes": 1216
+          },
+          "dom-sell-flash.png": {
+            "sha256": "784f47cf7d1ae654a567da562ab11a0fa85cbd60c36c3c667b9a5faf68eb53f8",
+            "bytes": 22037
+          },
+          "dom-buy-flash.png": {
+            "sha256": "54945ae3ab7357518b08331211b0abb939d9db395910c15ad5d40e4a917425ea",
+            "bytes": 21573
+          },
+          "dom-panel.png": {
+            "sha256": "dfa07af4e5e67e7e27e656024ba360fc52cee809966ff16d9769ebae04ccde90",
+            "bytes": 20597
+          },
+          "scanner.log": {
+            "sha256": "7cc754ee484874a405aa6abbb6758a13b454e4d79d8b58a8e7504d456c101a31",
+            "bytes": 17071
+          },
+          "gates.tsv": {
+            "sha256": "cad7ed802f6f34fa5951eda69fee4bad1753d6c2d5861af2c9f9875b87a56cf5",
+            "bytes": 108
+          },
+          "initial-artifacts.json": {
+            "sha256": "0617ad4459e4af93121a44a2a60f59c3cd843a959bded685609e225c61a3f162",
+            "bytes": 16613
+          },
+          "readiness.json": {
+            "sha256": "09821b4cb950b7d9b718096b66685f4b91c021f97bb394acc53e4a0ce82ec27c",
+            "bytes": 113
+          },
+          "chart.log": {
+            "sha256": "f0c701a5944f3ba2bec7a2eba16c27fe55da1e03403757e4bfaf33940aee4a42",
+            "bytes": 33671
+          },
+          "scanner.json": {
+            "sha256": "64f8523871504de7c95556fd67cc0093919a90753fa011317f3f2c4469e59aa3",
+            "bytes": 1520593
+          },
+          "recovery.log": {
+            "sha256": "81f0bf1dd5e0cb4febff8839f09b784353146189e0488b4912530ac23963c3c9",
+            "bytes": 571
+          },
+          "recovery.json": {
+            "sha256": "a464e2d7853645343d7d8fcffcaf4f236b584b1d8030fc3036a2bdc0665c369e",
+            "bytes": 3133
+          },
+          "book.log": {
+            "sha256": "38f66872838e3fcf9658a0dae150aaf9aec66716ef41854934f05fc88a16485b",
+            "bytes": 8564
+          },
+          "server.log": {
+            "sha256": "8b77fa6b5ec3e8a074b0bda33c07ebc96da77ec6606c1134605d921c077278c8",
+            "bytes": 21655
+          },
+          "health.log": {
+            "sha256": "0695931277d64df214529f4b2a2c53d460df6220344e804b4d1b3621275bb266",
+            "bytes": 239
+          }
+        }
+      },
+      {
+        "checkpoint": "live-before-suppression",
+        "status": "passed",
+        "exitCode": 0,
+        "gates": [
+          {
+            "name": "harness-tests",
+            "status": "passed"
+          },
+          {
+            "name": "readiness",
+            "status": "passed"
+          },
+          {
+            "name": "health",
+            "status": "passed"
+          },
+          {
+            "name": "recovery",
+            "status": "passed"
+          },
+          {
+            "name": "chart",
+            "status": "passed"
+          },
+          {
+            "name": "scanner",
+            "status": "passed"
+          },
+          {
+            "name": "book",
+            "status": "passed"
+          },
+          {
+            "name": "artifacts unchanged",
+            "status": "passed"
+          }
+        ],
+        "summarySHA256": "d1ca00e273b896091c2ae1c131183443e558ba1c6d12c65c6c2e0fbe253d56d5",
+        "serverSHA256": "c54a39bded2cee9e3bc61915f8e654a7009318116ea886226d87820961b40dad",
+        "entryBundles": {
+          "web/dist/main-PCXG63JQ.js": "be0467d233341e5d458e2ceffa15e89605d813c6801b004861509cdf551023b5",
+          "web/dist/main-XJC6VOPA.js": "899e147505a4032cdbbe8a496cbc036b87073555067dae2a17f6257fd598cb63"
+        },
+        "recovery": {
+          "status": "passed",
+          "passed": 8,
+          "failures": []
+        },
+        "chart": {
+          "ok": true,
+          "passed": 363,
+          "failures": []
+        },
+        "scanner": {
+          "passed": 25,
+          "failures": [],
+          "pageErrors": [],
+          "durationMs": 120000,
+          "backgroundMs": 30000
+        },
+        "book": {
+          "ok": true,
+          "passed": 41,
+          "failures": []
+        },
+        "reportFiles": {
+          "summary.json": {
+            "sha256": "d1ca00e273b896091c2ae1c131183443e558ba1c6d12c65c6c2e0fbe253d56d5",
+            "bytes": 20411
+          },
+          "gates.tsv": {
+            "sha256": "cad7ed802f6f34fa5951eda69fee4bad1753d6c2d5861af2c9f9875b87a56cf5",
+            "bytes": 108
+          },
+          "readiness.json": {
+            "sha256": "09821b4cb950b7d9b718096b66685f4b91c021f97bb394acc53e4a0ce82ec27c",
+            "bytes": 113
+          },
+          "chart.log": {
+            "sha256": "f18584bc6cfa2e0d5d724fe3fd0568387b9f8f5eeb4bf2250a4dc08009fc3db3",
+            "bytes": 33672
+          },
+          "scanner.json": {
+            "sha256": "5bcaa087a8c7c29fa7050b91f104fd2256f46ac2faedbc36bd4181c9aa28eb77",
+            "bytes": 1423860
+          },
+          "recovery.json": {
+            "sha256": "9a497012e1c5e2c625b5fb4876ae95b45b1dc550643edbc23ae926ffb749217e",
+            "bytes": 3132
+          },
+          "book.log": {
+            "sha256": "49fbb70afdd6e11a785048f269fd0e5e65408abf22d4ea1624aa2af397bae51e",
+            "bytes": 8570
+          },
+          "health.log": {
+            "sha256": "6444b646ab2b4a098c40083bb85298eb1def03acf3aa7ed72decf8a7978d0e4f",
+            "bytes": 238
+          }
+        }
+      },
+      {
+        "checkpoint": "live-final-short-window",
+        "status": "failed",
+        "exitCode": 1,
+        "gates": [
+          {
+            "name": "harness-tests",
+            "status": "passed"
+          },
+          {
+            "name": "readiness",
+            "status": "passed"
+          },
+          {
+            "name": "health",
+            "status": "passed"
+          },
+          {
+            "name": "recovery",
+            "status": "passed"
+          },
+          {
+            "name": "chart",
+            "status": "passed"
+          },
+          {
+            "name": "scanner",
+            "status": "failed"
+          },
+          {
+            "name": "book",
+            "status": "failed"
+          },
+          {
+            "name": "artifacts unchanged",
+            "status": "passed"
+          }
+        ],
+        "summarySHA256": "770cf3034c84ac28107dfc007a30ba0c1d7fc501737a9568dea8190bf41c6c53",
+        "serverSHA256": "c54a39bded2cee9e3bc61915f8e654a7009318116ea886226d87820961b40dad",
+        "entryBundles": {
+          "web/dist/main-M75JBLSH.js": "2283dba1d1a4a428e55771bececb883de199e10f4336b617825910c0aa53f973",
+          "web/dist/main-PCXG63JQ.js": "be0467d233341e5d458e2ceffa15e89605d813c6801b004861509cdf551023b5",
+          "web/dist/main-XJC6VOPA.js": "899e147505a4032cdbbe8a496cbc036b87073555067dae2a17f6257fd598cb63"
+        },
+        "recovery": {
+          "status": "passed",
+          "passed": 8,
+          "failures": []
+        },
+        "chart": {
+          "ok": true,
+          "passed": 363,
+          "failures": []
+        },
+        "scanner": {
+          "passed": 24,
+          "failures": [
+            {
+              "name": "verified source recovery",
+              "passed": false,
+              "detail": [
+                {
+                  "ready": 10,
+                  "total": 39,
+                  "pending": 29
+                },
+                {
+                  "ready": 10,
+                  "total": 39,
+                  "pending": 29
+                },
+                {
+                  "ready": 10,
+                  "total": 39,
+                  "pending": 29
+                },
+                {
+                  "ready": 10,
+                  "total": 39,
+                  "pending": 29
+                },
+                {
+                  "ready": 11,
+                  "total": 39,
+                  "pending": 28
+                },
+                {
+                  "ready": 14,
+                  "total": 39,
+                  "pending": 25
+                },
+                {
+                  "ready": 14,
+                  "total": 39,
+                  "pending": 25
+                },
+                {
+                  "ready": 14,
+                  "total": 39,
+                  "pending": 25
+                },
+                {
+                  "ready": 14,
+                  "total": 39,
+                  "pending": 25
+                },
+                {
+                  "ready": 14,
+                  "total": 39,
+                  "pending": 25
+                },
+                {
+                  "ready": 34,
+                  "total": 39,
+                  "pending": 5
+                }
+              ]
+            }
+          ],
+          "pageErrors": [],
+          "durationMs": 120000,
+          "backgroundMs": 30000
+        },
+        "book": {
+          "ok": false,
+          "passed": 40,
+          "failures": [
+            {
+              "label": "visual DOM has covered live pressure windows after warmup",
+              "detail": [
+                "NO DEPTH",
+                "SELL LEAN",
+                "NO SAMPLE",
+                "SELL PRESSURE \u00b7 ADVANCING"
+              ]
+            }
+          ]
+        },
+        "reportFiles": {
+          "summary.json": {
+            "sha256": "770cf3034c84ac28107dfc007a30ba0c1d7fc501737a9568dea8190bf41c6c53",
+            "bytes": 24729
+          },
+          "gates.tsv": {
+            "sha256": "48ade669d24b80080a0d8210eaded02c03f6211095bce2dd9b1654cd5561a5a1",
+            "bytes": 108
+          },
+          "readiness.json": {
+            "sha256": "09821b4cb950b7d9b718096b66685f4b91c021f97bb394acc53e4a0ce82ec27c",
+            "bytes": 113
+          },
+          "chart.log": {
+            "sha256": "1df472689fa5509f1af49a9b8d462b8e3fb8b54d16032ed97f4025922814e24a",
+            "bytes": 33672
+          },
+          "scanner.json": {
+            "sha256": "726911f1f6287a41da3f15b097c40e03f3f537e16202da3f72c1c1ae9eedff83",
+            "bytes": 1330692
+          },
+          "recovery.json": {
+            "sha256": "d66ea276b83f75d5a0fb99af2c27c4d20feef615fb39df233b1917452e79b43d",
+            "bytes": 3133
+          },
+          "book.log": {
+            "sha256": "a0585ff383e8f388a18e275ff1c2f81756da90d1d3dabefa285bc83225df5b87",
+            "bytes": 8949
+          },
+          "health.log": {
+            "sha256": "dbc2e3c914d20ffbf650fab5c5acf9f8d75a905a4c0180514b97541739f15b0f",
+            "bytes": 239
+          }
+        }
+      },
+      {
+        "checkpoint": "live-accepted-pre-expansion",
+        "status": "failed",
+        "exitCode": 1,
+        "gates": [
+          {
+            "name": "harness-tests",
+            "status": "passed"
+          },
+          {
+            "name": "readiness",
+            "status": "passed"
+          },
+          {
+            "name": "health",
+            "status": "passed"
+          },
+          {
+            "name": "recovery",
+            "status": "passed"
+          },
+          {
+            "name": "chart",
+            "status": "passed"
+          },
+          {
+            "name": "scanner",
+            "status": "passed"
+          },
+          {
+            "name": "book",
+            "status": "failed"
+          },
+          {
+            "name": "artifacts unchanged",
+            "status": "passed"
+          }
+        ],
+        "summarySHA256": "2eb1af2d94280de890f8751d5eb7528d0566857b77fdd99b2db1730ec848ce55",
+        "serverSHA256": "c54a39bded2cee9e3bc61915f8e654a7009318116ea886226d87820961b40dad",
+        "entryBundles": {
+          "web/dist/main-M75JBLSH.js": "2283dba1d1a4a428e55771bececb883de199e10f4336b617825910c0aa53f973",
+          "web/dist/main-PCXG63JQ.js": "be0467d233341e5d458e2ceffa15e89605d813c6801b004861509cdf551023b5",
+          "web/dist/main-XJC6VOPA.js": "899e147505a4032cdbbe8a496cbc036b87073555067dae2a17f6257fd598cb63"
+        },
+        "recovery": {
+          "status": "passed",
+          "passed": 8,
+          "failures": []
+        },
+        "chart": {
+          "ok": true,
+          "passed": 363,
+          "failures": []
+        },
+        "scanner": {
+          "passed": 25,
+          "failures": [],
+          "pageErrors": [],
+          "durationMs": 360000,
+          "backgroundMs": 60000
+        },
+        "reportFiles": {
+          "summary.json": {
+            "sha256": "2eb1af2d94280de890f8751d5eb7528d0566857b77fdd99b2db1730ec848ce55",
+            "bytes": 24729
+          },
+          "harness-tests.log": {
+            "sha256": "eed6e752479458a18a0761678a3d9c2417c73bf2128b68f3e5e760bd0036e07b",
+            "bytes": 1221
+          },
+          "dom-sell-flash.png": {
+            "sha256": "b760b7c8af42709bfc4a310f6c44e0453b8a79b378bcdaaa961aa67b398e9a67",
+            "bytes": 21428
+          },
+          "dom-buy-flash.png": {
+            "sha256": "9d2216e2d07ff54f88e3d76b76249bc80d873ef8e94fc5f1d3ffa26c8d1fd5be",
+            "bytes": 26137
+          },
+          "dom-panel.png": {
+            "sha256": "c62883ca5492f075016474361e443618f4b65592ccd6f6b723cc305aee348643",
+            "bytes": 18800
+          },
+          "scanner.log": {
+            "sha256": "21658eafa4ced243852be3fbd11de80ce01b5177edfa57a6bfe8308b37a190ac",
+            "bytes": 18488
+          },
+          "gates.tsv": {
+            "sha256": "e80a6ccb280a5e94f79340c7c73b573b6c561fb0560a671fcb8dc6d745106fcf",
+            "bytes": 108
+          },
+          "initial-artifacts.json": {
+            "sha256": "5f8a1049bf7344c68170b282e94d446f89ceba29fac86270c9d3545a1f381192",
+            "bytes": 23570
+          },
+          "readiness.json": {
+            "sha256": "a2f2cc33322dda67186c0de443af31033264fe0ef9138c288a472dd900a1ae77",
+            "bytes": 110
+          },
+          "chart.log": {
+            "sha256": "0c5c451de158fc7fbd860df89642b4c7d23229f30996e3c0823c8d322f0c6c3b",
+            "bytes": 33671
+          },
+          "scanner.json": {
+            "sha256": "57e1bd2d562e1df37d4bd16aa41ae04609157bbb27c4812bc4155bc7827cdd63",
+            "bytes": 4265711
+          },
+          "recovery.log": {
+            "sha256": "07426b3d61af2d3c49c82cad211d59d2cc1a9a205034a5cb3b2c9f44d7caf58e",
+            "bytes": 580
+          },
+          "recovery.json": {
+            "sha256": "8496ef555b2c947a71c3d490403978568e760dc03234a534ba2b83db09541bf1",
+            "bytes": 3127
+          },
+          "book.log": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0
+          },
+          "server.log": {
+            "sha256": "d0d33561d2ef11a5262d6aa5915a5f1eb5fefce898e3c4c0a536ac13ae0b83b6",
+            "bytes": 20961
+          },
+          "health.log": {
+            "sha256": "6663147b9cc21b9b70f234480a1607ae4ecd9cc0fc4831bbb81b48052fc49671",
+            "bytes": 234
+          }
+        }
+      },
+      {
+        "checkpoint": "live-before-final-tab-and-meter",
+        "status": "failed",
+        "exitCode": 1,
+        "gates": [
+          {
+            "name": "harness-tests",
+            "status": "passed"
+          },
+          {
+            "name": "readiness",
+            "status": "passed"
+          },
+          {
+            "name": "health",
+            "status": "passed"
+          },
+          {
+            "name": "recovery",
+            "status": "passed"
+          },
+          {
+            "name": "chart",
+            "status": "failed"
+          },
+          {
+            "name": "scanner",
+            "status": "passed"
+          },
+          {
+            "name": "book",
+            "status": "passed"
+          },
+          {
+            "name": "artifacts unchanged",
+            "status": "passed"
+          }
+        ],
+        "summarySHA256": "950c4445db4e524a8e0574bf41cbfd92ade79728e537086bc42ff71f7ccdeb51",
+        "serverSHA256": "6bebbadd2b6a71dee07c220c76b8c6c70b3318bb8424334d22237057ec78dab3",
+        "entryBundles": {
+          "web/dist/main-3SAEHACE.js": "0cf238fc34b128ed035bb66bfc0b9b36866fbdebaab95a6de55ef97f9d05aba0",
+          "web/dist/main-5EBHD3UT.js": "c7d4c6de8427a9c02413f9a55142708828e65883bef2cc8ef6f9e81506fe2eca",
+          "web/dist/main-5L34OLSQ.js": "45275d41c0c56758158f36c19df31de5d8fbc5f0ca95d5b2ab0c6a262aee064c",
+          "web/dist/main-6UKTWDG3.js": "87c6d5c3a152bcd98b36c04e7c502a537f364bf30896f1af469ee717e2a9f7d2",
+          "web/dist/main-AEL2OJOJ.js": "22eee77021ad07816e2ef262993581f0f6b050f0d55619cef152c9e2ec979c8a",
+          "web/dist/main-ALLCCZIQ.js": "00f57479b438ade11efe55710a7e9c74e8c178d585f560acf5d73d626db1113f",
+          "web/dist/main-ATWRJQMJ.js": "e20142982f02981c0e58f91f8c4bf12af9f4ce2bfb0f54e80b0ed10146063ee8",
+          "web/dist/main-AWPY4JIS.js": "53b446b20bfb597a48011f28764534dd2b457f77c271ff458d3d96d148d1dc49",
+          "web/dist/main-AZAG6KNF.js": "4fd96ebd4d278a8054f5260a2028f8b2ccfdad711049c8277d52dd03b6e051c0",
+          "web/dist/main-CDYQE5AY.js": "d5fd7adf3b644ec9df706918509025088fa38fbee12344c7dce3d3fac5f2f8c0",
+          "web/dist/main-HODGYJTV.js": "07943b2df3b94fb1430aa737b9aca1c4d3e2c6565c3888850fd2e9043fa888fc",
+          "web/dist/main-HYHTFHAM.js": "defe32f41b317396e68fb579270c9c9566a1cf5f7962b97e813b37e1b086d4e7",
+          "web/dist/main-INYA7SB2.js": "5af4096d412f390179d4e6825531752f11e9f40c958d4e741336de51d054590a",
+          "web/dist/main-KFNHOPQX.js": "5604229fad2b0cf47a3da0250047ff35c18901488c93a1a25d1f929991befb40",
+          "web/dist/main-M5JN6KOQ.js": "5464101558258387bc9d109c623e3db37ba5afa6fba5409c56b9048833a2de44",
+          "web/dist/main-OXFUXBAJ.js": "d975dd7d66eda5264f4feaeaa2551d37be7eb4542f041f225a282991126111ea",
+          "web/dist/main-R3FFVNLK.js": "38fc58b2cda692e445a32a6a543e9d969a4bb9094b2a48346812420ee1ced3dd",
+          "web/dist/main-RF564AWW.js": "06a0e22f7532022d679be9dd4dbfc3a8dabc1fd01e4371bfadb3f3da5c12d410",
+          "web/dist/main-RRTPMVCI.js": "2faeba0c0b77cc04736b1cfeaa62d33aeb985de995253caf2349d1fe23c613fe",
+          "web/dist/main-SDTGP447.js": "ff1f40f026ac55790d8ffef8a83adecfcad368fa674fd2ce37f77e9c8b2378ce",
+          "web/dist/main-TDZW6P7C.js": "ee78230618ebdf6180f0f0673572dce970d9a705cba7ef3afd3c28885c67a909",
+          "web/dist/main-WQ3ZGGVC.js": "554988e23d38b94766dfe184644293051cd5310b7b1380aa99eec50a2a0cfc9c",
+          "web/dist/main-WXOHSGMC.js": "a95072a74f53218e6b4277909c403e5771b50e0051009fb7570adf0130dac39c",
+          "web/dist/main-XKGJRRZK.js": "45cd426e1a8d8f7ca38bfa5f547fc1fba3f82e66af19c1b82120c593f5479593",
+          "web/dist/main-YFQR65S3.js": "0c6ba8edf32af3e8bc8a73c1c1c25019a0250cc99fe11eb516bcf0b5ee20f7a3"
+        },
+        "recovery": {
+          "status": "passed",
+          "passed": 8,
+          "failures": []
+        },
+        "chart": {
+          "ok": false,
+          "passed": 18,
+          "failures": [
+            {
+              "label": "smoke execution completed",
+              "detail": "Error: baseline BTC 2h wheel zoom-in tightens bar spacing timed out after 12000ms (last=false, debug={\"currentCoin\":\"BTC\",\"currentTimeframe\":\"4h\",\"chartSessionStatus\":\"ready\",\"lastSeriesMeta\":{\"coin\":\"BTC\",\"timeframe\":\"4h\",\"length\":1140,\"firstTime\":1775404800,\"lastTime\":1791806400,\"lastOpen\":83367,\"lastHigh\":83372,\"lastLow\":82423,\"lastClose\":82685},\"exchangeCandleCount\":1140,\"indicatorSourceCount\":1139,\"cvdRowCount\":1139,\"lastInitError\":\"\",\"smokeErrors\":[]})\n    at waitFor (file:///Users/kevinwestlund/Desktop/pez_HL301/scripts/chart_live_smoke.mjs:222:9)\n    at async validateChartZoomAndScroll (file:///Users/kevinwestlund/Desktop/pez_HL301/scripts/chart_live_smoke.mjs:981:3)\n    at async main (file:///Users/kevinwestlund/Desktop/pez_HL301/scripts/chart_live_smoke.mjs:1801:3)\n    at async file:///Users/kevinwestlund/Desktop/pez_HL301/scripts/chart_live_smoke.mjs:2970:3"
+            }
+          ]
+        },
+        "scanner": {
+          "passed": 25,
+          "failures": [],
+          "pageErrors": [],
+          "durationMs": 360000,
+          "backgroundMs": 60000
+        },
+        "book": {
+          "ok": true,
+          "passed": 41,
+          "failures": []
+        },
+        "reportFiles": {
+          "summary.json": {
+            "sha256": "950c4445db4e524a8e0574bf41cbfd92ade79728e537086bc42ff71f7ccdeb51",
+            "bytes": 90873
+          },
+          "harness-tests.log": {
+            "sha256": "cc94e9bed151dee0cbd1cfbafc8983c2f4e39bad8115fdf34050075e7cc61448",
+            "bytes": 1216
+          },
+          "dom-sell-flash.png": {
+            "sha256": "304cac7e676cc8d9745a48e5a5338dfcef8473a8983b1d9f2f2cc394893c6c93",
+            "bytes": 21502
+          },
+          "dom-buy-flash.png": {
+            "sha256": "3e4cec82f268b82f0a71069a9d4d4a30bb68530cdd1ebfffe959aec899e2a316",
+            "bytes": 20204
+          },
+          "dom-panel.png": {
+            "sha256": "5ea980e2a6ae897652909d81351fec1c1ab3bdd07f412da60dc49b09bc1797eb",
+            "bytes": 19513
+          },
+          "scanner.log": {
+            "sha256": "5f81d80812863780e87123385e42c0b229368b6de8419da5dce08188eab3e7c1",
+            "bytes": 17683
+          },
+          "gates.tsv": {
+            "sha256": "d3c45cd2f31c90f076f802af8bed3dcfccda762027cc2789c9cdccec332685b6",
+            "bytes": 108
+          },
+          "initial-artifacts.json": {
+            "sha256": "20ed59b597948afe73ecf74497a8fe9564a42fcbffa37e0a0ff8caf0c3f6771f",
+            "bytes": 88556
+          },
+          "readiness.json": {
+            "sha256": "09821b4cb950b7d9b718096b66685f4b91c021f97bb394acc53e4a0ce82ec27c",
+            "bytes": 113
+          },
+          "chart.log": {
+            "sha256": "e6998943b078b2df9e6e0305b80b5bd4744a8aa1919c1b14b2435556b5f5b94e",
+            "bytes": 2476
+          },
+          "scanner.json": {
+            "sha256": "8e65ad02af5b34b850b9fe9e0b225980dbd1c7185ca06aa4f78552f8a55f22ea",
+            "bytes": 4175369
+          },
+          "recovery.log": {
+            "sha256": "07426b3d61af2d3c49c82cad211d59d2cc1a9a205034a5cb3b2c9f44d7caf58e",
+            "bytes": 580
+          },
+          "recovery.json": {
+            "sha256": "0bb53522dfbb0a6e657fd296806bed85775e4d74b45ca3a6c231cc1b34c4c2c0",
+            "bytes": 3130
+          },
+          "book.log": {
+            "sha256": "9e95b9dd4285891d86baa8b2406dc3bab00bab61e5d415c61e6926bc8a70c8ac",
+            "bytes": 13219
+          },
+          "server.log": {
+            "sha256": "78738aef246cf5e05c364bc774f0d912b5bd8adcb7173795e0295cc069ac07b8",
+            "bytes": 22736
+          },
+          "health.log": {
+            "sha256": "1a1a507a706c0a9e9669109bb1849b264ccb476dbfc40db7e3e97dc6b1d13171",
+            "bytes": 238
+          }
+        }
+      },
+      {
+        "checkpoint": "live-before-resume-and-initial-palette-guard",
+        "status": "passed",
+        "exitCode": 0,
+        "gates": [
+          {
+            "name": "harness-tests",
+            "status": "passed"
+          },
+          {
+            "name": "readiness",
+            "status": "passed"
+          },
+          {
+            "name": "health",
+            "status": "passed"
+          },
+          {
+            "name": "recovery",
+            "status": "passed"
+          },
+          {
+            "name": "chart",
+            "status": "passed"
+          },
+          {
+            "name": "scanner",
+            "status": "passed"
+          },
+          {
+            "name": "book",
+            "status": "passed"
+          },
+          {
+            "name": "artifacts unchanged",
+            "status": "passed"
+          }
+        ],
+        "summarySHA256": "2613226020881259937343ad203bf18f5a74c1d61d543e4e1be3f445ad6ff03a",
+        "serverSHA256": "8549be690cae71f4bcb7643220cfe66723a54573fc9e0ec80c2af7cd463129b5",
+        "entryBundles": {
+          "web/dist/main-3SAEHACE.js": "0cf238fc34b128ed035bb66bfc0b9b36866fbdebaab95a6de55ef97f9d05aba0",
+          "web/dist/main-4QXXZCX4.js": "546dd599a9b6cf6bfcc753270f77794de5b050f3b0491a4f61262adf1f917b41",
+          "web/dist/main-5EBHD3UT.js": "c7d4c6de8427a9c02413f9a55142708828e65883bef2cc8ef6f9e81506fe2eca",
+          "web/dist/main-5L34OLSQ.js": "45275d41c0c56758158f36c19df31de5d8fbc5f0ca95d5b2ab0c6a262aee064c",
+          "web/dist/main-6UKTWDG3.js": "87c6d5c3a152bcd98b36c04e7c502a537f364bf30896f1af469ee717e2a9f7d2",
+          "web/dist/main-AEL2OJOJ.js": "22eee77021ad07816e2ef262993581f0f6b050f0d55619cef152c9e2ec979c8a",
+          "web/dist/main-ALLCCZIQ.js": "00f57479b438ade11efe55710a7e9c74e8c178d585f560acf5d73d626db1113f",
+          "web/dist/main-ATWRJQMJ.js": "e20142982f02981c0e58f91f8c4bf12af9f4ce2bfb0f54e80b0ed10146063ee8",
+          "web/dist/main-AWPY4JIS.js": "53b446b20bfb597a48011f28764534dd2b457f77c271ff458d3d96d148d1dc49",
+          "web/dist/main-AZAG6KNF.js": "4fd96ebd4d278a8054f5260a2028f8b2ccfdad711049c8277d52dd03b6e051c0",
+          "web/dist/main-CDYQE5AY.js": "d5fd7adf3b644ec9df706918509025088fa38fbee12344c7dce3d3fac5f2f8c0",
+          "web/dist/main-HODGYJTV.js": "07943b2df3b94fb1430aa737b9aca1c4d3e2c6565c3888850fd2e9043fa888fc",
+          "web/dist/main-HYHTFHAM.js": "defe32f41b317396e68fb579270c9c9566a1cf5f7962b97e813b37e1b086d4e7",
+          "web/dist/main-INYA7SB2.js": "5af4096d412f390179d4e6825531752f11e9f40c958d4e741336de51d054590a",
+          "web/dist/main-KFNHOPQX.js": "5604229fad2b0cf47a3da0250047ff35c18901488c93a1a25d1f929991befb40",
+          "web/dist/main-M5JN6KOQ.js": "5464101558258387bc9d109c623e3db37ba5afa6fba5409c56b9048833a2de44",
+          "web/dist/main-OXFUXBAJ.js": "d975dd7d66eda5264f4feaeaa2551d37be7eb4542f041f225a282991126111ea",
+          "web/dist/main-R3FFVNLK.js": "38fc58b2cda692e445a32a6a543e9d969a4bb9094b2a48346812420ee1ced3dd",
+          "web/dist/main-RF564AWW.js": "06a0e22f7532022d679be9dd4dbfc3a8dabc1fd01e4371bfadb3f3da5c12d410",
+          "web/dist/main-RRTPMVCI.js": "2faeba0c0b77cc04736b1cfeaa62d33aeb985de995253caf2349d1fe23c613fe",
+          "web/dist/main-SDTGP447.js": "ff1f40f026ac55790d8ffef8a83adecfcad368fa674fd2ce37f77e9c8b2378ce",
+          "web/dist/main-TDZW6P7C.js": "ee78230618ebdf6180f0f0673572dce970d9a705cba7ef3afd3c28885c67a909",
+          "web/dist/main-WQ3ZGGVC.js": "554988e23d38b94766dfe184644293051cd5310b7b1380aa99eec50a2a0cfc9c",
+          "web/dist/main-WXOHSGMC.js": "a95072a74f53218e6b4277909c403e5771b50e0051009fb7570adf0130dac39c",
+          "web/dist/main-XKGJRRZK.js": "45cd426e1a8d8f7ca38bfa5f547fc1fba3f82e66af19c1b82120c593f5479593",
+          "web/dist/main-YFQR65S3.js": "0c6ba8edf32af3e8bc8a73c1c1c25019a0250cc99fe11eb516bcf0b5ee20f7a3"
+        },
+        "recovery": {
+          "status": "passed",
+          "passed": 8,
+          "failures": []
+        },
+        "chart": {
+          "ok": true,
+          "passed": 363,
+          "failures": []
+        },
+        "scanner": {
+          "passed": 25,
+          "failures": [],
+          "pageErrors": [],
+          "durationMs": 360000,
+          "backgroundMs": 60000
+        },
+        "book": {
+          "ok": true,
+          "passed": 42,
+          "failures": []
+        },
+        "reportFiles": {
+          "summary.json": {
+            "sha256": "2613226020881259937343ad203bf18f5a74c1d61d543e4e1be3f445ad6ff03a",
+            "bytes": 93855
+          },
+          "harness-tests.log": {
+            "sha256": "7e8bc12750032ea0b2acc4ac01892f7737d40951f24a76c632f31b01e11aed23",
+            "bytes": 1219
+          },
+          "dom-sell-flash.png": {
+            "sha256": "307fb6c0cfc8365f41b0cf35f57396cd67e33c72937db8c272d58a914d8add6b",
+            "bytes": 19680
+          },
+          "dom-buy-flash.png": {
+            "sha256": "301d547e00014b5422d977666848a31239f2ea91f7fc0d4a34bb95384b2054af",
+            "bytes": 18832
+          },
+          "dom-panel.png": {
+            "sha256": "29c2a38820fb85a17026c6a99b2e663dcd2b1edc3d976115ea86e2456fdae0f1",
+            "bytes": 18383
+          },
+          "scanner.log": {
+            "sha256": "be6a159beddf6ca23fc4e4a833a351345c5fb8620f330e5dfe34ba1e35f864d3",
+            "bytes": 19379
+          },
+          "gates.tsv": {
+            "sha256": "cad7ed802f6f34fa5951eda69fee4bad1753d6c2d5861af2c9f9875b87a56cf5",
+            "bytes": 108
+          },
+          "initial-artifacts.json": {
+            "sha256": "d1731882e26f3fd6fa920534235d52b46c97f84111950c9822afabb7548978dd",
+            "bytes": 91486
+          },
+          "readiness.json": {
+            "sha256": "a2f2cc33322dda67186c0de443af31033264fe0ef9138c288a472dd900a1ae77",
+            "bytes": 110
+          },
+          "chart.log": {
+            "sha256": "794c1867cbd3589fcb21a3b0a27a168732caf347217f525255fe1cd5e5ec0f8c",
+            "bytes": 33671
+          },
+          "scanner.json": {
+            "sha256": "495ae36fe0edba7c92327a216c04e1a7865a0f8b3353f4877c4f7b9ec381fdd7",
+            "bytes": 4173550
+          },
+          "recovery.log": {
+            "sha256": "07426b3d61af2d3c49c82cad211d59d2cc1a9a205034a5cb3b2c9f44d7caf58e",
+            "bytes": 580
+          },
+          "recovery.json": {
+            "sha256": "3a228adc01a6baf64495f80d55517fa1a7988269469f7df8cac9d398c376eac7",
+            "bytes": 3130
+          },
+          "book.log": {
+            "sha256": "a8c0af560e67b7c04ef7e779a9223b70437fdbe99cb1ccc49ac7c30b8ef5f14f",
+            "bytes": 11697
+          },
+          "server.log": {
+            "sha256": "729371ff4e88bf3650655f6f82f5d92c5a3de67c8da84439d31881e5c8205aba",
+            "bytes": 22553
+          },
+          "health.log": {
+            "sha256": "fc4624fe583e5111a268bda0c2a116e11dac8fed379fa4497418db60a67a7e92",
+            "bytes": 235
+          }
+        }
+      },
+      {
+        "checkpoint": "live-accepted",
+        "status": "passed",
+        "exitCode": 0,
+        "gates": [
+          {
+            "name": "harness-tests",
+            "status": "passed"
+          },
+          {
+            "name": "readiness",
+            "status": "passed"
+          },
+          {
+            "name": "health",
+            "status": "passed"
+          },
+          {
+            "name": "recovery",
+            "status": "passed"
+          },
+          {
+            "name": "chart",
+            "status": "passed"
+          },
+          {
+            "name": "scanner",
+            "status": "passed"
+          },
+          {
+            "name": "book",
+            "status": "passed"
+          },
+          {
+            "name": "artifacts unchanged",
+            "status": "passed"
+          }
+        ],
+        "summarySHA256": "84b1c1316e2f9ed92275195c0f27dfdad8e8c224c487d11ee3c2ef808a3472d1",
+        "serverSHA256": "8549be690cae71f4bcb7643220cfe66723a54573fc9e0ec80c2af7cd463129b5",
+        "entryBundles": {
+          "web/dist/main-3SAEHACE.js": "0cf238fc34b128ed035bb66bfc0b9b36866fbdebaab95a6de55ef97f9d05aba0",
+          "web/dist/main-4QXXZCX4.js": "546dd599a9b6cf6bfcc753270f77794de5b050f3b0491a4f61262adf1f917b41",
+          "web/dist/main-5EBHD3UT.js": "c7d4c6de8427a9c02413f9a55142708828e65883bef2cc8ef6f9e81506fe2eca",
+          "web/dist/main-5L34OLSQ.js": "45275d41c0c56758158f36c19df31de5d8fbc5f0ca95d5b2ab0c6a262aee064c",
+          "web/dist/main-6UKTWDG3.js": "87c6d5c3a152bcd98b36c04e7c502a537f364bf30896f1af469ee717e2a9f7d2",
+          "web/dist/main-AEL2OJOJ.js": "22eee77021ad07816e2ef262993581f0f6b050f0d55619cef152c9e2ec979c8a",
+          "web/dist/main-ALLCCZIQ.js": "00f57479b438ade11efe55710a7e9c74e8c178d585f560acf5d73d626db1113f",
+          "web/dist/main-ATWRJQMJ.js": "e20142982f02981c0e58f91f8c4bf12af9f4ce2bfb0f54e80b0ed10146063ee8",
+          "web/dist/main-AWPY4JIS.js": "53b446b20bfb597a48011f28764534dd2b457f77c271ff458d3d96d148d1dc49",
+          "web/dist/main-AZAG6KNF.js": "4fd96ebd4d278a8054f5260a2028f8b2ccfdad711049c8277d52dd03b6e051c0",
+          "web/dist/main-CDYQE5AY.js": "d5fd7adf3b644ec9df706918509025088fa38fbee12344c7dce3d3fac5f2f8c0",
+          "web/dist/main-HODGYJTV.js": "07943b2df3b94fb1430aa737b9aca1c4d3e2c6565c3888850fd2e9043fa888fc",
+          "web/dist/main-HYHTFHAM.js": "defe32f41b317396e68fb579270c9c9566a1cf5f7962b97e813b37e1b086d4e7",
+          "web/dist/main-INYA7SB2.js": "5af4096d412f390179d4e6825531752f11e9f40c958d4e741336de51d054590a",
+          "web/dist/main-KFNHOPQX.js": "5604229fad2b0cf47a3da0250047ff35c18901488c93a1a25d1f929991befb40",
+          "web/dist/main-M5JN6KOQ.js": "5464101558258387bc9d109c623e3db37ba5afa6fba5409c56b9048833a2de44",
+          "web/dist/main-OXFUXBAJ.js": "d975dd7d66eda5264f4feaeaa2551d37be7eb4542f041f225a282991126111ea",
+          "web/dist/main-R3FFVNLK.js": "38fc58b2cda692e445a32a6a543e9d969a4bb9094b2a48346812420ee1ced3dd",
+          "web/dist/main-RF564AWW.js": "06a0e22f7532022d679be9dd4dbfc3a8dabc1fd01e4371bfadb3f3da5c12d410",
+          "web/dist/main-RRTPMVCI.js": "2faeba0c0b77cc04736b1cfeaa62d33aeb985de995253caf2349d1fe23c613fe",
+          "web/dist/main-SDTGP447.js": "ff1f40f026ac55790d8ffef8a83adecfcad368fa674fd2ce37f77e9c8b2378ce",
+          "web/dist/main-TDZW6P7C.js": "ee78230618ebdf6180f0f0673572dce970d9a705cba7ef3afd3c28885c67a909",
+          "web/dist/main-WQ3ZGGVC.js": "554988e23d38b94766dfe184644293051cd5310b7b1380aa99eec50a2a0cfc9c",
+          "web/dist/main-WXOHSGMC.js": "a95072a74f53218e6b4277909c403e5771b50e0051009fb7570adf0130dac39c",
+          "web/dist/main-XKGJRRZK.js": "45cd426e1a8d8f7ca38bfa5f547fc1fba3f82e66af19c1b82120c593f5479593",
+          "web/dist/main-XW5334JK.js": "c3eeca4a51acbc2b7ff5308315ec2b1a4b38c4deca6d0e49f8c245ac4abcd05f",
+          "web/dist/main-YFQR65S3.js": "0c6ba8edf32af3e8bc8a73c1c1c25019a0250cc99fe11eb516bcf0b5ee20f7a3"
+        },
+        "recovery": {
+          "status": "passed",
+          "passed": 8,
+          "failures": []
+        },
+        "chart": {
+          "ok": true,
+          "passed": 363,
+          "failures": []
+        },
+        "scanner": {
+          "passed": 25,
+          "failures": [],
+          "pageErrors": [],
+          "durationMs": 360000,
+          "backgroundMs": 60000
+        },
+        "book": {
+          "ok": true,
+          "passed": 42,
+          "failures": []
+        },
+        "reportFiles": {
+          "summary.json": {
+            "sha256": "84b1c1316e2f9ed92275195c0f27dfdad8e8c224c487d11ee3c2ef808a3472d1",
+            "bytes": 96618
+          },
+          "harness-tests.log": {
+            "sha256": "2ade94eb01f4bbc748d38efe63e62d6422a3a82751a82683dc8d255ffdde44e6",
+            "bytes": 1214
+          },
+          "dom-sell-flash.png": {
+            "sha256": "66f37fc68d45fc4bd9a60ff7389cf0885bd903cbecee47a100b842f6fae5a6e8",
+            "bytes": 18454
+          },
+          "dom-buy-flash.png": {
+            "sha256": "173b6f39fde7918f39e66afef6dcb6c93f09287ff4fe6fa13b48cc64b26d423b",
+            "bytes": 18476
+          },
+          "dom-panel.png": {
+            "sha256": "990e664da1c9b9d3fb93b60dead42d1c6a7f091c6b06cbcef3269da74a7d2224",
+            "bytes": 16957
+          },
+          "scanner.log": {
+            "sha256": "aeddedc70e21380979a656c20d09eeb1dc8859c4f82fd9baef710aebeea9ff3b",
+            "bytes": 17182
+          },
+          "gates.tsv": {
+            "sha256": "cad7ed802f6f34fa5951eda69fee4bad1753d6c2d5861af2c9f9875b87a56cf5",
+            "bytes": 108
+          },
+          "initial-artifacts.json": {
+            "sha256": "f848c8b9198a8f818d5b57405d8a9dce80d88109e4463a16afaac6fa77c2cdb9",
+            "bytes": 94201
+          },
+          "readiness.json": {
+            "sha256": "a2f2cc33322dda67186c0de443af31033264fe0ef9138c288a472dd900a1ae77",
+            "bytes": 110
+          },
+          "chart.log": {
+            "sha256": "0c890bf4a4b2e4fb20e3b843fd3b2ce02c0e8e7b373726c5e1a9597bebcab516",
+            "bytes": 33671
+          },
+          "scanner.json": {
+            "sha256": "3f62a1ddd30446755d1c4294ec2c5c2b8678acc32a48c32b39430623c89cb941",
+            "bytes": 4079362
+          },
+          "recovery.log": {
+            "sha256": "07426b3d61af2d3c49c82cad211d59d2cc1a9a205034a5cb3b2c9f44d7caf58e",
+            "bytes": 580
+          },
+          "recovery.json": {
+            "sha256": "6438570f18437f864c3949a7cd2143794328fc600c8ef16dc541503c021acc5b",
+            "bytes": 3127
+          },
+          "book.log": {
+            "sha256": "58405e237e46fbaae5405ba13dd0b90bfde7c49d44da605df3f7f1e5b4cc8fa2",
+            "bytes": 9502
+          },
+          "server.log": {
+            "sha256": "bd0fbcc67b4db8b8ce99864bbffe8eb9f7aaf664d79b0e44f7c3bca317c5deea",
+            "bytes": 22788
+          },
+          "health.log": {
+            "sha256": "e454c577bf13b6571f5af3f70b658bef02ddb99f747305bd4152f627c984c2d5",
+            "bytes": 235
+          }
+        }
+      }
+    ],
+    "intermediateChartRepeat": {
+      "ok": true,
+      "passed": 363,
+      "failures": []
+    },
+    "intermediateTwoTab": {
+      "passed": false,
+      "checks": [
+        {
+          "label": "leader fetches chrome",
+          "passed": true
+        },
+        {
+          "label": "follower receives chrome with no duplicate polling",
+          "passed": false
+        }
+      ],
+      "error": "Error: follower receives chrome with no duplicate polling\n    at check (file:///private/tmp/pez-wiring-audit-20261011/multitab-live.mjs:9:98)\n    at file:///private/tmp/pez-wiring-audit-20261011/multitab-live.mjs:19:2",
+      "resolution": "pageshow/resume bypassed polling leadership; recovery now uses the shared chrome coordinator."
+    },
+    "priorCleanupHang": "The pre-expansion book process hung after browser closure because its duplicate CDP implementation had no timeout/disconnect rejection. Interrupted the owned test process; preserved failed book gate; chart/book now use the tested bounded CdpSession.",
+    "finalDOMScreenshot": "FRONTEND_ORIGIN_DOM_2026-10-12.png"
+  },
+  "intermediateAutomatedFailures": [
+    {
+      "log": "races-red.log",
+      "sha256": "54906ffd22eb4843be8bd149a0d1b9193269012e976f10d88ae188bac4537bb2",
+      "bytes": 5352,
+      "note": "Six original preview/Jev race regressions reproduced before repair.",
+      "failureNames": [
+        "src/services/__tests__/jev-service.test.js > Jev Service > does not prepare a ticket using a signal for another market",
+        "src/services/__tests__/jev-service.test.js > Jev Service > does not let an older signal response replace the current market signal",
+        "src/services/__tests__/jev-service.test.js > Jev Service > does not show a retained signal for a different coin on the ticket",
+        "src/ui/__tests__/ticket-order-preview-runtime.test.js > ticket order preview runtime > keeps the newest preview when responses arrive in reverse order",
+        "src/ui/__tests__/ticket-order-preview-runtime.test.js > ticket order preview runtime > rejects a preview after switching away and back to the same account",
+        "src/ui/__tests__/ticket-order-preview-runtime.test.js > ticket order preview runtime > invalidates an in-flight preview immediately when a new edit is debounced"
+      ]
+    },
+    {
+      "log": "go-first-final-failure.log",
+      "sha256": "8a3b51dff6320329a304a58d60592cab14dc18d10ca0328eda410f1a929770b1",
+      "bytes": 1831,
+      "note": "Corrected handler variable-scope compilation error.",
+      "failureNames": [
+        "hyperliquid-go/cmd/server [build failed]",
+        "hyperliquid-go/internal/handlers/http [build failed]"
+      ]
+    },
+    {
+      "log": "web-final.log",
+      "sha256": "2fc92d98567ae90454a9520fa9aa8a8c12649dc0b0d5eb5874659f46ba99e6b2",
+      "bytes": 4622,
+      "note": "CVD lifecycle and outdated preview-call assertion; final fixes followed.",
+      "failureNames": [
+        "src/services/__tests__/cvd-alert-monitor.test.js > monitor request ownership > drops late readings and alerts when leadership stops during a scan",
+        "src/services/__tests__/cvd-alert-monitor.test.js > monitor request ownership > cannot rearm or replay alerts from an older closed bar",
+        "src/ui/__tests__/tabs.test.js > fetchOrderPreview > uses canonical leverage instead of stale window leverage"
+      ]
+    },
+    {
+      "log": "web-final-repeat.log",
+      "sha256": "8cf853a748507c4701dacc646019f9d8098a815c966643fc84df363caaaf06f6",
+      "bytes": 1460,
+      "note": "New regression ran against an older transformed module graph while source was still being edited; final frozen-source run passed.",
+      "failureNames": [
+        "src/state/__tests__/store.test.js > chart session state > keeps optimistic position hides scoped to the wallet epoch"
+      ]
+    },
+    {
+      "log": "expanded-go-fixture-failure.log",
+      "sha256": "1f40d81077a656c65f164654cdf8cc67a6bbe8e2d81919118f4f660c2b445b35",
+      "bytes": 6640,
+      "note": "Jev fixtures supplied unaged cache or moved fallback mids without moving the current book; fixtures now model the corrected precedence.",
+      "failureNames": [
+        "TestJevServiceDualThresholdHysteresis (0.00s)",
+        "TestJevServiceNeutralConsolidationHysteresis (0.00s)",
+        "FAIL\thyperliquid-go/internal/services\t3.800s",
+        "TestJevHandlerSignal (0.00s)",
+        "FAIL\thyperliquid-go/internal/handlers/http\t0.538s"
+      ]
+    },
+    {
+      "log": "go-protection-fixture-race.log",
+      "sha256": "5e23ddbac738d1c6256d2396b9997885acde802f8d5f652b8ad11ddab526234d",
+      "bytes": 7772,
+      "note": "Retry test counted exchange calls before the asynchronous leg commit; fixture now waits for commit before sweeping.",
+      "failureNames": [
+        "TestProtectionRetrySweepCompletesMissingLegWithoutDoublingSuccessfulLeg (0.03s)",
+        "FAIL\thyperliquid-go/internal/services\t5.766s"
+      ]
+    },
+    {
+      "log": "go-baseline.log",
+      "sha256": "f62527ce18f9e9063b0f198469db0cbd77ae0373ce4288f451a25b97a1b1ff2f",
+      "bytes": 16391,
+      "note": "Sandbox blocked local HTTP/WebSocket test listeners; rerun with permitted listeners.",
+      "failureNames": [
+        "TestPassthroughCandleProofWithoutStore (0.00s)",
+        "hyperliquid-go/cmd/server\t1.423s",
+        "TestJevHandlerSignal (0.00s)",
+        "hyperliquid-go/internal/handlers/http\t1.048s",
+        "TestLiquidationFeedStop (0.00s)",
+        "hyperliquid-go/internal/handlers/websocket\t1.624s",
+        "TestNewHTTPFetcherSendsDexAndRetries (0.00s)",
+        "hyperliquid-go/internal/infrastructure/candlecache\t1.249s",
+        "TestClientDecide (0.00s)",
+        "hyperliquid-go/internal/infrastructure/typesafe\t0.355s",
+        "TestJevServiceAnalyze (0.00s)",
+        "hyperliquid-go/internal/services\t1.293s"
+      ]
+    },
+    {
+      "log": "expanded-go-focused.log",
+      "sha256": "4583e505630f5467a7a0e52ee560d93215d1e9b2c36227924821a7d13960beac",
+      "bytes": 8419,
+      "note": "Restricted-loopback listener failures; permitted rerun passed.",
+      "failureNames": [
+        "TestJevServiceAnalyze (0.00s)",
+        "hyperliquid-go/internal/services\t0.822s",
+        "TestJevHandlerSignal (0.00s)",
+        "hyperliquid-go/internal/handlers/http\t0.685s",
+        "TestLiquidationFeedStop (0.00s)",
+        "hyperliquid-go/internal/handlers/websocket\t1.304s",
+        "TestPassthroughCandleProofWithoutStore (0.00s)",
+        "hyperliquid-go/cmd/server\t0.676s"
+      ]
+    }
+  ],
+  "limits": [
+    "No funded orders, actual partial/trigger fills, autonomous funded cancellation or funded protection/restart acceptance executed.",
+    "OS sleep, overnight/calendar-boundary and long-session memory soak remain separate acceptance.",
+    "Preview liquidation remains advisory; no universal portfolio-risk policy was specified.",
+    "Idle runtime eviction retains unresolved/live orders; 256 is a guarded idle-empty target.",
+    "38-module static import cycle remains an architectural observation; no TDZ failure reproduced."
+  ],
+  "operatorActivation": "Existing operator process was not restarted. Restart the normal launcher and refresh to activate rebuilt frontend/backend together.",
+  "cleanup": {
+    "status": "complete",
+    "removedTargets": [
+      "/private/tmp/pez-wiring-audit-20261011",
+      "/private/tmp/pez-edge-gocache",
+      "/Users/kevinwestlund/Desktop/pez_HL301/web/node_modules/.vite"
+    ],
+    "filesRemoved": 10075,
+    "fileBytesRemoved": 1066181694,
+    "allocatedFileBytesRemoved": 1100865536,
+    "retained": [
+      "Repository source and regression tests",
+      "Signed server and web/dist including prior immutable raw assets",
+      "node_modules, vendor and managed browser/toolchains",
+      "Operator credentials, preferences, journals, candle history and DOM profiles",
+      "Audit/endpoint/evidence records, source patch and final DOM screenshot"
+    ],
+    "operatorProcessRestarted": false
+  }
+}

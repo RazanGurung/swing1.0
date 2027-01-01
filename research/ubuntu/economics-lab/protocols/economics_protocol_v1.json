@@ -1,0 +1,30 @@
+{
+  "version": "economics-protocol-v1",
+  "description": "Trade economics calibration for JEV. PAPER RESEARCH ONLY. Frozen at first run: a changed file is refused. Floors below can never be lowered.",
+  "hard_limits": {"max_leverage": 20, "real_trading": false, "default_mode": "OBSERVE_ONLY", "primary_portfolio_changes": false},
+  "modes": {
+    "OBSERVE_ONLY": {"promotion_mode": "OBSERVE_ONLY", "writes_requests": false},
+    "SHADOW_RESEARCH": {"promotion_mode": "SHADOW_ONLY", "writes_requests": false},
+    "PROSPECTIVE_CHALLENGER": {"promotion_mode": "SHADOW_ONLY", "writes_requests": true},
+    "CANARY_PAPER": {"promotion_mode": "AUTOMATIC_PAPER_CANARY", "writes_requests": true},
+    "APPROVED_PAPER": {"promotion_mode": "AUTOMATIC_PAPER_PROMOTION", "writes_requests": true},
+    "ROLLED_BACK": {"promotion_mode": "ROLLBACK_ONLY", "writes_requests": true}
+  },
+  "incumbent": {"move_per_sigma": 0.8, "fee": 0.0005, "slippage": 0.0001, "unknown_funding_per_8h": 0.0001, "horizon_bars": 2, "bar_ms": 14400000,
+                "note": "These mirror Fusion's own constants; a test fails if they ever differ."},
+  "evidence": {
+    "classes": ["ORIGINAL_VERSION_REPLAY", "RETRAINED_HISTORICAL_REPLAY", "RECORDED_INPUT_REPLAY", "HISTORICAL_RECONSTRUCTION", "PROSPECTIVE_SHADOW"],
+    "levels": {"LEVEL_1_CANDLE": "direction, magnitude and volatility only", "LEVEL_3_EXECUTION": "shared-simulator results with the required market paths", "PROSPECTIVE": "live prospective settlement"},
+    "never_combined": true,
+    "historical_never_prospective": true
+  },
+  "calibration": {"min_samples_identity_override": 60, "min_samples_logistic": 80, "min_samples_isotonic": 400, "ridge_toward_identity": 10.0, "bins": 10, "min_bin_support": 5, "folds": 4, "embargo_bars": 2, "max_slope": 4.0},
+  "payoff": {"min_level_samples": 12, "prior_strength": 20.0, "hierarchy": ["asset_regime_direction", "asset_direction", "direction", "pooled", "incumbent"], "min_independent_for_estimate": 12},
+  "bias": {"min_coverage": 0.8, "max_loss_cap_multiple": 2.0, "association_alpha": 0.05, "bootstrap_rounds": 400, "seed": 20261228},
+  "evaluation": {"min_matched_screen": 30, "promotion_min_matched": 100, "promotion_min_weeks": 16, "min_matched_preliminary": 40, "block_bars": 6, "multiple_comparison": "bonferroni",
+                 "leverage_inflation_guard": true, "verdicts": ["INSUFFICIENT_EVIDENCE", "NO_MEASURABLE_CHANGE", "PRELIMINARY_IMPROVEMENT", "VALIDATED_IMPROVEMENT", "DETERIORATION", "INCONCLUSIVE"]},
+  "challengers": {"max_active": 3, "families": ["CALIBRATED_PROBABILITY", "EMPIRICAL_MOVE_MAGNITUDE", "ASYMMETRIC_PAYOFF", "CONDITIONAL_COST", "UNCERTAINTY_CALIBRATION", "COMBINED_CALIBRATED_ECONOMICS"],
+                  "max_attempts_per_family": 2, "max_experiment_days": 120, "note": "Bounded parameter families of economics@1 only. Never code, never a leverage ceiling."},
+  "resources": {"tick_seconds": 90, "memory_mb": 160, "cpu_percent": 10, "heavy_seconds": 600, "heavy_memory_mb": 384, "heavy_cpu_percent": 20},
+  "publication_stale_after_seconds": 43200
+}

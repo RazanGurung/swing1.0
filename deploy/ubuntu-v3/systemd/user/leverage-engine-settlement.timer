@@ -1,0 +1,10 @@
+[Unit]
+Description=[systemd-run] %h/jev-capacity/guard light /bin/sh %h/leverage-lab/current/launch.sh timer settlement
+
+[Timer]
+OnCalendar=*-*-* *:09,26,49:50 UTC
+AccuracySec=2s
+RandomizedDelaySec=2s
+Persistent=false
+[Install]
+WantedBy=timers.target

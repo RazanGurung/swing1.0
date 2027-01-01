@@ -1,0 +1,2031 @@
+{
+ "data": {
+  "note": "actual = Central's recorded outcome; PROSPECTIVE decisions were registered before entry+15min; HISTORICAL_RECONSTRUCTION decisions were computed afterwards from evidence that existed then.",
+  "opportunities": [
+   {
+    "asset": "BTC",
+    "central": {
+     "cap": 5,
+     "exit_reason": "target",
+     "leverage": 1,
+     "margin_usd": 500.0,
+     "pnl_usd": -6.46774047
+    },
+    "decisions": [
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "adaptive_leverage@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "adaptive_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_drawdown@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_joint@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_none@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "capital_optimized@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -6.46774047,
+      "policy_id": "central_incumbent@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ACTUAL",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "conservative_growth@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_FEASIBLE_LEVERAGE",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "drawdown_protected@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "existing_adaptive@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_RULE_CHOSE_NO_TRADE",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -6.46774047,
+      "policy_id": "fixed_1x@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "FIXED_1X",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": -19.40322141,
+      "policy_id": "fixed_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_COLD_START_RULE",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "hybrid_risk@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "volatility_adjusted@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     }
+    ],
+    "entry_at": "1970-01-31T00:01:00Z",
+    "entry_px": 50000.0,
+    "excursions": {
+     "max_adverse_usd": null,
+     "max_favourable_usd": null,
+     "reason": "not recorded by Central's leverage trial"
+    },
+    "fees_funding": {
+     "itemised": false,
+     "reason": "included in the net figures; Central does not itemise them in its trial"
+    },
+    "hindsight": {
+     "best_leverage": 0,
+     "best_pnl_usd": 0.0,
+     "label": "HINDSIGHT_ONLY: could not have been known at entry"
+    },
+    "leverage_curve_fixed_margin": [
+     {
+      "leverage": 1,
+      "pnl_usd": -6.46774047
+     },
+     {
+      "leverage": 2,
+      "pnl_usd": -12.93548094
+     },
+     {
+      "leverage": 3,
+      "pnl_usd": -19.40322141
+     },
+     {
+      "leverage": 4,
+      "pnl_usd": -25.87096188
+     },
+     {
+      "leverage": 5,
+      "pnl_usd": -32.33870235
+     }
+    ],
+    "leverage_curve_fixed_notional": [
+     {
+      "approximate": true,
+      "leverage": 1,
+      "pnl_usd": -6.46774047
+     },
+     {
+      "approximate": true,
+      "leverage": 2,
+      "pnl_usd": -6.46774047
+     },
+     {
+      "approximate": true,
+      "leverage": 3,
+      "pnl_usd": -6.46774047
+     },
+     {
+      "approximate": true,
+      "leverage": 4,
+      "pnl_usd": -6.46774047
+     },
+     {
+      "approximate": true,
+      "leverage": 5,
+      "pnl_usd": -6.46774047
+     }
+    ],
+    "p": 0.46,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "settled": true,
+    "side": "short",
+    "start_ms": 2592000000,
+    "target_open": "1970-01-31T00:00:00Z"
+   },
+   {
+    "asset": "ETH",
+    "central": {
+     "cap": 5,
+     "exit_reason": "target",
+     "leverage": 1,
+     "margin_usd": 500.0,
+     "pnl_usd": -4.96490278
+    },
+    "decisions": [
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "adaptive_leverage@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "adaptive_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_drawdown@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_joint@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_none@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "capital_optimized@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -4.96490278,
+      "policy_id": "central_incumbent@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ACTUAL",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "conservative_growth@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_FEASIBLE_LEVERAGE",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "drawdown_protected@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -4.96490278,
+      "policy_id": "existing_adaptive@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ADAPTIVE_V1_COLD_START",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -4.96490278,
+      "policy_id": "fixed_1x@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "FIXED_1X",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -4.96490278,
+      "policy_id": "fixed_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_COLD_START_RULE",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "hybrid_risk@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "volatility_adjusted@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     }
+    ],
+    "entry_at": "1970-01-31T00:01:00Z",
+    "entry_px": 50000.0,
+    "excursions": {
+     "max_adverse_usd": null,
+     "max_favourable_usd": null,
+     "reason": "not recorded by Central's leverage trial"
+    },
+    "fees_funding": {
+     "itemised": false,
+     "reason": "included in the net figures; Central does not itemise them in its trial"
+    },
+    "hindsight": {
+     "best_leverage": 0,
+     "best_pnl_usd": 0.0,
+     "label": "HINDSIGHT_ONLY: could not have been known at entry"
+    },
+    "leverage_curve_fixed_margin": [
+     {
+      "leverage": 1,
+      "pnl_usd": -4.96490278
+     },
+     {
+      "leverage": 2,
+      "pnl_usd": -9.92980557
+     },
+     {
+      "leverage": 3,
+      "pnl_usd": -14.89470835
+     },
+     {
+      "leverage": 4,
+      "pnl_usd": -19.85961114
+     },
+     {
+      "leverage": 5,
+      "pnl_usd": -24.82451392
+     }
+    ],
+    "leverage_curve_fixed_notional": [
+     {
+      "approximate": true,
+      "leverage": 1,
+      "pnl_usd": -4.96490278
+     },
+     {
+      "approximate": true,
+      "leverage": 2,
+      "pnl_usd": -4.964902785
+     },
+     {
+      "approximate": true,
+      "leverage": 3,
+      "pnl_usd": -4.964902783333334
+     },
+     {
+      "approximate": true,
+      "leverage": 4,
+      "pnl_usd": -4.964902785
+     },
+     {
+      "approximate": true,
+      "leverage": 5,
+      "pnl_usd": -4.964902784
+     }
+    ],
+    "p": 0.49,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "settled": true,
+    "side": "short",
+    "start_ms": 2592000000,
+    "target_open": "1970-01-31T00:00:00Z"
+   },
+   {
+    "asset": "BTC",
+    "central": {
+     "cap": 5,
+     "exit_reason": "target",
+     "leverage": 1,
+     "margin_usd": 500.0,
+     "pnl_usd": 5.61638005
+    },
+    "decisions": [
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.08190026,
+      "policy_id": "adaptive_leverage@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.08190026,
+      "policy_id": "adaptive_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.08190026,
+      "policy_id": "auto_net_pnl_fixed_drawdown@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.08190026,
+      "policy_id": "auto_net_pnl_fixed_joint@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.08190026,
+      "policy_id": "auto_net_pnl_fixed_none@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.08190026,
+      "policy_id": "capital_optimized@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 5.61638005,
+      "policy_id": "central_incumbent@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ACTUAL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 5.61638005,
+      "policy_id": "conservative_growth@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_GROWTH",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.08190026,
+      "policy_id": "drawdown_protected@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.08190026,
+      "policy_id": "existing_adaptive@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ADAPTIVE_V1",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 5.61638005,
+      "policy_id": "fixed_1x@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "FIXED_1X",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": 16.84914015,
+      "policy_id": "fixed_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_COLD_START_RULE",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": true,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 4,
+      "margin_usd": 833.3333333333334,
+      "pnl_usd": 37.44253366666667,
+      "policy_id": "hybrid_risk@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.08190026,
+      "policy_id": "volatility_adjusted@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     }
+    ],
+    "entry_at": "1970-01-30T16:01:00Z",
+    "entry_px": 50000.0,
+    "excursions": {
+     "max_adverse_usd": null,
+     "max_favourable_usd": null,
+     "reason": "not recorded by Central's leverage trial"
+    },
+    "fees_funding": {
+     "itemised": false,
+     "reason": "included in the net figures; Central does not itemise them in its trial"
+    },
+    "hindsight": {
+     "best_leverage": 5,
+     "best_pnl_usd": 28.08190026,
+     "label": "HINDSIGHT_ONLY: could not have been known at entry"
+    },
+    "leverage_curve_fixed_margin": [
+     {
+      "leverage": 1,
+      "pnl_usd": 5.61638005
+     },
+     {
+      "leverage": 2,
+      "pnl_usd": 11.2327601
+     },
+     {
+      "leverage": 3,
+      "pnl_usd": 16.84914015
+     },
+     {
+      "leverage": 4,
+      "pnl_usd": 22.4655202
+     },
+     {
+      "leverage": 5,
+      "pnl_usd": 28.08190026
+     }
+    ],
+    "leverage_curve_fixed_notional": [
+     {
+      "approximate": true,
+      "leverage": 1,
+      "pnl_usd": 5.61638005
+     },
+     {
+      "approximate": true,
+      "leverage": 2,
+      "pnl_usd": 5.61638005
+     },
+     {
+      "approximate": true,
+      "leverage": 3,
+      "pnl_usd": 5.61638005
+     },
+     {
+      "approximate": true,
+      "leverage": 4,
+      "pnl_usd": 5.61638005
+     },
+     {
+      "approximate": true,
+      "leverage": 5,
+      "pnl_usd": 5.616380052
+     }
+    ],
+    "p": 0.58,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "settled": true,
+    "side": "long",
+    "start_ms": 2563200000,
+    "target_open": "1970-01-30T16:00:00Z"
+   },
+   {
+    "asset": "ETH",
+    "central": {
+     "cap": 5,
+     "exit_reason": "target",
+     "leverage": 1,
+     "margin_usd": 500.0,
+     "pnl_usd": -6.39655801
+    },
+    "decisions": [
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "adaptive_leverage@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "adaptive_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_drawdown@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_joint@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_none@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "capital_optimized@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -6.39655801,
+      "policy_id": "central_incumbent@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ACTUAL",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "conservative_growth@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_FEASIBLE_LEVERAGE",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "drawdown_protected@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": -19.18967403,
+      "policy_id": "existing_adaptive@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ADAPTIVE_V1_COLD_START",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -6.39655801,
+      "policy_id": "fixed_1x@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "FIXED_1X",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": -19.18967403,
+      "policy_id": "fixed_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_COLD_START_RULE",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "hybrid_risk@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "volatility_adjusted@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     }
+    ],
+    "entry_at": "1970-01-30T16:01:00Z",
+    "entry_px": 50000.0,
+    "excursions": {
+     "max_adverse_usd": null,
+     "max_favourable_usd": null,
+     "reason": "not recorded by Central's leverage trial"
+    },
+    "fees_funding": {
+     "itemised": false,
+     "reason": "included in the net figures; Central does not itemise them in its trial"
+    },
+    "hindsight": {
+     "best_leverage": 0,
+     "best_pnl_usd": 0.0,
+     "label": "HINDSIGHT_ONLY: could not have been known at entry"
+    },
+    "leverage_curve_fixed_margin": [
+     {
+      "leverage": 1,
+      "pnl_usd": -6.39655801
+     },
+     {
+      "leverage": 2,
+      "pnl_usd": -12.79311602
+     },
+     {
+      "leverage": 3,
+      "pnl_usd": -19.18967403
+     },
+     {
+      "leverage": 4,
+      "pnl_usd": -25.58623204
+     },
+     {
+      "leverage": 5,
+      "pnl_usd": -31.98279004
+     }
+    ],
+    "leverage_curve_fixed_notional": [
+     {
+      "approximate": true,
+      "leverage": 1,
+      "pnl_usd": -6.39655801
+     },
+     {
+      "approximate": true,
+      "leverage": 2,
+      "pnl_usd": -6.39655801
+     },
+     {
+      "approximate": true,
+      "leverage": 3,
+      "pnl_usd": -6.39655801
+     },
+     {
+      "approximate": true,
+      "leverage": 4,
+      "pnl_usd": -6.39655801
+     },
+     {
+      "approximate": true,
+      "leverage": 5,
+      "pnl_usd": -6.396558008
+     }
+    ],
+    "p": 0.42,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "settled": true,
+    "side": "short",
+    "start_ms": 2563200000,
+    "target_open": "1970-01-30T16:00:00Z"
+   },
+   {
+    "asset": "BTC",
+    "central": {
+     "cap": 5,
+     "exit_reason": "target",
+     "leverage": 1,
+     "margin_usd": 500.0,
+     "pnl_usd": 5.7169014
+    },
+    "decisions": [
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.58450699,
+      "policy_id": "adaptive_leverage@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.58450699,
+      "policy_id": "adaptive_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.58450699,
+      "policy_id": "auto_net_pnl_fixed_drawdown@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.58450699,
+      "policy_id": "auto_net_pnl_fixed_joint@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.58450699,
+      "policy_id": "auto_net_pnl_fixed_none@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.58450699,
+      "policy_id": "capital_optimized@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 5.7169014,
+      "policy_id": "central_incumbent@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ACTUAL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 5.7169014,
+      "policy_id": "conservative_growth@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_GROWTH",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.58450699,
+      "policy_id": "drawdown_protected@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": 17.15070419,
+      "policy_id": "existing_adaptive@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ADAPTIVE_V1_COLD_START",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 5.7169014,
+      "policy_id": "fixed_1x@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "FIXED_1X",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": 17.15070419,
+      "policy_id": "fixed_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_COLD_START_RULE",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": true,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 4,
+      "margin_usd": 833.3333333333334,
+      "pnl_usd": 38.11267598333333,
+      "policy_id": "hybrid_risk@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 28.58450699,
+      "policy_id": "volatility_adjusted@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     }
+    ],
+    "entry_at": "1970-01-30T08:01:00Z",
+    "entry_px": 50000.0,
+    "excursions": {
+     "max_adverse_usd": null,
+     "max_favourable_usd": null,
+     "reason": "not recorded by Central's leverage trial"
+    },
+    "fees_funding": {
+     "itemised": false,
+     "reason": "included in the net figures; Central does not itemise them in its trial"
+    },
+    "hindsight": {
+     "best_leverage": 5,
+     "best_pnl_usd": 28.58450699,
+     "label": "HINDSIGHT_ONLY: could not have been known at entry"
+    },
+    "leverage_curve_fixed_margin": [
+     {
+      "leverage": 1,
+      "pnl_usd": 5.7169014
+     },
+     {
+      "leverage": 2,
+      "pnl_usd": 11.43380279
+     },
+     {
+      "leverage": 3,
+      "pnl_usd": 17.15070419
+     },
+     {
+      "leverage": 4,
+      "pnl_usd": 22.86760559
+     },
+     {
+      "leverage": 5,
+      "pnl_usd": 28.58450699
+     }
+    ],
+    "leverage_curve_fixed_notional": [
+     {
+      "approximate": true,
+      "leverage": 1,
+      "pnl_usd": 5.7169014
+     },
+     {
+      "approximate": true,
+      "leverage": 2,
+      "pnl_usd": 5.716901395
+     },
+     {
+      "approximate": true,
+      "leverage": 3,
+      "pnl_usd": 5.716901396666667
+     },
+     {
+      "approximate": true,
+      "leverage": 4,
+      "pnl_usd": 5.7169013975
+     },
+     {
+      "approximate": true,
+      "leverage": 5,
+      "pnl_usd": 5.716901398
+     }
+    ],
+    "p": 0.58,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "settled": true,
+    "side": "long",
+    "start_ms": 2534400000,
+    "target_open": "1970-01-30T08:00:00Z"
+   },
+   {
+    "asset": "ETH",
+    "central": {
+     "cap": 5,
+     "exit_reason": "target",
+     "leverage": 1,
+     "margin_usd": 500.0,
+     "pnl_usd": 4.22294708
+    },
+    "decisions": [
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 21.11473538,
+      "policy_id": "adaptive_leverage@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 21.11473538,
+      "policy_id": "adaptive_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 21.11473538,
+      "policy_id": "auto_net_pnl_fixed_drawdown@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": true,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 372.67799624996496,
+      "pnl_usd": 15.737994545533283,
+      "policy_id": "auto_net_pnl_fixed_joint@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 21.11473538,
+      "policy_id": "auto_net_pnl_fixed_none@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": true,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 372.67799624996496,
+      "pnl_usd": 15.737994545533283,
+      "policy_id": "capital_optimized@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 4.22294708,
+      "policy_id": "central_incumbent@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ACTUAL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 4.22294708,
+      "policy_id": "conservative_growth@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_GROWTH",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 21.11473538,
+      "policy_id": "drawdown_protected@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 21.11473538,
+      "policy_id": "existing_adaptive@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ADAPTIVE_V1",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 4.22294708,
+      "policy_id": "fixed_1x@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "FIXED_1X",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": 12.66884123,
+      "policy_id": "fixed_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_COLD_START_RULE",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": true,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 4,
+      "margin_usd": 621.1299937499416,
+      "pnl_usd": 20.983992734831272,
+      "policy_id": "hybrid_risk@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 21.11473538,
+      "policy_id": "volatility_adjusted@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     }
+    ],
+    "entry_at": "1970-01-30T08:01:00Z",
+    "entry_px": 50000.0,
+    "excursions": {
+     "max_adverse_usd": null,
+     "max_favourable_usd": null,
+     "reason": "not recorded by Central's leverage trial"
+    },
+    "fees_funding": {
+     "itemised": false,
+     "reason": "included in the net figures; Central does not itemise them in its trial"
+    },
+    "hindsight": {
+     "best_leverage": 5,
+     "best_pnl_usd": 21.11473538,
+     "label": "HINDSIGHT_ONLY: could not have been known at entry"
+    },
+    "leverage_curve_fixed_margin": [
+     {
+      "leverage": 1,
+      "pnl_usd": 4.22294708
+     },
+     {
+      "leverage": 2,
+      "pnl_usd": 8.44589415
+     },
+     {
+      "leverage": 3,
+      "pnl_usd": 12.66884123
+     },
+     {
+      "leverage": 4,
+      "pnl_usd": 16.89178831
+     },
+     {
+      "leverage": 5,
+      "pnl_usd": 21.11473538
+     }
+    ],
+    "leverage_curve_fixed_notional": [
+     {
+      "approximate": true,
+      "leverage": 1,
+      "pnl_usd": 4.22294708
+     },
+     {
+      "approximate": true,
+      "leverage": 2,
+      "pnl_usd": 4.222947075
+     },
+     {
+      "approximate": true,
+      "leverage": 3,
+      "pnl_usd": 4.222947076666666
+     },
+     {
+      "approximate": true,
+      "leverage": 4,
+      "pnl_usd": 4.2229470775
+     },
+     {
+      "approximate": true,
+      "leverage": 5,
+      "pnl_usd": 4.222947076
+     }
+    ],
+    "p": 0.58,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "settled": true,
+    "side": "long",
+    "start_ms": 2534400000,
+    "target_open": "1970-01-30T08:00:00Z"
+   },
+   {
+    "asset": "BTC",
+    "central": {
+     "cap": 5,
+     "exit_reason": "target",
+     "leverage": 1,
+     "margin_usd": 500.0,
+     "pnl_usd": -6.05605967
+    },
+    "decisions": [
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "adaptive_leverage@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "adaptive_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_drawdown@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_joint@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "auto_net_pnl_fixed_none@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "capital_optimized@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -6.05605967,
+      "policy_id": "central_incumbent@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ACTUAL",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "conservative_growth@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_FEASIBLE_LEVERAGE",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "drawdown_protected@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": -18.16817901,
+      "policy_id": "existing_adaptive@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ADAPTIVE_V1_COLD_START",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": -6.05605967,
+      "policy_id": "fixed_1x@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "FIXED_1X",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": -18.16817901,
+      "policy_id": "fixed_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_COLD_START_RULE",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "hybrid_risk@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     },
+     {
+      "action": "NO_TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 0,
+      "margin_usd": 0.0,
+      "pnl_usd": 0.0,
+      "policy_id": "volatility_adjusted@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "NO_TRADE_LOW_EXPECTED_NET_RETURN",
+      "settled": true
+     }
+    ],
+    "entry_at": "1970-01-30T00:01:00Z",
+    "entry_px": 50000.0,
+    "excursions": {
+     "max_adverse_usd": null,
+     "max_favourable_usd": null,
+     "reason": "not recorded by Central's leverage trial"
+    },
+    "fees_funding": {
+     "itemised": false,
+     "reason": "included in the net figures; Central does not itemise them in its trial"
+    },
+    "hindsight": {
+     "best_leverage": 0,
+     "best_pnl_usd": 0.0,
+     "label": "HINDSIGHT_ONLY: could not have been known at entry"
+    },
+    "leverage_curve_fixed_margin": [
+     {
+      "leverage": 1,
+      "pnl_usd": -6.05605967
+     },
+     {
+      "leverage": 2,
+      "pnl_usd": -12.11211934
+     },
+     {
+      "leverage": 3,
+      "pnl_usd": -18.16817901
+     },
+     {
+      "leverage": 4,
+      "pnl_usd": -24.22423868
+     },
+     {
+      "leverage": 5,
+      "pnl_usd": -30.28029835
+     }
+    ],
+    "leverage_curve_fixed_notional": [
+     {
+      "approximate": true,
+      "leverage": 1,
+      "pnl_usd": -6.05605967
+     },
+     {
+      "approximate": true,
+      "leverage": 2,
+      "pnl_usd": -6.05605967
+     },
+     {
+      "approximate": true,
+      "leverage": 3,
+      "pnl_usd": -6.05605967
+     },
+     {
+      "approximate": true,
+      "leverage": 4,
+      "pnl_usd": -6.05605967
+     },
+     {
+      "approximate": true,
+      "leverage": 5,
+      "pnl_usd": -6.05605967
+     }
+    ],
+    "p": 0.46,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "settled": true,
+    "side": "short",
+    "start_ms": 2505600000,
+    "target_open": "1970-01-30T00:00:00Z"
+   },
+   {
+    "asset": "ETH",
+    "central": {
+     "cap": 5,
+     "exit_reason": "target",
+     "leverage": 1,
+     "margin_usd": 500.0,
+     "pnl_usd": 4.57502442
+    },
+    "decisions": [
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 22.8751221,
+      "policy_id": "adaptive_leverage@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 22.8751221,
+      "policy_id": "adaptive_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 22.8751221,
+      "policy_id": "auto_net_pnl_fixed_drawdown@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 22.8751221,
+      "policy_id": "auto_net_pnl_fixed_joint@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 22.8751221,
+      "policy_id": "auto_net_pnl_fixed_none@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_NET_PNL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 22.8751221,
+      "policy_id": "capital_optimized@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 4.57502442,
+      "policy_id": "central_incumbent@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ACTUAL",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 4.57502442,
+      "policy_id": "conservative_growth@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_GROWTH",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 22.8751221,
+      "policy_id": "drawdown_protected@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 22.8751221,
+      "policy_id": "existing_adaptive@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_ADAPTIVE_V1",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 1,
+      "margin_usd": 500.0,
+      "pnl_usd": 4.57502442,
+      "policy_id": "fixed_1x@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "FIXED_1X",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 3,
+      "margin_usd": 500.0,
+      "pnl_usd": 13.72507326,
+      "policy_id": "fixed_margin@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "CENTRAL_COLD_START_RULE",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": true,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 4,
+      "margin_usd": 833.3333333333334,
+      "pnl_usd": 30.500162800000002,
+      "policy_id": "hybrid_risk@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     },
+     {
+      "action": "TRADE",
+      "approximate": false,
+      "evidence_status": "EARLY_OBSERVATION",
+      "leverage": 5,
+      "margin_usd": 500.0,
+      "pnl_usd": 22.8751221,
+      "policy_id": "volatility_adjusted@1",
+      "provenance": "HISTORICAL_RECONSTRUCTION",
+      "reason": "BEST_LOWER_BOUND",
+      "settled": true
+     }
+    ],
+    "entry_at": "1970-01-30T00:01:00Z",
+    "entry_px": 50000.0,
+    "excursions": {
+     "max_adverse_usd": null,
+     "max_favourable_usd": null,
+     "reason": "not recorded by Central's leverage trial"
+    },
+    "fees_funding": {
+     "itemised": false,
+     "reason": "included in the net figures; Central does not itemise them in its trial"
+    },
+    "hindsight": {
+     "best_leverage": 5,
+     "best_pnl_usd": 22.8751221,
+     "label": "HINDSIGHT_ONLY: could not have been known at entry"
+    },
+    "leverage_curve_fixed_margin": [
+     {
+      "leverage": 1,
+      "pnl_usd": 4.57502442
+     },
+     {
+      "leverage": 2,
+      "pnl_usd": 9.15004884
+     },
+     {
+      "leverage": 3,
+      "pnl_usd": 13.72507326
+     },
+     {
+      "leverage": 4,
+      "pnl_usd": 18.30009768
+     },
+     {
+      "leverage": 5,
+      "pnl_usd": 22.8751221
+     }
+    ],
+    "leverage_curve_fixed_notional": [
+     {
+      "approximate": true,
+      "leverage": 1,
+      "pnl_usd": 4.57502442
+     },
+     {
+      "approximate": true,
+      "leverage": 2,
+      "pnl_usd": 4.57502442
+     },
+     {
+      "approximate": true,
+      "leverage": 3,
+      "pnl_usd": 4.57502442
+     },
+     {
+      "approximate": true,
+      "leverage": 4,
+      "pnl_usd": 4.57502442
+     },
+     {
+      "approximate": true,
+      "leverage": 5,
+      "pnl_usd": 4.57502442
+     }
+    ],
+    "p": 0.54,
+    "provenance": "HISTORICAL_RECONSTRUCTION",
+    "settled": true,
+    "side": "long",
+    "start_ms": 2505600000,
+    "target_open": "1970-01-30T00:00:00Z"
+   }
+  ],
+  "truncated": false
+ },
+ "expires_at": "1970-01-31T09:22:30Z",
+ "generated_at": "1970-01-31T09:02:30Z",
+ "mode": "SHADOW_ONLY",
+ "production_activation": false,
+ "schema_version": 1,
+ "snapshot_id": "350ada5d6318351d0549",
+ "source_freshness": {
+  "anchor": "1970-01-31T08:00:30Z",
+  "central_ledger": {
+   "detail": "0 opportunities visible",
+   "latest_source": "1970-01-31T08:00:30Z",
+   "read_at": "1970-01-31T09:02:30Z",
+   "status": "available"
+  }
+ }
+}

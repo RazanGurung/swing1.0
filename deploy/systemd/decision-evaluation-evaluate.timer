@@ -1,0 +1,13 @@
+[Unit]
+Description=Decision evaluation evaluate: every 30 minutes at :13:40 and :43:40, after the leverage settlement (:09/:29/:49:50) and clear of every deployed timer
+
+[Timer]
+OnCalendar=*-*-* *:13,43:40 UTC
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=13min
+Persistent=true
+Unit=decision-evaluation-evaluate.service
+
+[Install]
+WantedBy=timers.target

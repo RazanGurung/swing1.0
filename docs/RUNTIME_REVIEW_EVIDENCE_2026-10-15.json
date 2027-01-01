@@ -1,0 +1,3128 @@
+{
+  "status": "passed",
+  "recordedAt": "2026-10-15T15:24:49.516179+00:00",
+  "scope": "Current source and shipped release review; read-only public operator endpoints; isolated public-feed browser/restart validation.",
+  "productionCodeChanged": false,
+  "releaseOverwritten": false,
+  "operatorRestarted": false,
+  "tests": {
+    "frontend": {
+      "testsPassed": 1874,
+      "filesPassed": 194
+    },
+    "goRace": {
+      "topLevelPass": 750,
+      "packagesPassed": 22,
+      "failures": [],
+      "skipped": [
+        [
+          "hyperliquid-go/internal/domain/errors",
+          null
+        ],
+        [
+          "hyperliquid-go/internal/domain/models",
+          null
+        ],
+        [
+          "hyperliquid-go/internal/infrastructure/exchange",
+          "TestExportSigningParity"
+        ],
+        [
+          "hyperliquid-go/internal/ports/cache",
+          null
+        ],
+        [
+          "hyperliquid-go/internal/ports/exchange",
+          null
+        ],
+        [
+          "hyperliquid-go/internal/ports/streaming",
+          null
+        ],
+        [
+          "hyperliquid-go/internal/services/testutil",
+          null
+        ],
+        [
+          "hyperliquid-go/internal/signingsession",
+          null
+        ]
+      ]
+    },
+    "goVet": "passed",
+    "python": {
+      "testsPassed": 166
+    },
+    "harness": {
+      "testsPassed": 12
+    }
+  },
+  "endpointInventory": {
+    "apiOperations": 53,
+    "uniqueAPIPaths": 51,
+    "frontendProductionFiles": 221,
+    "unregisteredFrontendPaths": [],
+    "unresolvedHandlers": [],
+    "operationsWithoutLiteralFrontendReferences": []
+  },
+  "sourceFingerprints": {
+    "Makefile": "ae180689b0ae5a19d39c1303211c650d79222c4798b929b8107042ef0c9f0c11",
+    "cmd/server/architecture_repair_test.go": "a28a34718f49f57c73cdcb1fd6b2174c8e43ee670debe8a5f8d0edd5bd9965e3",
+    "cmd/server/candle_passthrough_sem_test.go": "c12f0a2816847253e5d6e385ac464a4b9d36640b76aa2bffdd81323d6f447764",
+    "cmd/server/candle_response.go": "ade18dc6f7b2929b9ee471c6790e020c577fc58a9056d50a349dbe2b75bb712b",
+    "cmd/server/candle_response_test.go": "feda12182292a349d0cfb9e6334b81b8ee8bc46f5a89562f348f3ebe179d4245",
+    "cmd/server/chart_candle_hydrate_test.go": "40d74b89503426f3974d3bc6ddc42cc57ff429be88b0ac83e8bd8cc0b25b7a26",
+    "cmd/server/chart_candles.go": "71d98bdac2b0b814e22634037da02c310ef01b3c2d539ed4ffcfd6f88806d967",
+    "cmd/server/cvd_scan.go": "8dc01363e5a521a1600c008fa6d8e95ff6127ae88fdd302d92e9405d8a728117",
+    "cmd/server/cvd_scan_test.go": "7c3cd6b47952abb4da3cf292c0bf03a54daad6a1d339eb67af174d8aa3a15939",
+    "cmd/server/main.go": "ce2be153b7a7e654ef875a2cd3dd25465e6831e872b58663d20c405f11cda218",
+    "cmd/server/metrics.go": "a9229650019f6046ebedd62a04bfbd577f8415fe5de997b3f1cef5ca06cc4d03",
+    "cmd/server/metrics_test.go": "3cec46aa1d33713cd592b9305f212be32cbc415eea6c6a05dcc24b5d4043288f",
+    "cmd/server/passthrough_candle_snapshot_test.go": "3b095152c61c696d07939858cb86efd3bc20d31dec166fa14973568c363fcc1c",
+    "cmd/server/preload_hint.go": "7a1a2632b801dddfce867b4023e19dfac4b92420e2b4a30c6a86c550425d04b4",
+    "cmd/server/preload_hint_test.go": "41382a3fd440aee9ed199045d60e066b7a5fe3ac067874062e89f37f77c7174e",
+    "cmd/server/proxy_allowlist_test.go": "de496f1c42cd8eef5ff1d5dab6ca925bbcc798e6aa425a3dc60847ec33563dd8",
+    "cmd/server/proxy_info.go": "870ec703c69a9015faf38aa1c4e6abc840cbe058f5c7a87969587552f0174baa",
+    "cmd/server/proxy_response_test.go": "54f3bf90903c21303a277e1be1807f8a38cad55af9c752f83c3e7d642837ea7f",
+    "cmd/server/readiness_test.go": "fbbcad2c3d8cffb217d01b226af01bcebb4f74f78ec8599ab5639fbd6cdca141",
+    "cmd/server/session_key.go": "119a8137d07ffb62009ee99e8b6aefcfaa715d3ad4f6ecefbcbc41fbc3f26769",
+    "cmd/server/shutdown.go": "7ec195a764c0f8ef0dcf4be1b8637ca644183a595de50d8db75bdd021553cf98",
+    "cmd/server/shutdown_test.go": "89c610412f1d39ee599e9504c5ae423f4b20d630640ffd49840a44e9eb92ce88",
+    "cmd/server/static_precompressed_test.go": "0ad4eae8b5e9605393ab72490920891932aa0aa0fa4669b1810f3c3e98887a06",
+    "cmd/server/static_web.go": "b6556eb15fc7ee28cad5732a022cd9ffbb8bb9a76e6afe3796775bd42b91c819",
+    "cmd/server/wiring_followup_test.go": "9185331f27f3dc5c22885d4bb39182cf091bf2a4623e69fb72a4369de81a28f6",
+    "go.mod": "e9349c7b13afb418604b5d353239b3c1ad98e26835b93a697439082f3da83df3",
+    "go.sum": "47651153398fd9354a82dc1486b0269fbbb279c7d769ef4dc0b10fadef30d1ba",
+    "internal/accountcache/accountcache.go": "1ba59dcf89864d9930991b5dbc0303bedba3fb3e9756b9d6cb2d633043297143",
+    "internal/accountcache/accountcache_test.go": "b2fb1b6fcae82eb817b371d7f83b8f85692c38f2eb3bc984921fe4344148f5cb",
+    "internal/chartrequirements/requirements.go": "7ef37247ac3f133a72e7caa83db42f7fc624cb3a94c14c4fa07763b8919d07bb",
+    "internal/chartrequirements/requirements_test.go": "c297c37f045313afd6a7bdd1dd36339a5a88e946fcb9e0401955f3d2c34900da",
+    "internal/config/config.go": "89204723c080f41f07d2229800b1e7c3e64ea1bb277f3042aa124399d96f24d2",
+    "internal/config/config_test.go": "bafdb39785cdca0cf732357072a862cdbef086bb4b7eb9de8e58ef49ad4228bd",
+    "internal/domain/errors/errors.go": "36d11f02e6255ca38702ff2dd0c550c3715e5af643640c1285944ed86e4fd2c6",
+    "internal/domain/models/bot.go": "bd5b9d2d0cce6197f80c255e7bf978e20eda2230118b7fe7aee17d483b9167fe",
+    "internal/domain/models/journal.go": "3a92b6280f6f25fb5c590d6c43664436dc9a6ea840c2c6bcc53f402e9a02a8e8",
+    "internal/domain/models/order.go": "4c7c1b6303866ca1a0af5488581d05a1b6509e68b831f934a277b1fce6313119",
+    "internal/domain/models/position.go": "b90933dc71979cef346a5fff18d2149d44e777cd18d7d0502e84b78e630fc91f",
+    "internal/handlers/http/account_handler.go": "8c4fdeea70f3d2cb6f106fe0c059c7b079d144bdafa9dc5f3d232e31cf77dbe4",
+    "internal/handlers/http/account_network_repair_test.go": "ab34a80bddf6dbb59ebb20597a14d1319e96f2cc6df18c6442d10c4fa89624d7",
+    "internal/handlers/http/bot_handler.go": "590c1b98edb69f164c8d3a1800bf57771222fec17de057399b5a62bea51a4b04",
+    "internal/handlers/http/helpers.go": "24373c7b2c9f730cae2041cf3f4d418712b27af449c5a6b0796a982c11914d62",
+    "internal/handlers/http/jev_handler.go": "dc3220dd079ec3993f7b82af0fd8116095afe2414e9b31a718641a47e6d2fcb0",
+    "internal/handlers/http/jev_handler_test.go": "fe68103acf37c4ca4f76de02c81497b854ac9c42488b279740768df8cf9ce686",
+    "internal/handlers/http/market_handler.go": "b9322d7d248c8316c9006baf38f2c1cfd326b54727928e4adbbdafb4eec5dfe8",
+    "internal/handlers/http/order_handler.go": "dfc539fe0902d4495aae5363e51831ca006c0234da80e55a0afc57d91c6dc03d",
+    "internal/handlers/http/order_handler_test.go": "bf88bca0c8793c4f48ab32a57c4ff5c321c35296304eb2d28d5271d3e3b60b30",
+    "internal/handlers/http/signing_session.go": "534bce9aae663ed750829b5637a07d3d6c4751b67f43f5e6f53cd54a9fc1d282",
+    "internal/handlers/http/signing_session_test.go": "245538b8b2aa799e19659e732ed7faba81dd61b98bdf3b698bc516f5053e5b0b",
+    "internal/handlers/http/trading_input_validation_test.go": "4eaa6e660a43070524c41b3f9dd4acf97d735e15107c27b3b2eec3b7c4f42155",
+    "internal/handlers/http/wiring_audit_test.go": "4a777f0dec7cfece94a88a5b3ce74d84f344659c24f41fdf0ee0b102aa180766",
+    "internal/handlers/websocket/account_refresh_test.go": "b33c7a46181c3e8d8793f1cb2d70b489af01512ec1405e11f1ec59334dcda6fd",
+    "internal/handlers/websocket/account_stream.go": "0a35df052af0fcd16c91856b6f06c21911158ce6afdec278ab19594dfb4797c4",
+    "internal/handlers/websocket/builder_refresh_test.go": "92dd06efd3480160a2a4722668c2180c158a49831437c0e66b537e8da2b6aca9",
+    "internal/handlers/websocket/candle_sink_test.go": "5f1b5c3f7f86ac226d0f3e082f9614c8e9e4c84de893ab261d0e64729203e830",
+    "internal/handlers/websocket/coin_flow.go": "a12674234c4858c586b910ca577bff1477d66890413a0655994499747a4f6cb1",
+    "internal/handlers/websocket/dom_profile.go": "cd7a75717cbee74a9a30c58e5c01e2e1de3ed9909eaf5bcc6b9ac7f6108c3aca",
+    "internal/handlers/websocket/dom_profile_test.go": "1f561b18b9992a3f2d4309fd20928c0369a21147fabc3109f0ec09307d358e8a",
+    "internal/handlers/websocket/efficiency_benchmark_test.go": "22bd4f8aa2ebc835a879c034ece216c88f149715234ad24b809a125661ff080d",
+    "internal/handlers/websocket/efficiency_regression_test.go": "641746438a323593fe5987c5a6201c8392f36add3fc9e1c973dfcb3f9f500871",
+    "internal/handlers/websocket/liquidation_feed.go": "8227a083437de3ab84b9fadcaedb2dfab32cbb1ca11d840743945a89f0231b0f",
+    "internal/handlers/websocket/liquidation_feed_lifecycle_test.go": "00c480d4480b308a1a3177f314411b4d8675e54721b687261d219967d9f29faf",
+    "internal/handlers/websocket/liquidation_feed_test.go": "6fdf982dfea0782ce50268d3906c774a268e806bddeb4c09621b3cda8d70ce27",
+    "internal/handlers/websocket/manager.go": "77a309b63447d9dc3b5bdc8370651e2705ffe6f7209fec4ff8710f62f5b3471e",
+    "internal/handlers/websocket/market_book_feeds_test.go": "b9adc8562d761903ce894493041ccd99a460d6750a43be9c1c5d1ef522154eb4",
+    "internal/handlers/websocket/market_recovery_test.go": "346007c30528af56bbe02ebefdb65f1e4d17963d06953e30dc2d63caeb171cc2",
+    "internal/handlers/websocket/market_ws.go": "f083515e58a7a0f55be11bb754bdea656d6e2fa510799923060197102253b94a",
+    "internal/handlers/websocket/news_broadcast.go": "a5f7c90676a13fc1f6b8bd0cda5e360d254cf5fa1f66b7f843db257dc46dd372",
+    "internal/handlers/websocket/quicknode_liq_test.go": "5d577f6c5ffdfad5daba9880be50c7249e246a42fd5b9e99171898ecd0b95580",
+    "internal/handlers/websocket/reconnect_backoff.go": "384029829411b0dbe396b5572d646a38862bf916c1db1d567ff03b0e93e2eac5",
+    "internal/handlers/websocket/reconnect_backoff_test.go": "7a2acc5e51e5d3a9c61a0a5b2ebb9dcc22aaf1c64b1dae12da90d9c724ef8f07",
+    "internal/handlers/websocket/review_regression_test.go": "3760bacf682948d5048facb3dad0f7d1c3fba9e039c6f1885c78e208f33e9a49",
+    "internal/handlers/websocket/routing_helpers_test.go": "9a236e8cc2b799b31d9df588e10c3dfefe8b797ee5dd86ccb74f157057e590e8",
+    "internal/handlers/websocket/runtime_feeds.go": "550df682bb93f369e873c6eef1ce4c8bd228c18034abf3a4e3441370c7e0de78",
+    "internal/handlers/websocket/runtime_helpers.go": "cef8608a5f147ecea27629e479cac467fde71fb7e060ecd69472edb9383cdbfe",
+    "internal/handlers/websocket/stream_backpressure_test.go": "a00c5780cd41af5f7a0397ed982b2bb65352925681e43e366aae9939af463dc0",
+    "internal/handlers/websocket/stream_client.go": "aba84a3df85e7a4543f3ae8ed3028c86f8cf07e0ef365edc9cdc8c8be82c2bf9",
+    "internal/handlers/websocket/stream_client_test.go": "6115016557deef5ee10d1bcbd43934755975452af63da2067f0d0bc6194c32df",
+    "internal/handlers/websocket/user_session_epoch_test.go": "e4342c5bb972c7dd636888731758ee7f0db80fe9060d90c2e5eac7a3caed952a",
+    "internal/handlers/websocket/user_ws.go": "c7d0239919c418dbc837524bf8caf2a7314e32e030561bd0dd5cace0ef80ce60",
+    "internal/handlers/websocket/websocket_test.go": "0e6e45403052b9992cc695451f7ca363cc26ceddfe0546260a12eba577df001a",
+    "internal/handlers/websocket/whale_position_sample.go": "21d3745f9a94cefee8238d55d999eac59a6e96f8cd36e7de02859728f5f1820e",
+    "internal/handlers/websocket/whale_position_sample_test.go": "0bbc5e1f1dbb9efe5137d51c87215962722c79bacd54ee6e4f8441440aa95d4d",
+    "internal/handlers/websocket/whale_positions.go": "b6c776ddf3ac95bb4f67efce5b173ef13929514f4ca2e16cfb198d62b58bb6dd",
+    "internal/handlers/websocket/whale_positions_test.go": "0c73d57847b7f7ac8132c5f5adb44b10eee2ffcf44ef4c05f5b61af92f8089e6",
+    "internal/infrastructure/cache/memory.go": "629f9edc5f3886a3d97b20e7b9b0b08452674def2edcf97bfce42bc682662c53",
+    "internal/infrastructure/cache/memory_test.go": "af27b4bf9c00cd5e82e630517b5b45688f3d21ff1df4300fd9a7d66c57252f1d",
+    "internal/infrastructure/candlecache/architecture_repair_test.go": "64180aa12cad133943196fa6fb127f045cc1ce9bbd885bc3a0fa71e63c20777c",
+    "internal/infrastructure/candlecache/budget.go": "ef6fa645889fe9aaafdc7f7bb3076152fe4a834fbd5fcc96b3988289b537d0af",
+    "internal/infrastructure/candlecache/candle.go": "34ded85ccbd74119b49ae0cc469a6140fb774d12ff12835d06504ce0597034fc",
+    "internal/infrastructure/candlecache/candle_test.go": "214071214a448dfefa98ad41b0f6038c254c10b882f3f377877611f7f6cfd2f8",
+    "internal/infrastructure/candlecache/cvd.go": "b3eba49e99fad712840102c5de78e1e43f13d9362f9314b965a601a2c423e795",
+    "internal/infrastructure/candlecache/cvd_delta_test.go": "f6769a9e3c5dbfa9836cf10362f82762e02c8ab62a269ebbf732677e2cac7e08",
+    "internal/infrastructure/candlecache/cvd_oscillator.go": "6b32feb44e046b5ced5399efdd652738dae9f601c9aa8bddb6ddff345d16e46e",
+    "internal/infrastructure/candlecache/cvd_oscillator_test.go": "84c3195affa29e9c4d756ef95d6a86d310572cebc17ca2b08503d91b2cf55ddb",
+    "internal/infrastructure/candlecache/cvd_weekly.go": "29672445c786de4fa3437933820a2b07e37274ca6e1bd8a1aa1ee02d80351707",
+    "internal/infrastructure/candlecache/cvd_weekly_test.go": "a91085b3068572db47013c6f32ffbefc1bbd6f66e81a7d16d9e2e52dd2680351",
+    "internal/infrastructure/candlecache/evict_test.go": "e1ba07481c721f4ea81c617e98a1a9891021fcbb61a2c418fadfe2cef934084a",
+    "internal/infrastructure/candlecache/fetcher.go": "339c0c9bc349a456c62cba5b86d147514f1948094e91074f5c18501bbb8d126d",
+    "internal/infrastructure/candlecache/passthrough_budget_test.go": "c2a74e47dee31a5885eddb11d3d1f285e8f6f1bf84e325e1c8ad3c9944d79f42",
+    "internal/infrastructure/candlecache/persist.go": "1714510a7c56c0188c37e0677a4a63c7d90721216f8821240c0f88d18762f2fe",
+    "internal/infrastructure/candlecache/persist_test.go": "9a59569c91defb208ad606fc8489a3e90ab898b6c8a68c68d15f6226e09d1ea6",
+    "internal/infrastructure/candlecache/preloader.go": "78782e87529c9da081faa29706708357c214f97faed9e52016ffb355da38956e",
+    "internal/infrastructure/candlecache/preloader_test.go": "e837ac835ac1b5790cde6ba5303c98fad6b324fbd94e787193a9c0841e162d81",
+    "internal/infrastructure/candlecache/readiness.go": "bb7065b70e10f400450e038a2bf9348fda50514a41be18465d42647805bb587a",
+    "internal/infrastructure/candlecache/readiness_test.go": "834c2c3344da7f678b2c2ee0140f2be221f49dec21ce3e7641364e2ef46f67e1",
+    "internal/infrastructure/candlecache/restore_recovery_test.go": "fd3b3e95424ed01913f987b407566858cefa6a0a1965484c17f7d581999c2ccb",
+    "internal/infrastructure/candlecache/scanner_freshness_test.go": "8435b1600c4883f5f70a1244437c63851f7bf20f0c2b56fae2a634cbfd1c8cc7",
+    "internal/infrastructure/candlecache/store.go": "a908c73c3e068e3b736b19cb396cd867a86433db7ada532ff823465e4708a176",
+    "internal/infrastructure/candlecache/store_test.go": "36bad0d5c6ad4dd8651d8894c5b9fa318c8ce9c4da80d01ca9c3ffeed1e4109c",
+    "internal/infrastructure/candlecache/warmset_test.go": "500e2fb24f4302e985c4c3b9f9f1928ff1ae6c986cc16801b399026882cedc73",
+    "internal/infrastructure/domprofile/persist.go": "d435b9a9af5c19d7bd9c18e66e81210e40ae76709b0d5fffa3464bacab918c15",
+    "internal/infrastructure/domprofile/store.go": "5d02c05d63ab799563704a801c973f109e75e6d9d85077388d7386f0578a6c6f",
+    "internal/infrastructure/domprofile/store_test.go": "0ed5d7846e2f05bac79b449a0913e4df9fecfbc07b2ab927a1790dc69b52d4f9",
+    "internal/infrastructure/exchange/account_mode_test.go": "61dba9534e18c58449d165ace5f671d29517ea1d1527ad00bf65863bfa90a84d",
+    "internal/infrastructure/exchange/action_concurrency_test.go": "ab36e6117f220b363d1ddd7d7a825402b78d346549628f9d2f444179f50a9fcb",
+    "internal/infrastructure/exchange/architecture_repair_test.go": "68c991aa703ce6dc9dac04f2c040d080a62e672e6480129555f7c6683202e82e",
+    "internal/infrastructure/exchange/hlwire.go": "4ed17b9e8812ed54fd69dfa50ea718962397abfed6d0ac042bc979fea2aaf868",
+    "internal/infrastructure/exchange/hlwire_golden_test.go": "2dfc30fe2a2d625a95323d09e8041a977cfad69f76aac8db7e02d4338390e7d2",
+    "internal/infrastructure/exchange/hlwire_isolated_margin_test.go": "8063dc86e983d0ec42fa39d1eaf1f6079a7019374079a43bf9d0232c090cfc23",
+    "internal/infrastructure/exchange/hyperliquid.go": "9c387bf3a18096537c2e0d7efdc3faed4e8b4daa083fb80f953883278d314d57",
+    "internal/infrastructure/exchange/hyperliquid_account.go": "27b01d4bc32f789bc6f8899c2f21bc89418f1f3f159884de68941a2956a93907",
+    "internal/infrastructure/exchange/hyperliquid_account_available_test.go": "31e84b021b65697cd51a0055d27acc0b94598cf4e51a73e556248dec2693ea5d",
+    "internal/infrastructure/exchange/hyperliquid_account_mode.go": "30b89fbf8588c708ac459cdb3671a466a06d610fe890c4d6f29fb95b4f657519",
+    "internal/infrastructure/exchange/hyperliquid_account_mode_test.go": "6eb9c34f8df8dea6d1de58f63756252e7ff86817a9ad8806ce377b30961d588f",
+    "internal/infrastructure/exchange/hyperliquid_cache_eviction_test.go": "0eff2548aa4c710156f0b487bcc5d0ae62e3af0ead877343f5217ff9ca504b78",
+    "internal/infrastructure/exchange/hyperliquid_cancel_status_test.go": "a0e30fbfbea8cd5c3e698226bd5615729ef6ce9824a3d039f0107b502a7cac41",
+    "internal/infrastructure/exchange/hyperliquid_client.go": "bba2bc516cceef8c7cbdb5f027dde18966bbe5e96886bfd7f0d3451324200686",
+    "internal/infrastructure/exchange/hyperliquid_close_size_test.go": "2126d2f105acfab7e561b3ec43e6d81189c2b2fe84514c6f51166e0b87e9ee3c",
+    "internal/infrastructure/exchange/hyperliquid_execution.go": "a84b3f364cc802351dc5d81a0ca3b6d783c947eb6f76cf215166eb9fbb46a00e",
+    "internal/infrastructure/exchange/hyperliquid_execution_hip3.go": "4a799c8b1fc6975d9f628d26b8e75d2cd1b4e3e42d0512023347f382f087d518",
+    "internal/infrastructure/exchange/hyperliquid_execution_rounding_test.go": "1111e4cfef0e6a07a2aa1d33e325f621d58a8d4bd58b5ca26a68e3e64c8cd055",
+    "internal/infrastructure/exchange/hyperliquid_market.go": "7c335aba3e38c72f9fc8992a221a302ec0f9eb7ced9f8a84375a28af60746bb1",
+    "internal/infrastructure/exchange/hyperliquid_market_cache_test.go": "e8f9f9b5bc730d787cc79330e9c7fb4239b037752b7bc676de1682eed1de2c8b",
+    "internal/infrastructure/exchange/hyperliquid_notional_test.go": "5d897583711e6e16e6ce076281d1f983d7585314952c3d23d03aa7f3823bf3aa",
+    "internal/infrastructure/exchange/hyperliquid_test.go": "a34ad718f3f37fcccd597895b4046fe21696d5caafe915148db396f18d390a75",
+    "internal/infrastructure/exchange/info_response_test.go": "fb55e82c2da5c7fb6731e9a22c40b69a9598edf9a0ae1913281ba6bbcfe6b4da",
+    "internal/infrastructure/exchange/market_venue.go": "54004cbc1ae135a10d813dea45a117724fbd6eb172b4c39e8cdf69866de0961b",
+    "internal/infrastructure/exchange/market_venue_test.go": "445b42eb6150bc48743afd92ddf162e586a1953212470261fea17c54234f3ba6",
+    "internal/infrastructure/exchange/review_regression_test.go": "0cf2112e4023e6188df49ea7e5eb3c25cae67d7f71bfaa31aec096ec839aa421",
+    "internal/infrastructure/hlratelimit/limiter.go": "3b525a07a09e22082fce2f16768342ea1d7bdb8ed74183122291681ce3dd2cd1",
+    "internal/infrastructure/hlratelimit/limiter_test.go": "d7429c87aa18ee5c8ff33627205e7197785e572d5c57949669bf7c7c0c6ec8f2",
+    "internal/infrastructure/infogovernor/governor.go": "38b09bd448c997b751feb64445670d87ec8f684491416cf98d06970c195833cd",
+    "internal/infrastructure/infogovernor/governor_test.go": "84506b53f585885eec77dda74870659caf813c789d3c4878e911e8c6399694f0",
+    "internal/infrastructure/preload/preload.go": "ae0761a3cbb260970ffd56a3c4716b54a9b5c66d3967e5d1765960689e23ccf5",
+    "internal/infrastructure/preload/preload_test.go": "d76385e8bdb396135cb14ebdc0147a01aa9ee593e49ad0c1bf1222bdd3b5ab91",
+    "internal/infrastructure/signing/l1action.go": "bb843dd59be0c6d7d10bf0324c7621f487a4347661584913f3333238d627d232",
+    "internal/infrastructure/signing/signing.go": "71d5b11a7a4d52112d7ebae5a899850285537548aff531659ab347bab1f8b001",
+    "internal/infrastructure/signing/signing_test.go": "6d6b0d9963b73c2c50652f91bb1925d3b43f89892c8b2b399954d358378332a5",
+    "internal/infrastructure/streaming/eventbus.go": "016c7bd03dc53c4d9735d75031b1601891c08a4b970349595ffde080ed8cae1e",
+    "internal/infrastructure/streaming/eventbus_test.go": "5684ff4cc087d0fefbbe55857edf27aa7eb954bb887366ababdb4296bf28eca8",
+    "internal/infrastructure/typesafe/client.go": "5fa1f064528be8971de8c77891f7f0d03a26314a718d18441919d732e9ce69b4",
+    "internal/infrastructure/typesafe/client_test.go": "9c7906322a70869b1be4338caa7bc39702e024c28a59a7a253f2850a6c19c816",
+    "internal/infrastructure/typesafe/harness.go": "58cb5282e7c105b479a04630829b68cb384a6fea51a7a60c4f0d73194865323c",
+    "internal/infrastructure/typesafe/harness_test.go": "b8722612df9eb56511951ac244d71122753fa7d9b569941a306eed4a2cd1c0a3",
+    "internal/keycache/keycache.go": "2f0e7f533dbc8e2e9cf0975d47de8bea592007889c73d355d7925a8555e125f6",
+    "internal/keycache/keycache_test.go": "fd6b9cbda41f41886aed43e9587fabee231652ed14e5ff08a6b75d9fe3079d17",
+    "internal/middleware/api-route-policy.json": "07caf3c30be8615a19a6be0a99da4f79efbfb06dbdf5166ea55254005c6e4a87",
+    "internal/middleware/api_route_policy.go": "ecec516a62678b5710c39748afd91163b92bd71a2ebb99ee290960a5524adbf2",
+    "internal/middleware/api_token_test.go": "d2e502099684e3f7d5187d308eef246d67838fef813531af6e356c65e382d1a1",
+    "internal/middleware/architecture_repair_test.go": "5617b55bb1b41c55bd2569e4f02b282e3ecf8511c19a27266608a31740183710",
+    "internal/middleware/security.go": "091c64f1512f775309e775080a1f8f88c2be46fa2606e6f574a1176f0f176de7",
+    "internal/middleware/security_test.go": "ab471fac696ae53ffc4929c42e2f7c610742d5d998049d06d73f8c58d8900b9c",
+    "internal/ports/cache/cache.go": "16c79528c284183a84a74523fad45c2775c08fe923d39c30151a4115eaaadd27",
+    "internal/ports/exchange/exchange.go": "9d658d7153cd525003b344d255954e52f07125d7f75d285fa450acbf22d7fa40",
+    "internal/ports/streaming/publisher.go": "e739032353c3876e597accb5a20f2030e050b99e93124d15b4ad218f1923ef7d",
+    "internal/preferences/color_templates.go": "1bd7fb72aecbc12cba5bd84ce21df3183ec741b48d7ebca227b0e8557d480f1b",
+    "internal/preferences/color_templates_test.go": "b0f624140eb5bff31cacb53d9c4e4f20bf1e7ffa7531b8c04cb826938ccdbc7b",
+    "internal/services/account_runtime.go": "5a5aafa7795fa0f914e997daf7a61160e18492faff27c9821d64211f0ace4296",
+    "internal/services/account_runtime_stream.go": "881cf74d463fbbbefe0398dcbb14e195d77d68c979c0e0c70ac4d75c60946c4b",
+    "internal/services/account_runtime_test.go": "0b7b8dd6b3abcb6b938da8a4dfc10a758da8aa60240f1e8da78574a40ef9e2e3",
+    "internal/services/account_service.go": "4faa6a5ea833f472388fca3037aacb3e7e4294a402cff2ef759ed385a9334345",
+    "internal/services/account_service_normalize_test.go": "2b53d0366a6e1c2084bf40c159fe5ac9d18c69e7139d0389fd710e6ed24ae7b1",
+    "internal/services/account_service_runtime_test.go": "384d8dce0e45e01c205a311f80ce6edc51bfe6ace549df113ca06509d9ca91d2",
+    "internal/services/architecture_repair_test.go": "e99185cf5ecf16dfff27d5a991e1ea43cfeb5555de183609993ee7b39e6c58eb",
+    "internal/services/bot_service.go": "74ea8a8bcc526ce92a36085d9ffd23106a797aa1fffd8bc151165f1c22020423",
+    "internal/services/bot_service_candle_test.go": "d45a3f99ce0fdf9c12f18827f6da330e724663f81d94f690336e2ca6116d8240",
+    "internal/services/bot_service_runtime.go": "eeac094330e26b48063d5173ca1a260f12be61478588d9306cafec5c0adf30a6",
+    "internal/services/bot_service_test.go": "b2660c70bfed1a6a6eb7a92491207395690518a13a86b3843239578ef385af7e",
+    "internal/services/cached_account_service.go": "a20ff5a8754b220b06592fa2a476888253cfb9657670264c34cfdb0fe6b68531",
+    "internal/services/cached_account_service_test.go": "7c843c1eea7fca5373c7494d5411352c61eebca72a41d0e35246d49690bb1e5d",
+    "internal/services/edge_audit_test.go": "c5a1b7b0ecc17221ac3ea13178b9f3f05c29356c09085e49400c8b3649a06794",
+    "internal/services/execution_journal.go": "907d49fdb615374dbfd4f939952586d4da622037b5d650d2cb2b694a9c90f437",
+    "internal/services/execution_journal_test.go": "e8283ad946bf046e98ca0a705e898da9cc1f84eb518b5c7beb99aa8b95799c05",
+    "internal/services/jev_pretrade_book.go": "85a8d050d803b6c8c07950f977b4aebaa3eea16ed029fe7c2de3dacf4a760e25",
+    "internal/services/jev_service.go": "c0b0a7a5286bf9680d56bd59b650d605e7aea37f8f0f0d8c092fcc5fcf922d12",
+    "internal/services/jev_service_test.go": "f01f662acc87b9bd5368363edee90ef4717bcffa43927b4241c5370dad724313",
+    "internal/services/market_data_news.go": "4301424f25f9738260b70a2875be116d32233a4a0207aec40da5b3dce5c30110",
+    "internal/services/market_data_service.go": "3c8e97c248fb8e91ffd10f2da680999b8ba2056ac22bf30dfbf0b8d4f873f8ed",
+    "internal/services/market_data_service_test.go": "df08910fb4781fe4dc4484f331676c4e220a3dff12abbeaa0f2832138f85e5d2",
+    "internal/services/market_hours.go": "3a1a4574017035ca1369b9ff600d30c046a613a302c1b142ad8ed05be031780a",
+    "internal/services/market_hours_test.go": "241af7b1fae24271ed6a0a5e37c6a21eb0c0a46d082e2c197cb2fc5d3183b107",
+    "internal/services/market_movers_test.go": "16bfb2c1846d31be771b28ae412ca6f4019a11f324eff50ad8c9c7f0983ef7d9",
+    "internal/services/market_news_aggregator.go": "eacf48b320eb9f06e0a5bc88f819a8b5cf08f4d82b9fd8dcc7be8d85bb1ad3bb",
+    "internal/services/market_news_http_test.go": "6d8ced489e8bf9fedd5a9f8011a955d9f20e15da77e568cdd8cd56d15024d3b8",
+    "internal/services/metadata_helpers.go": "5754d583a51736485cb22aff7b980ccdc4e8c8049887cf2e2e8ffa1b8740b8a5",
+    "internal/services/mispricing.go": "3a7f95a139d14b938406a4d7556e7f85bca3ef11fc264059b0e23004e92faf61",
+    "internal/services/mispricing_test.go": "71295e048a6b4a4bc148aeb588a112835feb990836e8095edaa087b26c946a97",
+    "internal/services/order_service.go": "dcef706336795c3daa7098e74f9d2201c13a58a2f4862e7196d26764d10370d5",
+    "internal/services/order_service_exchange.go": "d7e461c4af131a7067503e9da2eec7784dcce294b50f98cdc9de98e92b196371",
+    "internal/services/order_service_modify_test.go": "5f3c8fc5f16469f47a28f0380505407c94796ef148000f3168048f4b118eb964",
+    "internal/services/order_service_place.go": "e2725ad9766547feab26447181e0d59954c2b81d5932f7a97ff162001811ab12",
+    "internal/services/order_service_protection.go": "d48fa0041f905d5d753e0d2474349256ffb60f9c2a6fd60c69d31aeedfc35bb9",
+    "internal/services/order_service_protection_pending.go": "66c9c9d7ec6e9b80858f436892bb35ba55d28b295968abc427501ad1bf187056",
+    "internal/services/order_service_protection_retry_test.go": "81416534772675a787cb89bbb074e8e8a45eff2363be008bcad72293fa73a9e6",
+    "internal/services/order_service_test.go": "87e11bf1b1822f333c609183e5d39e09b9dc56366d0ed8ecb8093e17ed56d27b",
+    "internal/services/rate_limiter.go": "4f84b8343f55e5a9544a7fb10d063b37f86d99c52146aa3829865e8e5350e083",
+    "internal/services/review_regression_test.go": "70b03762fdeba00b1865d2e4b7d6985bfda833ae497afb74f78feee084a775e6",
+    "internal/services/testutil/mocks.go": "28baab91c147ae4b9f5d192caa13c63d999c57454853dd9dc3ea5d4a6a3158f0",
+    "internal/services/warmcoordinator/warmcoordinator.go": "1fd48a7b84877c4d40a551b652b3f0c29998f54af9ba59dcdfbf94d241738d68",
+    "internal/services/warmcoordinator/warmcoordinator_test.go": "f7a76d30b85447f4785db15483f476ced4930d134682f21728bec27a2b7e5e38",
+    "internal/services/wiring_audit_test.go": "e0254cfccf16a99c585fb6a40f0f13f607b19c1f0993e4ded3a7a8cd1f663b9f",
+    "internal/signingsession/session.go": "59d21436f1f4865a4e1abc5ea921b5e721c0f3ae1405a2b2ebf9f68b3851c9c2",
+    "pkg/utils/helpers.go": "f80ce51b8b892e005ad7dba5997fb53dccae48887e913e11ed59474a9168a0db",
+    "pkg/utils/helpers_test.go": "e3f5498bc1fb4d7cd5dddba558a15e748d5eb5cb9169ebea162202a1307bd641",
+    "pkg/utils/margin.go": "efd64d26c39cc375f27237b73784844fd5fb590c6ff9d4a640162fadefb973a1",
+    "pkg/utils/margin_calcs_test.go": "483f168641879436668b5455c00063232c17d09a83c61f95300cbde66995a941",
+    "scripts/architecture_audit/browser_probe.mjs": "19a8aa5316a97d5e792c4581d231e97a6db18342d564f7e85a1a73e3c503ac09",
+    "scripts/architecture_audit/endpoint_inventory.py": "002ca8ce0c5be0fe9764f90d32a268b1cf910c65da6ab0afafa88c9a07a5893a",
+    "scripts/architecture_audit/inventory.py": "57cdff8030c8f65fda247974f193ad73acd1c4a549e8b8cde684a7496c939fcb",
+    "scripts/architecture_audit/market_fanout_probe.mjs": "9a051b3c15945b8aee3f06f4268e20637aa1aea542d97818a4be52e17ba093a2",
+    "scripts/architecture_audit/scanner_incremental_parity.mjs": "d74005a2b2a554da539c119c23b6541b42b8cbc0b198b8afa79201c0242e82a3",
+    "scripts/architecture_audit/sdk_parity.py": "9df1fe245a0c34e0a19ff923dd8f8fc7a3ee66c0590450e01c4277df576dafc3",
+    "scripts/architecture_audit/soak.mjs": "9a53090253bd286233c76f55d7417751ce4eaab634c3d16743abf310d190f85e",
+    "scripts/architecture_audit/summarize_soak.py": "2ea8cb78aca0e823df10a36289d215750d5b3562a81083bcc77b12a2a9117d3e",
+    "scripts/architecture_audit/wiring_efficiency.mjs": "b46e7bb3e740da9572ead120cb6837601a6b56a9e4ff6e27e2b4c39588e8d82d",
+    "scripts/audit-mispricing-universe.sh": "ed4ac165ed48fae0a163fa6631c8de4a364a5240508f005e322379078404b2cf",
+    "scripts/chart_live_smoke.mjs": "d1ff6c95cf25e4f09664ef25ac5300ba01253502356e43011622d47def72a281",
+    "scripts/cvd_validation/__init__.py": "3599118a686e0f21f4600afee0500f8a03780f4c0efb9a69d49abf6cf6acfb9d",
+    "scripts/cvd_validation/client_sim.py": "6fe8a68757e58593757cfe91fdb550fcd7c837b7fe83ef3d47d502bfa09439c8",
+    "scripts/cvd_validation/hl_client.py": "331df3f33ddaaa3c0f0586641fae56b8acf2ea096260c11b5368ddd333e5215f",
+    "scripts/cvd_validation/reference.py": "b88858d56c16148352e121f37a78f6070e1b45d8b9bbf092abce5af5bfdeb1ba",
+    "scripts/cvd_validation/run_validation.py": "3e69bc7bb5e294807d6446d8381d3e8126bd61c59dce7b9e0cd36434e534426a",
+    "scripts/cvd_validation/test_validation.py": "ffc4001eee59f1dd1559d63356015bbcf85f3f8c112c2753089b1856fc421b0f",
+    "scripts/cvd_validation/universe.py": "c25fb61f2c14e4e7f04469f2393296484c0a47affa87777ab0e4a06c5a4c187c",
+    "scripts/deps-check.sh": "dd95296f4be785189bb55c7cec00cb8fe5d2c591a9202837fc1ca1409e18c71d",
+    "scripts/devtools_diagnostic.mjs": "351a915a9601f78fadf36292f391e5d83ee96f7a78f5473ad77b7cc7e8a04528",
+    "scripts/dom_profile_live_smoke.mjs": "c22c94603567f576f29e397f21d70c3d37a531b9871bab3e143bf3ca3b4ef55e",
+    "scripts/jev_validation/__init__.py": "5a6b5b1376dafb4c5d3d77b7b3f13e70df18e876c358d335b62de1a75199322f",
+    "scripts/jev_validation/backtest.py": "bbf59a643a0f3197cec07924ab09146437f7c5eeb91c971a816e5ec4bd2e0bdf",
+    "scripts/jev_validation/jev_harness.py": "a64f6a32e2d8a60a25813a399894e522ae7f4cb2410741ae1c50894948a31f67",
+    "scripts/jev_validation/jev_model.py": "4a58c974bb794a6437cb43f1bf491bf897ccf8b3023aad55e5c1fa1c97f3ee9f",
+    "scripts/jev_validation/run_audit.py": "4c4c4c839134e0351ccae03a5873e49138df7ec933bec085028c493308a8ec49",
+    "scripts/jev_validation/test_jev_harness.py": "ef40c96bb6ba72dbc76645f9b55fda6f00e5e67022c4c2ad6ed73ea73f91900c",
+    "scripts/jev_validation/test_jev_signal.py": "890ac52aa818d836f98348113ab11602d8ab2a79074ae53f9f3f40f69393d64c",
+    "scripts/lib/cdp-browser.mjs": "bcaa9cf63481f2f511a092f0664879358b87a85a97b39396d27912f505f0ea31",
+    "scripts/lib/cdp-session.mjs": "378dec04af6d813c639730bfd03394414a819e0041867a090abba90dff9ddc60",
+    "scripts/lib/cdp-session.test.mjs": "3f6ec6fd8833305d2ce557113cbb7df64facaf3ba923a85b8ac4f53b830ef7fe",
+    "scripts/lib/chart-smoke.mjs": "27153d29b296c25378fb63b26b46a720c35e61ca919ed9001f2f89bcc27df303",
+    "scripts/lib/chart-smoke.test.mjs": "a058b8adfb9a3330206197a9e6095bc3e9fb9999d080b9ab4e1c3bef536bf4e9",
+    "scripts/lib/recovery-smoke.mjs": "90f1d3a7f0b883dad5c7bd63b8302a818418b0c90c9328f211451b35e964047c",
+    "scripts/lib/recovery-smoke.test.mjs": "ba90c0856e190810be73d63f323f9e3f0f12c91feeb2ad87ea1c57413c775505",
+    "scripts/lighthouse_diagnostic.mjs": "a22e73d4e8ff03ed6963b72e3799d0d2eae8a580b8a1378a5274e262f15b4d58",
+    "scripts/liquidation_validation/__init__.py": "e6d641f55753ed67f504a137ab6669434bdcefc6e5ed43f10fc982708a7a01f9",
+    "scripts/liquidation_validation/liquidation_model.py": "b39bc1fa8ead645e908078cb45dbfb3f377c1b8eef7aa198a516b126a4de6d1d",
+    "scripts/liquidation_validation/run_audit.py": "27d832060778c14d75a10a151748f43821a9afba0b3aa42755e153351c88ee32",
+    "scripts/liquidation_validation/test_liquidation_clusters.py": "55aa1e7d48784216278ce1c360f0b8de2869e5b9045b23d87a65de13653b142e",
+    "scripts/live_smoke.sh": "2da0ff49aec3f8cdcc7c62e9a7d8f0b7b756266c0a4de1f50a2b1de9c8cf6baf",
+    "scripts/price_projection_validation.mjs": "102c44fac3cb2e7f4d238ad444dcf23c21615cd2707dc8e0cf43c1781a51fc45",
+    "scripts/primitive_paint_smoke.mjs": "8868c71d65b6fbeda25421a48c9c6b0670a771a2f65b6c4269543586dca66738",
+    "scripts/prune_dist.mjs": "7a2fc03e0ee30604142ab45d3e687bb674ed7326d7f351b2b6a8a40bc5993fb3",
+    "scripts/recovery_live_smoke.mjs": "f8613165d77790689e71538c8c03a678e8f25d82033aa22e3438f047c8fc1f85",
+    "scripts/scanner_live_smoke.mjs": "c97fbca4b2910668b5289eba3b04574cb0ceb21fbce159a5e72a3769d363c9f7",
+    "scripts/scanner_validation/__init__.py": "deddab0941bb527e4f8930acd6198a46a55e9b395b73db94bcb560508ae2d18e",
+    "scripts/scanner_validation/backtest_scanner.py": "25dc63b1999fa79a776c3ae4a671eb59b4be2ca9169d32d42cc2e4bfa18e07ee",
+    "scripts/scanner_validation/scanner_model.py": "7c4b334a3e29431979f792d0e6aae01cfac799531dda395c218fded7763d5e68",
+    "scripts/scanner_validation/test_backtest_scanner.py": "c97caa5b985673df6ad6e571f253395c9fd2e2e393ec6e746354736c84ecbb18",
+    "scripts/scanner_validation/test_backtest_simulation.py": "3ac856260f8fa6592734af6bc455e4b03ccb4c375004bb5ecb2f0a46dbef445f",
+    "scripts/scanner_validation/test_scanner_model.py": "b7e352f29886fc528d5cb184870724a5ecd67f333730e3ae2c82c4a7ecd1cecf",
+    "scripts/scanner_validation/test_scoring_simulation.py": "7deb5ceb5c2e3d8154969f5d395f538a48cc3f0e7084f172f2904ae35a07dc7a",
+    "scripts/setup-chrome.mjs": "9e5e4cc479c0fc13eb8846329b3cd928b3cde984630f144454cae30d52762005",
+    "scripts/test_saved_candles.py": "63eec5e6fc2d0a721e8f330935c428ddab4a07c57e310750d16652e420356533",
+    "scripts/trading_validation/live_readonly.py": "5d10003e64453a08cea06d9640f4a9080fb61ff7738b96f230182a3b6e4a33d6",
+    "scripts/validate_saved_candles.py": "8cfb1d9566394c32a0ac9a927ec68b4af3bb9dfa005161c6135cd10791344b55",
+    "scripts/verify-vendor.sh": "9669055166cf3b77ebbe9802a3314bfb7e602e8632718a60bf55e1a71feba921",
+    "scripts/week_path_projection_validation.mjs": "25b0c1cfe299906572b9d97643218cc635d8124883442838809d88b91ff12dc0",
+    "scripts/whale_validation/__init__.py": "b9032413f74feae40db354af688aa257871c0b7316b82e49a8e12d95f0d83bb4",
+    "scripts/whale_validation/test_whale_markers.py": "f142b3653d52b72579032c6a9b2d5e247c11fcc2f0e7467986177f99dd11d5d1",
+    "scripts/whale_validation/whale_model.py": "e161d90b9b56cbda0e815eb76311450e35360426c7a1ef6e8c0cdeec6b0587af",
+    "web/index.html": "dc4119f8daca8782b7b9e19a62a6ee31a0e16659f17148aef7394d9cc644c5c6",
+    "web/package-lock.json": "97242eabff3731ddefb0c8b890a4497a6af791eb22c5a968cc27e8a9652d7d22",
+    "web/package.json": "a688291515be762d9eee928de91d6cba74f8620f71d26c8e06000f51a607693a",
+    "web/src/bootstrap/__tests__/app-bindings.test.js": "9d13325f55008a14a6b6fbc4c8ba1d41540c5c9bdd703f54f26f71bad2d67d70",
+    "web/src/bootstrap/__tests__/app-lifecycle.test.js": "c908010e76d91cb1b584fae92ecd5e573defa9714f7e8f57f7206259ed00401c",
+    "web/src/bootstrap/__tests__/app-runtime-delegation.test.js": "a6334c2c06457f5fa9a6883e9b4fe86cb9246ffd67ee7371e8c196962f105b1c",
+    "web/src/bootstrap/__tests__/app-runtime.test.js": "c60e979558f9976334933748567db42d95f83221a9d3f73d4c9faa8eee1ec073",
+    "web/src/bootstrap/__tests__/ui-action-manifest.test.js": "80772c81748446cf65ef98d43b990df8e6d54d4a090cb9fe50ed19dd1df1bac4",
+    "web/src/bootstrap/__tests__/window-state.test.js": "13ec9ed88593b6e37bfd6cb0a1799db5f9e3a916560b38ea4a21d22b10639335",
+    "web/src/bootstrap/action-delegation.js": "126c109d6b354783707cdb006cd00e943165b65145193b84409e5359cbf412a8",
+    "web/src/bootstrap/app-bindings.js": "cdd71caeeafa3c31282cdda2ddc54cf88bdbea7b71eb197ce1d1c0ca58051938",
+    "web/src/bootstrap/app-lifecycle.js": "cd7c4883eac9df69b1f12e693cf265e05f7278e89799ed7a80ffc480f91a381e",
+    "web/src/bootstrap/app-runtime.js": "11dbd0b4a6042035831c28d937a7101d15c3d50197518b054a5cc5b3d4c6c88a",
+    "web/src/bootstrap/optional-trading-loader.js": "5113cdcb90de8ba40615c3e68a86b92b62e7704163704e0761026e9e3fabd6dc",
+    "web/src/bootstrap/optional-trading-runtime.js": "bc4790d75b80bd4b2505d85bd741101decceea25f0cc2b59407fb4a5e293c06b",
+    "web/src/bootstrap/ui-action-manifest.js": "393c082cddc0b4160e4c17aa996540edae64f1c4695e32fd3471a39e6c36d29b",
+    "web/src/bootstrap/window-state.js": "0b23667e05f3dca224600f660d5d87caef86016542e10baefe9860e2f2f8f9ed",
+    "web/src/chart/__tests__/candle-overlay.test.js": "36ccc4dbff909416d1cbce2faadbb2f6874a7bc97635a8625526b85e80db86cf",
+    "web/src/chart/__tests__/chart-history-loader.test.js": "49646c51ddd630219c8f094d56183cc0a51be9658e29fe4e2098cba26357a0ef",
+    "web/src/chart/__tests__/chart-history-requirements.test.js": "efe8a417e1b80883292dcf97c9fc30ac2579f829cbfb390741efaf5db2a92f01",
+    "web/src/chart/__tests__/chart-interactions.test.js": "c7b6be448aff31be044c40d26516dd82657740932f29da538479571f52855317",
+    "web/src/chart/__tests__/chart-levels.test.js": "674dc4eff46ba838bcbbbe46f4385f5b3eb02716c7da71b9469b42bd5bfe2821",
+    "web/src/chart/__tests__/chart-loading-state.test.js": "06a987e675ffd11becc1d83249d8cfcdad81c9d30f5d0359f0943040972c685f",
+    "web/src/chart/__tests__/chart-navigation.test.js": "a356369a7b6363e9d05a141056929c8155a69a996f3a27ac29efc09e018eb22c",
+    "web/src/chart/__tests__/chart-preview-state.test.js": "0aa14909ef9e7f06ebb857cd407b00662b00b340c30bebc438a8b89340c7f0d3",
+    "web/src/chart/__tests__/chart-render-model.test.js": "507852139f6520d5e0b055e39b7a7972f7f300aca4ea6f30001a769c313188ec",
+    "web/src/chart/__tests__/chart-render-scheduler.test.js": "4373f3550ebfd997e29a7fa043afef57eafc3c94bee431c1928257f0043de5b9",
+    "web/src/chart/__tests__/chart-render.test.js": "9e477e6b1476326939ceb17f4318084e99ea541825c07de181f0b33bae398065",
+    "web/src/chart/__tests__/chart-time-formatter.test.js": "c9af055d54b2ea6fad1164bd608c198b1c5a511e6e433ec5514ec4f420ea6189",
+    "web/src/chart/__tests__/cvd-oscillator.test.js": "c0e0f96143e954754e2f8a0c5a93d69a01b925b2b1ceae6483b030ed778ebe86",
+    "web/src/chart/__tests__/cvd.test.js": "12a33652aa0babeaf39d6ff78b9aec3b4e1bf1b605441afb91dde9dd213a520e",
+    "web/src/chart/__tests__/drawing-router.test.js": "8eee77537aea453dc3a2aee0d8a44a32c8c7b7fca64a8d40c7dfa7255771dc82",
+    "web/src/chart/__tests__/drawing-tools.test.js": "0cdfc6692391741d16b44905aa8dfd758e24c1838052eb8d2189eee88d7c792e",
+    "web/src/chart/__tests__/indicator-worker-bundle.test.js": "edbdc0873da5d2a6e1a4e60bbbb735f8878d007db7ef2ffe3088ec1eb79ae09b",
+    "web/src/chart/__tests__/indicator-worker-pool.test.js": "61ad816bbe46c07543fed36973e010cc8b941e8de6643cad487a40ca7eb125e9",
+    "web/src/chart/__tests__/lightweight-chart-lines.test.js": "c6efc1a1d25ee6c58a7d0ecdb1ba88b31aaee1a90dd260e4344bdae8ff311179",
+    "web/src/chart/__tests__/lightweight-chart-series.test.js": "be49e7b7a8790eedcfe5d7fce9f8e0a9132fe9d45fdd7193edf00eb7631be350",
+    "web/src/chart/__tests__/lightweight-chart-theme.test.js": "cb7c49ed5e9e320425c2d140e1a19139819a9f42a51c511b7fb9058c3052c5ba",
+    "web/src/chart/__tests__/lightweight-chart.test.js": "0aa202035316166b5cd8a22a6b8384d129b9cc1b8a648232368b0f857c51d440",
+    "web/src/chart/__tests__/liquidation-clusters.test.js": "4d31d5ac52fbfb211a1fcce38170aab5b69078f645e9392328c6646e26f283f5",
+    "web/src/chart/__tests__/live-candle-projection.test.js": "66f9b170cd378d239019241ed2418c0006800c777fa6295aaf50fa60afe4fe9f",
+    "web/src/chart/__tests__/manual-anchored-vwap.test.js": "96186f1b12b98f1c812b4a497fe1889d632c218c827d0c52afb6f86c561b9c54",
+    "web/src/chart/__tests__/monthly-volume-profile.test.js": "c3e9479aa107ffcb8337be7fea7ec4e63926a619b8f58df171d40e36f31d050b",
+    "web/src/chart/__tests__/ny-session-breakout.test.js": "6c1d9c17b6d027805aefbb13bd5bee0c696311e24dd4fbc342483f71856a2960",
+    "web/src/chart/__tests__/overlay-series-mutate.test.js": "da6d371eaa547ce4d96661638462138289832187914347c1f8e66cee717fff14",
+    "web/src/chart/__tests__/price-projection-indicator.test.js": "ecbe69bff8dc2680e1442c52d106396241cbb2288087667168d70bc89ea44368",
+    "web/src/chart/__tests__/price-projection.test.js": "f459377f9ce91f8bec8038ecfbe6be13bd6b3f9e06bc996114cd40024ec5eb9d",
+    "web/src/chart/__tests__/primitive-paint-cache.test.js": "45fe11f00f14dae902101b54b7e103f768447ccd2e821619f6c3b08df915506c",
+    "web/src/chart/__tests__/projection-worker-ownership.test.js": "6c533b97412ec472b5a0bd06e9671d6646c0b5e328dc4c4c0716b026c041ea0d",
+    "web/src/chart/__tests__/release-stuck-chart-gestures.test.js": "9601674f6ac54547f9e925930e2b23f05d76963c16cfe3cacfce4819bd5f46eb",
+    "web/src/chart/__tests__/session-vwap.test.js": "9cafa74dead1a29d697b9df55fb4b55615b7ac0402d49479e8f7e89516bacb15",
+    "web/src/chart/__tests__/vwap-bands.test.js": "65143ffcf5fa665619a7117a4b1e02ffc08ebff7ff90c5a227adb6023d8f6c79",
+    "web/src/chart/__tests__/week-path-projection-indicator.test.js": "2627bb6a1f7b0301c7616b0c748e8e95477dd441619f2008b7fa0ba393fb28aa",
+    "web/src/chart/__tests__/week-path-projection.test.js": "f8e86271a7bb5ae72f8685e462bdbf730e14e9b4673b89b6a2c4f5ee9c045771",
+    "web/src/chart/__tests__/whale-markers.test.js": "2d9542d491a7deaeb0051599961bb154a17c8902518e36f91b632e1081658f71",
+    "web/src/chart/candle-overlay.js": "cd812089840c3ecf0bdf41f3aac763e7e08fd77b819f656b9099ac01f51454bd",
+    "web/src/chart/chart-history-loader.js": "c87b553dc38aab7e4bf837e62418a915cc49e7e6880dd281e09e28b1b0015c5b",
+    "web/src/chart/chart-history-requirements.js": "046345760c7bfb9f097e484813fe3c06f86e1e68d498920d8e2d70eaffee2b06",
+    "web/src/chart/chart-interactions.js": "91ca70200393f8b364b4bee2728a6d89c705fbf021772e4722e08145ee37dc75",
+    "web/src/chart/chart-levels.js": "bd3c0a7f91427f7680b2e169d3ea039304ae1b4bd9f50fbe18904b840057f529",
+    "web/src/chart/chart-loading-state.js": "ee6830c00e2e656eeac05036c8d8b3e0a9f614b191828593635a64944e384bb2",
+    "web/src/chart/chart-navigation.js": "aac19f0f41884e53b91bf115f36d985a81a8990b9c55938ce744a562dda7fd40",
+    "web/src/chart/chart-preview-state.js": "0647ce3e41ea4c3c677ecb1bc6a5797d88a5bfeefa21ef95efaebafcc7dd9561",
+    "web/src/chart/chart-render-model.js": "e4a4d4df6caa26cd788de926caaaf17a4f56987fb03cda2838c3b4cc090e7e72",
+    "web/src/chart/chart-render-scheduler.js": "2b8b79a1d2319a76712ebeb47f92071c32a8a317ba542d3840313e9edf50cffc",
+    "web/src/chart/chart-render.js": "ab424f84cd09e84e69ec919fc72a7ea99215e5736e407247752d193a3001c1a7",
+    "web/src/chart/chart-state.js": "8646ed50319b5de286c80f86626e72fd6d769074c3cc7e59cfae5f5c76f47ce1",
+    "web/src/chart/chart-time-formatter.js": "0c1d2c3f02cc0bedbb48f231f1877de6de1c3b383c4827271b2f2b366f79e86b",
+    "web/src/chart/compiled-indicator-worker.js": "719af4fd69eaeeb39b315db753eadc42619793b02d00992454cb277dac3189dd",
+    "web/src/chart/cvd-candles.js": "6a69191990736a457a943398fd9bc1734ef03844fb093d3fcb57b2f2995f290b",
+    "web/src/chart/cvd-indicators.js": "6e572ddddd41492f9363346fce31b8fecb3b4485c80f7ebabc856e07156dfe0c",
+    "web/src/chart/cvd-oscillator-indicator.js": "c5f6cf2e51f8ab8bf2e10d3b042823ef4ac49ab449c9242de21a967fe6323780",
+    "web/src/chart/cvd-oscillator.js": "4b228ba3922ae84e18aca143356cedad9b68ff20956a188cf5da5fe9ee85a952",
+    "web/src/chart/cvd.js": "143b04dcaf5dd395a83773f273ee5ec0192060d794e77bd9637751b1d4b8b049",
+    "web/src/chart/drawing-geometry.js": "ca9a0d91ab411dc67d3f68b4189319a9c9c890635a73dfd6abc7e03d7f8a91ac",
+    "web/src/chart/drawing-model.js": "16df5852e43a65bff90d441de2022cdf053708f587ab004a0cde8c25f56effe1",
+    "web/src/chart/drawing-render.js": "1aed1a0538401a928c13e7ef8d5e2fa83285964690a5027316df068c4dce1500",
+    "web/src/chart/drawing-router.js": "b266ccd33214efa781f792122cc5078f649f5abe8bbb3d78b675edac78fa5b4f",
+    "web/src/chart/drawing-tools.js": "8e522f255789a88cd971166ba3967114afae0a28333b86fb4785db61540ff873",
+    "web/src/chart/indicator-worker-code.js": "7822adc03b4f29b3f7696c9b009b4a088e30ecbd68b7a9d2e83948144c39a4b4",
+    "web/src/chart/indicator-worker-entry.js": "9749b62d422d98c578ba463d5570e60b9b5335b4e01edad5c7f1bc86026eb81e",
+    "web/src/chart/indicator-worker-pool.js": "3c3ad477a468f45422dd6eaad20573ed52f8d4168a661f1d84d56058941d8899",
+    "web/src/chart/lightweight-chart-core.js": "258fd23f45add514e9e72d1b327e6b08df4078826474cedda18f2db3dad9e4a6",
+    "web/src/chart/lightweight-chart-lines.js": "8d740b10aec7af8cd6511cdbec2d2ea8581186c6d96e7484ffc0c42f5eeb4825",
+    "web/src/chart/lightweight-chart-series.js": "5670ccf21dea4ec697c0309c411cbd68c264590d266542a3f301bfdac2dd0262",
+    "web/src/chart/lightweight-chart-theme.js": "11100b8ee6476f71e3a6f9a7de7efdddc41b5d945e7ba9fd795d1a1e864a1c71",
+    "web/src/chart/lightweight-chart.js": "aebb40382c4acc00537e745bb3d74e94ed55d0fd31905b41f617eeca5d0ea047",
+    "web/src/chart/liquidation-clusters.js": "2d3372da9fb2f6d1d504504b6e5d896ee11a91ddcdc4e59dd3f80f63e029011b",
+    "web/src/chart/live-candle-projection.js": "b551eeca46e61bd0f8a19c44d56a4cd08408a69643921dbf765f3f7dd5fc1c54",
+    "web/src/chart/manual-anchored-vwap.js": "75a09eeaaf4aafe94e72c6290f0d3dc6598ae076f03da8a8d78b0917618e5c08",
+    "web/src/chart/monthly-volume-profile.js": "7e3bd2ca5d0c9dc69c88638a162684ee5874e8aeb339a7f4de0468dbc2cb4780",
+    "web/src/chart/ny-session-breakout.js": "52d091a96e08165e23f59255051d8f5d9d38f14877d0c99cd891d4408be4c0c3",
+    "web/src/chart/overlay-series-mutate.js": "eab05895a278f6f26da5d167d02c55a02e89d023b3ca8edf3bc3dd63a2bea160",
+    "web/src/chart/price-projection-indicator.js": "c452e489e3347087fe8723f613c729380d00dfd42e4246b44c66ee11b9b9163d",
+    "web/src/chart/price-projection.js": "e2978b310824d008d99242d04c3fb1c873c555b43a73c2cf76dc2ebb85a5c47e",
+    "web/src/chart/primitive-paint-cache.js": "578c5bed910646929f44a74bae8b4f998232d60ff6bf14223ed7195ea9a268a5",
+    "web/src/chart/session-vwap.js": "7f66bef80fdfebfc4d85f437a398f816728d9e56a43234eade637d3b6ed1958e",
+    "web/src/chart/vwap-bands.js": "4c1af7abfbe478ef5cfb04da0d0558c38457bc33c860b33bace2965df8a003e5",
+    "web/src/chart/vwap-colors.js": "040c88dfc6ccd7ea63b9e9f8515de0261b0c44fe2cd793be3da4759d43a34ee8",
+    "web/src/chart/week-path-projection-indicator.js": "6868c706d33618837701cfac4cb0bf4a7f620c0f58dba85d26bd261056c6bd52",
+    "web/src/chart/week-path-projection.js": "9a57602ddbb0d44aa3be67056a5fe485c75332529e4b7f4a60bd2b0b9e3960d6",
+    "web/src/chart/whale-markers.js": "4d04bc453fbdac6c695e490b4c19e04a939ed982a1dda2c37069584d2b827334",
+    "web/src/main.js": "3ddd7d976e41e005f4f23ddb5f38f59fa473e6f46f8377d9021e13312460a426",
+    "web/src/render/__tests__/dom-ladder.test.js": "f20495a084bf688e61e2b2ef4e654e0ef60ca1b86bb0a2e0aa62bbf233318e75",
+    "web/src/render/__tests__/dom-profile-render.test.js": "5e9943485b23af25f230a8ea17bcc59383117aaca26684460236e8be131d2424",
+    "web/src/render/__tests__/layout-scheduler.test.js": "11ec476dccc183b04662c55ffa98abdb3b0245c16255cb140be00418eb88b8f0",
+    "web/src/render/__tests__/liquidations.test.js": "5f623c2d0391bf9369ea9c77fe4409f2558382476a86708bffb38cdce8a8ac44",
+    "web/src/render/__tests__/mispricing.test.js": "d6c29653a83f3bd2384cda1ee87118ce55b95f5e88c13c3ad7c18a1add394fe0",
+    "web/src/render/__tests__/orders.test.js": "6a4163b27924def8bc7dce651b9b4466ed9b01dfb53a45e56fdcaf407735f111",
+    "web/src/render/__tests__/positions.test.js": "868f1a656f19b113a9fb27a98d04c2a88a1d1428afbc8f9c9145b9c0b10d2c5f",
+    "web/src/render/__tests__/scanner-background.test.js": "e6e89ef99e7b96e8fab5c3f6524fc520f2d1844d07e1484af1d345cfdb6dced1",
+    "web/src/render/__tests__/scanner.test.js": "3143967ec150ee27d27ddb7037b3c3101594010f0f2e68e82d23fbda0f0a0759",
+    "web/src/render/__tests__/scheduler.test.js": "94ac8f4ffbf8f5e6ace59a7895672f47efbb10f7f3cdfd3b1828f9bb2b657e1e",
+    "web/src/render/__tests__/trades-header.test.js": "54dd0233bbab0100969964dfcf44f674b5570105003a38dd89aac8d4df9a131d",
+    "web/src/render/__tests__/ui-state.test.js": "dfef1340c1479c4e79db16d7e45a3006ca82babc6f33d269b85373cafc0c9c99",
+    "web/src/render/__tests__/whale-position-detail.test.js": "5756567a31faef60dab4bb0af5e1c049b30bfd74179b136819104997f0c7dd86",
+    "web/src/render/__tests__/whale-wallets.test.js": "4be1fbcb12dce3978a58956def5ded88b81035d29ab12119d5ecac6d63ea0dec",
+    "web/src/render/dom-ladder.js": "d52a9adf549f6e65010930e617390519eb5c4463be8413793c82001aed9c0905",
+    "web/src/render/fills.js": "d0da06931eae80d3ffb62981a47c00c87e73f0a556d89ac04b5a99b5adb6209a",
+    "web/src/render/funding.js": "2125d5ee77b3dff27c8aada7f247fd768adc62aca42673573ba5dd97cd178129",
+    "web/src/render/layout-scheduler.js": "173ffdc4287ce41589d2a028900997b2c6890de82ed40d569358563911da2c09",
+    "web/src/render/mispricing.js": "a19894c8d5cf158b1bf9b10dd13f2aa690e90163efc850f6a32b3eb1c80dd709",
+    "web/src/render/orders.js": "2af6904ac59aab1dd5be5ebc04283b8590346f30ccdce2f64be52587a5616f20",
+    "web/src/render/positions.js": "7ceba1c14b476ccff1eb10e68153705bad6a01630ded1dcad6c86a0e2d3a23f5",
+    "web/src/render/scanner-detail.js": "595811d8033393fd186feb62cc5b735bc8effcdf2234075eec44491b677edcb0",
+    "web/src/render/scanner.js": "525fdc908408d74ae52246f9b9d10f007c8b10cbafa6e0afbf30d307db9f6ff7",
+    "web/src/render/scheduler.js": "96ab0ee1eaac27270d1e1007af2cbd2216ac7b9726027c5eb5a7e24a33323143",
+    "web/src/render/trades.js": "9ac69470d1a50d33326dd16eb0a528eeedf9db871d5bba452e18aa358f245c0a",
+    "web/src/render/ui-state.js": "02c3f0f2dce9ecbed278be7281e04605050412ac661f6d15fa0693042fe7f6e5",
+    "web/src/render/whale-wallets.js": "c991e4e363a4eb9f2fa8cfd5dad89041f35fc2262be1de0b9504a60d3891ad6f",
+    "web/src/research/price-projection.js": "85990ca5f707f01c64b5815e7770a473beec2ced05d0a08c0b8479723a014dce",
+    "web/src/research/week-path-projection.js": "97d7df10f7a0b8f65da04aebde2863a2ba0ae77419064c9a49103cbf16305d70",
+    "web/src/services/__tests__/account-service.test.js": "af1a54461003df0a13da6b2c52ac8593d7d79aaff8328d2949ce667908909557",
+    "web/src/services/__tests__/account-session.test.js": "cf289d43313b9f8fca1d951837e97fed5401174d5f912f9fb7efcd77f0b9a7f6",
+    "web/src/services/__tests__/api-admission.test.js": "affcde8f9db6eb4e3aa423904ab6403106535e08403f850b78b0849289887288",
+    "web/src/services/__tests__/api.test.js": "af6838d4f9d0231bc5774abd071be51e9ae94c22dbc5600733e3ba48dc186ee2",
+    "web/src/services/__tests__/candle-recovery.test.js": "c34786f501a4b6884bdbafcc9354da496c3a99b2388eee8a9c72f05187f96109",
+    "web/src/services/__tests__/chart-candle-history.test.js": "34f14603f5b1cfbf2d66d7c6ac0b886483aa260134d5526e45d06b7ea6f4a671",
+    "web/src/services/__tests__/chart-load-session.test.js": "db1568c98fe203f554ad70b4217a23a7b653f838cc214920b0d84fb2dfd839a1",
+    "web/src/services/__tests__/chart-prefetch-ownership.test.js": "a55ecfcfc15fc4717b89f4a419ae4263b2d81e0ee7794eafd1215e1671868388",
+    "web/src/services/__tests__/coin-switch.test.js": "4361bcb49fcfbeae64e5df89115031f25c9e5db36f82222b327bbc80ccc57e5b",
+    "web/src/services/__tests__/color-palette-templates.test.js": "0a2648ea479e78f031ca1ba9acbc46b84662be37a0bf88216e9787c4b891e631",
+    "web/src/services/__tests__/color-palette.test.js": "4665912a84d91b701f3dc9b987e0b9549441f9e7ed8ed6ce4c69e5ccb023cbed",
+    "web/src/services/__tests__/cvd-alert-monitor.test.js": "4498515c4a16033f25788900c1c5e9b355b71c4f82a608d8b083859780ce09b1",
+    "web/src/services/__tests__/deploy-config.test.js": "53a46d62cf905629b0dfc5ab4c569977e400222011fd96fe1fc8f1841e213856",
+    "web/src/services/__tests__/deploy-plan.test.js": "58aa8bd65bb57a293668ee452e228fbfc8ebc48c2ae893c45f1edc53b6d5c159",
+    "web/src/services/__tests__/dom-flash-service.test.js": "1aa7dda42bed97d42b3020372623105e85cf1a59c8b2430fb195194f5c9556d2",
+    "web/src/services/__tests__/dom-profile-service.test.js": "c5a90aadf8cc031762ed2c78a032a9b5e5dec221b698e44e2169003ea8c39595",
+    "web/src/services/__tests__/execution-journal-service.test.js": "7f94b75a949b6b0603c320a85b7d1b56c7c51e93b7e35d0ff1061eaeb08540c1",
+    "web/src/services/__tests__/fill-actions.test.js": "84b9e4038331a9c81a817e423abe01264a8d628347c5e7ef035e59d58f2c1de7",
+    "web/src/services/__tests__/fills-service.test.js": "41739b415a29a1f303bb775efa99c979cb4f302d76176bb507059cf38348d099",
+    "web/src/services/__tests__/hide-list-store.test.js": "ef70d28ec2ffc63de59460669e4d5fbaada6818c9785bcd905e6c5ab4f2ef661",
+    "web/src/services/__tests__/hover-prefetch.test.js": "87af2eadac558f4a0845522a170ec9b626e93f5ce52daac9e973d6b1e9f2af88",
+    "web/src/services/__tests__/jev-service.test.js": "23b28e54d61e9cdf94f8e2e202131a6062bf7585e2dbb7a2dbf3ffb07e9bef45",
+    "web/src/services/__tests__/market-24h-polling.test.js": "95903a80afe2eae38c82f1ba937bca61d71955e768519e36c6494d1f1a06a383",
+    "web/src/services/__tests__/market-chrome-channel.test.js": "a8878ba3827a2e296a205c8908b3706a5b3c18481b67b4a429d6bc8b7ea88475",
+    "web/src/services/__tests__/market-reference-data.test.js": "217e13f84aa9d44187fdf365f200861eed38d53d57e531af2c462b574c4b7676",
+    "web/src/services/__tests__/market-service.test.js": "ddc6f1f1edc6927b4b174288a37b64d9220831b0045ec9d7bf3274fbe6e74e72",
+    "web/src/services/__tests__/market-session.test.js": "015c607ec7a411ce04dc140640e5f60d573bc232a2a3de7805b1063d534f8672",
+    "web/src/services/__tests__/mispricing-service.test.js": "c8470d9862d21bc30285245bd58dcfbcb6441f91c09816cce3033d096873362e",
+    "web/src/services/__tests__/news-service.test.js": "1e39f0eda38f42115476433746084f4c04aea8294ee249a4b70e07f3d161712f",
+    "web/src/services/__tests__/order-cancel-normalize.test.js": "bc6d8cdd44c7262fc9086fd6e0526b7a68560afa2a46342c66e42f7e08f3de55",
+    "web/src/services/__tests__/order-cancel.test.js": "37ea4c9cb69f0aac70d74b64f6f159c22bd90b7706159fb5def25557bcc7d231",
+    "web/src/services/__tests__/order-modify.test.js": "630c0ea29fa1eaa3497998819c90d1a64c70c551b1af8b0a3e0d6ab710f9600a",
+    "web/src/services/__tests__/playbooks.test.js": "74299dd2ae892207b1ba88d896c55064d8d5f51038bd27929852a48d244cfbd7",
+    "web/src/services/__tests__/position-close.test.js": "8251b32f3dae94439bed86c9d835c891bab81e1763ddd622a9fd0df6c1a5390c",
+    "web/src/services/__tests__/preload-hint-service.test.js": "ecbd2e332f185409ca81c92b7ef0053e8e1af3148353606756374f3f415c38f3",
+    "web/src/services/__tests__/risk-engine.test.js": "8f293ee60099f63d4ea0e3e145801a140a45b8b90f5fe5581a46c76945982d6e",
+    "web/src/services/__tests__/runtime-compat.test.js": "93d6ae4d561de84363a8ab66a3ca8544c0718dc004dcae6c50f25ad293c2d22a",
+    "web/src/services/__tests__/scanner-accuracy.test.js": "0ed84465118b0f78a642d437b51122af80f11080245491b77e4eab95682a8dc3",
+    "web/src/services/__tests__/scanner-audit.test.js": "f0fa8b08097ea69681e716b8802578945577632ec26c9acd41cbe87968b7eb39",
+    "web/src/services/__tests__/scanner-incremental.test.js": "e89df28cca086131c4a5d0c741ca5426c5639542874ab85906ef90123f8d3a73",
+    "web/src/services/__tests__/scanner-ranking.test.js": "e9e19dd9b04392fb5e094e3ae82bc7faa405f1d13a9ac98f74592a3b35357118",
+    "web/src/services/__tests__/scanner-repair.test.js": "939604ed71861fdaf73e1adaa9eadb44806f5d9fd746ace8007e44324193ed84",
+    "web/src/services/__tests__/scanner-service.test.js": "d06ae048620549795c9c8967961342e5d54934de243a213061f20ce67b58bf75",
+    "web/src/services/__tests__/stream-handler.test.js": "cfd240efb6646e11a826bece65935f7f137a7788c0ab5e5480c7793493656bab",
+    "web/src/services/__tests__/tab-leader.test.js": "df8bdb3af8a20f882e16c7b88ada923fc2b07cc3aa04e4f56726e9771bd5da8c",
+    "web/src/services/__tests__/tab-resume-soak.test.js": "e17197c3e22c3934481d3576ea53048b3a49c1cbd83bd2cb321402f294fc0a33",
+    "web/src/services/__tests__/tab-resume.test.js": "581c9c6371928f02000799d80dfd4fef1c60d419a5084f0772db9a0ee8be2aa4",
+    "web/src/services/__tests__/top-movers-service.test.js": "3b2d004e9c645a5b7077b68ad9ef656f6c3f78b2bcc14f1f2a372bdebad5611f",
+    "web/src/services/__tests__/trading-service-helpers-rounding.test.js": "25894f590e375d214f431f2de63c3ba92bd0140ce95fbe500e5a246feaea3aea",
+    "web/src/services/__tests__/trading-service-order-api-pure.test.js": "d2b4228a4ab78c3e05cf90e3f31beda079c77b95a88cc16605fcd8c78d33f73e",
+    "web/src/services/__tests__/trading-service-order-api.test.js": "a7774557b1458c03eb02d021112c8caaa8ede9465931b20e767c59492e3ce2b9",
+    "web/src/services/__tests__/trading-service-scale.test.js": "0ec61f51d09e415e36acf3d93c4445ecd729933b2bea8205af1ce17f9e75785c",
+    "web/src/services/__tests__/trading-service-twap.test.js": "2e7a517c021dcf6c72bcbc66e9eef0b564f3a2f2a8b034cd41c1ad97b9b99f06",
+    "web/src/services/__tests__/trading-service.test.js": "4dc8a922522a7addd2a841b9abbcafd6368c54223f06f4a34806a999a79e3dff",
+    "web/src/services/__tests__/transport-metrics.test.js": "e7e1131b8263ec34775399ddf7993cce538f2aba773f0e49e90d8eeaa980c838",
+    "web/src/services/__tests__/wallet-service.test.js": "d4b6dd11a72bb0a558a5aaa276631233e889e04375f2e4f0c29dc9318d8ea1c8",
+    "web/src/services/__tests__/watchlist-store.test.js": "a59c031bcae813627570942ec8e55e4f40e6a9f7d383cbc6f0358c73f7ec8313",
+    "web/src/services/__tests__/whale-position-growth.test.js": "483fbd3f5ac3c86bfd7bdbb6bd43218b630a220244a816810a3cf5bf36158f10",
+    "web/src/services/__tests__/whale-position-sample.test.js": "217253eef1a0062b80fea7f15af25f8797985a6d6aa7ad66ad75dce2b93c3f13",
+    "web/src/services/__tests__/wiring-followup.test.js": "a685162a92ec499b64ae20f6073fd652e669035140872afb58ac6bfcc0976379",
+    "web/src/services/__tests__/wiring-stress.test.js": "f620ba47cb315eb18f7df5a134758cbdf6286a8e70f38c08911f43045348d42a",
+    "web/src/services/account-metrics.js": "7e1201d7b910199a1ff655be837806ea81546884ab050074eb90bb10fd92a48d",
+    "web/src/services/account-service.js": "290d3111d19182544ab5021d8c723c518f03406bfbebec846c9db6544c005a38",
+    "web/src/services/action-feedback.js": "48a4678d7b6d088bced98933f335295b105b27690c80217ff6543722342cb6d9",
+    "web/src/services/api.js": "55b4e4df4b31ef57b3ceecdb2488bcff32ec94c5c908636f408a941264ca28f7",
+    "web/src/services/bot.js": "a4a81c202ea7f5c7dd75fac09e94de93c5840cd56c1135ab55e3cc475af877ad",
+    "web/src/services/chart-candle-service.js": "37b5307db8dfd7e3b5bac5e8df3a1357f747582f8ca3bddb75ce75fb5952221a",
+    "web/src/services/chart-data.js": "7cfb195907e57ee13f8cb5a5d441318c3be393facd481f2b8db6ed3e21983cd0",
+    "web/src/services/chart-load-session.js": "cf17acbe0036c0e94f36b5660f7d79ccfce46712690fc39545feec85397871f8",
+    "web/src/services/coin-switch.js": "1d4e0ba35de260d7ff7c61be63008194dff9db60a7ba46505b0a19924e9597d9",
+    "web/src/services/color-palette-templates.js": "51512b7974fb32efb60e5462439db280659f8101837c8b258294927209e0cecd",
+    "web/src/services/color-palette.js": "c7c8be80ec576a3b2f37410d1402f80136f152813399e5a1e4577275095df775",
+    "web/src/services/cvd-alert-monitor.js": "8b1000194b3cdbe8611a07ecd33affe535cb03b9dca954086284447d06bbc021",
+    "web/src/services/deploy-config.js": "9b907468d8e7ab69025ff1598ef61dbb7d515a0f145d03f17d1890149ce72bc4",
+    "web/src/services/deploy-plan.js": "683170be0670f8a8ff844bacb919baeb731f58214721c4406ffc96ba3b58f907",
+    "web/src/services/dom-flash-service.js": "f3ab12dc701a1c9ae7c53324760e9e157c401a5bce936f05647d78247a521eaa",
+    "web/src/services/dom-profile-service.js": "833c5450285db59ee7d30037d88a9ccc54644a9bb914a903c1e4283bf9606dbb",
+    "web/src/services/exchange-auth.js": "a4e25113b76466f6b26638744b73c10bf575f8b70f2176b211abfdbef5132c57",
+    "web/src/services/execution-journal-service.js": "3a7aec09e9d54340e77ab778171fd0550a5f50f7dc96b05b356ec694231bd73e",
+    "web/src/services/fill-actions.js": "74a41ba77c6750fffe4ec1680f466bfa19436c9dc5121f312dda738ac384d7f1",
+    "web/src/services/fills-service.js": "567f8648dd09394400c3a088b629ad8a4b93f59a6cfc44fc7f86205eff136664",
+    "web/src/services/hide-list-store.js": "5444dce0be41080af20e38d9a9cecc100d07e501f7ed6d725be06cf97373579a",
+    "web/src/services/hover-prefetch.js": "ff244f2e7fd9ffb8c4327378f9e515506d3c53d41b8183f583156d9e4b25547d",
+    "web/src/services/jev-service.js": "d6b1d71ef5e32a18eef52759fcb15afb59bc3a7048298cc17e61cf49a57140d9",
+    "web/src/services/market-24h-polling.js": "a42584aec5db63025e8d188f46e6280b630c53b80cefa23b2140acddd39c4753",
+    "web/src/services/market-chrome-channel.js": "e42e7e26c03bbed8367bf1d9d6de4041d8dcd9b6276dd83aa7f706dda866bdba",
+    "web/src/services/market-pollers.js": "ac254d52b97d5fd6ca793a1d83f3788d7ce3807d1160092c34a524111caff632",
+    "web/src/services/market-reference-data.js": "abc35d6fb3058d01249c000701b82407103a109e4c5305ad6177bd92c476e6b4",
+    "web/src/services/market-service.js": "2e402dd534bb11da452e8ad313702fc8f30101b381c494b1e512a207d194c9b2",
+    "web/src/services/market-session.js": "a43b32ae3b38b50fb208106e056bee289def045ab5f98003aa7b440867b01302",
+    "web/src/services/mispricing-service.js": "7017eb59e264b92ab60c76181a63081edf8c3ab66ba1fa8fd602bf59c51894b4",
+    "web/src/services/news-service.js": "c197cae7247fe5aece01310925cfa0f377b07f57625690caec570a201ba32ac4",
+    "web/src/services/order-cancel.js": "2fbeb10d5d24ccd0d64b5a3f79bd6c226f1cd5497b5d0c74b9306a7605146986",
+    "web/src/services/order-modify.js": "1ef8a5c77bf844f3f441c4a7172107ff9c68f29549c446b35451efff39fa046f",
+    "web/src/services/playbooks.js": "2f0ba48f6585b0894b9cc88b1287a317e7c0bc8d5d3e6a55ec55a8ae79416355",
+    "web/src/services/position-close.js": "16ffcf63ced051be02bb6af4fc1d366a932176ca98d5fe9a2e48ece276e75e07",
+    "web/src/services/preload-hint-service.js": "ab978085dd50a490eed11517da6f283da7982b0364d5003db1452cc7a3061cfa",
+    "web/src/services/recovery-overlay.js": "a17ddecb73b209311f7f3b6bea4c590b64c9b675ea0dce934a2224e30d76f7ba",
+    "web/src/services/risk-engine.js": "39e5341633a0767fe90af7461b9ee21b296c165eecd3d15e69f94b3989e63143",
+    "web/src/services/runtime-compat.js": "9b74d5914699e3d92c003d626a8fca19a4cdb47b77af7c3e57658eeb720450e3",
+    "web/src/services/rvwap-source-service.js": "a1691a01af15e1f7b76e06527c4ec284c0cdb71f3212c807085f617405989379",
+    "web/src/services/scanner-news-policy.json": "525b2ff65bd157816624cb0850c55bda6ed3da43e57f57d5634c2316d12412dd",
+    "web/src/services/scanner-service.js": "a218beab8bf516f2c6344d482e502139d066e2a35c74e0cc4ad4611539785704",
+    "web/src/services/scanner-source-policy.js": "eec039c90ea2b20af3f6793879257e8f67ff276f2c966f3a9b419c5089a59b4a",
+    "web/src/services/stream-handler.js": "9c436e7ccc685625e7db67f1c592ec63fb731dbc965d6dc91ed1b7cf506196d7",
+    "web/src/services/tab-leader.js": "9ca9c8b8a3ab5d3b33b8f672a8918021e1358df1c7e43a317f0c60d0955cd03d",
+    "web/src/services/tab-resume.js": "b0ad9182fa5fe20f4d4604f439e50adcf3b40dc0844b8b4882cac89379b7766e",
+    "web/src/services/top-movers-service.js": "c7a1e15f1331851bd57038c3af56662ed92b9fd4bc8aac686668775803314152",
+    "web/src/services/trading-service-helpers.js": "74223bb97a20521f8ae7a839f45da1b8c0a881b432d8d3cea11377f7698f3010",
+    "web/src/services/trading-service-order-api.js": "7a6ae309599af701b556fcb6b9fe364c725632e09ce4f87d3da42c55a7519320",
+    "web/src/services/trading-service-scale.js": "531a9b847db188417505a58da765837a243c956143d38b5aa0afbdb1a5125d36",
+    "web/src/services/trading-service-twap.js": "3c528a1999465ac681044a837a766806694f2c001106aa42fed3692afb849e79",
+    "web/src/services/trading-service.js": "584a6d4d0d3422f6d9cce743c185d2edd9fe14cfa8735b62fc3fe990e6eb72a6",
+    "web/src/services/trading-visual-sync.js": "93771dcfd225a0bf410c08bc05a189a06fce2745859d3fb746c0659d875474e2",
+    "web/src/services/transport-metrics.js": "defbbb1f3a353b2e9fe913840bfcec1b6a36953bb7f1630289c6b78232178f75",
+    "web/src/services/wallet-service.js": "58465230067e29b4e612f7b6185ee7c6300e511d3fae4bc81e4ba498e1607f2f",
+    "web/src/services/watchlist-store.js": "323441960f3396a798b16c0d0152bf8f4e4c3f919ab679b0cca651aa4d624a83",
+    "web/src/services/whale-position-growth.js": "4f2103161c3c7c065e828cf816278aa1bb0125905d2b3e11117d9e34b69558b1",
+    "web/src/services/whale-position-sample.js": "0740239bcfe5035ce1bb6258f3de69609c5c1273957eca82c7e6eca9189d7fa3",
+    "web/src/state/__tests__/account-state-orders.test.js": "3856a7a739c3d99577b45b7c5d03ac48548aba2c7c37dd76a0cbe0b50ad4f7ba",
+    "web/src/state/__tests__/account-state.test.js": "2161082e71adb79ce1376ca4c01b7807ecfb6c3760ebe63ff65c769ae8edc459",
+    "web/src/state/__tests__/app-host.test.js": "0b3736cbfebf4839349a961bda11678131e56bc54a046928762b87d2a8348b2f",
+    "web/src/state/__tests__/coin-meta-price-precision.test.js": "f56ec1d6ae8af542e5796b08183e13cd30baedd7f68a97262769d0469ce26fb0",
+    "web/src/state/__tests__/connection-health.test.js": "f63d0dffd88be01c05fe167b3e0d26c4c09b1a8d3ffdeadc1c655e3f2b58e423",
+    "web/src/state/__tests__/dom-flash.test.js": "b71de79d3355e88ef2bf3a59d7d87ee53b6d381cd86d73e8a7d00add6befd4d3",
+    "web/src/state/__tests__/dom-ladder-state.test.js": "0a627cce7c225c97eddd9dee3e005f0d8f6e7fe58e24cf311c16666fe66f465a",
+    "web/src/state/__tests__/dom-pressure.test.js": "cb744772eeed09db08c62a7a00d6531fa00566d0a36880b5b31307eb51d8967a",
+    "web/src/state/__tests__/dom-profile.test.js": "26f3d9a68f8098a465a6307dd11a394ce116badffcc64eda0786855a936aa388",
+    "web/src/state/__tests__/legacy-globals.test.js": "026e48053c206a7e900b7f15780c3931539b31164b5b1689a954949a43518195",
+    "web/src/state/__tests__/market-book.test.js": "eb3b3e1a095adbad50f1fd7a1ba554dfd86b1f5af8b7867066527761e27c8a04",
+    "web/src/state/__tests__/market-candles.test.js": "8a78ed80f9f031bdf9d54b69894eb20d974542cee54b34602e02c64aeaf58cc0",
+    "web/src/state/__tests__/market-state.test.js": "c24905d3a7ff4dbff313f503e0e615ec904e026cf8afe5ad0e072d2f6c43df98",
+    "web/src/state/__tests__/market-subscription-state.test.js": "3b709394d35181322d1cdee304856290712450f44ea9f044492f99dbb8f4dd12",
+    "web/src/state/__tests__/market-trades.test.js": "6b15c0217ef211328638ebd70d9382a3706c307af9016e32a2547bc73f2bd0af",
+    "web/src/state/__tests__/runtime-mirrors.test.js": "43e09314f29a597869bd06bd6d1f03fe02ad59ac3a3dd84b0e464e7a550760b9",
+    "web/src/state/__tests__/scale-preview-state.test.js": "ea0d4004ba4451582a0b56ac6c99769cf4dcb2bd70f2b19d80d9fd270f19a5cd",
+    "web/src/state/__tests__/selectors.test.js": "c7a443d58bf37259f18f6b3c652985ffb026dedcfdf8b6ab849508b27af3c592",
+    "web/src/state/__tests__/store.test.js": "a414f9e7976b68735707edd227fbe94c9bd250650a2021453ae18eef98c04b09",
+    "web/src/state/__tests__/strategy-host.test.js": "355903ba5977d52abf783876a4b4db558bcdb4c6d3dd05f31d600bb034b1eb07",
+    "web/src/state/__tests__/trading-runtime.test.js": "c05c2927ca76e0404d37af7ee6843c82852aecfb73095c909b7a50961ea110b6",
+    "web/src/state/__tests__/whale-response.test.js": "293664c60b7e62469f181080cb8b56e28528bfbee3229a39a23c80fc202a2cc0",
+    "web/src/state/account-selectors.js": "5affad25e7a9b71480dcf935580acbadc55f6a09ae56413ddb287dd2fbabf0e3",
+    "web/src/state/account-session.js": "8eb42838de8bd7618bf0cbf8415b44fd29982120f0e016b761568d3affdc6872",
+    "web/src/state/account-state-orders.js": "4f8b3a9742bd332ab74324498eed5add188675e391333ee7831e2877129aec0d",
+    "web/src/state/account-state.js": "f6235ff0c6280fff8d2529045cec11d98bbf3c02c9b7b8400816585cf2938848",
+    "web/src/state/app-host.js": "b4627ea26671920867e6362d821d7ae0cb874a4d2d21646391f706acd1b9744b",
+    "web/src/state/app-state.js": "cc4c98eff8dde753612cc639acc22f1130a1fe3b498ba7fad11025e751f52ebd",
+    "web/src/state/chart-session.js": "a593a1249a90fcc32101bc2c8b812bed278d379419c62b023e33d554446b7420",
+    "web/src/state/coin-meta.js": "c9340d2e79b74b36ffa976b9df00c34ad134ffac078285961ad8669f05f4d1b1",
+    "web/src/state/connection-health.js": "4e79a2035994a6fee2742f467b6c9608f515ee405d2bd17f3a7c62ab1f643885",
+    "web/src/state/dom-flash.js": "7e7d694c1040851c7ef55c67883250864ef873ab4fdcdb40a725b8fa761d5837",
+    "web/src/state/dom-ladder-state.js": "0d9313023f2e3ede35e06e667d0284c2c7e0b0a49817d78e405cbdad7f371343",
+    "web/src/state/dom-pressure.js": "2bb93448a44d8b7479670c56e84dda50a5af35571e3f2474fe2d8b3c9d2252b3",
+    "web/src/state/dom-profile.js": "2c88ef47a0e6cd6fdd9e8b6411b3f8f87d20516777af2a5b226368c3ebf9e1fb",
+    "web/src/state/effective-trading.js": "4392a8370ff9cd3e19397fb02f01d00dc945557f813b590b477138a2df047e73",
+    "web/src/state/legacy-globals.js": "66fb5cf2e73ccbb2e3264a1457008480dbf80b0e5cc13728685368cc2f2d9f0d",
+    "web/src/state/market-book.js": "ea0677364b2ba670374637c7cb791dede62a1702189abb7760c8a4b963ba97e1",
+    "web/src/state/market-candles.js": "de076c1b326c6b5dee67f8bb1aaed871eca947b63ba05308a2a95fb314fe450c",
+    "web/src/state/market-selectors.js": "e0da705e3ab44383e9043636945c2236f0a6cf6dbc32bab1bc4a33879c317bce",
+    "web/src/state/market-state.js": "a64e52e8a6944b89d1fcb23be913be16cd5816b725f9075ab3e3bd490bbca9a8",
+    "web/src/state/market-subscription-state.js": "3eb625a94b01b93dd00b262cc6d544fe9c537bd5bd036718723353c8a6dba29e",
+    "web/src/state/market-trades.js": "2e3c402e251a3c0aeb6898e37afff7878021ced97a6f2e60ddc116f56ba75a40",
+    "web/src/state/preview-state.js": "179ad8fa93a17bf4d94a1f20817de64020942e5836eb71710d096f2253c8bb92",
+    "web/src/state/runtime-mirrors.js": "c64ef13ffd99a72cf3e1e951580f25b5ede7ad149e6f528d8640a5e2b5f3f8da",
+    "web/src/state/scale-preview-state.js": "091dfa4f4db6f7499f3eb42a9460bc40921916fb293ff8b1671c6b944d778f56",
+    "web/src/state/store.js": "33358cc47caabac7f8f3e8c8dbb68df101c09d24c26887fef9dec3ddc8eeef31",
+    "web/src/state/strategy-host.js": "b0c8a0bf874950551045e8fe77bf7f1eac21550558bbbe4854465e6238b499de",
+    "web/src/state/trading-runtime.js": "7e104563d8d1e3b1740bf45efb0c7f0d57cd77fb878738334d92f5b22647c6ec",
+    "web/src/state/trading-selectors.js": "c0e62465b58821a49439074917996f203f5a5078058bbe2edf7c46729ace4ff6",
+    "web/src/state/whale-response.js": "b4e32ea5797bcdb2a3734e21e8472b0e2b4e4ed1d7a5fcf4d76a04a3ca07746a",
+    "web/src/strategies/__tests__/bot-lifecycle.test.js": "0fbe776adbe1a32d0457c4e6a0ffd33d679d7ad15fc3f23f293a1528a96481cf",
+    "web/src/strategies/__tests__/price-feed.test.js": "88ec009dd45a0d94ff4829f2a0e75bba09d37f4d8c9d2dff6f460f86bf6abe84",
+    "web/src/strategies/price-feed.js": "19deafa4ffc7c0942d98faf860aea2b793cf3b7e3c50b077644b24870543a344",
+    "web/src/streams/__tests__/account-stream-ui.test.js": "1ffd369a593e5ab6b30db98948a1ca31c97566f357c70a28fe61c6aaed590856",
+    "web/src/streams/__tests__/account-stream.test.js": "71ace010c0aa798d71e248e4e27e35d0be18d7bbb75b30e3f9ee6618f629f897",
+    "web/src/streams/__tests__/client-id.test.js": "5bcaf8905341461331ba62b3d367f0058c74d3882b3c578b1ae0652c82ee6299",
+    "web/src/streams/__tests__/event-id-dedupe.test.js": "d06e906cd73c01769953e2a4491938b63e14f42d6c72dc2bf16705fbc857d042",
+    "web/src/streams/__tests__/market-price-runtime.test.js": "090a97102e7fc5f831275dba72a26b706daa68e85db1f23e90884c8521dfd174",
+    "web/src/streams/__tests__/market-recovery.test.js": "c5cef9fa27c2b87e01376dfe3347a5864b67e116a9c8214d2451339086a5fedf",
+    "web/src/streams/__tests__/market-render-runtime.test.js": "ccdb6ac6f5df18a8d0407f430349663c860627a81ce0340a714d622e6f820339",
+    "web/src/streams/__tests__/market-stream.test.js": "28b8451b993b95d2d82b71f9ca72ea7c80a2fbd314bd8cf1a3c3c3f2e911d0f0",
+    "web/src/streams/__tests__/market-subscribe-client.test.js": "437faff787a709b6b797d34ea94de8bc5e84dd4dd35af542fa9e8edce330bda7",
+    "web/src/streams/__tests__/market-subscription.test.js": "360549c275611a9ef085d29aa14b7856a00fff1065d424a4169790e3039b9cf3",
+    "web/src/streams/__tests__/market-ws.test.js": "4f49bb92da65c868b09f529236b8da8449057cfd3585f8ad4cdbbfc07d479a5b",
+    "web/src/streams/__tests__/module-contracts.test.js": "d67ae4d3b6d6fd899ccca3fe7985f37f0c3da2e8e5f0fa53ccf367958bd77568",
+    "web/src/streams/account-stream-ui.js": "d5a3f665d296b9cf529c5a3825726f4198b697506273c2d06039f0f530c48a91",
+    "web/src/streams/account-stream.js": "f3288d01e51bc3f0fd98b201940535d33a08e6e497d8239f77b4ae12ff980955",
+    "web/src/streams/client-id.js": "42fa0fd40c51f17356594d1d8fa559a9fb8f5c2876a17f469a7c099d61c2167a",
+    "web/src/streams/event-id-dedupe.js": "3aee1b767c693b72e7159b37872f75ce66405c074d113c57b56856e1d29fd08b",
+    "web/src/streams/market-price-runtime.js": "f9d818bf7f0095bb215df55a5cc4668bf29a602adcd6cde01146ed396547acac",
+    "web/src/streams/market-render-runtime.js": "075a347dad37c181c8e0115813ad6984e1796b6ae5d4b36096e1a4fbcc171bfc",
+    "web/src/streams/market-stream.js": "481e8e9127231f2c426efb726a3fd66873f28e8246cb0c3d21f5a0c84fb85de2",
+    "web/src/streams/market-subscribe-client.js": "a012b5a189a4b784ca3b50082548e026f0af0f1a61699b922cd8c57f9ba4928c",
+    "web/src/streams/market-subscription.js": "c4aba3c3e7cacc1cba924cc25e31996a88f2227707f082bfcd6344a487726592",
+    "web/src/streams/market-ws.js": "51ec14a46c61cfd60ba5c9067231f5cd9d22c6eae96b58ee0fef8a30f132ff5e",
+    "web/src/test-utils/canonical-state.js": "91bf5ec05b385d5d5cb95d92d5468fc136221cdadb53a854026799ecea82f17a",
+    "web/src/ui/__tests__/candle-overlay-ui.test.js": "14445124d50da1edc3d0897da359514061fa91ab6cf7e497125a0117e78d3af2",
+    "web/src/ui/__tests__/chart-drawing-ui.test.js": "f70549776df6773d6e14ff98cb34d7add3d0e6f2f5cdec1def4fcff1abe3d97a",
+    "web/src/ui/__tests__/chart-indicator-ui.test.js": "e17f6332efbd70520cab9dbe75d99dd797ef733df0f5b6959348da98d537fd7f",
+    "web/src/ui/__tests__/chart-line-labels.test.js": "e07adb06c425f8535976a1543e5ff439172179f024567401f41685b7dabf0eca",
+    "web/src/ui/__tests__/color-palette-ui.test.js": "943efd42f375062ae65f3799d5b58f50c1aeff01d1a09c335864b1ac78b3f5fb",
+    "web/src/ui/__tests__/controls.test.js": "e38c27103e1b583476c1f369183c67d45eec6c4d8c0fdc28fbab4fdec6b2cd25",
+    "web/src/ui/__tests__/design-system-shell.test.js": "a43d37dfe20c01a84a34e296de1619e05a67fb99622da796df6a9e6244cace7b",
+    "web/src/ui/__tests__/layout-density.test.js": "828d22695c0fda3d19092ee6b72cb73f690ea8a0d3531de7c294b275792515da",
+    "web/src/ui/__tests__/layout-prefs.test.js": "8e2904782f2f8140792007ac13431adfcf0fdee586f56a2a5c1f89541a87bc91",
+    "web/src/ui/__tests__/market-display.test.js": "43beedc05e846266e132e3e5cb0462569bf6f27340cfd8d07cbe3a1c19140b08",
+    "web/src/ui/__tests__/market-ui-funding.test.js": "8f30e78b95ad8b013a9db818b7e078357677ab8260004e815fc1c91bbf8e97b5",
+    "web/src/ui/__tests__/market-ui.test.js": "1e92bdd89423db6f45575bc1cea7ac53dce06ca2c4b4d6751594bfca8c13420b",
+    "web/src/ui/__tests__/order-ui.test.js": "ff573ed952c04df73a9df4a25e99be0ffdde98ed2a0768c9c40715adfe8a5c5f",
+    "web/src/ui/__tests__/popover-controller.test.js": "af5dec24c368fd355f087d10201368e22dbf963516a379a292629a83ca56a538",
+    "web/src/ui/__tests__/signal-radar.test.js": "584b1680d467c0664a03f56ed9f0a3570cd134b270181d1c43c42833a9843e4b",
+    "web/src/ui/__tests__/tabs.test.js": "86b55f0ddb36bb8914077646e680c395747c0c9a22684619e8dbaeaedbe3fda4",
+    "web/src/ui/__tests__/ticket-chart-actions.test.js": "d8bf55d2accc615e7656e3df8ad1a48173ecf2f38984174fef1bc096f57a853e",
+    "web/src/ui/__tests__/ticket-fields.test.js": "76e5b81ad3f8f68cc987ef5d96c40ddd40756a78a5e70defdf249ccda11c5780",
+    "web/src/ui/__tests__/ticket-form-layout.test.js": "a23159fc2952e7bf952b6a83dd5a595372642c2f590db2b7784f5c9c37301928",
+    "web/src/ui/__tests__/ticket-input-runtime.test.js": "12ec35c5777db6e83ec85e79820983711416dbe2bf9dca6825613c7de5b6ca40",
+    "web/src/ui/__tests__/ticket-limit-auto-track.test.js": "675a0fa7d1475def7605e07f6982f883e9b7c8616fc70f26587757a5c1cc57c6",
+    "web/src/ui/__tests__/ticket-mode-actions.test.js": "97995e5f2080a54e7c0e6ba6cfd60692084ac376853e8231694437efc0fdaa2f",
+    "web/src/ui/__tests__/ticket-mode-runtime.test.js": "50d63a1ec50338921fff518c8b4ab772acdf5bac96ab1af98264cf9634fb0356",
+    "web/src/ui/__tests__/ticket-order-preview-runtime.test.js": "a174ec3cc1301fe8655efe7e5a959122e0ab08b89b12a8774d4dc4eea09c16cb",
+    "web/src/ui/__tests__/ticket-order-preview.test.js": "ac9e0e9925d9896be8807e1994695d8f1ad526eb9237a9ddfb6ff111a6294454",
+    "web/src/ui/__tests__/ticket-size-actions.test.js": "c7d597ae78424e8ccb6fcd03368b7091c28a0fdd420f1a8fb2edbb105d18ddfb",
+    "web/src/ui/__tests__/ticket-sizing-runtime.test.js": "7402788cc21a77b4149588c573451000df528db139fdf5b4474064d139c23340",
+    "web/src/ui/__tests__/ticket-summary-runtime.test.js": "88c385d3ebef245217d7b1e5bf68c4333662363b66fd41929e89f3ee80d157c5",
+    "web/src/ui/__tests__/ticket-summary.test.js": "5ea8b3c05f29dcf11152af572443f32d614b01cb113d07e0110295659d14c998",
+    "web/src/ui/__tests__/ticket-timeframe-runtime.test.js": "98dac6936c8b45354c377e51ed760195e644691742b2323b1e7fbee8f3330a9a",
+    "web/src/ui/__tests__/ticket-trading-runtime.test.js": "b6e62f2779b50b70011dd48a655a94059c6dd448e846c540f699478e0ed9b3ae",
+    "web/src/ui/__tests__/topbar.test.js": "9700f1e721b8928206f9526aa876dc262f2019fe1bea8e7c6d4ca6a66cab4d71",
+    "web/src/ui/__tests__/wallet-connection-ui.test.js": "f0ff2ac398d68f496fc246483294913867dec0d5f541a23baba3095769b39d07",
+    "web/src/ui/account-ui.js": "ee5433c18de6d3d105f470e662bc989454962c6bb70db330e4697bfe191363f0",
+    "web/src/ui/alert-sound.js": "f8d6125e949a30c4e9459087411c4d33d030870ed288487dcdcaf83575000e3f",
+    "web/src/ui/async-prompt.js": "fe6b108daf32c8901a53962b4637a7e25e305105c1b53f28316bebaeb51c5a4e",
+    "web/src/ui/bottom-panel-resize.js": "220b8e7043345b547e956d4d2c4d4d53b697c847e4d9fb3fcd279150a885409c",
+    "web/src/ui/candle-overlay-ui.js": "2695d157c76e4b0eb6f500759730c7072e47b9c020cdf6818e6e37bfe24d4c02",
+    "web/src/ui/chart-avwap-editor.js": "de1de2a29e3955c3fcc26dff2ab8e094fe52de51fdca18d05c9b7d9a5ad81ec3",
+    "web/src/ui/chart-drawing-ui.js": "0ebe774ab5a23a9c40e84274e135aea5147745f03f0da36991b25dea1dcdd4db",
+    "web/src/ui/chart-indicator-ui.js": "dad529c3cef20bf7b7f7807eb0bf7beae5661aa17f9f2646a5366b8a0f522eea",
+    "web/src/ui/chart-line-labels.js": "dce1c76342957be576de87e6cc11067cb148fb01e1fff24287cd91117eb968f3",
+    "web/src/ui/color-palette-ui.js": "90dbb06082a70fe5670f38c80bb22865ecf1a98574b9e4b913961a8f117afbea",
+    "web/src/ui/column-resize.js": "ad99f1f9cd39d2150a9414c9d858dc3a0ce4b8bc7bb4b748d217033df4b252a1",
+    "web/src/ui/control-surface.js": "c89ee906b7eb0a5fa134c6daadf9bbc6be791c320ebbfc83ba7e34ed34d38a7e",
+    "web/src/ui/controls.js": "f66566be1a30d78f1b022cd1753494c2f2716dc9bf0cafe718ac99e945ac05d9",
+    "web/src/ui/drawing-text-dialog.js": "c9928c06fd6a3974c228cc78fedb712c706861b62ba61bbe4a0d8d9cb79d81e0",
+    "web/src/ui/layout-density.js": "7a4929200af0babfe559f51a9607d240597ad577ecd854f499cfaa6f17b517df",
+    "web/src/ui/layout-prefs.js": "8a386f5a80ad403e1016070537f840ce5f8ff20bb90c43da7366ca0984f766de",
+    "web/src/ui/market-display.js": "ef5ca10152cac2659b90a7e6958afc251609048a8b501e12ef32071645c68ff8",
+    "web/src/ui/market-ui.js": "107a1d46454a7d352c0193b3533f3b28fefb44ce5e7b92159c9686e119c7029e",
+    "web/src/ui/order-ui.js": "d8daa86ce289eb3978c970890f82374296f35cd63bb5f7fc7182f9fa08bfe7de",
+    "web/src/ui/popover-controller.js": "e2a99f011c3f67c50fc1ee6d53b726e207766a8328f389bc35fb5e6da722bddd",
+    "web/src/ui/signal-radar.js": "c255ba6ef3a905960a6f2fcc3ce4ca0b44b6a981d3fe5ee2a80640c0e69a49b9",
+    "web/src/ui/tabs-preview.js": "b4eef2ce796d7bc2bb38f7e37334cb659ed74f7ad72f73accde695539cd21af3",
+    "web/src/ui/tabs.js": "d2e5fcef1a3ccc25c59ca4d86de1f666b69e350dfca20e4c2174cd41f0359473",
+    "web/src/ui/ticket-chart-actions.js": "8f3f15459a1f75f04d154bd9b96bddabe94cf3d2cdafd06920a81a32dad3aeb3",
+    "web/src/ui/ticket-fields.js": "44545907e10dcbb00525b00f13e6a90e69d2e83462a965ec855be7d6e40af617",
+    "web/src/ui/ticket-form-layout.js": "0e3cfc223d96f993f6884a3405f42ebc2ccc3116b51f270d73abd5e9cd9c8b28",
+    "web/src/ui/ticket-input-runtime.js": "7ffd894149d6cf132a2c40ea4abf1441131f6526fe7ee6095e0d282be80c3964",
+    "web/src/ui/ticket-limit-auto-track.js": "78970e95352a51dd04c6e8700b12a6ca33d002362f4eda34b851fc93bc6780ea",
+    "web/src/ui/ticket-manual-state.js": "0b71c43da12eeeade8cd4dd13aab50c2595564d2c240e3e23b80119165ff19f8",
+    "web/src/ui/ticket-mode-actions.js": "29762cf0eb29005d0d49142700fd8ad1d5f191ad7eddaa0c04b27e8146afc615",
+    "web/src/ui/ticket-mode-runtime.js": "80f62556bbe60b2963c8928ababcd633700f8320ad4001f4119f966307dadc39",
+    "web/src/ui/ticket-order-preview-runtime.js": "00da4a422eb02e9b77ccc06835c8cd7465afad9ac5ef8e645a820360145fc873",
+    "web/src/ui/ticket-order-preview.js": "1f19cc0818d1170850b5dc2c9ee78ce92e1245b33e8bcf2e950dfe9279277d57",
+    "web/src/ui/ticket-size-actions.js": "56eaf4ce3df76b5649ad72038d404c8acabd7b84f4325ad362112106cb9efbb8",
+    "web/src/ui/ticket-sizing-runtime.js": "fff3437bc32716b6caca1c54bfad4488b30497c40d1d13ab4f18a71b4d05ed71",
+    "web/src/ui/ticket-submit-state.js": "c2006cdedca4c6c4c81362b75a36d178f58ccca82c4a052bbe271f62d197b79c",
+    "web/src/ui/ticket-summary-runtime.js": "568eab769077329a96889b533162082e09ca0ee6b796dc4043cb24b203bba003",
+    "web/src/ui/ticket-summary.js": "fca597aa2c465a77b50f877d7a988ee3ff90eba3a88d689917e250b3d75a646a",
+    "web/src/ui/ticket-timeframe-runtime.js": "edc530826c897ece396723c0af313e4ef55fc250f9b2d83d528a3c48f865b24d",
+    "web/src/ui/ticket-trading-runtime.js": "8eab478fc836d6c2b1569a67a52db71fc86fc5a9e4f827b11e3379af3f74ef46",
+    "web/src/ui/ticket-transitions.js": "3a8d1f5fd7cf678da17c35b32343b4dc8702586ab64b75e70199c5f681cf87fa",
+    "web/src/ui/toast.js": "d794b6ea80ab1b5e377c5d09282f3d67ae7c0dd3a2590b1cd4214480c4cc13c0",
+    "web/src/ui/topbar.js": "55eaae8bb7c2757f2c686e797d936ecf841770de921c218c79c08ae0a62becc9",
+    "web/src/ui/wallet-connection-ui.js": "dd2dc34f7b7a7184a3a4698cb042029f51d4cfa9d5dc168081294b87d8608b5e",
+    "web/src/ui/wallet-modal.js": "012bbcb09f4bf110a5e815ac4c3b31d5e59cd2cd0b680a1f31f9ba5c403325a3",
+    "web/src/utils/__tests__/format.test.js": "8f0896e0388757af1a0a1eb12e447ceca1d747562574c408b46828ce53bf12d5",
+    "web/src/utils/__tests__/frame.test.js": "e7781a48f4a865e20b993b712a7cd33a36ad02997f453ca8f619d67ba2761821",
+    "web/src/utils/__tests__/helpers.test.js": "56410199c77239871da34358fd56cbe07dc12cd4d7c744927b325ef79584c377",
+    "web/src/utils/__tests__/html.test.js": "c6a401f0e05c229cb8820db2bbd612cb7730d773dd5131dac9ee1deccdafaa85",
+    "web/src/utils/__tests__/performance.test.js": "bf4cd6e144dcdb99168ddf6639cfd92ee9d39d1aa6daf2531cdb9964713c3834",
+    "web/src/utils/api-resolver.js": "00cb7749e33dbfe5edac7f0076a9fd475759f27f0b8c47820750c3a2685c2389",
+    "web/src/utils/candle-time.js": "e3963f82dc95ea2a4c84d42e1238e13bc40b6e8783c301262edf8d9863df1cab",
+    "web/src/utils/fill-side.js": "a0769842896a70f127c8f6d0e7a1408c03a6edd81e97225bd16aed9d352b044c",
+    "web/src/utils/format.js": "a6112f13a6b0457776e5da6f9ba93485e97afd6b24f5ba9f799cd7072f201946",
+    "web/src/utils/frame.js": "4a36717f0bc2493ff03839442a6adb139f8f5e3ee738042e3b305f6f8ef3e0e5",
+    "web/src/utils/helpers.js": "62be1dfd36f18a3b79499e9a7aafbcc26e5d4a1b62c9d83166570cabff44b4da",
+    "web/src/utils/html.js": "a51145b772a1d922ff82121e71c34d2f3dd5d3240921bf72cbeae6c351fded7a",
+    "web/src/utils/performance.js": "7c0c36d7fec9b00e546f20ea56cb297c95ef1158df6389d3bb217e6c00dabe16",
+    "web/styles.css": "7461788c4eb3da0f242afdd6e81e72ab3684ad2cb9299a24c3f228d67bfea2dd"
+  },
+  "sourceDriftAfterCapture": [],
+  "scannerCacheReplay": {
+    "seed": 20261013,
+    "scenarios": 350,
+    "stepsPerScenario": 16,
+    "comparisons": 5600,
+    "modes": [
+      "dense",
+      "sparse",
+      "missing-proof",
+      "interior-invalid",
+      "week",
+      "month",
+      "year"
+    ],
+    "normalization": "Coin identity and empty indicator wrapper normalized; all populated evidence and decisions compared exactly.",
+    "verdict": "All cached opportunities equal independent fresh-coin evaluation after data corrections, malformed input, source expiry/recovery, live-tail expiry, row growth and UTC rollovers."
+  },
+  "savedCandles": {
+    "status": "passed",
+    "series": 957,
+    "candles": 5076459,
+    "errors": [],
+    "errorCount": 0,
+    "observedGaps": 72,
+    "gapSeries": [
+      {
+        "coin": "SOL",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:GOLD",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "XMR",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:EWY",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:STRC",
+        "interval": "15m",
+        "gaps": 1
+      },
+      {
+        "coin": "NEAR",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "xyz:SNDK",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:CRCL",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:KR200",
+        "interval": "1m",
+        "gaps": 3
+      },
+      {
+        "coin": "xyz:STRC",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:AAPL",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "xyz:SKHY",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "xyz:CL",
+        "interval": "1m",
+        "gaps": 5
+      },
+      {
+        "coin": "xyz:SKHX",
+        "interval": "1m",
+        "gaps": 3
+      },
+      {
+        "coin": "BTC",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "ETH",
+        "interval": "1m",
+        "gaps": 4
+      },
+      {
+        "coin": "FARTCOIN",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:INTC",
+        "interval": "5m",
+        "gaps": 1
+      },
+      {
+        "coin": "AAVE",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:JPY",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:MU",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:SP500",
+        "interval": "1m",
+        "gaps": 3
+      },
+      {
+        "coin": "xyz:NVDA",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:CXMT",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:XYZ100",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "LIT",
+        "interval": "1m",
+        "gaps": 3
+      },
+      {
+        "coin": "PUMP",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "ADA",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "HYPE",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "WLD",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "TAO",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "CASHCAT",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "ZEC",
+        "interval": "1m",
+        "gaps": 3
+      },
+      {
+        "coin": "SUI",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:SMSN",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "ZRO",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "LINK",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "VVV",
+        "interval": "1m",
+        "gaps": 1
+      },
+      {
+        "coin": "xyz:ORCL",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "xyz:ZHIPU",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "ENA",
+        "interval": "1m",
+        "gaps": 2
+      },
+      {
+        "coin": "xyz:SILVER",
+        "interval": "1m",
+        "gaps": 3
+      }
+    ],
+    "scope": "Saved-data structure and arithmetic; does not prove agreement with current exchange data.",
+    "sha256": "43269fb725b4f78c24b71aaa1f2e15a3f526c81a9f315e5e8dc79fc946ebfdae",
+    "version": 2,
+    "savedAtMs": 1792075357093,
+    "ageMs": 1574537,
+    "gapQualification": "Gaps are observations: closed market sessions and unavailable history are not classified as corrupt data."
+  },
+  "savedProfiles": {
+    "files": 51,
+    "levels": 186170,
+    "prints": 7566805,
+    "errors": [],
+    "scope": "Read-only gzip/JSON, identity, nonnegative finite volumes and level/print/totals consistency; does not prove completeness of captured exchange trades.",
+    "status": "passed"
+  },
+  "frontendBuild": {
+    "builtFiles": 126,
+    "shippedFiles": 153,
+    "missingFromRelease": [],
+    "different": [],
+    "olderReleaseFiles": [
+      "chunks/chart-candle-service-TFNRQA3D.js",
+      "chunks/chart-render-FPLFGE3J.js",
+      "chunks/chunk-27WQ6V2J.js",
+      "chunks/chunk-FNN7OZWF.js",
+      "chunks/chunk-PCPUZQQ3.js",
+      "chunks/chunk-ROFU7SB4.js",
+      "chunks/chunk-SMXGHINR.js",
+      "chunks/chunk-VYEJ5PI4.js",
+      "chunks/chunk-YBD5RDAQ.js",
+      "chunks/controls-KT2444YI.js",
+      "chunks/dom-ladder-LBL64RKD.js",
+      "chunks/dom-profile-service-ZN3U5QSP.js",
+      "chunks/lightweight-chart-4YW64FAO.js",
+      "chunks/market-service-6UNQVIDM.js",
+      "chunks/market-session-6J7Y2BRP.js",
+      "chunks/market-ws-ANCTOZWD.js",
+      "chunks/optional-trading-runtime-WPJY55X7.js",
+      "chunks/rvwap-source-service-ZYXLSA2C.js",
+      "chunks/scanner-MKWDJD33.js",
+      "chunks/scanner-detail-2CRQPE76.js",
+      "chunks/tabs-DKJSHH7N.js",
+      "chunks/topbar-AGIHVOXC.js",
+      "chunks/trading-service-B35FKOR5.js",
+      "chunks/trading-service-scale-RZ7MM423.js",
+      "chunks/trading-service-twap-7RBHCZAB.js",
+      "main-HETEC6VG.js",
+      "styles-A7QJAKFK.css"
+    ],
+    "ok": true
+  },
+  "compression": {
+    "checked": 84,
+    "errors": []
+  },
+  "backendBuild": {
+    "builtSHA256": "3eab2a064c959be7bfc3cc90823c343d4398088cf29d2344e2b2525f942ce6fe",
+    "shippedSHA256": "6aea12f42f5a60526aaca60035d21363152a7e5d865670e252906244a45d24aa",
+    "exactMatch": false
+  },
+  "backendNormalizedComparison": {
+    "exactMatchAfterBuildMetadataNormalization": true,
+    "normalizedSHA256": "96178b544411ddc55ffcac27d48fa7c8cd882cefae78858d108e45409f40ae06",
+    "shippedExcludedRegions": [
+      {
+        "kind": "Mach-O UUID",
+        "offset": 2248,
+        "bytes": 16
+      },
+      {
+        "kind": "code signature",
+        "offset": 26145408,
+        "bytes": 51360
+      },
+      {
+        "kind": "Go build ID marker",
+        "offset": 2736,
+        "bytes": 103
+      }
+    ],
+    "rebuiltExcludedRegions": [
+      {
+        "kind": "Mach-O UUID",
+        "offset": 2248,
+        "bytes": 16
+      },
+      {
+        "kind": "code signature",
+        "offset": 26145408,
+        "bytes": 51360
+      },
+      {
+        "kind": "Go build ID marker",
+        "offset": 2736,
+        "bytes": 103
+      }
+    ],
+    "qualification": "All remaining bytes, including executable instructions and all file-backed data sections, compare exactly. Only Go build ID, Mach-O UUID and code signature are normalized. Original binaries preserved."
+  },
+  "backendStrictSignature": "passed on shipped and independent rebuilt executable",
+  "vendorRegeneration": "Exact match to fresh go mod vendor using checksum-verified downloads into isolated temporary module cache.",
+  "live": {
+    "status": "passed",
+    "scope": "live",
+    "diagnosticProfile": false,
+    "exitCode": 0,
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "recovery",
+        "status": "passed"
+      },
+      {
+        "name": "chart",
+        "status": "passed"
+      },
+      {
+        "name": "scanner",
+        "status": "passed"
+      },
+      {
+        "name": "book",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "fundedTrading": "Not tested; isolated runtime without copied credentials or bot state."
+  },
+  "releaseAndHarnessFingerprints": {
+    "hyperliquid-server": "6aea12f42f5a60526aaca60035d21363152a7e5d865670e252906244a45d24aa",
+    "web/dist/chunks/chart-candle-service-QUW5FZ4J.js": "d7991f66e0b4044c28e2c84b32968ef82e2348b222dce5dc3f9731e89a547c46",
+    "web/dist/chunks/chart-candle-service-QUW5FZ4J.js.br": "7509598ae56fdd02e2564e6f25e65d198ad1586424ff137d636f42782fe339c2",
+    "web/dist/chunks/chart-candle-service-QUW5FZ4J.js.gz": "428cf1b66cc41e1472c1728e65bd7123b1500ca9af7d99f416746bc863c2f5a1",
+    "web/dist/chunks/chart-candle-service-TFNRQA3D.js": "635d23cfa1c751b37fb4222a1e753ca3edabb02c71fe1ed60331bef302b23c14",
+    "web/dist/chunks/chart-levels-XIGYE3TR.js": "6d23d6cbc1823577cb12813da8ad28513cdfe2ba973d5b8353f77f327d3394ab",
+    "web/dist/chunks/chart-levels-XIGYE3TR.js.br": "a7a01256ab323ec6e228ffa21b8fa1458d69da73299d5beadf2a7fe7d3af6696",
+    "web/dist/chunks/chart-levels-XIGYE3TR.js.gz": "1071840d5763af7ee41afb717dd6fbab99cda9df78b16db35e281667ac4558f7",
+    "web/dist/chunks/chart-render-DN7MZYOY.js": "d5bfe72c450eb83b1bec11a2886f6dcb692a0ff9030ff07d560c881b3e507d2f",
+    "web/dist/chunks/chart-render-DN7MZYOY.js.br": "18c82b1e0d592cdab23cae2a87c668004ed4da7e5b6075b2bff015107a41e456",
+    "web/dist/chunks/chart-render-DN7MZYOY.js.gz": "32592e65ab7a0abc6abda7e1c9ce6f243edda4be1d9534077c857e77832a0ee9",
+    "web/dist/chunks/chart-render-FPLFGE3J.js": "2818a6648f04beb8697925e407072812ad5e2026104366e19d955bc5d984299b",
+    "web/dist/chunks/chunk-24LNTLLE.js": "8f2072a683d4d101005599d67aebdba112e0a44fc5f9e41fd2d71e701f31c162",
+    "web/dist/chunks/chunk-24LNTLLE.js.br": "d264b392d05305573d52cc47a2cc687cf4743a5e7018d5db3bda62be2963fdc8",
+    "web/dist/chunks/chunk-24LNTLLE.js.gz": "fea110a6f22f47288c390ff22bb825e90b94c1934a39a1ced48a185a6f8a7cce",
+    "web/dist/chunks/chunk-27WQ6V2J.js": "db1764638e6512112cdb9ee63586d8cc625e1f236f926bf3741c1940589e3dd5",
+    "web/dist/chunks/chunk-4BOO46DN.js": "1bbfe9eae2c086d610515f6696afe537e793846813f3146fae397f834dd4eac6",
+    "web/dist/chunks/chunk-4BOO46DN.js.br": "88b63c86f8bf6a2ebddc0e8d33a5f6c0a143ea2ae30c1702181723d9367fe417",
+    "web/dist/chunks/chunk-4BOO46DN.js.gz": "567b44910faf4151b09771a587a5f4004fb01b5e1085a5c60c8d73bf243b743f",
+    "web/dist/chunks/chunk-5W3YKH3N.js": "e0150afeeadda6175a8b9b64df83d861e14fbafea00d92950697e8d15c27937b",
+    "web/dist/chunks/chunk-5W3YKH3N.js.br": "3f0ac9381b904ae1dd021815418b5c297983e283ea18d8ac8ba331b1ebc00921",
+    "web/dist/chunks/chunk-5W3YKH3N.js.gz": "e9f5bced1aef150f6bfae163f71e79b6713d85ede50ca05c8e2a34fb4b3d9e90",
+    "web/dist/chunks/chunk-6USMQPEP.js": "c7fb966393f5853ebce1f6a78c51711752762c76062208088cfdb1cfcd9d7efe",
+    "web/dist/chunks/chunk-6USMQPEP.js.br": "9fbaa44f09d92488bc033e95b1f6bfd58645d318fe0a1863885bf57d0365a44c",
+    "web/dist/chunks/chunk-6USMQPEP.js.gz": "a66b914764f0aae29fb9ea7fe5a0660e5feddf3c55ff276e739436d53dacadb9",
+    "web/dist/chunks/chunk-A5GBI2J2.js": "8176286666916a4b4444d5331dfbd2b8b382150a0026c47d1bf96ecdcb6999bc",
+    "web/dist/chunks/chunk-A5GBI2J2.js.br": "5882808db3b60ee16f4386e87e4d5384297cd3d5b1189c22152f71016f40f993",
+    "web/dist/chunks/chunk-A5GBI2J2.js.gz": "e66a19fc49cb7a989b9a110c772326c90feed32baeb7c01e68cf45101edac2ca",
+    "web/dist/chunks/chunk-CSK5RZVB.js": "93785431a8317de632b0f29709c309c8385e2308835b27ea9c23c2e860d00899",
+    "web/dist/chunks/chunk-CSK5RZVB.js.br": "0869e65a429d428e9d841836dbdf1f0741cd6499f5c0e4d47642902319d7468d",
+    "web/dist/chunks/chunk-CSK5RZVB.js.gz": "7608efc4308115b0bc7e7b8ac818c7961f59ab47f04a459f075782b08a5b9691",
+    "web/dist/chunks/chunk-DU6XCQTV.js": "74d02e7ee274ab53aa0b513d37715601ece8a1da98c01d8f08cb1bd66a9ab481",
+    "web/dist/chunks/chunk-DU6XCQTV.js.br": "29f92c22ab8e7c4042b7717cdde6b501546ce8e8469662c9a72ab923bde95cf8",
+    "web/dist/chunks/chunk-DU6XCQTV.js.gz": "10c251cf11533bd183fe60f2ef4aa7dfc84f37582c50c620ac5b9e3ad4390815",
+    "web/dist/chunks/chunk-FNN7OZWF.js": "03273dc6e7836e3a288cba757ea86e4cf8afb989c67c7898ad5ffd51daa84bc8",
+    "web/dist/chunks/chunk-HCHMI3NX.js": "35ab03d31cd9b08b0122d3e693b50ce62460371a8719f3a5404f3b3ce4defb51",
+    "web/dist/chunks/chunk-HCHMI3NX.js.br": "b729cd200ce07ce11705066f48099a8bf4b8fcb3872ce1afc5788604e2ff3381",
+    "web/dist/chunks/chunk-HCHMI3NX.js.gz": "cb460d498086e0547df33818dc92ee03f05bf164c1452b97d5d48c7e57d241b8",
+    "web/dist/chunks/chunk-HP6YB5HD.js": "ce056b0c46fff0258d2f715a1a62082c43ae044d48ee2f4f8fabf7b4b94d055b",
+    "web/dist/chunks/chunk-HP6YB5HD.js.br": "d5f19652a9bbd4c70c7d626e9da9b7870ee7836e772fc78353585e14dab2f72a",
+    "web/dist/chunks/chunk-HP6YB5HD.js.gz": "4110adffa9868560d98857d1fe6c784e088018a3ecbee5795033e8156a537160",
+    "web/dist/chunks/chunk-HUVLYFUJ.js": "725e08d743bbe4a2cf4ae1caba7759d40c353a05b25b24f513e8b3cc576940ae",
+    "web/dist/chunks/chunk-HUVLYFUJ.js.br": "3dd134091b053a49ac10ade42d6b188d52858b00d271b2e7158982a37d72a677",
+    "web/dist/chunks/chunk-HUVLYFUJ.js.gz": "6385bb83d85690fdb6d9f102ce0c93c679a114b8b6e42d2dc879b92e80bd33cf",
+    "web/dist/chunks/chunk-JMHIPAZU.js": "a5d9274a6be22397c2c538a4fa3e7a7ab3e14822a45ce6c8ffdb7e2f44d59c04",
+    "web/dist/chunks/chunk-JMHIPAZU.js.br": "6c91df8efca0546148b900f26ebb30d7bb6429c1a602bf3382afa2be4042b286",
+    "web/dist/chunks/chunk-JMHIPAZU.js.gz": "8fe3cde0dbdf54dfe34cebc589798e2a06163bf6101007de7f42ba6727568350",
+    "web/dist/chunks/chunk-JU3BTX57.js": "9c9831e5c87ecb196409f35f4228a261745b915c77273769885db30cbda3060d",
+    "web/dist/chunks/chunk-JU3BTX57.js.br": "634951a708bfa704093507fd368e98b63a16851ee3fa14193964797aafae9260",
+    "web/dist/chunks/chunk-JU3BTX57.js.gz": "969fce106dc7ae8e254a16597226e915998baef47c4134f50237fd79d0c56cc4",
+    "web/dist/chunks/chunk-L5AYRPVM.js": "4d11225be63a771bb33101dc471cc6a29b7e762a55f2e0622f25051ed9edef57",
+    "web/dist/chunks/chunk-L5AYRPVM.js.br": "3dbde4b1ec46f799b8a9e1d930dfcdb5a17bf53b34d8ceab1b5df33e25385b7f",
+    "web/dist/chunks/chunk-L5AYRPVM.js.gz": "3997441283cb09abaa2544328f69709c02dd31fd234bd822288848272a7b3d47",
+    "web/dist/chunks/chunk-OLQCM5P2.js": "410f83c2c14cd3b81a57ea9b6ca8da9571fed2c7ea665c6d7d0f97db6d5dd60f",
+    "web/dist/chunks/chunk-OLQCM5P2.js.br": "72102e88017817222ab08416291f664c3ba4be47dadfdcfa247abf2f413a3f32",
+    "web/dist/chunks/chunk-OLQCM5P2.js.gz": "70446631046b2a2f47960b33e9a8dc9ed52bf9407be2dfd55f5547cac09e2f88",
+    "web/dist/chunks/chunk-PCPUZQQ3.js": "da9deb381a1a12a03d1112b2933162cc483924b114a38d7fbb02cf3c8ad67507",
+    "web/dist/chunks/chunk-Q7B6P4N7.js": "a41f61dae30478ec75787854987f45fd064e1fb57906ddd263647c245f1bcf17",
+    "web/dist/chunks/chunk-Q7B6P4N7.js.br": "b94f74f0b282b46e952d0117aba4890705ff7a71722a2f3a31f6dd0ce139f18c",
+    "web/dist/chunks/chunk-Q7B6P4N7.js.gz": "a2f732aa07912365aa66402628f977975a7de2d8e3e7c41774a9cbd900cc5600",
+    "web/dist/chunks/chunk-ROFU7SB4.js": "a45d128e17c2d50c8ecca836e4d418d681e3393d3c9fee27625be2732820e4bb",
+    "web/dist/chunks/chunk-SHUAHCJR.js": "970a44bef3e94a06317aef6740f8befd864dbf56a23898ba9d2d73ca691a0e31",
+    "web/dist/chunks/chunk-SHUAHCJR.js.br": "c60e373b95d16bd02db65dff3b4d7268158092dbafed066a5028291122c527dd",
+    "web/dist/chunks/chunk-SHUAHCJR.js.gz": "ba86f177fa234eeca59137f856a3179153dce0751c6ec34c528ab432d2599ec1",
+    "web/dist/chunks/chunk-SMXGHINR.js": "dcaec186d6989ecf6a1d4c6651bbf56a6ee7617104c78e6a5ea893ada877749f",
+    "web/dist/chunks/chunk-VYEJ5PI4.js": "32fd865aec1cb26af9e59c0b471de28a5d7972e7217c3142ec3fb693b4c859f5",
+    "web/dist/chunks/chunk-W7DLDZHD.js": "7650495c13df1748ca2029b7e4e7b6cbf9cecd06ef80ee4acc6cee59d77e5b87",
+    "web/dist/chunks/chunk-W7DLDZHD.js.br": "368b8b1cc1f3798243adaa8e9c07284d134287a684a900d2e900e7e3ad5c6daa",
+    "web/dist/chunks/chunk-W7DLDZHD.js.gz": "f6907903420e31e112e6f7da681c3c527dc5e83c6bd628c03c57aaf7be05b867",
+    "web/dist/chunks/chunk-YBD5RDAQ.js": "58a671a43b989e5574543038045a5f74d25ce3ce042660272f05dd6f7e870be0",
+    "web/dist/chunks/chunk-YWHI5O5M.js": "b99237df4fcc1753588284bcc52d5aad2f222abc42e29059d702f65c1426eed5",
+    "web/dist/chunks/chunk-YWHI5O5M.js.br": "b27088d19e4fda66422f833406b71ac7bb8c7d1836b923c642fce0f8aef8429f",
+    "web/dist/chunks/chunk-YWHI5O5M.js.gz": "1d554021c25c5a017cdbd61321b23f8d1fea1d5e1aef7c92ece1b0f01071e15c",
+    "web/dist/chunks/controls-AB6JZ6ZP.js": "7322320e7bfd93bca2b88b967a41f63aa862547e7c741d419b4269244bc3d74b",
+    "web/dist/chunks/controls-AB6JZ6ZP.js.br": "0ec5fc1caf288d798ef675f5783fb2c1336efd9c52f4bc0f587f42de24b0d203",
+    "web/dist/chunks/controls-AB6JZ6ZP.js.gz": "77e8ad6df4baad7324a1506c52d24481c696f11b4826323545739b41bf8d5c23",
+    "web/dist/chunks/controls-KT2444YI.js": "47e1f2446b6e0ea57a66d77f502565a4f511535dd66150645abafec684e242f0",
+    "web/dist/chunks/dom-ladder-4XOGWVXC.js": "87464dd0a03b8d4cb919889674ad1b24170f6127d90df6117f3f434b4a8c9629",
+    "web/dist/chunks/dom-ladder-4XOGWVXC.js.br": "17061bc61b9aa32eb37f1e0fea716c7ee988d9abafbe69ff0d3316c65fe520f2",
+    "web/dist/chunks/dom-ladder-4XOGWVXC.js.gz": "2c28406f9563e9535cd3ec50fa06ef9e1cd9fcdb34bf788e72229851ca5d5d77",
+    "web/dist/chunks/dom-ladder-LBL64RKD.js": "a0091a121e607be8b5026b2ff27c09ef0cf71cfdd37a3b145367f3f141842261",
+    "web/dist/chunks/dom-profile-service-YYRAUFJ5.js": "9df2e3e537524be652d54b8e33e16f69d920678f093b277a07aa9b6fbe701be0",
+    "web/dist/chunks/dom-profile-service-YYRAUFJ5.js.br": "b4df2f267ca0a71b3d13bcf5b12bdf68598f8d8a803c674f03feb1c902a54a3e",
+    "web/dist/chunks/dom-profile-service-YYRAUFJ5.js.gz": "26a8d806a9692b95e4f49bd7b201af15a644a08023307b07d75cddaf6ff63628",
+    "web/dist/chunks/dom-profile-service-ZN3U5QSP.js": "c60b2b6945fec06dd9ba71fea00e5057d33cc708c307e2cb734f32974a1528c7",
+    "web/dist/chunks/lightweight-chart-4YW64FAO.js": "42ab05614a1200623cb6643c2a508d99ca2da619abd8597024a0d51f9c3a6b4f",
+    "web/dist/chunks/lightweight-chart-JMOA3N4G.js": "fc109bd6f8418233092623ad8fdf275381e781ad7a595d484e83d5d1d39f3698",
+    "web/dist/chunks/lightweight-chart-JMOA3N4G.js.br": "b4bec52755e786735f9d718cabdfb4ccee3a42615398cda94e96484de14a1fa1",
+    "web/dist/chunks/lightweight-chart-JMOA3N4G.js.gz": "0218a7566ef000459c46a440c226faf4a039a4dcca5939ef1e2856d14985828e",
+    "web/dist/chunks/market-service-6UNQVIDM.js": "d6dfc3fad217d386568caf73b8cda58a308d3794ff835080e79e776b68d89e07",
+    "web/dist/chunks/market-service-PU4UU2PH.js": "f6507f60893fc9c48514bc85e24f3cce94c510cf315de5cdd87c0e7c6bfa8ebb",
+    "web/dist/chunks/market-service-PU4UU2PH.js.br": "6e6206df94d382a97b5b4602f6bd49100e06fece252fda8e15bf86771d468bdd",
+    "web/dist/chunks/market-service-PU4UU2PH.js.gz": "f9754e23ace0b902cb1d3f884efc67abae6a31796ac85405b728b642cf20ad42",
+    "web/dist/chunks/market-session-6J7Y2BRP.js": "317c4d7d2b5ffa53de908eb722e73ebe222fe45eda5598836ba31cfa01dd3524",
+    "web/dist/chunks/market-session-GZ2WYYQ4.js": "7d44faf81c266070a75ba18ee5df9a472875a54252235ff56c8011d807757efe",
+    "web/dist/chunks/market-session-GZ2WYYQ4.js.br": "054785ae7aba804c8a13a792611f66079e73e4cc04a1011f6f6eb046b4001f2c",
+    "web/dist/chunks/market-session-GZ2WYYQ4.js.gz": "107659d2148a268ac36f5965762ba6bb9445d9763a30212eb725d85482508d35",
+    "web/dist/chunks/market-ws-ANCTOZWD.js": "539fae82aeb744fdf4ac58d0317892753f3f27cd2dfc5a543671a13ef41011e2",
+    "web/dist/chunks/market-ws-ZCDBRJGN.js": "1e3c6e7461ba2a9c4ff0834aacd2ac226ee1abf3f4f390d516870642d9f8158d",
+    "web/dist/chunks/market-ws-ZCDBRJGN.js.br": "864c3b8f65040042c8302666fbdd18f2edd05d1c2fad168d7481d807cddf544e",
+    "web/dist/chunks/market-ws-ZCDBRJGN.js.gz": "7c17da762993e49c47221ebd98a354a6a2a1cb3c8676c2368799703ce11fa15b",
+    "web/dist/chunks/mispricing-373G7V5T.js": "ae9270ce8118b2ccfcd30b8c0c0a2bec98104bcc0ab35d31b5c6cea2c189a42c",
+    "web/dist/chunks/mispricing-373G7V5T.js.br": "c3782a30db71d6cd464c2c325a9de68d4715f4a08fe9dc57f6725501f04cb0a1",
+    "web/dist/chunks/mispricing-373G7V5T.js.gz": "520e2435ce0e02a720c9c0392eb9ae83424ad53c17bc4454e04f6919fdfbe232",
+    "web/dist/chunks/optional-trading-runtime-T5XZD5EI.js": "b6b44049d93e2105a40cd9adc15543c2580979f174050360ed68caa8464aae9a",
+    "web/dist/chunks/optional-trading-runtime-T5XZD5EI.js.br": "dd0e97e0a246786bbb10c89aeb159283ac04ccbbe1a47e2171675a73e2aab480",
+    "web/dist/chunks/optional-trading-runtime-T5XZD5EI.js.gz": "00297784677d959c1797a9103af97cbdb268d92f49c8c7c9adf09726592c7936",
+    "web/dist/chunks/optional-trading-runtime-WPJY55X7.js": "6e7895cb7c4735c56a441b2f6d544fe9a9f56be587a43ff65e3948f3c47ad5ac",
+    "web/dist/chunks/rvwap-source-service-A5F7HOFI.js": "b56d887f301c72d70e98e89cf0adbac996a1aea52742407ab18aa269eb263b9b",
+    "web/dist/chunks/rvwap-source-service-A5F7HOFI.js.br": "60a8fe11d3e6f1c8aed4bc5589a7a774257f4660f4860003243593edfe81d06b",
+    "web/dist/chunks/rvwap-source-service-A5F7HOFI.js.gz": "fda2b0ecc9c7b03910978940a3e1ea4c1aede3d9bfe9dd2764aa38cf33d62888",
+    "web/dist/chunks/rvwap-source-service-ZYXLSA2C.js": "bbea01ca4141789eb03b1996f2d55ecbad24cb858fa81c2bce82f3d492c19b35",
+    "web/dist/chunks/scanner-MKWDJD33.js": "1030e7043979c686dcd89c5e81928a4fc8df3f5b80560382a5f0d8cc8bb9d3ab",
+    "web/dist/chunks/scanner-WR25SZXD.js": "b34a6b45519b84ddec6f8bfbc4e1d20547119e2c5f8cccde63d2519453767ed5",
+    "web/dist/chunks/scanner-WR25SZXD.js.br": "da3131975edf8856dbabadfa07f0abde62338f5f8c709518db639eb187c39bec",
+    "web/dist/chunks/scanner-WR25SZXD.js.gz": "9c7cde9ed2e987fd2fa350bfa901b042bf3779da3546cc6371aa3ee5d9e62d75",
+    "web/dist/chunks/scanner-detail-2CRQPE76.js": "46511e0911ebc96c2cd10275f1eadfdb2e99fa673354003f0d71e515232cab75",
+    "web/dist/chunks/scanner-detail-N7PIMPMT.js": "1b436963d1553b037d0c7796c28340019078d79d0c17821de668ff88aac36c3e",
+    "web/dist/chunks/scanner-detail-N7PIMPMT.js.br": "8902fde117f5a5dd3588ae5b41803f9940b362b7dcf4489d953f2bcc72f1db17",
+    "web/dist/chunks/scanner-detail-N7PIMPMT.js.gz": "f032fce9f2b192e25d936a052337edc0d897b68f97e7e0428949c704451690e7",
+    "web/dist/chunks/tabs-DKJSHH7N.js": "a377d3bc6471735aca67b62664c2157fd0c3e5a419887eeb3269460193b9533b",
+    "web/dist/chunks/tabs-TMVLT2BR.js": "8c562bfaf7a48ae7cd13c4a8dde74ae26f80ccb8c570d943060b16dc84fded26",
+    "web/dist/chunks/tabs-TMVLT2BR.js.br": "c4f07dfacfad906053f92839fbe0cf4260957005c9e54a6798745b3e23634b23",
+    "web/dist/chunks/tabs-TMVLT2BR.js.gz": "2fad807cc3a29a96e5d2622231ee463e822d9c10cc118871405c6303c3b4e216",
+    "web/dist/chunks/topbar-AGIHVOXC.js": "2cc0f27553484124bd4ef8a4a4af989eb93da81e4ef5c15bf9b356918e82d4d4",
+    "web/dist/chunks/topbar-NAYO2DXP.js": "0dce9e73ae84b2067f5c75eb0cf4111b9fd6a398eda27c57c258060da149a572",
+    "web/dist/chunks/topbar-NAYO2DXP.js.br": "9b13ade3df3edecb98dbecb9c2323b4826ae08cc0c9cc72af98ea9c7f9f20e15",
+    "web/dist/chunks/topbar-NAYO2DXP.js.gz": "c23ebd44ccbfc0e3cf2aa5e92fb9a1c13c9a10eae3e390f09bcf69ecf5461029",
+    "web/dist/chunks/trades-UHEQD2VJ.js": "87f434981e9e709935e65f0a6219d8c53cac60578b3458cc56ea13740cd0aacd",
+    "web/dist/chunks/trades-UHEQD2VJ.js.br": "614ea0cc79ddc5cb852c5d5d3aef5cdeb64950ad8357a9801cc69a7ed1fa2ff4",
+    "web/dist/chunks/trades-UHEQD2VJ.js.gz": "4a0b74527e4823267c9d821de58de7b9a7ded5dfe24811ef882d0e450992c028",
+    "web/dist/chunks/trading-service-B35FKOR5.js": "a97d590ee217f52dc1b719016712d14d23fb410364f0af04ec68dd1f67d1e5d7",
+    "web/dist/chunks/trading-service-COAV753Z.js": "03c650013a8ed7c3b680bd24c38cf5b1e25c18fc7f5758cacaf2b55809059f1a",
+    "web/dist/chunks/trading-service-COAV753Z.js.br": "da406fc1fce37c892139b0cdbebf85f00ced21ad39b3d4dc16885301c4e52167",
+    "web/dist/chunks/trading-service-COAV753Z.js.gz": "9f72ed20d6309fef43738bdd9bd5cd113fdc85a461aca715ab43731c56590e5e",
+    "web/dist/chunks/trading-service-scale-A4AVL27Q.js": "aa26b7907f980e643d1b1d9c5ae0d264a98a60df365282463b2f8c6c5d492686",
+    "web/dist/chunks/trading-service-scale-A4AVL27Q.js.br": "11d56b2f4cd290bac5ed15cf97d6231d8f8cbe664ebe83d35c3169cd82762afc",
+    "web/dist/chunks/trading-service-scale-A4AVL27Q.js.gz": "bf047ac35b3d1cf90164b76c56c88ece32e3297b49d6db6e68fae735e5ec1bc7",
+    "web/dist/chunks/trading-service-scale-RZ7MM423.js": "ef69a7feb6b89ac2144ba203d66d4f5544df19e6214296d2bdb0edb0b01d63cb",
+    "web/dist/chunks/trading-service-twap-7RBHCZAB.js": "bcb0f1c35cb5580bde14f2a965c58125d0ca26b122f898342264dafc219193c3",
+    "web/dist/chunks/trading-service-twap-DQYBASIA.js": "fe89c5d301b881036fd87f3977abc3cf5e5a4b794bef389479a3dedbc10a32c9",
+    "web/dist/chunks/trading-service-twap-DQYBASIA.js.br": "63a91852d2be42ca8b8b550a214d4aec7848cdaf0b9fe9fa14ef44b8ad74c7e7",
+    "web/dist/chunks/trading-service-twap-DQYBASIA.js.gz": "b34036e8c7ade7fc73ded504a496ebc378c99d12bea1cdd01da685511462b379",
+    "web/dist/index.html": "692329e81b2ab2888f422612ef6dbde9ef13819070dd1d9c020299778856dc87",
+    "web/dist/index.html.br": "993c010dd20e39bbb5abff8463cb80c1d18e899f7375ca9791c7435f81764748",
+    "web/dist/index.html.gz": "4e040c18b88837f575e15ef269dd797e26d1912e89ae6002829120d14da9c1ba",
+    "web/dist/main-HETEC6VG.js": "7d475081cd9bc76c8339d75f14b14c58408474fff6b5021ecebd8685b5907da7",
+    "web/dist/main-LBZMGVZM.js": "39864760af5dfb2129d5d5a03e1324532e891a96673e28a9ff8bcd533413a76e",
+    "web/dist/main-LBZMGVZM.js.br": "6b05909bad7fdc45d1e8a5006d6928134512e7e24b41ba3227543dbc04f79316",
+    "web/dist/main-LBZMGVZM.js.gz": "bee86014545db67e8896e79ef07b81fd5f39b9a57865e565154a3cbc935bea66",
+    "web/dist/styles-A7QJAKFK.css": "b15597f2d14329c6bab02c8dd143313c9360328025cba031857e5ef65d878570",
+    "web/dist/styles-ANFKD7OH.css": "34d2380daf96a00bd847c58f2c501c484cb03734e7595025239eace69fb6af84",
+    "web/dist/styles-ANFKD7OH.css.br": "8639222ed65bd6ea14c8b7952973001699e0b06c3b660b9e9f5eccd28c538f61",
+    "web/dist/styles-ANFKD7OH.css.gz": "64fd3de072fc00645d080928fb4c29367896a38a79bb4f0a81bfa151022b12ce",
+    "scripts/live_smoke.sh": "2da0ff49aec3f8cdcc7c62e9a7d8f0b7b756266c0a4de1f50a2b1de9c8cf6baf",
+    "scripts/dom_profile_live_smoke.mjs": "c22c94603567f576f29e397f21d70c3d37a531b9871bab3e143bf3ca3b4ef55e",
+    "scripts/recovery_live_smoke.mjs": "f8613165d77790689e71538c8c03a678e8f25d82033aa22e3438f047c8fc1f85",
+    "scripts/chart_live_smoke.mjs": "d1ff6c95cf25e4f09664ef25ac5300ba01253502356e43011622d47def72a281",
+    "scripts/scanner_live_smoke.mjs": "c97fbca4b2910668b5289eba3b04574cb0ceb21fbce159a5e72a3769d363c9f7",
+    "scripts/setup-chrome.mjs": "9e5e4cc479c0fc13eb8846329b3cd928b3cde984630f144454cae30d52762005",
+    "scripts/devtools_diagnostic.mjs": "351a915a9601f78fadf36292f391e5d83ee96f7a78f5473ad77b7cc7e8a04528",
+    "scripts/lighthouse_diagnostic.mjs": "a22e73d4e8ff03ed6963b72e3799d0d2eae8a580b8a1378a5274e262f15b4d58",
+    "scripts/validate_saved_candles.py": "8cfb1d9566394c32a0ac9a927ec68b4af3bb9dfa005161c6135cd10791344b55",
+    "scripts/lib/cdp-browser.mjs": "bcaa9cf63481f2f511a092f0664879358b87a85a97b39396d27912f505f0ea31",
+    "scripts/lib/cdp-session.mjs": "378dec04af6d813c639730bfd03394414a819e0041867a090abba90dff9ddc60",
+    "scripts/lib/cdp-session.test.mjs": "3f6ec6fd8833305d2ce557113cbb7df64facaf3ba923a85b8ac4f53b830ef7fe",
+    "scripts/lib/chart-smoke.mjs": "27153d29b296c25378fb63b26b46a720c35e61ca919ed9001f2f89bcc27df303",
+    "scripts/lib/chart-smoke.test.mjs": "a058b8adfb9a3330206197a9e6095bc3e9fb9999d080b9ab4e1c3bef536bf4e9",
+    "scripts/lib/recovery-smoke.mjs": "90f1d3a7f0b883dad5c7bd63b8302a818418b0c90c9328f211451b35e964047c",
+    "scripts/lib/recovery-smoke.test.mjs": "ba90c0856e190810be73d63f323f9e3f0f12c91feeb2ad87ea1c57413c775505"
+  },
+  "chart": {
+    "ok": true,
+    "passed": 363,
+    "failures": []
+  },
+  "recovery": {
+    "status": "passed",
+    "app": "http://127.0.0.1:5002",
+    "startedAt": "2026-10-15T15:09:47.654Z",
+    "gates": [
+      {
+        "name": "ready rebuilt backend",
+        "status": "passed",
+        "detail": {
+          "api_healthy": true,
+          "bybit_liquidations": {
+            "ready": false,
+            "requestedTopics": 281,
+            "subscribedTopics": 160,
+            "rejectedTopics": 0
+          },
+          "cached_prices": 0,
+          "market_websocket": true,
+          "ready": true,
+          "status": "ok",
+          "stream_clients": 0,
+          "uptime_seconds": 43.175351042
+        }
+      },
+      {
+        "name": "ordered intent, socket replacement, teardown, and capacity",
+        "status": "passed",
+        "detail": {
+          "baseline": 66,
+          "final": 66,
+          "staleStatus": 409
+        }
+      },
+      {
+        "name": "failed subscription recovers without a click or reload",
+        "status": "passed",
+        "detail": {
+          "faultsUsed": 3,
+          "attempts": 4,
+          "sockets": 1
+        }
+      },
+      {
+        "name": "rapid selection changes settle on the intended live chart",
+        "status": "passed",
+        "detail": {
+          "coin": "BTC",
+          "timeframe": "1m",
+          "candles": 5001
+        }
+      },
+      {
+        "name": "upstream status recovery repairs candles without replacing the browser socket",
+        "status": "passed",
+        "detail": {
+          "before": {
+            "requests": 99,
+            "sockets": 1
+          },
+          "after": {
+            "requests": 101,
+            "sockets": 1
+          },
+          "trigger": "controlled upstream status injection; actual exchange socket unchanged"
+        }
+      },
+      {
+        "name": "delayed live history cannot roll back a newer exchange candle",
+        "status": "passed",
+        "detail": {
+          "baseline": {
+            "t": 1792077000000,
+            "T": 1792077059999,
+            "s": "BTC",
+            "i": "1m",
+            "o": "82151.0",
+            "c": "82163.0",
+            "h": "82163.0",
+            "l": "82151.0",
+            "v": "0.07291",
+            "n": 18
+          },
+          "last": {
+            "t": 1792077000000,
+            "T": 1792077059999,
+            "s": "BTC",
+            "i": "1m",
+            "o": "82151.0",
+            "c": "82162.0",
+            "h": "82163.0",
+            "l": "82151.0",
+            "v": "0.07963",
+            "n": 19
+          },
+          "regressions": []
+        }
+      },
+      {
+        "name": "downstream reconnect restores selection and live order book",
+        "status": "passed",
+        "detail": {
+          "sockets": 2,
+          "candles": 5002,
+          "book": {
+            "visible": true,
+            "rows": 51,
+            "replacementFrames": 1
+          }
+        }
+      },
+      {
+        "name": "no unexpected runtime, HTTP, or trading-mutation errors",
+        "status": "passed",
+        "detail": {
+          "expectedInjected503s": 3,
+          "unexpectedErrors": 0
+        }
+      }
+    ],
+    "errors": [],
+    "scope": "Rebuilt release, real market data, deliberate browser fault injection; no funded trading.",
+    "bookReconnect": {
+      "visible": true,
+      "rows": 51,
+      "replacementFrames": 1
+    },
+    "finishedAt": "2026-10-15T15:10:04.237Z"
+  },
+  "scanner": {
+    "checks": [
+      {
+        "name": "scanner rendered",
+        "passed": true,
+        "detail": 40
+      },
+      {
+        "name": "visible scanner target",
+        "passed": true
+      },
+      {
+        "name": "new build revision",
+        "passed": true
+      },
+      {
+        "name": "verified source recovery",
+        "passed": true,
+        "detail": [
+          {
+            "ready": 4,
+            "total": 39,
+            "pending": 35
+          },
+          {
+            "ready": 4,
+            "total": 39,
+            "pending": 35
+          },
+          {
+            "ready": 4,
+            "total": 39,
+            "pending": 35
+          },
+          {
+            "ready": 4,
+            "total": 40,
+            "pending": 36
+          },
+          {
+            "ready": 15,
+            "total": 40,
+            "pending": 25
+          },
+          {
+            "ready": 15,
+            "total": 40,
+            "pending": 25
+          },
+          {
+            "ready": 15,
+            "total": 40,
+            "pending": 25
+          },
+          {
+            "ready": 15,
+            "total": 40,
+            "pending": 25
+          },
+          {
+            "ready": 15,
+            "total": 40,
+            "pending": 25
+          },
+          {
+            "ready": 15,
+            "total": 40,
+            "pending": 25
+          },
+          {
+            "ready": 39,
+            "total": 40,
+            "pending": 1
+          },
+          {
+            "ready": 39,
+            "total": 40,
+            "pending": 1
+          },
+          {
+            "ready": 39,
+            "total": 40,
+            "pending": 1
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          },
+          {
+            "ready": 40,
+            "total": 40,
+            "pending": 0
+          }
+        ]
+      },
+      {
+        "name": "resume reevaluates scanner",
+        "passed": true
+      },
+      {
+        "name": "finite numeric scores",
+        "passed": true
+      },
+      {
+        "name": "no unverified eligible source",
+        "passed": true
+      },
+      {
+        "name": "ranking metadata present on every rendered card",
+        "passed": true
+      },
+      {
+        "name": "rendered evidence priorities and intensity ties are ordered",
+        "passed": true,
+        "detail": [
+          {
+            "coin": "xyz:INTC",
+            "priority": 4,
+            "score": 94
+          },
+          {
+            "coin": "PUMP",
+            "priority": 4,
+            "score": 88
+          },
+          {
+            "coin": "xyz:NVDA",
+            "priority": 4,
+            "score": 87
+          },
+          {
+            "coin": "XPL",
+            "priority": 4,
+            "score": 83
+          },
+          {
+            "coin": "VVV",
+            "priority": 4,
+            "score": 76
+          },
+          {
+            "coin": "xyz:XYZ100",
+            "priority": 4,
+            "score": 74
+          },
+          {
+            "coin": "UNI",
+            "priority": 4,
+            "score": 74
+          },
+          {
+            "coin": "NEAR",
+            "priority": 4,
+            "score": 64
+          },
+          {
+            "coin": "XRP",
+            "priority": 4,
+            "score": 59
+          },
+          {
+            "coin": "XMR",
+            "priority": 4,
+            "score": 55
+          },
+          {
+            "coin": "xyz:SKHX",
+            "priority": 3,
+            "score": 100
+          },
+          {
+            "coin": "xyz:SOXL",
+            "priority": 3,
+            "score": 100
+          },
+          {
+            "coin": "xyz:CRCL",
+            "priority": 3,
+            "score": 96
+          },
+          {
+            "coin": "xyz:SNDK",
+            "priority": 3,
+            "score": 89
+          },
+          {
+            "coin": "xyz:DRAM",
+            "priority": 3,
+            "score": 89
+          },
+          {
+            "coin": "xyz:CRWV",
+            "priority": 3,
+            "score": 89
+          },
+          {
+            "coin": "xyz:SKHY",
+            "priority": 3,
+            "score": 86
+          },
+          {
+            "coin": "LIT",
+            "priority": 3,
+            "score": 84
+          },
+          {
+            "coin": "ZEC",
+            "priority": 3,
+            "score": 83
+          },
+          {
+            "coin": "xyz:SPCX",
+            "priority": 3,
+            "score": 83
+          },
+          {
+            "coin": "xyz:MU",
+            "priority": 3,
+            "score": 82
+          },
+          {
+            "coin": "xyz:GOOGL",
+            "priority": 3,
+            "score": 76
+          },
+          {
+            "coin": "BTC",
+            "priority": 3,
+            "score": 75
+          },
+          {
+            "coin": "DOGE",
+            "priority": 3,
+            "score": 75
+          },
+          {
+            "coin": "ENA",
+            "priority": 3,
+            "score": 71
+          },
+          {
+            "coin": "xyz:CL",
+            "priority": 3,
+            "score": 69
+          },
+          {
+            "coin": "HYPE",
+            "priority": 3,
+            "score": 68
+          },
+          {
+            "coin": "ZRO",
+            "priority": 3,
+            "score": 68
+          },
+          {
+            "coin": "xyz:BRENTOIL",
+            "priority": 3,
+            "score": 67
+          },
+          {
+            "coin": "ETH",
+            "priority": 3,
+            "score": 65
+          },
+          {
+            "coin": "xyz:GOLD",
+            "priority": 3,
+            "score": 58
+          },
+          {
+            "coin": "SOL",
+            "priority": 3,
+            "score": 57
+          },
+          {
+            "coin": "xyz:META",
+            "priority": 3,
+            "score": 56
+          },
+          {
+            "coin": "LINK",
+            "priority": 3,
+            "score": 53
+          },
+          {
+            "coin": "TAO",
+            "priority": 3,
+            "score": 51
+          },
+          {
+            "coin": "xyz:SILVER",
+            "priority": 3,
+            "score": 48
+          },
+          {
+            "coin": "SUI",
+            "priority": 3,
+            "score": 48
+          },
+          {
+            "coin": "xyz:SP500",
+            "priority": 3,
+            "score": 47
+          },
+          {
+            "coin": "WLD",
+            "priority": 3,
+            "score": 36
+          },
+          {
+            "coin": "AAVE",
+            "priority": 3,
+            "score": 35
+          }
+        ]
+      },
+      {
+        "name": "top-priority candidates have complete live core coverage",
+        "passed": true
+      },
+      {
+        "name": "funding-only, oscillator-distance and resting-pool hypotheses stay watch",
+        "passed": true,
+        "detail": {
+          "observed": 3
+        }
+      },
+      {
+        "name": "live CVD derived results have valid identities and computation ordering",
+        "passed": true,
+        "detail": {
+          "asOf": 1792077451564,
+          "errors": 0,
+          "readings": [
+            {
+              "coin": "xyz:INTC",
+              "barTime": 1792072800,
+              "value": -0.900335692306394,
+              "finalized": true,
+              "verifiedThroughMs": 1792077070348,
+              "sourceRevision": 533,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 1,
+              "weeklyCvd": {
+                "weekStartMs": 1791763200000,
+                "currentCvd": -66884.91999999995,
+                "previousCvd": -231382.81,
+                "previousClose": 105.75,
+                "currentPrice": 93.325,
+                "priceChangeWowPct": -11.749408983451534,
+                "isBullDiv": false,
+                "isBearDiv": false,
+                "trend": "neutral"
+              },
+              "resultId": "bd1eae5ebec7bed7c32c49300322628bec9d940cd188f20fd3e5bb2625cae741",
+              "computedAtMs": 1792077451564
+            },
+            {
+              "coin": "PUMP",
+              "barTime": 1792072800,
+              "value": -0.3878332952534527,
+              "finalized": true,
+              "verifiedThroughMs": 1792077070361,
+              "sourceRevision": 428,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 0.8896014658726523,
+              "weeklyCvd": {
+                "weekStartMs": 1791763200000,
+                "currentCvd": -16273614560,
+                "previousCvd": -20858227079,
+                "previousClose": 0.005634,
+                "currentPrice": 0.00444,
+                "priceChangeWowPct": -21.192758253461125,
+                "isBullDiv": false,
+                "isBearDiv": false,
+                "trend": "neutral"
+              },
+              "resultId": "b8897c360dfb1032c236d82229d80f6b841ad3cd686deadefa93f5e042c3ea2b",
+              "computedAtMs": 1792077451583
+            },
+            {
+              "coin": "xyz:NVDA",
+              "barTime": 1792072800,
+              "value": -0.6190210750303566,
+              "finalized": true,
+              "verifiedThroughMs": 1792077070516,
+              "sourceRevision": 458,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 1,
+              "weeklyCvd": {
+                "weekStartMs": 1791763200000,
+                "currentCvd": -62957.36599999992,
+                "previousCvd": -48865.003000000004,
+                "previousClose": 230.92,
+                "currentPrice": 217.07,
+                "priceChangeWowPct": -5.997748137883248,
+                "isBullDiv": false,
+                "isBearDiv": false,
+                "trend": "bearish"
+              },
+              "resultId": "1917961f5d446e91eefcbd97b8bc769a31fa3dbdea4756b67fb7cae172c4672f",
+              "computedAtMs": 1792077451598
+            },
+            {
+              "coin": "XPL",
+              "barTime": 1792072800,
+              "value": -0.43917654343953383,
+              "finalized": true,
+              "verifiedThroughMs": 1792077069790,
+              "sourceRevision": 312,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 0.8896014658726523,
+              "weeklyCvd": {
+                "weekStartMs": 1791763200000,
+                "currentCvd": -82181087,
+                "previousCvd": -123783121,
+                "previousClose": 0.08852,
+                "currentPrice": 0.084238,
+                "priceChangeWowPct": -4.83732489832807,
+                "isBullDiv": false,
+                "isBearDiv": false,
+                "trend": "neutral"
+              },
+              "resultId": "a93c69f2d301aa44845ad22ee608b611d509b66a1cfa75438ad663a55d1e5973",
+              "computedAtMs": 1792077451614
+            },
+            {
+              "coin": "VVV",
+              "barTime": 1792072800,
+              "value": -0.5130088985156822,
+              "finalized": true,
+              "verifiedThroughMs": 1792077069718,
+              "sourceRevision": 467,
+              "deltaMethod": "composite-ohlcv",
+              "enrichmentCoverage": 0.9276225377920293,
+              "weeklyCvd": {
+                "weekStartMs": 1791763200000,
+                "currentCvd": -383221.60999999987,
+                "previousCvd": 151209.64000000013,
+                "previousClose": 24.745,
+                "currentPrice": 24.733,
+                "priceChangeWowPct": -0.04849464538290747,
+                "isBullDiv": false,
+                "isBearDiv": false,
+                "trend": "neutral"
+              },
+              "resultId": "be7a483ae2043bd4f9f6760709d50b56a833a090bde6af95e1eeac55d0716862",
+              "computedAtMs": 1792077451629
+            }
+          ],
+          "requested": 5
+        }
+      },
+      {
+        "name": "wallet-position metadata reaches scanner",
+        "passed": true,
+        "detail": [
+          {
+            "coin": "BTC",
+            "status": "ready",
+            "verified": 22,
+            "sampled": 22,
+            "direction": "long"
+          }
+        ]
+      },
+      {
+        "name": "eligible wallet positions retain fresh bounded coverage",
+        "passed": true
+      },
+      {
+        "name": "wallet detail displays live net growth and sample coverage",
+        "passed": true,
+        "detail": {
+          "coin": "BTC",
+          "status": "ready",
+          "verified": 22,
+          "sampled": 22,
+          "direction": "long",
+          "changes": 3,
+          "passed": true,
+          "text": "\u00d7POTENTIAL PLAYBTC \u00b7 WHALE ACCUMULATION$82227 \u00b7 +0.49% 24hINTENSITY76/100LONGWATCHWatch for follow-through after large public-trade buying.SIGNALWhale buy ($17.73M)MIXED \u00b7 opposing news sentimentLIVE SIGNALSSampled wallet positionsLONG +$7.97M (3) \u00b7 SHORT +$1.79M (4) \u00b7 22/22 sampled wallets \u00b7 60s oldNet sampled size changeLong +$6.44M \u00b7 Short +$677.00K0xcf3f\u2026f95f \u00b7 signed size-7.58263 \u2192 88.70412 BTC0xb90d\u2026870c \u00b7 signed size-10 \u2192 -20 BTC0x7ca1\u20269235 \u00b7 signed size16.85921 \u2192 7.01619 BTCPosition reductionsLong \u2212$1.53M \u00b7 Short \u2212$1.13MAll taker flow \u00b7 contextBuy $13.26M \u00b7 Sell $1.83M \u00b7 buyers \u00b7 500 trades / 1.0mSAMPLED WALLET EXPOSURECurrent holdingsLong $19.54M \u00b7 Short $11.84MExposure coverage22/22 wallets \u00b7 READYAdding / reducingLong 3/3 \u00b7 Short 4/5Opened / closed / flipped2 / 0 / 1Largest addition shareLong 92% \u00b7 Short 46%Net without largest addLong \u2212$850.86K \u00b7 Short \u2212$145.27KComparison spans1.0m\u20136.4mInspect all 22 sampled wallets0 \u2192 1.56912 BTC15:11:30 \u2192 15:16:42 UTC \u00b7 5.2m-10.20088 \u2192 -10.20088 BTC15:11:32 \u2192 15:16:45 UTC \u00b7 5.2m-6.82118 \u2192 -5.31301 BTC15:11:27 \u2192 15:16:40 UTC \u00b7 5.2m0 \u2192 -7.52979 BTC15:12:00 \u2192 15:17:20 UTC \u00b7 5.3m-14.29521 \u2192 -14.29521 BTC15:11:35 \u2192 15:16:50 UTC \u00b7 5.3m-17.18802 \u2192 -17.18802 BTC15:11:42 \u2192 15:16:57 UTC \u00b7 5.3m-1.57503 \u2192 -0.94606 BTC15:13:55 \u2192 15:17:07 UTC \u00b7 3.2m19.35213 \u2192 26.00041 BTC15:15:45 \u2192 15:16:47 UTC \u00b7 1.0m-2.30992 \u2192 -1.52414 BTC15:11:40 \u2192 15:16:55 UTC \u00b7 5.2m-5.15375 \u2192 -5.15375 BTC15:11:37 \u2192 15:16:52 UTC \u00b7 5.2m-19.43336 \u2192 -21.14411 BTC15:11:45 \u2192 15:17:02 UTC \u00b7 5.3m16.85921 \u2192 7.01619 BTC15:11:25 \u2192 15:16:35 UTC \u00b7 5.2m-6.15652 \u2192 -6.32176 BTC15:14:52 \u2192 15:17:00 UTC \u00b7 2.1m-11.85852 \u2192 -11.85852 BTC15:11:47 \u2192 15:17:05 UTC \u00b7 5.3m-4.09378 \u2192 -6.66773 BTC15:11:50 \u2192 15:17:10 UTC \u00b7 5.3m-10 \u2192 -20 BTC15:11:52 \u2192 15:17:12 UTC \u00b7 5.3m-7.58263 \u2192 88.70412 BTC15:11:07 \u2192 15:17:30 UTC \u00b7 6.4m0 \u2192 0 BTC15:11:55 \u2192 15:17:15 UTC \u00b7 5.3m3.87224 \u2192 1.93613 BTC15:12:05 \u2192 15:17:25 UTC \u00b7 5.3m119.21395 \u2192 112.42795 BTC15:11:57 \u2192 15:17:17 UTC \u00b7 5.3m-14.95215 \u2192 -11.71132 BTC15:12:03 \u2192 15:17:22 UTC \u00b7 5.3m-4.12127 \u2192 -4.12127 BTC15:11:10 \u2192 15:16:30 UTC \u00b7 5.3mSCORING FACTORS/100Large trades93Large-trade flow$19.14M \u00b7 buyersLarge buys / sells$17.73M / $1.41MLatest large printbuyers at $82227CVD8690D CVD oscillator-0.852Weekly CVD+1.89K \u00b7 prev -5.94KWoW price move-1.79%Weekly divergenceWeekly bull divergence candidateNews80Relevant stories4 \u00b7 bearishLatest catalystBitcoin, Ethereum ETFs Face Outflows but Altcoins Could Lead the Next Rally, Grayscale PredictsDirection adjustment-2 intensityVolume5524h volume$4.09BOpen interest$3.25BTurnover / OI1.26\u00d7Volume profile14Monthly profile \u00b7 scoredVAH $86932 \u00b7 POC $83611 \u00b7 VAL $81726Quarterly profile \u00b7 contextVAH $87471 \u00b7 POC $77197 \u00b7 VAL $71249VWAP7Quarterly AVWAP$83535 \u00b7 price -1.6%Monthly AVWAP$83535 \u00b7 price -1.6%Yearly AVWAP$73042 \u00b7 price +12.6%Weekly AVWAP$82410 \u00b7 price -0.2%30D rolling VWAP$82761 \u00b7 price -0.6%7D rolling VWAP$82457 \u00b7 price -0.3%90D rolling VWAP$75624Price extension524h move+0.49%Stored range43% from lowLiquidations115m liquidated$32.36KDominant sideshorts"
+        }
+      },
+      {
+        "name": "independent wallet frames reach the browser",
+        "passed": true,
+        "detail": [
+          {
+            "coin": "BTC",
+            "revision": 1382,
+            "sampled": 22,
+            "time": 1792077368278
+          },
+          {
+            "coin": "BTC",
+            "revision": 1410,
+            "sampled": 22,
+            "time": 1792077378377
+          },
+          {
+            "coin": "BTC",
+            "revision": 1443,
+            "sampled": 22,
+            "time": 1792077390810
+          },
+          {
+            "coin": "BTC",
+            "revision": 1481,
+            "sampled": 22,
+            "time": 1792077403244
+          },
+          {
+            "coin": "BTC",
+            "revision": 1524,
+            "sampled": 22,
+            "time": 1792077415748
+          },
+          {
+            "coin": "BTC",
+            "revision": 1556,
+            "sampled": 22,
+            "time": 1792077425784
+          },
+          {
+            "coin": "BTC",
+            "revision": 1592,
+            "sampled": 22,
+            "time": 1792077438250
+          },
+          {
+            "coin": "BTC",
+            "revision": 1635,
+            "sampled": 22,
+            "time": 1792077450807
+          }
+        ]
+      },
+      {
+        "name": "sampled exposure and concentration remain bounded",
+        "passed": true
+      },
+      {
+        "name": "full sampled-wallet detail exposes copyable addresses",
+        "passed": true,
+        "detail": {
+          "passed": true,
+          "coin": "BTC",
+          "rows": 22,
+          "sampled": 22,
+          "exposure": 22
+        }
+      },
+      {
+        "name": "wallet view updates while browser trade messages are withheld",
+        "passed": true,
+        "detail": {
+          "passed": true,
+          "droppedTrades": 76,
+          "independentFrames": 2,
+          "updatedCoins": [
+            "BTC"
+          ],
+          "feedRows": 20
+        }
+      },
+      {
+        "name": "wallet transition feed matches eligible live source events",
+        "passed": true,
+        "detail": {
+          "sourceSnapshots": 1,
+          "expectedIds": [
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1792077400441:1792077462928",
+            "BTC:0x7ca165f354e3260e2f8d5a7508cc9dd2fa009235:1792077395437:1792077457875",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1792077387907:1792077450515",
+            "BTC:0xe4bf4497ffefe67e7415ef6cab1a689f570b2d10:1792077382897:1792077445478",
+            "BTC:0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00:1792077375385:1792077437961",
+            "BTC:0x588432f54227364caf999a6df88dbf86a90f4772:1792077352971:1792077415435",
+            "BTC:0x47472cd62c99b8b5ce7e84e733515133e9aec0bd:1792077345477:1792077407901",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1792077337927:1792077400441",
+            "BTC:0x7ca165f354e3260e2f8d5a7508cc9dd2fa009235:1792077332905:1792077395437",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1792077322985:1792077387907",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1792077315437:1792077380342",
+            "BTC:0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00:1792077310529:1792077375385",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1792077275280:1792077337927",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1792077257975:1792077322985",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1792077250310:1792077315437",
+            "BTC:0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00:1792077245193:1792077310529",
+            "BTC:0xb90dfbd7fad293b11f30fbf6b53a90cf9c65870c:1792077240282:1792077305374",
+            "BTC:0x4588595ee0047982cd5ca4a82ab69c3174fbc832:1792077235477:1792077300406",
+            "BTC:0x01e44479c125f7715a3a1e08143c38d58a7bdb86:1792077215584:1792077277935",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1792077185379:1792077250310"
+          ],
+          "renderedIds": [
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1792077400441:1792077462928",
+            "BTC:0x7ca165f354e3260e2f8d5a7508cc9dd2fa009235:1792077395437:1792077457875",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1792077387907:1792077450515",
+            "BTC:0xe4bf4497ffefe67e7415ef6cab1a689f570b2d10:1792077382897:1792077445478",
+            "BTC:0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00:1792077375385:1792077437961",
+            "BTC:0x588432f54227364caf999a6df88dbf86a90f4772:1792077352971:1792077415435",
+            "BTC:0x47472cd62c99b8b5ce7e84e733515133e9aec0bd:1792077345477:1792077407901",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1792077337927:1792077400441",
+            "BTC:0x7ca165f354e3260e2f8d5a7508cc9dd2fa009235:1792077332905:1792077395437",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1792077322985:1792077387907",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1792077315437:1792077380342",
+            "BTC:0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00:1792077310529:1792077375385",
+            "BTC:0x0fd468a73084daa6ea77a9261e40fdec3e67e0c7:1792077275280:1792077337927",
+            "BTC:0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f:1792077257975:1792077322985",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1792077250310:1792077315437",
+            "BTC:0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00:1792077245193:1792077310529",
+            "BTC:0xb90dfbd7fad293b11f30fbf6b53a90cf9c65870c:1792077240282:1792077305374",
+            "BTC:0x4588595ee0047982cd5ca4a82ab69c3174fbc832:1792077235477:1792077300406",
+            "BTC:0x01e44479c125f7715a3a1e08143c38d58a7bdb86:1792077215584:1792077277935",
+            "BTC:0xf5d81a135f756ca16544e53c20fc20643ec3ad53:1792077185379:1792077250310"
+          ],
+          "transitionObservation": "observed",
+          "emptyText": "",
+          "passed": true
+        }
+      },
+      {
+        "name": "no page exceptions",
+        "passed": true,
+        "detail": []
+      },
+      {
+        "name": "scanner observation capture retired",
+        "passed": true,
+        "detail": []
+      },
+      {
+        "name": "background scanner keeps evaluating",
+        "passed": true,
+        "detail": [
+          {
+            "time": 1792077131888,
+            "evaluatedAt": 1792077129586,
+            "hydration": {
+              "ready": 4,
+              "total": 40,
+              "pending": 36
+            }
+          },
+          {
+            "time": 1792077142192,
+            "evaluatedAt": 1792077141680,
+            "hydration": {
+              "ready": 15,
+              "total": 40,
+              "pending": 25
+            }
+          },
+          {
+            "time": 1792077152496,
+            "evaluatedAt": 1792077150890,
+            "hydration": {
+              "ready": 15,
+              "total": 40,
+              "pending": 25
+            }
+          },
+          {
+            "time": 1792077162801,
+            "evaluatedAt": 1792077161719,
+            "hydration": {
+              "ready": 15,
+              "total": 40,
+              "pending": 25
+            }
+          },
+          {
+            "time": 1792077173105,
+            "evaluatedAt": 1792077169985,
+            "hydration": {
+              "ready": 15,
+              "total": 40,
+              "pending": 25
+            }
+          }
+        ]
+      },
+      {
+        "name": "real background tab restored",
+        "passed": true
+      },
+      {
+        "name": "visible candle proof",
+        "passed": true,
+        "detail": {
+          "status": 200,
+          "rows": 540,
+          "proof": {
+            "verifiedThroughMs": 1792076995003,
+            "verifiedFromMs": 1792051200000,
+            "fetchedAtMs": 1792077022548,
+            "coverageStartMs": 1700625599999,
+            "gapFromMs": 0,
+            "revision": 671613,
+            "serverTimeMs": 1792077476670
+          },
+          "maxAge": "900000",
+          "liveMaxAge": "120000"
+        }
+      },
+      {
+        "name": "separate history and live policy",
+        "passed": true
+      }
+    ],
+    "pageErrors": [],
+    "pendingSources": [],
+    "durationMs": 360000,
+    "backgroundMs": 60000,
+    "lastHydration": {
+      "ready": 40,
+      "total": 40,
+      "pending": 0
+    },
+    "walletFrames": 34
+  },
+  "book": {
+    "ok": true,
+    "passed": 42,
+    "failures": [],
+    "timings": [
+      {
+        "coin": "BTC",
+        "durationMs": 30000,
+        "received": 391,
+        "mutations": 3871,
+        "watchlistCount": 36,
+        "receiveToDom": {
+          "count": 340,
+          "p50Ms": 8.899999976158142,
+          "p95Ms": 16.5,
+          "maxMs": 30.799999952316284
+        },
+        "upstreamIntervals": {
+          "count": 390,
+          "p50Ms": 53.699999928474426,
+          "p95Ms": 213,
+          "maxMs": 493.89999997615814
+        },
+        "sourceAge": {
+          "count": 391,
+          "p50Ms": 337,
+          "p95Ms": 606,
+          "maxMs": 702
+        },
+        "frameGaps": {
+          "count": 1796,
+          "p50Ms": 16.69999999999709,
+          "p95Ms": 16.700000000004366,
+          "maxMs": 33.400000000001455
+        },
+        "longTasks": [],
+        "hidden": false,
+        "rowCount": 51,
+        "feeds": {
+          "deep": {
+            "received": 5,
+            "intervals": {
+              "count": 4,
+              "p50Ms": 5300.199999928474,
+              "p95Ms": 5754.100000023842,
+              "maxMs": 5754.100000023842
+            },
+            "receiveToDom": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          },
+          "fast": {
+            "received": 55,
+            "intervals": {
+              "count": 54,
+              "p50Ms": 539.7000000476837,
+              "p95Ms": 799.3000000715256,
+              "maxMs": 844.1000000238419
+            },
+            "receiveToDom": {
+              "count": 55,
+              "p50Ms": 8.899999976158142,
+              "p95Ms": 15.299999952316284,
+              "maxMs": 16.300000071525574
+            }
+          },
+          "bbo": {
+            "received": 331,
+            "intervals": {
+              "count": 330,
+              "p50Ms": 67.20000004768372,
+              "p95Ms": 230.10000002384186,
+              "maxMs": 493.89999997615814
+            },
+            "receiveToDom": {
+              "count": 285,
+              "p50Ms": 8.899999976158142,
+              "p95Ms": 16.600000023841858,
+              "maxMs": 30.799999952316284
+            }
+          }
+        }
+      },
+      {
+        "coin": "NEAR",
+        "durationMs": 30000,
+        "received": 306,
+        "mutations": 5628,
+        "watchlistCount": 36,
+        "receiveToDom": {
+          "count": 262,
+          "p50Ms": 9.900000095367432,
+          "p95Ms": 16.100000023841858,
+          "maxMs": 36.5
+        },
+        "upstreamIntervals": {
+          "count": 305,
+          "p50Ms": 68.69999992847443,
+          "p95Ms": 299.2000000476837,
+          "maxMs": 551.1999999284744
+        },
+        "sourceAge": {
+          "count": 306,
+          "p50Ms": 334,
+          "p95Ms": 583,
+          "maxMs": 704
+        },
+        "frameGaps": {
+          "count": 1792,
+          "p50Ms": 16.69999999999709,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 33.400000000001455
+        },
+        "longTasks": [],
+        "hidden": false,
+        "rowCount": 51,
+        "feeds": {
+          "deep": {
+            "received": 6,
+            "intervals": {
+              "count": 5,
+              "p50Ms": 5365.900000095367,
+              "p95Ms": 5558.099999904633,
+              "maxMs": 5558.099999904633
+            },
+            "receiveToDom": {
+              "count": 0,
+              "p50Ms": null,
+              "p95Ms": null,
+              "maxMs": null
+            }
+          },
+          "fast": {
+            "received": 55,
+            "intervals": {
+              "count": 54,
+              "p50Ms": 536.3999999761581,
+              "p95Ms": 769.7999999523163,
+              "maxMs": 883.6000000238419
+            },
+            "receiveToDom": {
+              "count": 55,
+              "p50Ms": 8.299999952316284,
+              "p95Ms": 15,
+              "maxMs": 23.299999952316284
+            }
+          },
+          "bbo": {
+            "received": 245,
+            "intervals": {
+              "count": 244,
+              "p50Ms": 92.5,
+              "p95Ms": 359.2000000476837,
+              "maxMs": 552.5
+            },
+            "receiveToDom": {
+              "count": 207,
+              "p50Ms": 10.299999952316284,
+              "p95Ms": 16.199999928474426,
+              "maxMs": 36.5
+            }
+          }
+        }
+      }
+    ]
+  },
+  "sharedFrames": {
+    "ok": true,
+    "sharedEvents": 243,
+    "sharedChannels": {
+      "bbo": 148,
+      "trades": 36,
+      "candle": 23,
+      "l2Book": 30,
+      "allMids": 6
+    },
+    "mismatches": [],
+    "errors": [],
+    "frames": [
+      252,
+      243
+    ],
+    "qualification": "Two live market sockets on the isolated release; no signing credentials or trading mutations."
+  },
+  "persistence": {
+    "status": "passed",
+    "scope": "book",
+    "diagnosticProfile": false,
+    "exitCode": 0,
+    "gates": [
+      {
+        "name": "harness-tests",
+        "status": "passed"
+      },
+      {
+        "name": "readiness",
+        "status": "passed"
+      },
+      {
+        "name": "health",
+        "status": "passed"
+      },
+      {
+        "name": "book",
+        "status": "passed"
+      },
+      {
+        "name": "profile-checkpoint",
+        "status": "passed"
+      },
+      {
+        "name": "profile-restart",
+        "status": "passed"
+      },
+      {
+        "name": "artifacts unchanged",
+        "status": "passed"
+      }
+    ],
+    "fundedTrading": "Not tested; isolated runtime without copied credentials or bot state."
+  },
+  "profileCheckpoint": {
+    "status": "passed",
+    "phase": "capture",
+    "checks": 9,
+    "observations": [
+      {
+        "label": "BTC real executed volume exists",
+        "passed": true,
+        "detail": {
+          "count": 430,
+          "levels": 83,
+          "status": "LIVE"
+        }
+      },
+      {
+        "label": "BTC buy/sell and print totals equal exact-price aggregates",
+        "passed": true,
+        "detail": {
+          "buy": 3.3489500000000034,
+          "sell": 12.724290000000003,
+          "count": 430
+        }
+      },
+      {
+        "label": "NEAR real executed volume exists",
+        "passed": true,
+        "detail": {
+          "count": 337,
+          "levels": 166,
+          "status": "PAUSED"
+        }
+      },
+      {
+        "label": "NEAR buy/sell and print totals equal exact-price aggregates",
+        "passed": true,
+        "detail": {
+          "buy": 28530.700000000004,
+          "sell": 14963.499999999996,
+          "count": 337
+        }
+      },
+      {
+        "label": "BTC repeated reads preserve monotonically accumulated totals",
+        "passed": true,
+        "detail": {
+          "before": 430,
+          "after": 458
+        }
+      },
+      {
+        "label": "NEAR repeated reads preserve monotonically accumulated totals",
+        "passed": true,
+        "detail": {
+          "before": 337,
+          "after": 337
+        }
+      },
+      {
+        "label": "collector continues after the browser closes",
+        "passed": true,
+        "detail": {
+          "BTC": {
+            "before": 430,
+            "after": 458
+          },
+          "NEAR": {
+            "before": 337,
+            "after": 337
+          }
+        }
+      },
+      {
+        "label": "BTC atomic checkpoint contains observed history",
+        "passed": true,
+        "detail": {
+          "coin": "BTC",
+          "network": "mainnet",
+          "profileId": "37768617cfcb369ccfb80a2bf64c3ba1-1-1792077612803",
+          "generation": 1,
+          "revision": 215,
+          "startedAt": 1792077614801,
+          "coveredThrough": 1792077699215,
+          "checkpointAt": 1792077699215,
+          "status": "LIVE",
+          "gaps": [],
+          "pausedAt": 0,
+          "levelCount": 89,
+          "buyVol": 3.3678400000000037,
+          "sellVol": 12.762610000000006,
+          "count": 454,
+          "latestTime": 1792077698317,
+          "replayFloor": 1792077578317
+        }
+      },
+      {
+        "label": "NEAR atomic checkpoint contains observed history",
+        "passed": true,
+        "detail": {
+          "coin": "NEAR",
+          "network": "mainnet",
+          "profileId": "3151302d5f491d1617f62fb872e2559f-1-1792077650187",
+          "generation": 1,
+          "revision": 100,
+          "startedAt": 1792077650346,
+          "coveredThrough": 1792077691694,
+          "checkpointAt": 1792077694215,
+          "status": "PAUSED",
+          "gaps": [
+            {
+              "from": 1792077685320,
+              "to": 1792077688327,
+              "reason": "Collection interrupted"
+            }
+          ],
+          "pausedAt": 1792077691694,
+          "levelCount": 166,
+          "buyVol": 28530.700000000004,
+          "sellVol": 14963.499999999996,
+          "count": 337,
+          "latestTime": 1792077691062,
+          "replayFloor": 1792077571062
+        }
+      }
+    ]
+  },
+  "profileRestart": {
+    "status": "passed",
+    "phase": "restart",
+    "checks": 7,
+    "observations": [
+      {
+        "label": "BTC server restart restores totals and profile identity",
+        "passed": true,
+        "detail": {
+          "before": 458,
+          "after": 616,
+          "status": "GAPS"
+        }
+      },
+      {
+        "label": "BTC restart interval is explicitly unverified",
+        "passed": true,
+        "detail": [
+          {
+            "from": 1792077700229,
+            "to": 1792077759347,
+            "reason": "Collection interrupted"
+          }
+        ]
+      },
+      {
+        "label": "NEAR server restart restores totals and profile identity",
+        "passed": true,
+        "detail": {
+          "before": 337,
+          "after": 337,
+          "status": "PAUSED"
+        }
+      },
+      {
+        "label": "NEAR restart interval is explicitly unverified",
+        "passed": true,
+        "detail": [
+          {
+            "from": 1792077685320,
+            "to": 1792077688327,
+            "reason": "Collection interrupted"
+          }
+        ]
+      },
+      {
+        "label": "explicit reset creates an empty new generation",
+        "passed": true,
+        "detail": {
+          "coin": "NEAR",
+          "network": "mainnet",
+          "profileId": "3151302d5f491d1617f62fb872e2559f-2-1792077781932",
+          "generation": 2,
+          "revision": 1,
+          "startedAt": 1792077781932,
+          "coveredThrough": 0,
+          "checkpointAt": 1792077781932,
+          "status": "PAUSED",
+          "gaps": [],
+          "pausedAt": 1792077781932,
+          "levelCount": 0,
+          "buyVol": 0,
+          "sellVol": 0,
+          "count": 0,
+          "latestTime": 0,
+          "replayFloor": 0,
+          "full": true,
+          "baseRevision": 0,
+          "levels": []
+        }
+      },
+      {
+        "label": "reset archives all previous observed volume",
+        "passed": true,
+        "detail": {
+          "coin": "NEAR",
+          "network": "mainnet",
+          "profileId": "3151302d5f491d1617f62fb872e2559f-1-1792077650187",
+          "generation": 1,
+          "revision": 102,
+          "startedAt": 1792077650346,
+          "coveredThrough": 1792077691694,
+          "checkpointAt": 1792077781932,
+          "status": "PAUSED",
+          "gaps": [
+            {
+              "from": 1792077685320,
+              "to": 1792077688327,
+              "reason": "Collection interrupted"
+            }
+          ],
+          "pausedAt": 1792077691694,
+          "levelCount": 166,
+          "buyVol": 28530.700000000004,
+          "sellVol": 14963.499999999996,
+          "count": 337,
+          "latestTime": 1792077691062,
+          "replayFloor": 1792077571062
+        }
+      },
+      {
+        "label": "late reset cannot overwrite the new profile",
+        "passed": true,
+        "detail": 409
+      }
+    ]
+  },
+  "operator": {
+    "pid": 77528,
+    "processStartedLocal": "2026-10-14 08:56:33 PDT",
+    "samples": [
+      {
+        "at": "2026-10-15T15:14:40.323169+00:00",
+        "health": {
+          "api_healthy": true,
+          "bybit_liquidations": {
+            "ready": true,
+            "requestedTopics": 281,
+            "subscribedTopics": 281,
+            "rejectedTopics": 0
+          },
+          "cached_prices": 2350,
+          "market_websocket": true,
+          "ready": true,
+          "status": "ok",
+          "stream_clients": 1,
+          "uptime_seconds": 48739.641652834
+        },
+        "sourceHealth": {
+          "Bloomberg Markets": {
+            "provider": "Bloomberg Markets",
+            "lastAttemptAt": "2026-10-15T15:14:21.569285Z",
+            "lastSuccessAt": "2026-10-15T15:14:21.569285Z",
+            "items": 20
+          },
+          "CoinDesk": {
+            "provider": "CoinDesk",
+            "lastAttemptAt": "2026-10-15T15:14:21.285539Z",
+            "lastSuccessAt": "2026-10-15T15:14:21.285539Z",
+            "items": 25
+          },
+          "Cointelegraph": {
+            "provider": "Cointelegraph",
+            "lastAttemptAt": "2026-10-15T15:14:21.36871Z",
+            "lastSuccessAt": "2026-10-15T15:14:21.36871Z",
+            "items": 30
+          },
+          "CryptoSlate": {
+            "provider": "CryptoSlate",
+            "lastAttemptAt": "2026-10-15T15:13:41.522434Z",
+            "lastSuccessAt": "2026-10-15T15:13:41.522434Z",
+            "items": 10
+          },
+          "Decrypt": {
+            "provider": "Decrypt",
+            "lastAttemptAt": "2026-10-15T15:14:21.329296Z",
+            "lastSuccessAt": "2026-10-15T15:14:21.329296Z",
+            "items": 36
+          },
+          "European Central Bank": {
+            "provider": "European Central Bank",
+            "lastAttemptAt": "2026-10-15T15:14:02.285339Z",
+            "lastSuccessAt": "2026-10-15T15:14:02.285339Z",
+            "items": 15
+          },
+          "Federal Reserve": {
+            "provider": "Federal Reserve",
+            "lastAttemptAt": "2026-10-15T15:14:21.604937Z",
+            "lastSuccessAt": "2026-10-15T15:14:21.604937Z",
+            "items": 20
+          },
+          "U.S. CFTC": {
+            "provider": "U.S. CFTC",
+            "lastAttemptAt": "2026-10-15T15:13:21.742851Z",
+            "lastSuccessAt": "2026-10-15T15:13:21.742851Z",
+            "items": 10
+          },
+          "U.S. EIA": {
+            "provider": "U.S. EIA",
+            "lastAttemptAt": "2026-10-15T15:14:21.909386Z",
+            "lastSuccessAt": "2026-10-15T15:14:21.909386Z",
+            "items": 17
+          },
+          "U.S. EIA Press": {
+            "provider": "U.S. EIA Press",
+            "lastAttemptAt": "2026-10-15T15:14:22.621596Z",
+            "lastSuccessAt": "2026-10-15T15:14:22.621596Z",
+            "items": 12
+          },
+          "U.S. SEC": {
+            "provider": "U.S. SEC",
+            "lastAttemptAt": "2026-10-15T15:13:41.846456Z",
+            "lastSuccessAt": "2026-10-15T15:13:41.846456Z",
+            "items": 25
+          },
+          "google-news-rss": {
+            "provider": "google-news-rss",
+            "lastAttemptAt": "2026-10-15T15:13:08.712213Z",
+            "lastSuccessAt": "2026-10-15T15:13:08.712213Z",
+            "items": 6
+          }
+        },
+        "metrics": {
+          "go_goroutines": 54.0,
+          "go_memstats_heap_alloc_bytes": 1435380208.0,
+          "process_resident_memory_bytes": 2242150400.0,
+          "process_cpu_seconds_total": 9761.973635
+        }
+      },
+      {
+        "at": "2026-10-15T15:16:59.613916+00:00",
+        "health": {
+          "api_healthy": true,
+          "bybit_liquidations": {
+            "ready": true,
+            "requestedTopics": 281,
+            "subscribedTopics": 281,
+            "rejectedTopics": 0
+          },
+          "cached_prices": 2356,
+          "market_websocket": true,
+          "ready": true,
+          "status": "ok",
+          "stream_clients": 1,
+          "uptime_seconds": 48878.636103959
+        },
+        "sourceHealth": {
+          "Bloomberg Markets": {
+            "provider": "Bloomberg Markets",
+            "lastAttemptAt": "2026-10-15T15:16:41.604818Z",
+            "lastSuccessAt": "2026-10-15T15:16:41.604818Z",
+            "items": 20
+          },
+          "CoinDesk": {
+            "provider": "CoinDesk",
+            "lastAttemptAt": "2026-10-15T15:16:41.266548Z",
+            "lastSuccessAt": "2026-10-15T15:16:41.266548Z",
+            "items": 25
+          },
+          "Cointelegraph": {
+            "provider": "Cointelegraph",
+            "lastAttemptAt": "2026-10-15T15:16:41.361436Z",
+            "lastSuccessAt": "2026-10-15T15:16:41.361436Z",
+            "items": 30
+          },
+          "CryptoSlate": {
+            "provider": "CryptoSlate",
+            "lastAttemptAt": "2026-10-15T15:13:41.522434Z",
+            "lastSuccessAt": "2026-10-15T15:13:41.522434Z",
+            "items": 10
+          },
+          "Decrypt": {
+            "provider": "Decrypt",
+            "lastAttemptAt": "2026-10-15T15:16:41.315533Z",
+            "lastSuccessAt": "2026-10-15T15:16:41.315533Z",
+            "items": 36
+          },
+          "European Central Bank": {
+            "provider": "European Central Bank",
+            "lastAttemptAt": "2026-10-15T15:16:43.423385Z",
+            "lastSuccessAt": "2026-10-15T15:16:43.423385Z",
+            "items": 15
+          },
+          "Federal Reserve": {
+            "provider": "Federal Reserve",
+            "lastAttemptAt": "2026-10-15T15:16:21.791129Z",
+            "lastSuccessAt": "2026-10-15T15:16:01.682185Z",
+            "lastError": "feed returned 404",
+            "items": 20
+          },
+          "U.S. CFTC": {
+            "provider": "U.S. CFTC",
+            "lastAttemptAt": "2026-10-15T15:13:21.742851Z",
+            "lastSuccessAt": "2026-10-15T15:13:21.742851Z",
+            "items": 10
+          },
+          "U.S. EIA": {
+            "provider": "U.S. EIA",
+            "lastAttemptAt": "2026-10-15T15:16:41.938423Z",
+            "lastSuccessAt": "2026-10-15T15:16:41.938423Z",
+            "items": 17
+          },
+          "U.S. EIA Press": {
+            "provider": "U.S. EIA Press",
+            "lastAttemptAt": "2026-10-15T15:16:42.890838Z",
+            "lastSuccessAt": "2026-10-15T15:16:42.890838Z",
+            "items": 12
+          },
+          "U.S. SEC": {
+            "provider": "U.S. SEC",
+            "lastAttemptAt": "2026-10-15T15:16:21.747166Z",
+            "lastSuccessAt": "2026-10-15T15:16:21.747166Z",
+            "items": 25
+          },
+          "google-news-rss": {
+            "provider": "google-news-rss",
+            "lastAttemptAt": "2026-10-15T15:16:31.227206Z",
+            "lastSuccessAt": "2026-10-15T15:16:31.227206Z",
+            "items": 6
+          }
+        },
+        "metrics": {
+          "go_goroutines": 57.0,
+          "go_memstats_heap_alloc_bytes": 1203673328.0,
+          "process_resident_memory_bytes": 2004549632.0,
+          "process_cpu_seconds_total": 9803.916672
+        }
+      },
+      {
+        "at": "2026-10-15T15:20:28.013851+00:00",
+        "health": {
+          "api_healthy": true,
+          "bybit_liquidations": {
+            "ready": true,
+            "requestedTopics": 281,
+            "subscribedTopics": 281,
+            "rejectedTopics": 0
+          },
+          "cached_prices": 2356,
+          "market_websocket": true,
+          "ready": true,
+          "status": "ok",
+          "stream_clients": 1,
+          "uptime_seconds": 49087.087420042
+        },
+        "sourceHealth": {
+          "Bloomberg Markets": {
+            "provider": "Bloomberg Markets",
+            "lastAttemptAt": "2026-10-15T15:20:21.554912Z",
+            "lastSuccessAt": "2026-10-15T15:20:21.554912Z",
+            "items": 20
+          },
+          "CoinDesk": {
+            "provider": "CoinDesk",
+            "lastAttemptAt": "2026-10-15T15:20:21.269892Z",
+            "lastSuccessAt": "2026-10-15T15:20:21.269892Z",
+            "items": 25
+          },
+          "Cointelegraph": {
+            "provider": "Cointelegraph",
+            "lastAttemptAt": "2026-10-15T15:20:21.356205Z",
+            "lastSuccessAt": "2026-10-15T15:20:21.356205Z",
+            "items": 30
+          },
+          "CryptoSlate": {
+            "provider": "CryptoSlate",
+            "lastAttemptAt": "2026-10-15T15:19:01.553755Z",
+            "lastSuccessAt": "2026-10-15T15:19:01.553755Z",
+            "items": 10
+          },
+          "Decrypt": {
+            "provider": "Decrypt",
+            "lastAttemptAt": "2026-10-15T15:20:21.317964Z",
+            "lastSuccessAt": "2026-10-15T15:20:21.317964Z",
+            "items": 56
+          },
+          "European Central Bank": {
+            "provider": "European Central Bank",
+            "lastAttemptAt": "2026-10-15T15:19:34.202224Z",
+            "lastSuccessAt": "2026-10-15T15:19:34.202224Z",
+            "items": 15
+          },
+          "Federal Reserve": {
+            "provider": "Federal Reserve",
+            "lastAttemptAt": "2026-10-15T15:20:21.590009Z",
+            "lastSuccessAt": "2026-10-15T15:20:21.590009Z",
+            "items": 20
+          },
+          "U.S. CFTC": {
+            "provider": "U.S. CFTC",
+            "lastAttemptAt": "2026-10-15T15:18:41.824915Z",
+            "lastSuccessAt": "2026-10-15T15:18:41.824915Z",
+            "items": 10
+          },
+          "U.S. EIA": {
+            "provider": "U.S. EIA",
+            "lastAttemptAt": "2026-10-15T15:20:23.753171Z",
+            "lastSuccessAt": "2026-10-15T15:20:23.753171Z",
+            "items": 17
+          },
+          "U.S. EIA Press": {
+            "provider": "U.S. EIA Press",
+            "lastAttemptAt": "2026-10-15T15:20:23.884996Z",
+            "lastSuccessAt": "2026-10-15T15:20:23.884996Z",
+            "items": 12
+          },
+          "U.S. SEC": {
+            "provider": "U.S. SEC",
+            "lastAttemptAt": "2026-10-15T15:20:01.589495Z",
+            "lastSuccessAt": "2026-10-15T15:20:01.589495Z",
+            "items": 25
+          },
+          "google-news-rss": {
+            "provider": "google-news-rss",
+            "lastAttemptAt": "2026-10-15T15:18:28.733367Z",
+            "lastSuccessAt": "2026-10-15T15:18:28.733367Z",
+            "items": 6
+          }
+        },
+        "metrics": {
+          "go_goroutines": 53.0,
+          "go_memstats_heap_alloc_bytes": 1199537312.0,
+          "process_resident_memory_bytes": 651722752.0,
+          "process_cpu_seconds_total": 9858.615927
+        }
+      }
+    ],
+    "currentEntryPoints": [
+      "/dist/styles-ANFKD7OH.css",
+      "/config.js",
+      "/dist/main-LBZMGVZM.js"
+    ],
+    "servedHTMLMatchesDisk": true,
+    "servedAssetsChecked": 41,
+    "servedAssetMismatches": [],
+    "errorCounterIncrements": {
+      "pez_news_fetch_total{provider=\"Federal Reserve\",result=\"error\"}": 1.0
+    }
+  },
+  "intermediate": [
+    "Sandbox denied httptest socket listeners; complete permitted Go race rerun passed.",
+    "Initial independent web staging omitted nested dependency dist directories; corrected staging reproduced current release exactly.",
+    "Initial vendor verification could not populate the restricted module cache; fresh downloads and regeneration in isolated temporary storage passed."
+  ],
+  "observations": [
+    "A Federal Reserve RSS poll returned 404 and recovered before the final operator sample.",
+    "Saved candle structure passes with 72 qualified missing intervals.",
+    "Large retained candle history consumes substantial memory; bounded metric samples do not establish overnight leak absence.",
+    "First isolated shutdown completed its 960-series snapshot in about 68 seconds.",
+    "27 older raw frontend assets retained to support older open tabs."
+  ],
+  "limitations": [
+    "No funded execution or live trigger/protection fill test.",
+    "No controlled OS sleep/wake, overnight soak or real calendar rollover.",
+    "No scanner predictive-calibration or full historical exchange-agreement claim.",
+    "Optional credentialed provider coverage remains outside the isolated public-feed runtime."
+  ],
+  "rawReportSHA256": {
+    "/private/tmp/pez-review-20261015-backend/comparison.json": "b63a3dec834d493a6d507262b2d83a6663bff9c29c9eaa16c101a4122d195650",
+    "/private/tmp/pez-review-20261015-backend/hyperliquid-server": "3eab2a064c959be7bfc3cc90823c343d4398088cf29d2344e2b2525f942ce6fe",
+    "/private/tmp/pez-review-20261015-backend/normalized-comparison.json": "01cd1b6db0dc027345e08757181c694c7a9dfa2173fc13cda26ee66ee64b3b27",
+    "/private/tmp/pez-review-20261015-backend/sections.json": "ec722d3ea38a668a0a791198e323ce75a6b5bfd34557e5b7f0b09959dd117581",
+    "/private/tmp/pez-review-20261015-backend.log": "65ee2436adaa6030d598611b839c66de5dcd47982afdec73905b978cb42297b8",
+    "/private/tmp/pez-review-20261015-build-final/build.log": "92b8fd3ec0ab36efccbd5fe3cfc0d954ea59c0fe327faaea8a867c8b81bfba6f",
+    "/private/tmp/pez-review-20261015-build-final/comparison.json": "4a999cf1f24ce95a02f07313467dc6e443fa9104193d927e063c3b0bf76d82b4",
+    "/private/tmp/pez-review-20261015-build-final.log": "4a999cf1f24ce95a02f07313467dc6e443fa9104193d927e063c3b0bf76d82b4",
+    "/private/tmp/pez-review-20261015-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/private/tmp/pez-review-20261015-candles.json": "5facf0dcf9f8a66e925b6bc5e307cdabfba561b107938fc0f067fac5f30f6a5d",
+    "/private/tmp/pez-review-20261015-candles.log": "5facf0dcf9f8a66e925b6bc5e307cdabfba561b107938fc0f067fac5f30f6a5d",
+    "/private/tmp/pez-review-20261015-compression.json": "7c6fdc2fb960bf46eb9a4fc8a794d88f5b110869a3270167eec79a6447fb28e5",
+    "/private/tmp/pez-review-20261015-doc-limits.txt": "ddd2e0a9795ba219b5359863b1865c3fb5488d74034d59589c609d7e5ec6f7d3",
+    "/private/tmp/pez-review-20261015-endpoints.json": "204ae0a787ca874525996d1feec33fba73a155c2c291286d7cb412ce2616ebe8",
+    "/private/tmp/pez-review-20261015-evidence.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/private/tmp/pez-review-20261015-fanout.json": "cdb6e1480a7acdcc98b26963033de26262fc7b08ff60cf9b233a0ca7b9bbb872",
+    "/private/tmp/pez-review-20261015-go-race-permitted.jsonl": "5a83d693882956e0465086bf45b04db13b3ab6c3f3c251fb44c17ef4f9971a58",
+    "/private/tmp/pez-review-20261015-go-race.jsonl": "d6866f0040868247c1dd51e35f3700d116f1dbeeabdc8667b21221aecd20d26d",
+    "/private/tmp/pez-review-20261015-go-summary.json": "2c8c29b5fd487366682f99df39cbd169a3c6f5980b052c0d652b2466c6ddf63d",
+    "/private/tmp/pez-review-20261015-harness.log": "181b124b20db564e0a571008e01040baf32e283481331adf86ac957fec32049b",
+    "/private/tmp/pez-review-20261015-live/book.log": "a14cc369b6d302dfdf98898b860808d989be3fbdd393ad534f3eda2c9e01e0bc",
+    "/private/tmp/pez-review-20261015-live/chart.log": "7d378aeaf4d6527837932dd96d0b54f702cc45e924079dae951773493d965211",
+    "/private/tmp/pez-review-20261015-live/dom-buy-flash.png": "a27cf1c5e11897babba4d5bb079d49117fea53405440590d2cc520bcc5e52386",
+    "/private/tmp/pez-review-20261015-live/dom-panel.png": "46fd8c9034c9ff611beec8c11e1c9fb912fd4fdaed761438652781e9c1a53617",
+    "/private/tmp/pez-review-20261015-live/dom-sell-flash.png": "f26f38672eaa222211e3ab34f13cbd08bbea153be56c74f5d058429447e72ba5",
+    "/private/tmp/pez-review-20261015-live/gates.tsv": "cad7ed802f6f34fa5951eda69fee4bad1753d6c2d5861af2c9f9875b87a56cf5",
+    "/private/tmp/pez-review-20261015-live/harness-tests.log": "9d8c77ace4d75d701c39fd4f570622aae0a65e68632d2b62a05a9a7f6fccba83",
+    "/private/tmp/pez-review-20261015-live/health.log": "ebe13a0b038c3ca3a8ea4094cdcbe1663aed8df7751f29402b8abb524a8f8aba",
+    "/private/tmp/pez-review-20261015-live/initial-artifacts.json": "f854209d67fcb6c743bbce86c5d3f3a5269fffb3c643c85015242201a39fa4b8",
+    "/private/tmp/pez-review-20261015-live/readiness.json": "a2f2cc33322dda67186c0de443af31033264fe0ef9138c288a472dd900a1ae77",
+    "/private/tmp/pez-review-20261015-live/recovery.json": "ba40da4b5c1d208edb5ee6a97baab541b213be72e7416426df42c792b0132736",
+    "/private/tmp/pez-review-20261015-live/recovery.log": "33a6d7a1df3933710a6d95aae6da8c276ca88621028d06556433cbc6bb7f9e97",
+    "/private/tmp/pez-review-20261015-live/scanner.json": "97298716240cdb295303cc3be1ae0851b6df79f6b10f9c6736ec7536492bccb7",
+    "/private/tmp/pez-review-20261015-live/scanner.log": "1526e730f33e1de62084e5df1d36943fd5b7773a6c3055d5859d9c234870c50e",
+    "/private/tmp/pez-review-20261015-live/server.log": "ce760e2cc7ff5a31253db4c482c17a06018e692d4a58802ac18ccadc82d6b8bc",
+    "/private/tmp/pez-review-20261015-live/summary.json": "5be2306a3f988e8d076c69d76ae63d964bddc281fb5cca23dc574a2f0b75dcff",
+    "/private/tmp/pez-review-20261015-live.log": "baa4290ff8e1e457c9328ca44510ad2a0bc64fb8c6625b68f7e16203c8c8b73a",
+    "/private/tmp/pez-review-20261015-operator-final.json": "9f0f6c2c887e9e0ef899770f16071d48de6176113a4634b15fffaf6bb01e2121",
+    "/private/tmp/pez-review-20261015-operator-final.log": "9f0f6c2c887e9e0ef899770f16071d48de6176113a4634b15fffaf6bb01e2121",
+    "/private/tmp/pez-review-20261015-operator-final.prom": "a5a5016dd34e2d754c0e047c5769df32c7ab48f0c142eead378f2d72e6e0690c",
+    "/private/tmp/pez-review-20261015-operator-followup.json": "40bd723630c587c54f78ba1d17b042a9932a8102162dffdcad882599877e5b18",
+    "/private/tmp/pez-review-20261015-operator-followup.prom": "cb20e813146cb8a2c749b4f2e0de1c8f25820d1306f3e1d31e02752b6bfa6de8",
+    "/private/tmp/pez-review-20261015-operator-initial.json": "52d243f0e2ec4c11f78e33302b7123d4494ba21c995fe0e9857bff6e1bbe01bf",
+    "/private/tmp/pez-review-20261015-operator-initial.prom": "f11a02b759897c261179df8fe2e720b8f3ac46d18f5aa09c86c3c4661d408efa",
+    "/private/tmp/pez-review-20261015-persistence/book.log": "0a201b0798c3e9042724b071acd8c00d7033cdbe382fac0161edc846b3e46232",
+    "/private/tmp/pez-review-20261015-persistence/dom-buy-flash.png": "974f8297eb1094253c9317ea90ca4f9c00a7944b96e859436fa44bfebcfb872f",
+    "/private/tmp/pez-review-20261015-persistence/dom-panel.png": "e6c8fa6d4c1e51d3adcb45c1a1fa7a17aac304b81dc02637341659a659513196",
+    "/private/tmp/pez-review-20261015-persistence/dom-sell-flash.png": "4f576bc3a990c775e8be0bc9bfafe54e9ca788de44f1294e4691f5ddf5914689",
+    "/private/tmp/pez-review-20261015-persistence/gates.tsv": "cbda425d2fe2aa478ec1bf2661142b7c696b7d6029c06719970d3a828413b8c2",
+    "/private/tmp/pez-review-20261015-persistence/harness-tests.log": "acda556c38935639009ee64a13df6c0347fc1c9d58692bb5e97a5295d5a56835",
+    "/private/tmp/pez-review-20261015-persistence/health.log": "5cb27557800a397202f68f907fb862afc07974b2b9709cd63b398868822d6b11",
+    "/private/tmp/pez-review-20261015-persistence/initial-artifacts.json": "f854209d67fcb6c743bbce86c5d3f3a5269fffb3c643c85015242201a39fa4b8",
+    "/private/tmp/pez-review-20261015-persistence/profile-baseline.json": "1496640c02eb3c2b9712a0ac6dbeedcee7c174baa88791989e889dd5e5047172",
+    "/private/tmp/pez-review-20261015-persistence/profile-checkpoint.log": "d728dd1b412d7cee7239cc38959965d7922a4b8ca26e70e4047fc71315e64199",
+    "/private/tmp/pez-review-20261015-persistence/profile-restart.log": "090739e4f155bcecf0b4d6c0623b27cde7a07d463ccafcedd11f18575b21307b",
+    "/private/tmp/pez-review-20261015-persistence/readiness.json": "a2f2cc33322dda67186c0de443af31033264fe0ef9138c288a472dd900a1ae77",
+    "/private/tmp/pez-review-20261015-persistence/restart-readiness.json": "09821b4cb950b7d9b718096b66685f4b91c021f97bb394acc53e4a0ce82ec27c",
+    "/private/tmp/pez-review-20261015-persistence/server.log": "c437f7e6b648445b36282f286adb9c90c30c51cbfd3add309ed48cc901e90083",
+    "/private/tmp/pez-review-20261015-persistence/summary.json": "7bd98e76c32614fae95d019115095e34ad88c0b7f4119e6f3ac175f36bc249db",
+    "/private/tmp/pez-review-20261015-persistence.log": "6c6b2117b1ea40964646bb506d56c9520fbc31057f307d60faf926ef4785db5d",
+    "/private/tmp/pez-review-20261015-profiles.json": "3737525870341734c81a90e388bf3af5e292cfa2d3f36719e8eaa415efd43c75",
+    "/private/tmp/pez-review-20261015-python.log": "5fe2b9718c9c9de51e9b8911cb6e9de2d542779e7318cfc887135031778dcc37",
+    "/private/tmp/pez-review-20261015-scanner-parity.json": "eb2b5a2b3f5e20eee3bbccdd0ea1f2d1c7af444b314d67e2beb50efde84114c7",
+    "/private/tmp/pez-review-20261015-scanner-parity.log": "eb2b5a2b3f5e20eee3bbccdd0ea1f2d1c7af444b314d67e2beb50efde84114c7",
+    "/private/tmp/pez-review-20261015-source-drift.json": "c371dd9c68ba4b106f0a0024d6317959cb6f7844e588e0f16f4c37e41e8e4315",
+    "/private/tmp/pez-review-20261015-source-manifest.json": "67fe0ec477911ed22b2d08d03fbb06d281f19eda82eed7cdd59a345faf9f2315",
+    "/private/tmp/pez-review-20261015-vendor-permitted.log": "eb09d7b3e9960ef288cb69d76a4fa4933a9ee0e60a8a631af2be2f8cefc75147",
+    "/private/tmp/pez-review-20261015-vendor.log": "73c6bdcf3f950ffd4af599d91aaef0432bde194a93259f24078bb527c6f073ee",
+    "/private/tmp/pez-review-20261015-vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/private/tmp/pez-review-20261015-web-tests.log": "0b480f95a7cc109fbb8f2c4581f4026388f688c2f7b2d474d6f64f0b1cfeabaf"
+  }
+}

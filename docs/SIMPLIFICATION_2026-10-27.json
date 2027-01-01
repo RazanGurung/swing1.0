@@ -1,0 +1,157 @@
+{
+  "date": "2026-10-27",
+  "scope": "Behavior-preserving chart calculation and projection-validation consolidation",
+  "sourceChanges": {
+    "added": 85,
+    "removed": 524,
+    "netRemoved": 439,
+    "files": [
+      {
+        "path": "scripts/price_projection_validation.mjs",
+        "added": 2,
+        "removed": 56,
+        "sha256": "05426d98b01dc9e7b1a7e79d94fb155496204d24798f9597c22d8b13a5f83f97"
+      },
+      {
+        "path": "scripts/week_path_projection_validation.mjs",
+        "added": 2,
+        "removed": 56,
+        "sha256": "2375fb4f71874cfe5f045f148ea82ca61fc46dab51f177ed4d90aa173e791bb2"
+      },
+      {
+        "path": "web/src/chart/candle-overlay.js",
+        "added": 12,
+        "removed": 384,
+        "sha256": "2e5500e150a197c2fc22c75d355b3100153d51929553fd3ad338b033441629aa"
+      },
+      {
+        "path": "web/src/chart/liquidation-clusters.js",
+        "added": 2,
+        "removed": 5,
+        "sha256": "52f2058c120f301f7392df25f8478465440e38b24bd06b06bb291a77f7098a76"
+      },
+      {
+        "path": "web/src/chart/monthly-volume-profile.js",
+        "added": 1,
+        "removed": 6,
+        "sha256": "6c30cf259df21bb4a8b13b5dfaea0678d116bc71ed90111e7dac17f683922907"
+      },
+      {
+        "path": "web/src/chart/session-vwap.js",
+        "added": 1,
+        "removed": 6,
+        "sha256": "3344f870a04af4c041db805a71e6ce78f07dc03d618e7fe06c20d378cfc7eaf4"
+      },
+      {
+        "path": "web/src/chart/vwap-bands.js",
+        "added": 1,
+        "removed": 6,
+        "sha256": "cbc94be11ac51fea14bbb193109735cba859bb544e4b418e85cf38f8872ed22d"
+      },
+      {
+        "path": "web/src/chart/whale-markers.js",
+        "added": 2,
+        "removed": 5,
+        "sha256": "870b4dc69da822ddb549588c53c1cb93438aa362c0c6b2f785c054aca90bf01a"
+      },
+      {
+        "path": "scripts/lib/projection-validation.mjs",
+        "added": 62,
+        "removed": 0,
+        "sha256": "780804fd19485131232764625dba50c4d061c407ea23f51bbf6cc9d09e0c74fc"
+      }
+    ]
+  },
+  "differential": {
+    "renkoAndSizingComparisons": 6259,
+    "timestampComparisons": 51,
+    "result": "identical",
+    "seed": "0x1234abcd",
+    "fixtures": 326
+  },
+  "projectionParity": [
+    {
+      "mode": "price",
+      "identical": true,
+      "sha256": "8d813d8978ef2913ae693a10d697ce4014bef3c2eec88d003c710f6dd61ae124",
+      "testSamples": {
+        "analogue-v1": 23,
+        "volatility-baseline-v1": 23
+      }
+    },
+    {
+      "mode": "week",
+      "identical": true,
+      "sha256": "56bc8695670e002d4d8707fa534736f9558d0eaaaa5f0afa968295d7d530c118",
+      "testSamples": {
+        "week-vol-baseline-v1": 8
+      }
+    },
+    {
+      "mode": "month",
+      "identical": true,
+      "sha256": "7b5091397e446327cf0bc95afdf9c8b8a9242c2d693a7e4b4ea1d096cef2d40e",
+      "testSamples": {
+        "volatility-baseline-v1": 3
+      }
+    }
+  ],
+  "bundles": {
+    "before": {
+      "raw": 1297598,
+      "gzip": 401336,
+      "brotli": 363943,
+      "assets": 42,
+      "verifiedVariants": 84
+    },
+    "after": {
+      "raw": 1292797,
+      "gzip": 400092,
+      "brotli": 363654,
+      "assets": 42,
+      "verifiedVariants": 84
+    },
+    "reductionBytes": {
+      "raw": 4801,
+      "gzip": 1244,
+      "brotli": 289
+    }
+  },
+  "tests": {
+    "frontendBaseline": {
+      "files": 200,
+      "passed": 1964
+    },
+    "frontendFinal": {
+      "files": 200,
+      "passed": 1964
+    },
+    "python": {
+      "passed": 166
+    },
+    "nodeHarness": {
+      "passed": 19
+    }
+  },
+  "liveChart": {
+    "status": "blocked by environment",
+    "harness": "passed",
+    "readiness": "failed",
+    "chart": "not-run",
+    "chartHistory": "not-run",
+    "reason": "Local TCP bind denied (operation not permitted) and api.hyperliquid.xyz DNS unavailable. No browser/chart market acceptance claimed."
+  },
+  "release": {
+    "entry": "/dist/main-Q7PCESA6.js",
+    "stylesheet": "/dist/styles-E7OL4HRQ.css",
+    "backendSha256": "c9e552ec550380bf9ed877b6bebb9151cf54b554a9ea131e546af163a42c759a",
+    "backendRebuilt": false,
+    "operatorRestarted": false,
+    "priorRawAssetsRetained": true
+  },
+  "rollback": {
+    "sourceArchive": "/private/tmp/pez-simplification-20261027/source-before.tgz",
+    "releaseArchive": "/private/tmp/pez-simplification-20261027/dist-before.tgz",
+    "patch": "/private/tmp/pez-simplification-20261027/source.patch"
+  }
+}

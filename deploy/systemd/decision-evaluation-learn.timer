@@ -1,0 +1,13 @@
+[Unit]
+Description=Decision evaluation learn: UTC 05, 11, 17, 23 at :35:30 (heavy lock)
+
+[Timer]
+OnCalendar=*-*-* 05/6:35:30 UTC
+AccuracySec=30s
+RandomizedDelaySec=15s
+OnBootSec=17min
+Persistent=true
+Unit=decision-evaluation-learn.service
+
+[Install]
+WantedBy=timers.target

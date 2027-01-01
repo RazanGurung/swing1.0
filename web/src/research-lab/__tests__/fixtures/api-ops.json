@@ -1,0 +1,1561 @@
+{
+ "api_version": 1,
+ "state": "ok",
+ "freshness": {
+  "generated_at": "2026-12-25T18:23:52Z",
+  "age_seconds": 25.6618617,
+  "stale": false,
+  "stale_after_seconds": 315360000
+ },
+ "data": {
+  "candles": {
+   "candles": [
+    {
+     "age_seconds": 7700.328,
+     "earliest_open": "2026-12-22T00:00:00Z",
+     "expected_interval": "4h bars observed by the JEV snapshot collector",
+     "latest_observation": "2026-12-25T16:15:31Z",
+     "latest_open": "2026-12-25T12:00:00Z",
+     "records": 22,
+     "symbol": "BTC",
+     "timeframe": "4h"
+    },
+    {
+     "age_seconds": 7700.328,
+     "earliest_open": "2026-12-22T00:00:00Z",
+     "expected_interval": "4h bars observed by the JEV snapshot collector",
+     "latest_observation": "2026-12-25T16:15:31Z",
+     "latest_open": "2026-12-25T12:00:00Z",
+     "records": 22,
+     "symbol": "ETH",
+     "timeframe": "4h"
+    }
+   ],
+   "perps": [
+    {
+     "age_seconds": 230.713,
+     "earliest_source": "2026-12-24T16:17:19Z",
+     "fields": "open interest, funding rate, mark price",
+     "latest_observation": "2026-12-25T18:20:01Z",
+     "latest_source": "2026-12-25T18:20:00Z",
+     "records": 314,
+     "symbol": "BTC"
+    },
+    {
+     "age_seconds": 230.713,
+     "earliest_source": "2026-12-24T16:17:19Z",
+     "fields": "open interest, funding rate, mark price",
+     "latest_observation": "2026-12-25T18:20:01Z",
+     "latest_source": "2026-12-25T18:20:00Z",
+     "records": 314,
+     "symbol": "ETH"
+    }
+   ],
+   "state": "ok"
+  },
+  "history": {
+   "age_seconds": 169.865996,
+   "at": "2026-12-25T18:21:02.087000+00:00",
+   "note": "Historical backfill from the candle snapshot; 'missing' counts bars not yet recovered.",
+   "rejected_snapshots": 0,
+   "series": [
+    {
+     "beyond_window": 0,
+     "cold": 1273,
+     "first_gaps": [
+      [
+       "2026-12-25T18:14:00Z",
+       "2026-12-25T18:20:00Z"
+      ]
+     ],
+     "hot": 6000,
+     "missing": 7,
+     "open_ranges": 1,
+     "series": "BTC:1m",
+     "start": "2026-12-20T17:01:00+00:00",
+     "status": "gap",
+     "through": "2026-12-25T18:14:00+00:00",
+     "total": 7273,
+     "within_grace": 7
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [
+      [
+       "2026-12-25T18:15:00Z",
+       "2026-12-25T18:15:00Z"
+      ]
+     ],
+     "hot": 5465,
+     "missing": 1,
+     "open_ranges": 1,
+     "series": "BTC:5m",
+     "start": "2026-12-06T18:50:00+00:00",
+     "status": "gap",
+     "through": "2026-12-25T18:15:00+00:00",
+     "total": 5465,
+     "within_grace": 1
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 5154,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "BTC:15m",
+     "start": "2026-11-02T01:45:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T18:15:00+00:00",
+     "total": 5154,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 5077,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "BTC:30m",
+     "start": "2026-09-10T23:30:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T18:00:00+00:00",
+     "total": 5077,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 5037,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "BTC:1h",
+     "start": "2026-05-29T21:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T18:00:00+00:00",
+     "total": 5037,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 5018,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "BTC:2h",
+     "start": "2025-11-02T14:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T18:00:00+00:00",
+     "total": 5018,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 1366,
+     "first_gaps": [],
+     "hot": 3642,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "BTC:4h",
+     "start": "2024-09-12T00:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T16:00:00+00:00",
+     "total": 5008,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 2195,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "BTC:8h",
+     "start": "2024-12-24T00:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T16:00:00+00:00",
+     "total": 2195,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 1001,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "BTC:1d",
+     "start": "2024-03-29T00:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T00:00:00+00:00",
+     "total": 1001,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 103,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "BTC:1w",
+     "start": "2025-01-02T00:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-24T00:00:00+00:00",
+     "total": 103,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [
+      [
+       "2021-07-02T00:00:00Z",
+       "2021-07-02T00:00:00Z"
+      ]
+     ],
+     "hot": 88,
+     "missing": 1,
+     "open_ranges": 1,
+     "series": "BTC:1M",
+     "start": "2019-08-12T00:00:00+00:00",
+     "status": "gap",
+     "through": "2026-12-03T00:00:00+00:00",
+     "total": 88,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 1274,
+     "first_gaps": [
+      [
+       "2026-12-25T18:15:00Z",
+       "2026-12-25T18:20:00Z"
+      ]
+     ],
+     "hot": 6000,
+     "missing": 6,
+     "open_ranges": 1,
+     "series": "ETH:1m",
+     "start": "2026-12-20T17:01:00+00:00",
+     "status": "gap",
+     "through": "2026-12-25T18:15:00+00:00",
+     "total": 7274,
+     "within_grace": 6
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [
+      [
+       "2026-12-25T18:15:00Z",
+       "2026-12-25T18:15:00Z"
+      ]
+     ],
+     "hot": 5465,
+     "missing": 1,
+     "open_ranges": 1,
+     "series": "ETH:5m",
+     "start": "2026-12-06T18:50:00+00:00",
+     "status": "gap",
+     "through": "2026-12-25T18:15:00+00:00",
+     "total": 5465,
+     "within_grace": 1
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 5153,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "ETH:15m",
+     "start": "2026-11-02T02:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T18:15:00+00:00",
+     "total": 5153,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 5077,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "ETH:30m",
+     "start": "2026-09-10T23:30:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T18:00:00+00:00",
+     "total": 5077,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 5039,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "ETH:1h",
+     "start": "2026-05-29T19:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T18:00:00+00:00",
+     "total": 5039,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 5019,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "ETH:2h",
+     "start": "2025-11-02T12:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T18:00:00+00:00",
+     "total": 5019,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 3609,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "ETH:4h",
+     "start": "2025-05-03T04:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T16:00:00+00:00",
+     "total": 3609,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 2195,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "ETH:8h",
+     "start": "2024-12-24T00:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T16:00:00+00:00",
+     "total": 2195,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 1001,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "ETH:1d",
+     "start": "2024-03-29T00:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-25T00:00:00+00:00",
+     "total": 1001,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [],
+     "hot": 103,
+     "missing": 0,
+     "open_ranges": 0,
+     "series": "ETH:1w",
+     "start": "2025-01-02T00:00:00+00:00",
+     "status": "complete",
+     "through": "2026-12-24T00:00:00+00:00",
+     "total": 103,
+     "within_grace": 0
+    },
+    {
+     "beyond_window": 0,
+     "cold": 0,
+     "first_gaps": [
+      [
+       "2021-07-02T00:00:00Z",
+       "2021-07-02T00:00:00Z"
+      ]
+     ],
+     "hot": 86,
+     "missing": 1,
+     "open_ranges": 1,
+     "series": "ETH:1M",
+     "start": "2019-10-11T00:00:00+00:00",
+     "status": "gap",
+     "through": "2026-12-03T00:00:00+00:00",
+     "total": 86,
+     "within_grace": 0
+    }
+   ],
+   "snapshot": "2026-12-25T18:15:27.926000+00:00",
+   "stale": false,
+   "state": "ok"
+  },
+  "market_archive": {
+   "feeds": [
+    {
+     "age_seconds": 533.405,
+     "error": null,
+     "feed": "jev",
+     "last_attempt": "2026-12-25T18:14:58Z",
+     "last_success": "2026-12-25T18:14:58Z"
+    },
+    {
+     "age_seconds": 1734.721,
+     "error": null,
+     "feed": "fed",
+     "last_attempt": "2026-12-25T17:54:57Z",
+     "last_success": "2026-12-25T17:54:57Z"
+    },
+    {
+     "age_seconds": 9006.787,
+     "error": null,
+     "feed": "calendar",
+     "last_attempt": "2026-12-25T15:53:44Z",
+     "last_success": "2026-12-25T15:53:45Z"
+    },
+    {
+     "age_seconds": 1734.493,
+     "error": null,
+     "feed": "cpi",
+     "last_attempt": "2026-12-25T17:54:57Z",
+     "last_success": "2026-12-25T17:54:57Z"
+    },
+    {
+     "age_seconds": 1734.449,
+     "error": null,
+     "feed": "empsit",
+     "last_attempt": "2026-12-25T17:54:57Z",
+     "last_success": "2026-12-25T17:54:57Z"
+    },
+    {
+     "age_seconds": 1734.394,
+     "error": null,
+     "feed": "ppi",
+     "last_attempt": "2026-12-25T17:54:57Z",
+     "last_success": "2026-12-25T17:54:57Z"
+    },
+    {
+     "age_seconds": 9006.354,
+     "error": null,
+     "feed": "series_CUSR0000SA0",
+     "last_attempt": "2026-12-25T15:53:45Z",
+     "last_success": "2026-12-25T15:53:45Z"
+    },
+    {
+     "age_seconds": 9006.242,
+     "error": null,
+     "feed": "series_CES0000000001",
+     "last_attempt": "2026-12-25T15:53:45Z",
+     "last_success": "2026-12-25T15:53:45Z"
+    },
+    {
+     "age_seconds": 9005.943,
+     "error": null,
+     "feed": "series_LNS14000000",
+     "last_attempt": "2026-12-25T15:53:45Z",
+     "last_success": "2026-12-25T15:53:46Z"
+    }
+   ],
+   "heartbeat": {
+    "age_seconds": 3.524,
+    "at": "2026-12-25T18:23:48Z",
+    "links": {
+     "bybit": {
+      "connected": true,
+      "last_frame": "2026-12-25T18:23:41Z"
+     },
+     "hyperliquid": {
+      "connected": true,
+      "last_frame": "2026-12-25T18:23:47Z"
+     }
+    },
+    "problems": []
+   },
+   "hourly": [
+    {
+     "hour": "2026-12-24T21:00:00Z",
+     "received": 25,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-24T21:00:00Z",
+     "received": 25,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-24T21:00:00Z",
+     "received": 5,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-24T21:00:00Z",
+     "received": 1,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-24T21:00:00Z",
+     "received": 1624,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-24T21:00:00Z",
+     "received": 410,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-24T22:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-24T22:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-24T22:00:00Z",
+     "received": 202,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-24T22:00:00Z",
+     "received": 35,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-24T22:00:00Z",
+     "received": 37321,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-24T22:00:00Z",
+     "received": 9538,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-24T23:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-24T23:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-24T23:00:00Z",
+     "received": 18,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-24T23:00:00Z",
+     "received": 4,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-24T23:00:00Z",
+     "received": 15228,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-24T23:00:00Z",
+     "received": 4153,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T00:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T00:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T00:00:00Z",
+     "received": 14,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T00:00:00Z",
+     "received": 3,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T00:00:00Z",
+     "received": 13363,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T00:00:00Z",
+     "received": 3536,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T01:00:00Z",
+     "received": 196,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T01:00:00Z",
+     "received": 196,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T01:00:00Z",
+     "received": 38,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T01:00:00Z",
+     "received": 12,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T01:00:00Z",
+     "received": 15333,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T01:00:00Z",
+     "received": 3458,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T02:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T02:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T02:00:00Z",
+     "received": 20,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T02:00:00Z",
+     "received": 9,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T02:00:00Z",
+     "received": 13913,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T02:00:00Z",
+     "received": 2949,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T03:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T03:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T03:00:00Z",
+     "received": 23,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T03:00:00Z",
+     "received": 9,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T03:00:00Z",
+     "received": 13594,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T03:00:00Z",
+     "received": 2483,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T04:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T04:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T04:00:00Z",
+     "received": 4,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T04:00:00Z",
+     "received": 1,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T04:00:00Z",
+     "received": 10664,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T04:00:00Z",
+     "received": 1998,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T05:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T05:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T05:00:00Z",
+     "received": 104,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T05:00:00Z",
+     "received": 29,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T05:00:00Z",
+     "received": 16314,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T05:00:00Z",
+     "received": 3826,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T06:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T06:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T06:00:00Z",
+     "received": 3,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T06:00:00Z",
+     "received": 10354,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T06:00:00Z",
+     "received": 2515,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T07:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T07:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T07:00:00Z",
+     "received": 341,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T07:00:00Z",
+     "received": 44,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T07:00:00Z",
+     "received": 27585,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T07:00:00Z",
+     "received": 6705,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T08:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T08:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T08:00:00Z",
+     "received": 53,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T08:00:00Z",
+     "received": 36,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T08:00:00Z",
+     "received": 20626,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T08:00:00Z",
+     "received": 7286,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T09:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T09:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T09:00:00Z",
+     "received": 286,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T09:00:00Z",
+     "received": 33,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T09:00:00Z",
+     "received": 27818,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T09:00:00Z",
+     "received": 7285,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T10:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T10:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T10:00:00Z",
+     "received": 125,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T10:00:00Z",
+     "received": 184,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T10:00:00Z",
+     "received": 21996,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T10:00:00Z",
+     "received": 12201,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T11:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T11:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T11:00:00Z",
+     "received": 27,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T11:00:00Z",
+     "received": 4,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T11:00:00Z",
+     "received": 20156,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T11:00:00Z",
+     "received": 6256,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T12:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T12:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T12:00:00Z",
+     "received": 23,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T12:00:00Z",
+     "received": 8,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T12:00:00Z",
+     "received": 11682,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T12:00:00Z",
+     "received": 4371,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T13:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T13:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T13:00:00Z",
+     "received": 257,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T13:00:00Z",
+     "received": 74,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T13:00:00Z",
+     "received": 35451,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T13:00:00Z",
+     "received": 13734,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T14:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T14:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T14:00:00Z",
+     "received": 91,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T14:00:00Z",
+     "received": 37,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T14:00:00Z",
+     "received": 19897,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T14:00:00Z",
+     "received": 8338,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T15:00:00Z",
+     "received": 196,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T15:00:00Z",
+     "received": 196,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T15:00:00Z",
+     "received": 122,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T15:00:00Z",
+     "received": 31,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T15:00:00Z",
+     "received": 22141,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T15:00:00Z",
+     "received": 8743,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T16:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T16:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T16:00:00Z",
+     "received": 33,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T16:00:00Z",
+     "received": 5,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T16:00:00Z",
+     "received": 14377,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T16:00:00Z",
+     "received": 5229,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T17:00:00Z",
+     "received": 197,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T17:00:00Z",
+     "received": 197,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T17:00:00Z",
+     "received": 17,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T17:00:00Z",
+     "received": 11,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T17:00:00Z",
+     "received": 11703,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T17:00:00Z",
+     "received": 4226,
+     "stream": "trades_ETH"
+    },
+    {
+     "hour": "2026-12-25T18:00:00Z",
+     "received": 78,
+     "stream": "books_BTC"
+    },
+    {
+     "hour": "2026-12-25T18:00:00Z",
+     "received": 78,
+     "stream": "books_ETH"
+    },
+    {
+     "hour": "2026-12-25T18:00:00Z",
+     "received": 5,
+     "stream": "liquidations_BTCUSDT"
+    },
+    {
+     "hour": "2026-12-25T18:00:00Z",
+     "received": 3,
+     "stream": "liquidations_ETHUSDT"
+    },
+    {
+     "hour": "2026-12-25T18:00:00Z",
+     "received": 3673,
+     "stream": "trades_BTC"
+    },
+    {
+     "hour": "2026-12-25T18:00:00Z",
+     "received": 1595,
+     "stream": "trades_ETH"
+    }
+   ],
+   "state": "ok",
+   "streams": [
+    {
+     "active_minutes": 1232,
+     "age_seconds": 6.667,
+     "duplicates": 1,
+     "earliest": "2026-12-24T21:52:31Z",
+     "expected_interval": "continuous stream (per-minute buckets)",
+     "latest_observation": "2026-12-25T18:23:45Z",
+     "latest_source": "2026-12-25T18:23:44Z",
+     "received": 4041,
+     "stream": "books_BTC",
+     "unique_saved": 4040
+    },
+    {
+     "active_minutes": 1232,
+     "age_seconds": 6.666,
+     "duplicates": 1,
+     "earliest": "2026-12-24T21:52:31Z",
+     "expected_interval": "continuous stream (per-minute buckets)",
+     "latest_observation": "2026-12-25T18:23:45Z",
+     "latest_source": "2026-12-25T18:23:44Z",
+     "received": 4041,
+     "stream": "books_ETH",
+     "unique_saved": 4040
+    },
+    {
+     "active_minutes": 192,
+     "age_seconds": 276.516,
+     "duplicates": 0,
+     "earliest": "2026-12-24T21:54:42Z",
+     "expected_interval": "continuous stream (per-minute buckets)",
+     "latest_observation": "2026-12-25T18:19:15Z",
+     "latest_source": "2026-12-25T18:19:14Z",
+     "received": 1811,
+     "stream": "liquidations_BTCUSDT",
+     "unique_saved": 1811
+    },
+    {
+     "active_minutes": 112,
+     "age_seconds": 264.087,
+     "duplicates": 0,
+     "earliest": "2026-12-24T21:54:15Z",
+     "expected_interval": "continuous stream (per-minute buckets)",
+     "latest_observation": "2026-12-25T18:19:27Z",
+     "latest_source": "2026-12-25T18:19:27Z",
+     "received": 573,
+     "stream": "liquidations_ETHUSDT",
+     "unique_saved": 573
+    },
+    {
+     "active_minutes": 1232,
+     "age_seconds": 0.507,
+     "duplicates": 171,
+     "earliest": "2026-12-24T21:52:31Z",
+     "expected_interval": "continuous stream (per-minute buckets)",
+     "latest_observation": "2026-12-25T18:23:51Z",
+     "latest_source": "2026-12-25T18:23:51Z",
+     "received": 384813,
+     "stream": "trades_BTC",
+     "unique_saved": 384642
+    },
+    {
+     "active_minutes": 1232,
+     "age_seconds": 0.507,
+     "duplicates": 214,
+     "earliest": "2026-12-24T21:52:31Z",
+     "expected_interval": "continuous stream (per-minute buckets)",
+     "latest_observation": "2026-12-25T18:23:51Z",
+     "latest_source": "2026-12-25T18:23:51Z",
+     "received": 120835,
+     "stream": "trades_ETH",
+     "unique_saved": 120621
+    }
+   ]
+  },
+  "resources": {
+   "disk": {
+    "free_bytes": 183181885440,
+    "total_bytes": 234039422976,
+    "used_bytes": 38894387200
+   },
+   "gpu": {
+    "note": "GPU metrics are published separately by the research service, when available.",
+    "state": "not_collected"
+   },
+   "load": {
+    "15m": 0.18,
+    "1m": 0.2,
+    "5m": 0.26,
+    "cpus": 4
+   },
+   "memory": {
+    "available_bytes": 5786013696,
+    "swap_total_bytes": 4294963200,
+    "swap_used_bytes": 2977792,
+    "total_bytes": 7644016640,
+    "used_bytes": 1858002944
+   },
+   "state": "ok",
+   "storage": [
+    {
+     "bytes": 34561287,
+     "label": "market-archive"
+    },
+    {
+     "bytes": 176486,
+     "label": "paper-lab"
+    },
+    {
+     "bytes": 49287,
+     "label": "central-lab"
+    },
+    {
+     "bytes": 79011,
+     "label": "paper-feed"
+    },
+    {
+     "bytes": 41971,
+     "label": "knowledge-lab"
+    },
+    {
+     "bytes": 61276,
+     "label": "hypothesis-lab"
+    },
+    {
+     "bytes": 99772,
+     "label": "evaluation-lab"
+    },
+    {
+     "bytes": 123140,
+     "label": "ml-evaluation"
+    },
+    {
+     "bytes": 92051,
+     "label": "analytical-evaluation"
+    },
+    {
+     "bytes": 117187,
+     "label": "trackb-ml"
+    },
+    {
+     "bytes": 2163796,
+     "label": "trackb-structure"
+    },
+    {
+     "bytes": 60503336,
+     "label": "jev-lab/history"
+    }
+   ]
+  },
+  "sources": [
+   "crontab -l",
+   "systemd user journal",
+   "market-archive/state/events.db (coverage, polls)",
+   "jev_market.db (candle_observations, perp_snapshots_v1)",
+   "jev-lab/history/state/status.json",
+   "jev-lab/verification/report.json (read-only)",
+   "/proc, disk usage"
+  ],
+  "track_a": {
+   "age_seconds": 951.778996,
+   "as_of": "2026-12-25T18:08:00.174000+00:00",
+   "checks": {
+    "ok": 53
+   },
+   "compromised": false,
+   "elapsed_fraction": 0.14879489748015873,
+   "end": "2026-12-31T17:24:00.799000+00:00",
+   "integrity_errors": [],
+   "latest": {
+    "changed_files": [],
+    "checked_at": "2026-12-25T18:08:00.139000+00:00",
+    "gap_seconds": 1800,
+    "state": "ok"
+   },
+   "longest_check_gap_seconds": 1800,
+   "model": "qwen3.5:4b",
+   "note": "Read-only view of the verifier's own report. This dashboard never writes to, or alters, the verification directory.",
+   "protected_files": 55,
+   "recorded_interventions": 0,
+   "seconds_remaining": 514808,
+   "start": "2026-12-24T17:24:00.799000+00:00",
+   "state": "ok",
+   "status": "observing"
+  },
+  "workers": {
+   "items": [
+    {
+     "explanation": "Last activity 0 min ago (journal); cadence 240 min.",
+     "interval_seconds": 14400,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:23:01Z",
+     "last_success_at": null,
+     "name": "trackb-ml/ml",
+     "next_execution": "2026-12-25T20:34:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "34 0,4,8,12,16,20 * * *",
+     "state": "healthy",
+     "state_updated_at": null,
+     "unit": "trackb-ml-cycle"
+    },
+    {
+     "explanation": "Last activity 0 min ago (journal); cadence 60 min.",
+     "interval_seconds": 3600,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:23:01Z",
+     "last_success_at": null,
+     "name": "trackb-ml/ml",
+     "next_execution": "2026-12-25T19:23:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "23 * * * *",
+     "state": "healthy",
+     "state_updated_at": null,
+     "unit": "trackb-ml-cycle"
+    },
+    {
+     "explanation": "Last activity 51 min ago (journal); cadence 60 min.",
+     "interval_seconds": 3600,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T17:32:01Z",
+     "last_success_at": null,
+     "name": "trackb-structure",
+     "next_execution": "2026-12-25T18:32:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "32 * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T17:32:05Z",
+     "unit": "trackb-structure-cycle"
+    },
+    {
+     "explanation": "A long-running service is active; cron only restarts it if it exits.",
+     "interval_seconds": 60,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-24T21:54:01Z",
+     "last_success_at": null,
+     "name": "market-archive",
+     "next_execution": "2026-12-25T18:24:00Z",
+     "running": true,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "* * * * *",
+     "state": "running",
+     "state_updated_at": "2026-12-25T18:23:51Z",
+     "unit": "public-data-archive"
+    },
+    {
+     "explanation": "Last activity 4 min ago (state-file modification (derived)); cadence 15 min.",
+     "interval_seconds": 900,
+     "journal_state": "unavailable",
+     "last_error": null,
+     "last_started_at": null,
+     "last_success_at": null,
+     "name": "jev-lab/registry-ops",
+     "next_execution": "2026-12-25T18:34:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "4,19,34,49 * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T18:19:01Z",
+     "unit": null
+    },
+    {
+     "explanation": "Last activity 2 min ago (journal); cadence 5 min.",
+     "interval_seconds": 300,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:21:01Z",
+     "last_success_at": null,
+     "name": "jev-lab/history",
+     "next_execution": "2026-12-25T18:26:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "1-59/5 * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T18:21:02Z",
+     "unit": "btc-eth-history"
+    },
+    {
+     "explanation": "Last activity 0 min ago (journal); cadence 1 min.",
+     "interval_seconds": 60,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:23:01Z",
+     "last_success_at": null,
+     "name": "paper-lab",
+     "next_execution": "2026-12-25T18:24:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "* * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T18:23:01Z",
+     "unit": "paper-lab-cycle"
+    },
+    {
+     "explanation": "Last activity 0 min ago (journal); cadence 1 min.",
+     "interval_seconds": 60,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:23:01Z",
+     "last_success_at": null,
+     "name": "central-lab",
+     "next_execution": "2026-12-25T18:24:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "* * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T18:23:01Z",
+     "unit": "central-lab-cycle"
+    },
+    {
+     "explanation": "Last activity 0 min ago (journal); cadence 1 min.",
+     "interval_seconds": 60,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:23:01Z",
+     "last_success_at": null,
+     "name": "paper-feed",
+     "next_execution": "2026-12-25T18:24:00Z",
+     "running": true,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "* * * * *",
+     "state": "running",
+     "state_updated_at": "2026-12-25T18:23:42Z",
+     "unit": "paper-feed-cycle"
+    },
+    {
+     "explanation": "Last activity 1 min ago (journal); cadence 5 min.",
+     "interval_seconds": 300,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:22:01Z",
+     "last_success_at": null,
+     "name": "hypothesis-lab",
+     "next_execution": "2026-12-25T18:27:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "2-59/5 * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T18:22:02Z",
+     "unit": "hypothesis-lab-cycle"
+    },
+    {
+     "explanation": "Last activity 0 min ago (journal); cadence 1 min.",
+     "interval_seconds": 60,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:23:01Z",
+     "last_success_at": null,
+     "name": "knowledge-lab",
+     "next_execution": "2026-12-25T18:24:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "* * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T18:23:01Z",
+     "unit": "knowledge-lab-cycle"
+    },
+    {
+     "explanation": "Last activity 0 min ago (journal); cadence 1 min.",
+     "interval_seconds": 60,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:23:01Z",
+     "last_success_at": null,
+     "name": "evaluation-lab",
+     "next_execution": "2026-12-25T18:24:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "* * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T18:23:01Z",
+     "unit": "evaluation-lab-cycle"
+    },
+    {
+     "explanation": "Last activity 3 min ago (journal); cadence 5 min.",
+     "interval_seconds": 300,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:20:01Z",
+     "last_success_at": null,
+     "name": "ml-evaluation",
+     "next_execution": "2026-12-25T18:25:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "*/5 * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T18:20:01Z",
+     "unit": "ml-evaluation-cycle"
+    },
+    {
+     "explanation": "Last activity 2 min ago (journal); cadence 5 min.",
+     "interval_seconds": 300,
+     "journal_state": "ok",
+     "last_error": null,
+     "last_started_at": "2026-12-25T18:21:01Z",
+     "last_success_at": null,
+     "name": "analytical-evaluation",
+     "next_execution": "2026-12-25T18:26:00Z",
+     "running": false,
+     "runtime_note": "Runtime, CPU and memory per run are not recorded by the workers.",
+     "schedule": "1-59/5 * * * *",
+     "state": "healthy",
+     "state_updated_at": "2026-12-25T18:21:02Z",
+     "unit": "analytical-evaluation-cycle"
+    }
+   ],
+   "note": "Health is derived from observed activity. A configuration file alone never counts as healthy.",
+   "source": "crontab -l, systemd user journal, state file mtimes",
+   "state": "ok"
+  }
+ }
+}
