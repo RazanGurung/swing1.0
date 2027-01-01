@@ -202,6 +202,12 @@ class Controller:
         except Exception as e:
             self.incident("autonomy_failed", str(self.now), f"{type(e).__name__}: {e}")
             out["autonomy"] = dict(error=f"{type(e).__name__}: {e}"[:200])
+        try:                                                                       # receipts for what became of retained findings at their consumers (read-only upstream; off unless switched on)
+            from .evolution import knowledge as KNW
+            out["knowledge_receipts"] = KNW.sync_receipts(self, mode)
+        except Exception as e:
+            self.incident("knowledge_receipts_failed", str(self.now), f"{type(e).__name__}: {e}")
+            out["knowledge_receipts"] = dict(error=f"{type(e).__name__}: {e}"[:200])
         return out
 
     # ---- candidate lifecycle ----------------------------------------------------------------------------------------------------------------------

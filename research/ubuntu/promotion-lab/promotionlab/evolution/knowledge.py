@@ -107,33 +107,93 @@ def report(db, now):
                 adopted_trading_skills=None, note="research knowledge is understanding of why interventions failed; it is not a candidate skill and not an adopted skill, and it is not profit")
 
 
-# ---- knowledge consumption stages (closed-loop integration) ----------------------------------------------------------------------------------------------------------------------
-# DERIVED and read-only. A retained finding going from stored to behaviour-changing is a chain of distinct events; each one needs its own record, and the
-# chain stops at the first stage that has none. Stored is not available, available is not delivered, delivered is not read, read is not applied, applied is
-# not behaviour-changing and behaviour-changing is not improving. Nothing here writes, routes or applies anything.
-STAGES = ("STORED", "AVAILABLE", "DELIVERED", "READ", "APPLIED", "BEHAVIOUR_CHANGING", "IMPROVING")
+# ---- knowledge consumption receipts (closed-loop integration) ---------------------------------------------------------------------------------------------------------------------
+# A retained finding reaching a consumer is a chain of distinct events, and each needs its own persistent receipt. Receipts are rows of the EXISTING `ev_memory` store
+# (kind KNOWLEDGE_RECEIPT, key = the finding's key, outcome = the stage), so a repeat is a no-op by the table's own UNIQUE(kind, key, outcome); no table was added.
+# Stored is not delivered, delivered is not read, read is not accepted, accepted is not used, used is not applied, applied is not behaviour-changing and behaviour-changing is not improving.
+# Research knowledge (this store) is never active trading knowledge: nothing here writes to any Fusion or knowledge-lab policy.
+STAGES = ("STORED", "DELIVERED", "READ", "ACCEPTED", "USED_IN_RESEARCH", "APPLIED_TO_CHALLENGER", "BEHAVIOUR_CHANGING", "IMPROVING")
+REJECTED = "REJECTED"   # the consumer read the finding and declined it; the chain stops here and that is a real outcome, not a gap
 LIFECYCLE = ("OBSERVATION", "PATTERN", "SUPPORTED_FINDING", "RESEARCH_GUIDANCE", "POLICY_CANDIDATE", "SHADOW_VALIDATED", "ACTIVE_PAPER_POLICY", "RETIRED", "ROLLED_BACK")
+RECEIPT = "KNOWLEDGE_RECEIPT"
+SWITCH = "knowledge_receipts_enabled"   # pm_meta; absent or anything but "1" means off
 
 # finding kind -> the consumer it is meant for. An unlisted kind has no stated consumer and is reported as such; it is never routed by guess.
 CONSUMER_OF = {"SPECIALIST_FEEDBACK": "rehabilitation-lab", "LEVERAGE": "fusion-lab (challenger only)", "REGIME": "regime-lab", "EXECUTION": "execution-lab", "ECONOMICS": "economics-lab",
                "CALIBRATION": "rehabilitation-lab", "RESEARCH_GUIDANCE": "decision-evaluation (question generation)"}
 
 
-def consumption_stage(receipts):
-    """The furthest stage a finding has verifiably reached. `receipts` is the set of stage names for which a record exists. The chain is contiguous: a
-    later receipt without the earlier ones is reported as an inconsistency, not as progress. Returns (stage or None, gaps)."""
-    have = set(receipts or ())
-    reached, gaps = None, []
-    for s in STAGES:
-        if s in have:
-            if reached is None and s != STAGES[0]:
-                gaps.append(f"{s} recorded without {STAGES[0]}")
-            reached = s
-        elif reached is not None and any(t in have for t in STAGES[STAGES.index(s) + 1:]):
-            gaps.append(f"{s} has no record but a later stage does")
-    return reached, gaps
-
-
 def route_of(kind):
     """The intended consumer for a finding kind, or None. None is reported honestly; a finding is never sent to a guessed consumer."""
     return CONSUMER_OF.get(kind)
+
+
+def consumption_stage(receipts):
+    """The furthest stage a finding has verifiably reached, from the set of stage names that have a receipt. The chain is contiguous: a later receipt without an earlier one is reported as an
+    inconsistency, not as progress. REJECTED ends the chain. Returns (stage or None, gaps)."""
+    have = set(receipts or ())
+    reached, gaps = None, []
+    for i, s in enumerate(STAGES):
+        if s in have:
+            reached = s
+        elif any(t in have for t in STAGES[i + 1:]) and not (s == "ACCEPTED" and REJECTED in have):
+            gaps.append(f"{s} has no receipt but a later stage does")
+    if REJECTED in have:
+        return REJECTED, gaps
+    return reached, gaps
+
+
+def receipt(db, now, key, stage, consumer, reason, ref=None):
+    """Record one receipt once. Returns True when it was new."""
+    if stage not in STAGES and stage != REJECTED:
+        raise ValueError(f"unknown stage {stage!r}")
+    cur = db.execute("INSERT OR IGNORE INTO ev_memory(kind,key,family,outcome,reason,reconsider,ref,at_ms) VALUES(?,?,?,?,?,?,?,?)",
+                     (RECEIPT, key, consumer, stage, reason[:400], None, ref, now))
+    return cur.rowcount > 0
+
+
+def receipts_of(db, key):
+    return [dict(r) for r in db.execute("SELECT outcome,family AS consumer,reason,ref,at_ms FROM ev_memory WHERE kind=? AND key=? ORDER BY memory_id", (RECEIPT, key))]
+
+
+def enabled(db):
+    r = db.execute("SELECT v FROM pm_meta WHERE k=?", (SWITCH,)).fetchone()
+    return bool(r) and r[0] == "1"
+
+
+def sync_receipts(ctl, mode=None):
+    """Read what the rehabilitation engine recorded about specialist feedback, READ-ONLY, and write one receipt per stage that its own records prove. Only the rehabilitation engine's
+    intake, consumption and event rows are read; a stage with no such row gets no receipt. Off unless pm_meta knowledge_receipts_enabled = '1'. Idempotent. Never raises on a missing source."""
+    from .. import db as DB
+    if not enabled(ctl.db):
+        return dict(enabled=False)
+    path = getattr(ctl.paths, "rehabilitation_db", None)
+    rows = [dict(r) for r in ctl.db.execute("SELECT key FROM ev_knowledge WHERE kind='SPECIALIST_FEEDBACK' ORDER BY knowledge_id")]
+    out = dict(enabled=True, findings=len(rows), new=0, source="AVAILABLE")
+    try:
+        up = DB.open_db(path, readonly=True)
+    except Exception as e:  # noqa: BLE001 - an unreadable consumer is a fact to report, never a reason to write a receipt
+        return dict(out, source="UNAVAILABLE", reason=f"{type(e).__name__}: {str(e)[:120]}")
+    try:
+        have = lambda t: up.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (t,)).fetchone()
+        for r in rows:
+            k = r["key"]
+            out["new"] += receipt(ctl.db, ctl.now, k, "STORED", "promotion-lab", "retained in ev_knowledge")
+            if not have("feedback_intake"):
+                continue
+            intake = up.execute("SELECT disposition,reason FROM feedback_intake WHERE feedback_key=?", (k,)).fetchone()
+            if not intake:
+                continue
+            out["new"] += receipt(ctl.db, ctl.now, k, "DELIVERED", "rehabilitation-lab", "a feedback_intake row exists for this finding")
+            out["new"] += receipt(ctl.db, ctl.now, k, "READ", "rehabilitation-lab", f"intake recorded disposition {intake['disposition']}")
+            if intake["disposition"] == "ROUTED":
+                out["new"] += receipt(ctl.db, ctl.now, k, "ACCEPTED", "rehabilitation-lab", intake["reason"])
+            elif intake["disposition"] in ("EXCLUDED", "EXPIRED"):
+                out["new"] += receipt(ctl.db, ctl.now, k, REJECTED, "rehabilitation-lab", intake["reason"])
+                continue
+            if have("feedback_consumption") and up.execute("SELECT 1 FROM feedback_consumption WHERE feedback_key=? AND outcome='CORROBORATED'", (k,)).fetchone():
+                out["new"] += receipt(ctl.db, ctl.now, k, "USED_IN_RESEARCH", "rehabilitation-lab", "it corroborated a model's own diagnosis and ordered its plan")
+            # APPLIED_TO_CHALLENGER, BEHAVIOUR_CHANGING and IMPROVING need a candidate run and an independent comparison; nothing in these records proves them, so no receipt is written
+    finally:
+        up.close()
+    return out

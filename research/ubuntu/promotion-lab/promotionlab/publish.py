@@ -12,6 +12,7 @@ from . import lifecycle as LC
 from . import routing
 from . import verdict as VER
 from .config import BANNER, sha
+from .evolution import contract as CT
 
 SECTIONS = ("summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit", "integrity")
 UPSTREAM_NOT_CONNECTED = (
@@ -49,7 +50,33 @@ def knowledge(ctl):
         out.append(dict(producer=p, name=p, connection="DISCONNECTED", source=None, received=0, quarantined=0, consumed_as_candidates=0, evidence_classes={}, destination="none", blockers=[why], last_seen=None))
     hist = q(ctl.db, "SELECT f.finding_id,f.producer,f.source_record,f.evidence_class,f.independent_count,f.first_seen_ms,(SELECT status FROM pm_finding_status s WHERE s.finding_id=f.finding_id ORDER BY event_id DESC LIMIT 1) status "
                      "FROM pm_findings f ORDER BY f.first_seen_ms DESC,f.rowid DESC LIMIT 60")
-    return dict(producers=out, history=hist)
+    try:
+        from .evolution import knowledge as KNW
+        rc = {r["outcome"]: r["n"] for r in q(ctl.db, "SELECT outcome,count(DISTINCT key) n FROM ev_memory WHERE kind=? GROUP BY outcome", KNW.RECEIPT)}
+        receipts = dict(enabled=KNW.enabled(ctl.db), by_stage=rc, stages=list(KNW.STAGES) + [KNW.REJECTED],
+                        note="A stage is counted only where the consumer's own record proves it. Stored is not delivered, read, accepted, used, applied, behaviour-changing or improving; research knowledge is never active trading knowledge.")
+    except Exception as e:  # noqa: BLE001 - a missing store is reported, not shown as zero
+        receipts = dict(status="NOT_AVAILABLE", reason=f"{type(e).__name__}: {str(e)[:120]}")
+    return dict(producers=out, history=hist, receipts=receipts)
+
+
+_REPLAYED = ("HISTORICAL_SCREENING", "HISTORICAL_REJECTED", "WALK_FORWARD_TESTING", "WALK_FORWARD_REJECTED", "HOLDOUT_TESTING", "HOLDOUT_REJECTED", "AWAITING_PROSPECTIVE_SHADOW", "PROSPECTIVE_SHADOW_RUNNING",
+             "INDEPENDENT_REVIEW", "REVIEW_REJECTED", "PROMOTION_ELIGIBLE", "PAPER_CANARY", "PAPER_ACTIVE", "MONITORING")
+_SCREENED = ("WALK_FORWARD_TESTING", "HOLDOUT_TESTING", "AWAITING_PROSPECTIVE_SHADOW", "PROSPECTIVE_SHADOW_RUNNING", "INDEPENDENT_REVIEW", "PROMOTION_ELIGIBLE", "PAPER_CANARY", "PAPER_ACTIVE", "MONITORING")
+_REQUESTED = ("AWAITING_PROSPECTIVE_SHADOW", "PROSPECTIVE_SHADOW_RUNNING", "INDEPENDENT_REVIEW", "PROMOTION_ELIGIBLE", "PAPER_CANARY", "PAPER_ACTIVE", "MONITORING")
+_ACCEPTED = ("PROSPECTIVE_SHADOW_RUNNING", "INDEPENDENT_REVIEW", "PROMOTION_ELIGIBLE", "PAPER_CANARY", "PAPER_ACTIVE", "MONITORING")
+
+
+def handoff(state, visited, failures, fusion_candidate):
+    """The replay-to-shadow reading of one candidate, derived from records this controller already owns (its lifecycle history and failure rows). Publication only: nothing is written and
+    no transition is caused. The prospective observation count and the decision-effect classification are not stored here, so they are passed as unknown and the reading says so."""
+    seen = set(visited) | {state}
+    effect = "NO_DECISION_EFFECT" if any(f.get("classification") == "NO_BEHAVIORAL_EFFECT" for f in failures) else None
+    r = CT.handoff_state(dict(experiment_done=bool(seen & set(_REPLAYED)), effect=effect if effect else "UNRESOLVED", screen_passed=bool(seen & set(_SCREENED)),
+                              shadow_requested=bool(seen & set(_REQUESTED)), shadow_accepted=bool(seen & set(_ACCEPTED)) and bool(fusion_candidate), shadow_records=None, shadow_floor=None))
+    if r.get("state") == "SHADOW_ACCEPTED" and state == "PROSPECTIVE_SHADOW_RUNNING":
+        r = dict(r, reason="the challenger is registered with the receiver and running; the prospective observation count is not part of this publication")
+    return dict(r, contract=CT.VERSION, effect_known=effect is not None)
 
 
 def candidates(ctl, fs):
@@ -60,7 +87,7 @@ def candidates(ctl, fs):
         gate = ctl.db.execute("SELECT verdict,body,at_ms FROM pm_checks WHERE subject=? AND verdict IN ('GATE_PASSED','GATE_BLOCKED') ORDER BY check_id DESC LIMIT 1", (cid,)).fetchone()
         b = ctl.db.execute("SELECT digest,version,body FROM pm_bundles WHERE candidate_id=? ORDER BY version DESC LIMIT 1", (cid,)).fetchone()
         out.append(dict(candidate_id=cid, category=c["category"], destination=c["destination"], supported=routing.route(c["category"])["supported"], changes=_j(c["changes"]), parent_policy=c["parent_policy"],
-                        fusion_candidate=c["fusion_candidate_id"], origin=c["origin"], state=LC.current(ctl.db, cid), history=hist, bundle=dict(digest=b["digest"], version=b["version"]) if b else None,
+                        fusion_candidate=c["fusion_candidate_id"], origin=c["origin"], state=LC.current(ctl.db, cid), history=hist, handoff=handoff(LC.current(ctl.db, cid), [h.get("state") for h in hist], [dict(classification=f["classification"]) for f in q(ctl.db, "SELECT classification FROM pm_failures WHERE candidate_id=?", cid)], c["fusion_candidate_id"]), bundle=dict(digest=b["digest"], version=b["version"]) if b else None,
                         gate=dict(verdict=gate["verdict"], at_ms=gate["at_ms"], requirements=_j(gate["body"])) if gate else None,
                         failures=[dict(classification=f["classification"], follow_up=f["follow_up"], analysis=_j(f["analysis"])) for f in q(ctl.db, "SELECT * FROM pm_failures WHERE candidate_id=?", cid)]))
     supported, unsupported = routing.supported_types()

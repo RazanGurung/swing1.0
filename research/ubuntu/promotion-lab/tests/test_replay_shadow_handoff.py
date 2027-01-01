@@ -49,3 +49,43 @@ class Handoff(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PublishedHandoff(unittest.TestCase):
+    """publish.handoff derives the reading from lifecycle history only. Written, not run."""
+    def test_waiting_for_shadow_is_requested_not_collecting(self):
+        from promotionlab import publish as P
+        r = P.handoff("AWAITING_PROSPECTIVE_SHADOW", ["CANDIDATE_CREATED", "HISTORICAL_SCREENING", "WALK_FORWARD_TESTING"], [], None)
+        self.assertEqual(r["state"], "SHADOW_REQUESTED")
+
+    def test_running_without_a_fusion_candidate_is_not_accepted(self):
+        from promotionlab import publish as P
+        r = P.handoff("PROSPECTIVE_SHADOW_RUNNING", ["HISTORICAL_SCREENING", "WALK_FORWARD_TESTING", "AWAITING_PROSPECTIVE_SHADOW"], [], None)
+        self.assertEqual(r["state"], "SHADOW_REQUESTED")
+
+    def test_a_behavioural_no_effect_failure_is_not_eligible(self):
+        from promotionlab import publish as P
+        r = P.handoff("HISTORICAL_REJECTED", ["HISTORICAL_SCREENING"], [{"classification": "NO_BEHAVIORAL_EFFECT"}], None)
+        self.assertEqual(r["state"], "EFFECT_CLASSIFIED")
+        self.assertFalse(r["eligible"])
+
+
+class KnowledgeReceipts(unittest.TestCase):
+    """Receipts live in the existing ev_memory store. Written, not run."""
+    def test_chain_is_contiguous_and_rejection_ends_it(self):
+        from promotionlab.evolution import knowledge as KN
+        self.assertEqual(KN.consumption_stage({"STORED", "DELIVERED", "READ", "ACCEPTED"}), ("ACCEPTED", []))
+        stage, gaps = KN.consumption_stage({"STORED", "READ"})
+        self.assertEqual(stage, "READ")
+        self.assertTrue(any("DELIVERED" in g for g in gaps))
+        self.assertEqual(KN.consumption_stage({"STORED", "DELIVERED", "READ", "REJECTED"}), ("REJECTED", []))
+
+    def test_unlisted_kind_is_never_routed(self):
+        from promotionlab.evolution import knowledge as KN
+        self.assertIsNone(KN.route_of("SOMETHING_NEW"))
+        self.assertEqual(KN.route_of("SPECIALIST_FEEDBACK"), "rehabilitation-lab")
+
+    def test_unknown_stage_is_refused(self):
+        from promotionlab.evolution import knowledge as KN
+        with self.assertRaises(ValueError):
+            KN.receipt(None, 1, "k", "DONE", "c", "r")
