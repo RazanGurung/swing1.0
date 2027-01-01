@@ -26,7 +26,7 @@ const render = (id, ctx = base()) => PAGES[id].render(ctx);
 
 describe('navigation', () => {
   it('groups the lab into the requested sections without duplicates', () => {
-    expect(NAV.map((g) => g.group)).toEqual(['01 Executive Overview', '02 Central Brain', '03 Paper Trading', '04 Specialized Agents', '05 Research & Development', '06 Learning & Evolution', '07 Benchmarks', '08 System Health']);
+    expect(NAV.map((g) => g.group)).toEqual(['01 Executive Overview', '02 Market Data', '03 AI Research', '04 Specialist Agents', '05 Central Brain', '06 Trade Management', '07 Paper Trading', '08 Performance Evaluation', '09 Autonomous Learning', '10 Knowledge & Skills', '11 Independent Verification', '12 System Health']);
     const keys = FLAT.map((i) => i.key);
     expect(new Set(keys).size).toBe(keys.length);
     for (const label of ['Research Command Center', 'Hypothesis Engine', 'Knowledge Registry', 'Model Registry', 'Intelligence Overview', 'Decision History', 'Model Contributions', 'Knowledge Integration',

@@ -156,6 +156,7 @@ export function uxExecutive(ctx) {
   const ec = U(ctx.api.ecSummary);
   const lc = U(ctx.api.fuLearning);
   return `${banner()}
+    <p class="rl-note">See how every part of JEV connects, and what is and is not confirmed: ${go('wf_workflow', 'Live Intelligence Workflow')}.</p>
     ${brainHome(ctx)}
     ${sec('Nine questions, answered only from published evidence', table({ id: 'ux-q', rows, cols: [{ key: 'q', label: 'Question' }, { key: 'a', label: 'Assessment', fmt: (r) => r.a, sort: () => '' }, { key: 'e', label: 'Evidence (source, sample size, period)', fmt: (r) => r.e, sort: () => '' }, { key: 'l', label: 'Details', fmt: (r) => r.l, sort: () => '' }] }),
     'An assessment is one of the engines’ own conclusions. "Not established" means no independent verification has met its frozen floors; it does not mean JEV is failing.')}

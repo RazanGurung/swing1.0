@@ -11,6 +11,7 @@ import { exOverview, exEntry, exExit, exReplay, exLeverage, exPolicies, exMissed
 import { rkOverview, rkCurrent, rkLeverage, rkAllocation, rkDrawdown, rkCompare, rkTrades, rkLearning, rkEngine } from './pages-risk.js';
 import { mrOverview, mrTimeline, mrTransitions, mrModels, mrIntegration, mrRisk, mrTrades, mrLearning, mrEvaluation, mrHealth } from './pages-regime.js';
 import { cbLearning, cbReasoning, cbAgents } from './pages-central-brain.js';
+import { wfWorkflow, WF_NEEDS } from './pages-workflow.js';
 import {
   fuOverview, fuCompare, fuPositions, fuTrades, fuDecisions, fuContrib, fuLeverage, fuMissed, fuMistakes, fuLearning, fuVerify, fuHealth, ptSelector, ptCompare, ptChampions, ptPolicyStrip, FUSION_BANNER,
 } from './pages-fusion.js';
@@ -159,6 +160,7 @@ export const PAGES = {
   ec_verify: { needs: ['ecHealth', 'ecProvenance'], render: ecVerify },
   ux_executive: { needs: ['fuStatus', 'fuHealth', 'fuOverview', 'fuVerify', 'fuLearning', 'fuMistakes', 'fuContrib', 'fuDecisions', 'fuLeverage', 'fuCorrections', 'dePatterns', 'pmSummary', 'pmKnowledge', 'pmImprovement', 'ecSummary', 'ecMistakes', 'ecIntegration',
     'summary', 'rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary', 'lvSummary', 'deSummary', 'rpSummary'], render: uxExecutive },
+  wf_workflow: { needs: WF_NEEDS, render: wfWorkflow },
   ux_decisions: { needs: ['deSummary', 'deDecisions', 'fuDecisions', 'ecExpectedValue'], render: uxDecisions },
   ux_lifecycle: { needs: ['fuStatus', 'fuCorrections', 'fuLearning', 'fuMistakes', 'dePatterns', 'deQuestions', 'deEvolution', 'rpExperiments', 'pmSummary', 'pmEvidence', 'pmChampions', 'pmRollbacks', 'pmCandidates', 'pmKnowledge', 'ecSummary', 'ecMistakes', 'ecChallengers', 'ecIntegration'], render: uxLifecycle },
   ux_registry: { needs: ['fuStatus', 'fuContrib', 'pmKnowledge', 'summary', 'rehabSummary', 'wtSummary', 'rkSummary', 'exSummary', 'rgSummary', 'lvSummary', 'deSummary', 'rpSummary', 'pmSummary', 'ecSummary'], render: uxRegistry },

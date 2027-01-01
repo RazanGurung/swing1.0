@@ -57,11 +57,11 @@ describe('grouped navigation', () => {
   beforeEach(() => {});
   afterEach(() => { document.body.innerHTML = ''; document.body.className = ''; });
 
-  it('renders a sidebar with the eight groups instead of one long tab row, and opens on the Command Center', async () => {
+  it('renders a sidebar with the twelve groups instead of one long tab row, and opens on the Command Center', async () => {
     const { lab } = setup();
     lab.open(); await flush(); await flush();
     expect([...document.querySelectorAll('.rl-group-h')].map((b) => b.childNodes[0].textContent)).toEqual(
-      ['01 Executive Overview', '02 Central Brain', '03 Paper Trading', '04 Specialized Agents', '05 Research & Development', '06 Learning & Evolution', '07 Benchmarks', '08 System Health']);
+      ['01 Executive Overview', '02 Market Data', '03 AI Research', '04 Specialist Agents', '05 Central Brain', '06 Trade Management', '07 Paper Trading', '08 Performance Evaluation', '09 Autonomous Learning', '10 Knowledge & Skills', '11 Independent Verification', '12 System Health']);
     expect(document.querySelector('.rl-tab.active').textContent).toBe('Research Command Center');
     expect(text()).toContain('System architecture');
     expect(document.getElementById('rlMenuLabel').textContent).toBe('Research Command Center');
@@ -144,8 +144,8 @@ describe('grouped navigation', () => {
   it('groups collapse and the mobile menu toggles without losing the current page', async () => {
     const { lab } = setup();
     lab.open(); await flush(); await flush();
-    document.querySelector('[data-rl-group="05 Research & Development"]').click();
-    expect(document.querySelector('[data-rl-group="05 Research & Development"]').closest('.rl-group').classList.contains('collapsed')).toBe(true);
+    document.querySelector('[data-rl-group="03 AI Research"]').click();
+    expect(document.querySelector('[data-rl-group="03 AI Research"]').closest('.rl-group').classList.contains('collapsed')).toBe(true);
     expect(lab.state.tab).toBe('command');
   });
 

@@ -28,7 +28,10 @@ describe('Central Brain pages are registered', () => {
       expect(typeof PAGES[id].render).toBe('function');
       for (const k of PAGES[id].needs) expect(API[k]).toMatch(/^\/api\/research\/fusion\/brain/);
     }
-    expect(NAV.find((g) => g.group === '02 Central Brain').items.map((i) => i.id)).toEqual(expect.arrayContaining(['cb_learning', 'cb_reasoning', 'cb_agents']));
+    const inGroup = (g) => NAV.find((x) => x.group === g).items.map((i) => i.id);
+    expect(inGroup('05 Central Brain')).toContain('cb_reasoning');
+    expect(inGroup('09 Autonomous Learning')).toContain('cb_learning');
+    expect(inGroup('04 Specialist Agents')).toContain('cb_agents');
   });
 });
 

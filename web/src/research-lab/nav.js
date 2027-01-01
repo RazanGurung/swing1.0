@@ -75,23 +75,30 @@ const LEGACY_NAV = [
 
 // V3: the Research Lab is organised around how JEV operates -- one central brain, specialised agents, paper portfolios, research, learning, benchmarks and health.
 // Presentation-layer only: page ids, API routes and data contracts are unchanged, so every V2 link and test keeps working. Every V2 page is still reachable.
-const take = (name) => LEGACY_NAV.find((g) => g.group === name).items;
+const take = (name, skip = []) => LEGACY_NAV.find((g) => g.group === name).items.filter((it) => !skip.includes(it.id));
 // A sub-list heading may be shown under its V3 name (the legacy engine name is kept in the title tooltip text of the page itself).
-const headed = (name, shown) => [{ heading: shown || name, engine: name }, ...take(name)];
+const headed = (name, shown, skip = []) => [{ heading: shown || name, engine: name }, ...take(name, skip)];
+const only = (name, ids) => LEGACY_NAV.find((g) => g.group === name).items.filter((it) => ids.includes(it.id));
 const relabel = (items, map) => items.map((it) => (map[it.id] ? { ...it, label: map[it.id] } : it));
+// Alignment release: twelve sections that follow JEV's actual workflow. Every legacy page id appears exactly once, so every saved link, route and deep link still works.
+// Presentation only: no page, route or data contract is removed or changed.
 export const NAV = [
-  { group: '01 Executive Overview', items: [{ id: 'ux_executive', label: 'Executive Intelligence' }, ...take('Overview')] },
-  { group: '02 Central Brain', items: [{ id: 'ux_decisions', label: 'Decision Explorer' },
-    { heading: 'Brain Intelligence' }, { id: 'cb_learning', label: 'Learning Loop' }, { id: 'cb_reasoning', label: 'Reasoning & Deliberation' }, { id: 'cb_agents', label: 'Specialist Accountability' },
+  { group: '01 Executive Overview', items: [{ id: 'ux_executive', label: 'Executive Intelligence' }, { id: 'wf_workflow', label: 'Live Intelligence Workflow' }, ...only('Overview', ['command', 'intel_overview'])] },
+  { group: '02 Market Data', items: [...take('Validation & Infrastructure', ['verify', 'models'])] },
+  { group: '03 AI Research', items: [...take('Research'), { id: 'ux_campaign', label: 'Historical Campaign' }, ...only('Performance & Learning', ['hyp_improve'])] },
+  { group: '04 Specialist Agents', items: [{ id: 'ux_registry', label: 'Agent Directory' }, { id: 'cb_agents', label: 'Specialist Accountability' }, ...headed('Analytical Models', 'Agent Performance'),
+    ...only('Performance & Learning', ['mllearning', 'analearn']), ...headed('Market Regime Intelligence', 'Market Regime Specialist'), ...headed('Model Rehabilitation', 'Specialist Improvement')] },
+  { group: '05 Central Brain', items: [{ id: 'ux_decisions', label: 'Decision Explorer' }, { id: 'cb_reasoning', label: 'Reasoning & Deliberation' },
     { heading: 'JEV Central Brain', engine: 'Central Decision Fusion' }, ...relabel(take('Central Decision Fusion'), { fu_overview: 'Brain Overview', fu_compare: 'Original Central vs JEV Brain', fu_positions: 'Main Portfolio Positions', fu_decisions: 'Decision Intelligence', fu_contrib: 'Specialist Recommendations & Contributions' }),
-    ...headed('Decision Evaluation', 'Decision Review & Evaluation'), ...headed('Trade Economics Intelligence', 'Decision Economics')] },
-  { group: '03 Paper Trading', items: [...take('Paper Trading'), ...headed('Risk & Capital Intelligence', 'Risk & Capital'), ...headed('Leverage & Margin Intelligence', 'Leverage & Margin'), ...headed('Entry & Exit Intelligence', 'Execution Analysis')] },
-  { group: '04 Specialized Agents', items: [{ id: 'ux_registry', label: 'Agent Directory' }, ...headed('Analytical Models', 'Agent Performance'), ...headed('Dynamic Model Weighting', 'Brain Contribution & Weighting'),
-    ...headed('Market Regime Intelligence', 'Market Regime Specialist'), ...headed('Model Rehabilitation', 'Specialist Improvement')] },
-  { group: '05 Research & Development', items: [...take('Research'), { id: 'ux_campaign', label: 'Historical Campaign' }, ...headed('Historical Replay & Learning')] },
-  { group: '06 Learning & Evolution', items: [{ id: 'ux_lifecycle', label: 'Learning Lifecycle' }, ...headed('Performance & Learning'), ...headed('Autonomous Evolution & Promotion', 'Validated Improvements')] },
-  { group: '07 Benchmarks', items: [{ heading: 'Original Central \u2014 Benchmark' }, ...take('Central Intelligence')] },
-  { group: '08 System Health', items: [{ id: 'ux_health', label: 'Data & Infrastructure Health' }, ...take('Validation & Infrastructure')] },
+    ...headed('Dynamic Model Weighting', 'Dynamic Weighting')] },
+  { group: '06 Trade Management', items: [...headed('Trade Economics Intelligence', 'Trade Economics'), ...headed('Risk & Capital Intelligence', 'Risk & Capital'), ...headed('Leverage & Margin Intelligence', 'Leverage & Margin'), ...headed('Entry & Exit Intelligence', 'Entry & Exit')] },
+  { group: '07 Paper Trading', items: [...take('Paper Trading')] },
+  { group: '08 Performance Evaluation', items: [...headed('Decision Evaluation', 'Decision Review & Evaluation'), ...only('Performance & Learning', ['intelligence', 'compare', 'mistakes', 'performance'])] },
+  { group: '09 Autonomous Learning', items: [{ id: 'ux_lifecycle', label: 'Learning Lifecycle' }, { id: 'cb_learning', label: 'Learning Loop' }, ...only('Performance & Learning', ['history']),
+    ...headed('Historical Replay & Learning'), ...headed('Autonomous Evolution & Promotion', 'Validated Improvements', ['pm_knowledge'])] },
+  { group: '10 Knowledge & Skills', items: [...only('Central Intelligence', ['knowledge_integration']), ...only('Autonomous Evolution & Promotion', ['pm_knowledge'])] },
+  { group: '11 Independent Verification', items: [...only('Validation & Infrastructure', ['verify']), { heading: 'Original Central \u2014 Benchmark' }, ...take('Central Intelligence', ['knowledge_integration'])] },
+  { group: '12 System Health', items: [{ id: 'ux_health', label: 'Data & Infrastructure Health' }, ...only('Overview', ['activity', 'health']), ...only('Validation & Infrastructure', ['models'])] },
 ];
 
 export const keyOf = (it) => (it.preset ? `${it.id}:${it.preset}` : it.id);

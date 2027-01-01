@@ -20,6 +20,7 @@ import { fmtAge, fmtTimeOnly } from './format.js';
 import { escapeHtml as esc } from '../utils/html.js';
 import { NAV, FLAT, keyOf, PRESETS, PRESET_NOTE, API, DEFAULT_PAGE } from './nav.js';
 import { PAGES, extraNeeds } from './pages.js';
+import { wfApply } from './pages-workflow.js';
 import { sortTable } from './ui-kit.js';
 import { project, FALLBACK_KEYS } from './fallback.js';
 
@@ -492,7 +493,7 @@ export function createResearchLab({
       sortTable(tbl, idx, th.getAttribute('aria-sort') === 'ascending' ? 'desc' : 'asc');
       return;
     }
-    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview],[data-rl-lvctx],[data-rl-lvmetric],[data-rl-lvcell],[data-rl-lvopp],[data-rl-lvpf],[data-rl-lvasset],[data-rl-lvstep],[data-rl-dematrix],[data-rl-dereview],[data-rl-depattern],[data-rl-deproposal]');
+    const t = e.target.closest?.('[data-rl-tab],[data-rl-page],[data-rl-more],[data-rl-model],[data-rl-back],[data-rl-dsec],[data-rl-load-preds],[data-rl-go],[data-rl-range],[data-rl-hfilter],[data-rl-menu],[data-rl-group],[data-rl-trade],[data-rl-trade-policy],[data-rl-fuwin],[data-rl-futrade],[data-rl-fudec],[data-rl-ptview],[data-rl-lvctx],[data-rl-lvmetric],[data-rl-lvcell],[data-rl-lvopp],[data-rl-lvpf],[data-rl-lvasset],[data-rl-lvstep],[data-rl-dematrix],[data-rl-dereview],[data-rl-depattern],[data-rl-deproposal],[data-rl-wf]');
     if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     if (t.dataset.rlMenu !== undefined) { doc.body.classList.toggle('rl-menu-open'); return; }
@@ -501,6 +502,7 @@ export function createResearchLab({
       renderTabs();
       return;
     }
+    if (t.dataset.rlWf !== undefined) { state.ui = { ...state.ui, wf: wfApply(state.ui.wf, t.dataset.rlWf) }; lastPanelSig = ''; render(); return; }
     if (t.dataset.rlTrade) { state.ui = { ...state.ui, exTrade: t.dataset.rlTrade, exTradePolicy: '' }; state.api.exTrade = null; lastPanelSig = ''; render(); refresh({ force: true }); return; }
     if (t.dataset.rlTradePolicy) { state.ui = { ...state.ui, exTradePolicy: t.dataset.rlTradePolicy }; lastPanelSig = ''; render(); return; }
     if (t.dataset.rlFuwin) { state.ui = { ...state.ui, fuWindow: t.dataset.rlFuwin }; lastPanelSig = ''; render(); return; }
@@ -592,6 +594,12 @@ export function createResearchLab({
       lastPanelSig = '';
       render();
       return;
+    }
+    const wfEl = e.target.closest?.('[data-rl-wf-find],[data-rl-wf-decision]');
+    if (wfEl) {
+      const act = wfEl.hasAttribute('data-rl-wf-find') ? `select:${wfEl.value}` : `decision:${wfEl.value}`;
+      state.ui = { ...state.ui, wf: wfApply(state.ui.wf, act) };
+      lastPanelSig = ''; render(); return;
     }
     const el = e.target.closest?.('[data-rl-filter]');
     if (!el) return;
