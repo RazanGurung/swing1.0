@@ -274,8 +274,24 @@ def schema_version(db):
     return db.execute("PRAGMA user_version").fetchone()[0]
 
 
+def _pending_guard(applied, target):
+    """Startup protection, off unless the production launcher sets JEV_REQUIRE_MIGRATION_AUTHORIZATION=1: an EXISTING database that still needs migrations is never upgraded silently by an engine start.
+    The coordinated migration (deploy/migration_orchestrator.py) passes a session token that matches a session file it wrote while holding the engine locks. A new, empty database may always be initialised."""
+    import os
+    if os.environ.get("JEV_REQUIRE_MIGRATION_AUTHORIZATION") != "1" or not applied or max(applied) >= target:
+        return
+    token, path = os.environ.get("JEV_MIGRATION_SESSION", ""), os.environ.get("JEV_MIGRATION_SESSION_FILE", "")
+    try:
+        ok = bool(token) and bool(path) and open(path, encoding="utf-8").read().strip() == token
+    except OSError:
+        ok = False
+    if not ok:
+        raise RuntimeError("pending database migration (at %s, this release needs %s): maintenance state, not upgrading silently; run the coordinated migration" % (max(applied), target))
+
+
 def migrate(db):
     current = schema_version(db)
+    _pending_guard([current] if current else [], len(MIGRATIONS))
     if current > len(MIGRATIONS):
         raise RuntimeError("database schema is newer than this engine")
     for number, fn in enumerate(MIGRATIONS[current:], start=current + 1):

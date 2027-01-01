@@ -1,35 +1,35 @@
 #!/usr/bin/env python3
-"""Explicit, non-mutating-by-default coordinator for the V3 database upgrade path.
+"""Explicit, non-mutating-by-default coordinator for the V3 database upgrade path. RC2.
 
 WRITTEN, NOT RUN: the testing and deployment freeze is in force when this file is authored. It has never been executed, compiled or tested.
 
-    python3 -I deploy/migration_orchestrator.py inventory      --root "$HOME"
-    python3 -I deploy/migration_orchestrator.py plan           --root "$HOME"
-    python3 -I deploy/migration_orchestrator.py preflight      --root "$HOME"
-    python3 -I deploy/migration_orchestrator.py backup         --root "$HOME" --out <new empty directory>
-    python3 -I deploy/migration_orchestrator.py rehearse       --root "$HOME" --copies <directory holding the restored backups>
-    python3 -I deploy/migration_orchestrator.py apply          --root "$HOME" --authorize <exact release revision> [--only fusion,...]
-    python3 -I deploy/migration_orchestrator.py verify         --root "$HOME"
-    python3 -I deploy/migration_orchestrator.py rollback-plan  --root "$HOME"
+    inventory | plan | preflight                       read-only (inventory also discovers aliases of production files under the correction sandbox)
+    backup --out DIR                                   SQLite online backup + backup receipt (identity, versions, checksum, integrity, row counts)
+    rehearse --copies DIR                              migrates restored COPIES only; writes rehearsal-receipt.json bound to the release and the exact migration definitions
+    apply --authorize <exact revision> --backup-receipt F --rehearsal-receipt F
+    verify [--rehearsal-receipt F] [--backup-receipt F]
+    recover [--clear --authorize <revision>]           inspects, and only if every database is consistent clears, an interrupted migration
+    rollback-plan
 
-Design rules (each is a refusal, not a warning):
-  * Backup creates snapshots. Rehearsal modifies restored copies. Apply changes registered databases. `apply` also needs --authorize <revision> equal to the revision the
-    orchestrator is running from, and a clean preflight, or it does nothing.
-  * The orchestrator does not invent a migration mechanism. `apply` hands the database to the OWNING component's own `migrate` function, in a separate `python3 -I` process per database,
-    so the same code path, the same append-only triggers and the same transaction boundaries are used as at engine start. It never edits SQL itself.
-  * Unknown versions, downgrades, schema divergence, a shared underlying file, a missing file, a database that is not in the registry are all refused.
-  * Two paths that resolve to the same file (symbolic link, hard link, same device and inode) are ONE database and are migrated at most once, and only through the owning writer.
-  * Nothing is rolled back automatically. `rollback-plan` only states what restoring would and would not lose.
-The registry below is the static release definition; production versions are read from the files. The production versions named in the release documents were supplied by Codex and are not
-verified by this tool until it is run on Ubuntu by Codex."""
+Hard rules (refusals, not warnings):
+  * `apply` takes, in this order: the exclusive coordinator lock; the existing launch locks of every affected engine (and of the correction sandbox for shared files) and HOLDS THEM until it exits, so no launcher can start a
+    writer in the middle of the migration (a process check alone proves nothing about the next second); then it re-reads every database identity, verifies the receipts against the CURRENT schemas, takes a FINAL consistent backup under
+    those locks, journals, migrates through the owning component's own `migrate`, and verifies the result against the rehearsed schema. Any refusal leaves production untouched; a failure leaves an in-progress marker that blocks a blind retry.
+  * Release integrity: a clean Git checkout at exactly --authorize, or a packaged artifact whose every file matches its manifest. An approximate or modified source is refused.
+  * Nothing is rolled back automatically. Unknown versions, downgrades, gaps, shared files, missing or unreadable files and unregistered databases are refused.
+The registry is the static release definition; production versions come from the files. The supplied production versions are Codex's observations and are not verified until Codex runs this on Ubuntu."""
 import argparse
-import re
+import hashlib
+import glob
 import json
 import os
+import re
+import secrets
 import sqlite3
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 
 # component -> (relative database path under --root, version mechanism, target version, owner/writer, module directory under research/ubuntu, import line to obtain migrate)
 # `target` is the highest migration the release source defines (read from each database module's MIGRATIONS).
@@ -144,28 +144,201 @@ def plan(rows):
     return steps
 
 
-def backup(rows, out):
+# ---------------------------------------------------------------- RC2 safeguards -------------------------------------------------------------------------------------------------------------
+
+# module files whose digests define "the exact migration definitions" (relative to research/ubuntu)
+MIGRATION_FILES = {
+    "fusion": ["fusion-lab/database.py"], "decision-evaluation": ["decision-evaluation/database.py"], "rehabilitation": ["rehabilitation-lab/database.py"],
+    "promotion": ["promotion-lab/promotionlab/db.py"], "promotion-sandbox": ["promotion-lab/promotionlab/db.py"], "leverage": ["leverage-lab/database.py"],
+}
+# rollback classification by reading the migration code (MIGRATION_REGISTER.md / ROLLBACK_COMPATIBILITY_MATRIX.md); never verified by execution
+ROLLBACK_CLASS = {"fusion": "CODE_ROLLBACK_COMPATIBLE_UNVERIFIED", "decision-evaluation": "CODE_ROLLBACK_COMPATIBLE_UNVERIFIED", "rehabilitation": "REQUIRES_DATABASE_RESTORE",
+                  "promotion": "REQUIRES_MANUAL_RECONCILIATION", "promotion-sandbox": "REQUIRES_MANUAL_RECONCILIATION", "leverage": "CODE_ROLLBACK_COMPATIBLE_UNVERIFIED"}
+# the existing launchers hold <engine>/locks/launch.lock with `flock -n` (replay: locks/replay.lock); holding the same lock keeps them from starting a writer
+ENGINE_LOCKS = {"fusion": "fusion-lab/locks/launch.lock", "decision-evaluation": "decision-evaluation/locks/launch.lock", "rehabilitation": "rehabilitation-lab/locks/launch.lock",
+                "promotion": "promotion-lab/locks/launch.lock", "leverage": "leverage-lab/locks/launch.lock"}
+SANDBOX_DIR = "correction-shadow-f43e4ce"
+SANDBOX_SHARED = {"fusion", "rehabilitation", "leverage"}     # the sandbox shares these production files; its writers must be isolated too
+STATE_DEFAULT = "jev-lab/releases/migration"
+
+
+def sha_file(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for c in iter(lambda: f.read(1 << 20), b""):
+            h.update(c)
+    return h.hexdigest()
+
+
+def digest_json(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def now_iso():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def ro(path):
+    return sqlite3.connect("file:" + os.path.realpath(path).replace("\\", "/") + "?mode=ro", uri=True, timeout=5.0)
+
+
+def schema_info(path):
+    """Schema fingerprint (tables, indexes, triggers with their SQL), table row counts and integrity, read-only."""
+    db = ro(path)
+    try:
+        objs = [list(r) for r in db.execute("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name")]
+        tables = [o[1] for o in objs if o[0] == "table"]
+        counts = {t: db.execute('SELECT count(*) FROM "%s"' % t.replace('"', '""')).fetchone()[0] for t in tables}
+        integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+        fk = db.execute("PRAGMA foreign_key_check").fetchall()
+        return dict(fingerprint=digest_json(objs), tables=tables, triggers=[o[1] for o in objs if o[0] == "trigger"], indexes=[o[1] for o in objs if o[0] == "index"],
+                    counts=counts, integrity=integrity, foreign_key_violations=len(fk))
+    finally:
+        db.close()
+
+
+def migration_digests(src_root):
+    base = os.path.join(src_root, "research", "ubuntu")
+    return {c: digest_json([sha_file(os.path.join(base, f)) for f in files]) for c, files in MIGRATION_FILES.items()}
+
+
+def release_integrity(src_root, authorize):
+    """Returns (revision, mode). A clean Git checkout at exactly the authorised revision, or a packaged artifact whose every file matches its own manifest. Anything else is refused."""
+    if not authorize or not re.fullmatch(r"[0-9a-f]{40}", authorize):
+        raise SystemExit("refusing: --authorize must be the exact 40-hex release revision")
+    if os.path.isdir(os.path.join(src_root, ".git")):
+        rev = subprocess.run(["git", "-C", src_root, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", src_root, "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True).stdout.strip()
+        if rev != authorize:
+            raise SystemExit("refusing: the checkout is at %s, not the authorised %s" % (rev[:12], authorize[:12]))
+        if dirty:
+            raise SystemExit("refusing: the checkout has uncommitted modifications; the code that would run is not the approved release")
+        return rev, "git"
+    mpath = os.path.join(src_root, "manifest", "build-manifest.json")
+    if not os.path.isfile(mpath):
+        raise SystemExit("refusing: neither a Git checkout nor a packaged release (no manifest/build-manifest.json)")
+    m = json.load(open(mpath, encoding="utf-8"))
+    if m.get("revision") != authorize:
+        raise SystemExit("refusing: the package is revision %s, not the authorised %s" % (str(m.get("revision"))[:12], authorize[:12]))
+    for rel, want in m["artifacts"].items():
+        if rel.startswith(("research/", "migrations/", "deployment/")):
+            p = os.path.join(src_root, rel)
+            if not os.path.isfile(p) or sha_file(p) != want["sha256"]:
+                raise SystemExit("refusing: %s differs from the package manifest (stale or modified script)" % rel)
+    return m["revision"], "package"
+
+
+def discover_aliases(root, rows):
+    """Databases under the correction sandbox that resolve to a registered production file (symlink, hard link, same device and inode)."""
+    prod = {r["identity"][:2]: n for n, r in rows.items() if r.get("identity") and n != "promotion-sandbox"}
+    found = []
+    base = os.path.join(root, SANDBOX_DIR)
+    for dirpath, dirs, files in os.walk(base):
+        if dirpath[len(base):].count(os.sep) > 7:
+            dirs[:] = []
+            continue
+        for f in files:
+            if f.endswith((".db", ".sqlite", ".sqlite3")):
+                ident = identity(os.path.join(dirpath, f))
+                if ident and ident[:2] in prod:
+                    found.append(dict(path=os.path.join(dirpath, f), resolves_to=ident[2], shared_with=prod[ident[:2]], kind="SHARED_WITH_PRODUCTION"))
+    return found
+
+
+@contextmanager
+def exclusive(paths):
+    """Holds a non-blocking exclusive flock on each existing file until the block ends. A missing or busy lock is a refusal (no isolation evidence)."""
+    import fcntl
+    fds = []
+    try:
+        for p in sorted(set(paths)):
+            if not os.path.isfile(p):
+                raise SystemExit("refusing: lock %s does not exist, so writer isolation cannot be established (REQUIRES_UBUNTU_VERIFICATION)" % p)
+            fd = os.open(p, os.O_RDONLY)
+            fds.append(fd)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise SystemExit("refusing: %s is held: an engine tick is running; retry after it ends" % p)
+        yield
+    finally:
+        for fd in fds:
+            os.close(fd)
+
+
+def journal(state, row):
+    os.makedirs(state, exist_ok=True)
+    line = (json.dumps(dict(row, at=now_iso()), sort_keys=True, default=str, separators=(",", ":")) + "\n").encode()
+    fd = os.open(os.path.join(state, "migration-journal.jsonl"), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o640)
+    try:
+        os.write(fd, line)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def write_receipt(path, body):
+    body = dict(body)
+    body["receipt_digest"] = digest_json(body)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(body, f, indent=2, sort_keys=True, default=str)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    return body
+
+
+def load_receipt(path, kind):
+    r = json.load(open(path, encoding="utf-8"))
+    d = r.pop("receipt_digest", None)
+    if d != digest_json(r) or r.get("receipt") != kind:
+        raise SystemExit("refusing: %s is not an intact %s receipt" % (path, kind))
+    return r
+
+
+def plan_digest(revision, steps, mdig):
+    return digest_json(dict(revision=revision, steps=[(s["component"], s["from_version"], s["to_version"]) for s in sorted(steps, key=lambda x: x["component"])], migrations={s["component"]: mdig.get(s["component"]) for s in steps}))
+
+
+def snapshot(rows, out, revision, pdigest):
+    """SQLite online backup of every existing registered database + a receipt with everything a restore or a preservation check needs."""
     if os.path.exists(out) and os.listdir(out):
         raise SystemExit("refusing: the backup directory must be new and empty")
     os.makedirs(out, exist_ok=True)
-    manifest = {}
+    items = {}
     for name, r in rows.items():
         if not r["exists"]:
             continue
         dst = os.path.join(out, name + ".sqlite")
-        src = sqlite3.connect("file:" + os.path.realpath(r["path"]).replace("\\", "/") + "?mode=ro", uri=True, timeout=5.0)
+        src = ro(r["path"])
         try:
             dest = sqlite3.connect(dst)
             try:
-                src.backup(dest)                   # SQLite online backup: consistent with WAL; a raw file copy is never used
+                src.backup(dest)                   # consistent with WAL; a raw copy of a live file is never used
             finally:
                 dest.close()
         finally:
             src.close()
-        manifest[name] = dict(file=dst, version=r.get("version"), taken_at=int(time.time()))
-    with open(os.path.join(out, "backup-manifest.json"), "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2, default=str)
-    return manifest
+        info = schema_info(dst)
+        if info["integrity"] != "ok" or info["foreign_key_violations"]:
+            raise SystemExit("refusing: the backup of %s failed its integrity check" % name)
+        items[name] = dict(original_path=r["path"], resolved_path=r["identity"][2], device=r["identity"][0], inode=r["identity"][1], source_version=r.get("version"),
+                           backup_file=dst, backup_sha256=sha_file(dst), backup_size=os.path.getsize(dst), integrity=info["integrity"], schema_fingerprint=info["fingerprint"], row_counts=info["counts"])
+    return write_receipt(os.path.join(out, "backup-receipt.json"), dict(receipt="backup", revision=revision, plan_digest=pdigest, taken_utc=now_iso(), items=items))
+
+
+def run_migration(name, e, path, src_root, state):
+    token = secrets.token_hex(16)
+    sess = os.path.join(state, "session-%s.token" % token[:8])
+    with open(sess, "w") as f:
+        f.write(token)
+    os.chmod(sess, 0o600)
+    env = dict(os.environ, JEV_REQUIRE_MIGRATION_AUTHORIZATION="1", JEV_MIGRATION_SESSION=token, JEV_MIGRATION_SESSION_FILE=sess)
+    try:
+        return apply_one(name, e, path, src_root, env)
+    finally:
+        os.unlink(sess)
 
 
 _SNIPPET = """
@@ -187,33 +360,199 @@ print('ok')
 """
 
 
-def apply_one(name, e, path, src_root):
+def apply_one(name, e, path, src_root, env):
     mod = os.path.join(src_root, "research", "ubuntu", e["module"])
-    code = _SNIPPET.format(mod=mod, kind=e["kind"], path=path)
-    return subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=600)
+    return subprocess.run([sys.executable, "-I", "-c", _SNIPPET.format(mod=mod, kind=e["kind"], path=path)], capture_output=True, text=True, timeout=600, env=env)
 
 
-def revision(src_root):
-    return subprocess.run(["git", "-C", src_root, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+def cmd_rehearse(a, rows, src_root, state):
+    if not a.copies or not a.authorize:
+        raise SystemExit("--copies and --authorize are required")
+    revision, mode = release_integrity(src_root, a.authorize)
+    if problems(rows):
+        raise SystemExit("resolve production inventory problems before rehearsal")
+    prod = {(r["identity"][0], r["identity"][1]) for r in rows.values() if r["identity"]}
+    steps = plan(rows)
+    mdig = migration_digests(src_root)
+    comps, seen = {}, set()
+    with lock_file(os.path.join(state, "migration.lock")):
+        for name, e in REGISTRY.items():
+            if e["kind"] == "none":
+                continue
+            c = os.path.join(a.copies, name + ".sqlite")
+            ident = identity(c)
+            if ident is None or os.stat(c).st_nlink != 1 or os.path.islink(c):
+                raise SystemExit("missing or linked rehearsal copy: " + name)
+            if ident[:2] in prod or ident[:2] in seen:
+                raise SystemExit("refusing: the rehearsal copy of %s shares a file with production or another copy" % name)
+            seen.add(ident[:2])
+            if version(c, e["mech"]) != rows[name]["version"]:
+                raise SystemExit("wrong baseline for " + name)
+            before = schema_info(c)
+            res = run_migration(name, e, c, src_root, state)
+            after = schema_info(c)
+            pres = {t: before["counts"][t] == after["counts"].get(t) for t in before["tables"]}
+            ok = res.returncode == 0 and version(c, e["mech"]) == e["target"] and after["integrity"] == "ok" and not after["foreign_key_violations"] and all(pres.values())
+            comps[name] = dict(baseline_version=rows[name]["version"], baseline_fingerprint=before["fingerprint"], result_version=version(c, e["mech"]), result_fingerprint=after["fingerprint"],
+                               result_tables=after["tables"], result_triggers=after["triggers"], preserved_row_counts=pres, integrity=after["integrity"], succeeded=ok,
+                               rollback_classification=ROLLBACK_CLASS.get(name, "UNKNOWN"), error=None if res.returncode == 0 else res.stderr[-400:])
+            print(name, "rehearsal", "ok" if ok else "FAILED")
+    rec = write_receipt(os.path.join(a.copies, "rehearsal-receipt.json"), dict(receipt="rehearsal", revision=revision, mode=mode, plan_digest=plan_digest(revision, steps, mdig), migrations=mdig, components=comps, created_utc=now_iso()))
+    return 0 if all(c["succeeded"] for c in comps.values()) else 3
+
+
+@contextmanager
+def lock_file(path):
+    import fcntl
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o640)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("refusing: another migration coordinator holds %s" % path)
+        os.ftruncate(fd, 0)
+        os.write(fd, json.dumps(dict(pid=os.getpid(), started=now_iso())).encode())
+        yield
+    finally:
+        os.close(fd)
+
+
+def cmd_apply(a, rows, src_root, state):
+    if not (a.authorize and a.backup_receipt and a.rehearsal_receipt):
+        raise SystemExit("--authorize, --backup-receipt and --rehearsal-receipt are mandatory")
+    revision, mode = release_integrity(src_root, a.authorize)
+    marker = os.path.join(state, "in-progress.json")
+    mdig = migration_digests(src_root)
+    with lock_file(os.path.join(state, "migration.lock")):
+        if os.path.exists(marker):
+            raise SystemExit("refusing: an earlier migration was interrupted (%s). Run `recover` first." % marker)
+        selected = set(a.only.split(",")) if a.only else None
+        pending0 = [s["component"] for s in plan(rows) if not selected or s["component"] in selected]
+        locks = sorted({os.path.join(a.root, ENGINE_LOCKS[n]) for n in pending0 if n in ENGINE_LOCKS})
+        if any(n in SANDBOX_SHARED or n.startswith("promotion") for n in pending0):
+            sb = sorted(glob.glob(os.path.join(a.root, SANDBOX_DIR, "locks", "*.lock")) + glob.glob(os.path.join(a.root, SANDBOX_DIR, "locks", "launch*")))
+            if not sb:
+                raise SystemExit("refusing: no correction-sandbox lock found, so its writers cannot be isolated (REQUIRES_UBUNTU_VERIFICATION)")
+            locks += sb
+        with exclusive(locks):
+            rows = gather(a.root, a.extra)                       # re-read every identity and version UNDER the locks
+            aliases = discover_aliases(a.root, rows)
+            if any(r.get("shared_with") for r in rows.values()):
+                raise SystemExit("remove shared aliases from the migration set")
+            p = problems(rows, selected)
+            if p:
+                print(json.dumps(dict(refused=True, problems=p), indent=2))
+                return 2
+            steps = [s for s in plan(rows) if not selected or s["component"] in selected]
+            bk, rh = load_receipt(a.backup_receipt, "backup"), load_receipt(a.rehearsal_receipt, "rehearsal")
+            pdig = plan_digest(revision, steps, mdig)
+            if rh["revision"] != revision or bk["revision"] != revision:
+                raise SystemExit("refusing: a receipt belongs to another release revision")
+            if rh["migrations"] != {k: v for k, v in mdig.items()} and any(rh["migrations"].get(s["component"]) != mdig.get(s["component"]) for s in steps):
+                raise SystemExit("refusing: the migration definitions changed since the rehearsal")
+            for s in steps:
+                c = rh["components"].get(s["component"])
+                cur = schema_info(s["path"])
+                if not c or not c["succeeded"] or c["baseline_version"] != s["from_version"] or c["result_version"] != s["to_version"]:
+                    raise SystemExit("refusing: no successful rehearsal of %s from %s to %s" % (s["component"], s["from_version"], s["to_version"]))
+                if c["baseline_fingerprint"] != cur["fingerprint"]:
+                    raise SystemExit("refusing: the schema of %s differs from the rehearsed baseline; rehearse again (new rows alone would not cause this)" % s["component"])
+                b = bk["items"].get(s["component"])
+                if not b or (b["device"], b["inode"]) != tuple(rows[s["component"]]["identity"][:2]):
+                    raise SystemExit("refusing: the backup receipt does not match the current identity of " + s["component"])
+            migration_id = "%s-%s" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), revision[:8])
+            final = snapshot({s["component"]: rows[s["component"]] for s in steps}, os.path.join(state, "final-backup-" + migration_id), revision, pdig)   # consistent, AFTER isolation
+            with open(marker, "w") as f:
+                json.dump(dict(migration_id=migration_id, revision=revision, steps=steps, final_backup=final["receipt_digest"], started=now_iso()), f)
+            journal(state, dict(event="MIGRATION_START", migration_id=migration_id, revision=revision, mode=mode, backup_receipt=bk["receipt_digest"], rehearsal_receipt=rh["receipt_digest"], final_backup=final["receipt_digest"], aliases=aliases))
+            for s in steps:
+                name = s["component"]
+                e = REGISTRY[name]
+                journal(state, dict(event="START", migration_id=migration_id, component=name, database=s["path"], previous_version=s["from_version"], migration_digest=mdig.get(name)))
+                res = run_migration(name, e, s["path"], src_root, state)
+                now_v = version(s["path"], e["mech"])
+                info = schema_info(s["path"])
+                ok = res.returncode == 0 and now_v == e["target"] and info["fingerprint"] == rh["components"][name]["result_fingerprint"] and info["integrity"] == "ok" and not info["foreign_key_violations"]
+                journal(state, dict(event="COMPLETE" if ok else "FAILED", migration_id=migration_id, component=name, resulting_version=now_v, error=None if res.returncode == 0 else res.stderr[-400:], recovery_state="NONE" if ok else "RECOVERY_REQUIRED"))
+                print(name, "applied and verified" if ok else "FAILED (no automatic rollback; run recover)")
+                if not ok:
+                    return 3                      # the marker stays: a blind retry is refused
+            os.unlink(marker)
+            receipt = write_receipt(os.path.join(state, "migration-receipt-%s.json" % migration_id), dict(receipt="migration", migration_id=migration_id, revision=revision, steps=steps, final_backup=final["receipt_digest"], completed_utc=now_iso()))
+            journal(state, dict(event="MIGRATION_COMPLETE", migration_id=migration_id, receipt=receipt["receipt_digest"]))
+            print("migration", migration_id, "complete")
+    return 0
+
+
+def cmd_recover(a, rows, src_root, state):
+    marker = os.path.join(state, "in-progress.json")
+    if not os.path.exists(marker):
+        print(json.dumps(dict(interrupted=False)))
+        return 0
+    m = json.load(open(marker))
+    report = {}
+    for s in m["steps"]:
+        r = rows.get(s["component"], {})
+        v = r.get("version")
+        info = schema_info(r["path"]) if r.get("exists") else None
+        report[s["component"]] = dict(version=v, baseline=s["from_version"], target=s["to_version"], consistent=isinstance(v, int) and v in (s["from_version"], s["to_version"]) and bool(info) and info["integrity"] == "ok")
+    print(json.dumps(dict(interrupted=True, migration_id=m["migration_id"], components=report, final_backup_receipt_digest=m["final_backup"]), indent=2, default=str))
+    if a.clear:
+        release_integrity(src_root, a.authorize)
+        if not all(c["consistent"] for c in report.values()):
+            raise SystemExit("refusing to clear: a database is neither at its baseline nor at its target, or fails integrity. Restore from the final backup or repair by hand.")
+        os.unlink(marker)
+        journal(state, dict(event="RECOVERED", migration_id=m["migration_id"], components=report))
+        print("marker cleared; a later `apply` must repeat its receipt checks")
+    return 0
+
+
+def cmd_verify(a, rows, src_root, state):
+    bad = list(problems(rows, None))
+    rh = load_receipt(a.rehearsal_receipt, "rehearsal") if a.rehearsal_receipt else None
+    bk = load_receipt(a.backup_receipt, "backup") if a.backup_receipt else None
+    for n, r in rows.items():
+        if not r["exists"] or r["target"] is None:
+            continue
+        if r.get("version") != r["target"]:
+            bad.append((n, "NOT_AT_TARGET", r.get("version")))
+            continue
+        info = schema_info(r["path"])
+        if info["integrity"] != "ok" or info["foreign_key_violations"]:
+            bad.append((n, "INTEGRITY", info["integrity"]))
+        if rh and n in rh["components"] and rh["components"][n]["result_fingerprint"] != info["fingerprint"]:
+            bad.append((n, "SCHEMA_DIFFERS_FROM_REHEARSAL", ""))
+        if bk and n in bk["items"]:
+            for t, c in bk["items"][n]["row_counts"].items():
+                if t in info["counts"] and info["counts"][t] < c:
+                    bad.append((n, "ROW_LOSS", "%s %s -> %s" % (t, c, info["counts"][t])))
+    print(json.dumps(dict(ok=not bad, problems=bad), indent=2, default=str))
+    return 0 if not bad else 2
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["inventory", "plan", "preflight", "backup", "rehearse", "apply", "verify", "rollback-plan"])
+    ap.add_argument("command", choices=["inventory", "plan", "preflight", "backup", "rehearse", "apply", "verify", "recover", "rollback-plan"])
     ap.add_argument("--root", required=True)
-    ap.add_argument("--extra", action="append", help="name=path of an additional database whose identity must be compared (for example a sandbox copy)")
+    ap.add_argument("--state-dir")
+    ap.add_argument("--extra", action="append", help="name=path of an additional database whose identity must be compared")
     ap.add_argument("--out")
     ap.add_argument("--copies")
     ap.add_argument("--authorize")
+    ap.add_argument("--backup-receipt")
+    ap.add_argument("--rehearsal-receipt")
     ap.add_argument("--only")
+    ap.add_argument("--clear", action="store_true")
     a = ap.parse_args(argv)
     src_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    state = a.state_dir or os.path.join(a.root, STATE_DEFAULT)
     rows = gather(a.root, a.extra)
     selected = set(a.only.split(",")) if a.only else None
     if selected and not selected.issubset(REGISTRY):
         raise SystemExit("unknown component")
     if a.command == "inventory":
-        print(json.dumps(rows, indent=2, default=str))
+        print(json.dumps(dict(databases=rows, aliases=discover_aliases(a.root, rows)), indent=2, default=str))
     elif a.command == "plan":
         steps = plan(rows)
         print(json.dumps(dict(steps=steps, total_applications=sum(s["applications"] for s in steps), problems=problems(rows)), indent=2))
@@ -222,62 +561,23 @@ def main(argv=None):
         print(json.dumps(dict(ok=not p, problems=p), indent=2))
         return 0 if not p else 2
     elif a.command == "backup":
-        if not a.out:
-            raise SystemExit("--out is required")
+        if not a.out or not a.authorize:
+            raise SystemExit("--out and --authorize are required")
+        revision, _ = release_integrity(src_root, a.authorize)
         if problems(rows):
             raise SystemExit("resolve database inventory before backup")
-        print(json.dumps(backup(rows, a.out), indent=2, default=str))
+        print(json.dumps(snapshot(rows, a.out, revision, plan_digest(revision, plan(rows), migration_digests(src_root))), indent=2, default=str))
     elif a.command == "rehearse":
-        if not a.copies:
-            raise SystemExit("--copies is required")
-        prod = {(r["identity"][0], r["identity"][1]) for r in rows.values() if r["identity"]}
-        if problems(rows):
-            raise SystemExit("resolve production inventory problems before rehearsal")
-        copies = {}
-        for name, e in REGISTRY.items():
-            if e["kind"] == "none":
-                continue
-            c = os.path.join(a.copies, name + ".sqlite")
-            ident = identity(c)
-            if ident is None or os.stat(c).st_nlink != 1 or os.path.islink(c):
-                raise SystemExit(f"missing or linked rehearsal copy: {name}")
-            if (ident[0], ident[1]) in prod:
-                raise SystemExit(f"refusing: the rehearsal copy of {name} is the production file (same device and inode)")
-            if ident[:2] in copies or version(c, e["mech"]) != rows[name]["version"]:
-                raise SystemExit(f"duplicate or wrong baseline: {name}")
-            copies[ident[:2]] = (name, e, c)
-        for name, e, c in copies.values():
-            res = apply_one(name, e, c, src_root)
-            if res.returncode or version(c, e["mech"]) != e["target"]:
-                return 3
-            print(name, "rehearsal", "ok" if res.returncode == 0 else "FAILED: " + res.stderr[-400:])
+        return cmd_rehearse(a, rows, src_root, state)
     elif a.command == "apply":
-        if any(r.get("shared_with") for r in rows.values()):
-            raise SystemExit("remove shared aliases from the migration set")
-        if a.authorize != revision(src_root) or not a.authorize:
-            raise SystemExit("refusing: --authorize must equal the exact revision this orchestrator runs from")
-        p = problems(rows, selected)
-        if p:
-            print(json.dumps(dict(refused=True, problems=p), indent=2))
-            return 2
-        for step in plan(rows):
-            if selected and step["component"] not in selected:
-                continue
-            e = REGISTRY[step["component"]]
-            if e["kind"] == "none":
-                print(step["component"], "no orchestrated migration: its own engine start applies it; not touched here")
-                continue
-            res = apply_one(step["component"], e, step["path"], src_root)
-            print(step["component"], "applied" if res.returncode == 0 else "FAILED (no automatic rollback): " + res.stderr[-400:])
-            if res.returncode != 0 or version(step["path"], e["mech"]) != e["target"]:
-                return 3                          # stop at the first failure; later databases are untouched
+        return cmd_apply(a, rows, src_root, state)
+    elif a.command == "recover":
+        return cmd_recover(a, rows, src_root, state)
     elif a.command == "verify":
-        bad = problems(rows, selected) + [(n, r.get("version"), r["target"]) for n, r in rows.items() if r["exists"] and r["target"] is not None and r.get("version") != r["target"]]
-        print(json.dumps(dict(ok=not bad, not_at_target=bad), indent=2, default=str))
-        return 0 if not bad else 2
+        return cmd_verify(a, rows, src_root, state)
     elif a.command == "rollback-plan":
-        print(json.dumps(dict(note="restore only from a verified backup, with every writer of that database stopped; records written after the backup are lost unless exported first. Nothing is restored by this tool.",
-                              databases=[dict(component=n, restore_from="backup-manifest.json", version_now=r.get("version")) for n, r in rows.items() if r["exists"]]), indent=2, default=str))
+        print(json.dumps(dict(note="restore only from a verified backup, with every writer of that database stopped and its launch lock held; records written after the backup are lost unless exported first. Classification comes from reading the code, not from execution. Nothing is restored by this tool.",
+                              databases=[dict(component=n, classification=ROLLBACK_CLASS.get(n, "UNKNOWN"), version_now=r.get("version")) for n, r in rows.items() if r["exists"]]), indent=2, default=str))
     return 0
 
 
