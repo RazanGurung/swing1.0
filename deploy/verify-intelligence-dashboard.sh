@@ -35,7 +35,7 @@ for a in $(printf '%s' "$idx" | grep -o '/dist/[A-Za-z0-9._-]*\.\(js\|css\)' | s
 if [ "$total" -eq 0 ]; then soft assets "index.html lists no assets"; elif [ "$missing" -eq 0 ]; then ok assets "$total referenced assets served"; else bad assets "$missing of $total referenced assets are not served"; fi
 if [ -n "$REL_ID" ] && [ -d "$RELEASES/$REL_ID" ]; then
   [ "$(tree_digest "$APP/web/dist" | cut -c1-12)" != "" ] && ok frontend_installed "web/dist present ($(tree_digest "$APP/web/dist" | cut -c1-12))"
-  want=$("$PY" -I -c "import json,sys;print(json.load(open(sys.argv[1]))['binary_sha256'])" "$RELEASES/$REL_ID/build-manifest.json" 2>/dev/null)
+  want=$("$PY" -I -c "import json,sys;m=json.load(open(sys.argv[1]));print(m['server']['hyperliquid-server'] if 'server' in m else m['binary_sha256'])" "$RELEASES/$REL_ID/build-manifest.json" 2>/dev/null)
   [ -n "$want" ] && [ "$want" = "$(sha_of "$APP/hyperliquid-server")" ] && ok binary_installed "running binary is release $REL_ID" || soft binary_installed "installed binary differs from release $REL_ID"
 fi
 

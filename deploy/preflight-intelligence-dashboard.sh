@@ -102,7 +102,7 @@ if [ -n "$REL_ID" ] && [ -d "$RELEASES/$REL_ID" ]; then
     case "$arch" in elf-amd64) check PASS release_arch "Linux amd64 executable";; not-elf) [ -n "${DASH_ALLOW_NON_ELF:-}" ] && check INFO release_arch "non-ELF stand-in accepted (rehearsal)" || { staged=0; check BLOCK release_arch "binary is not a Linux executable"; };; *) staged=0; check BLOCK release_arch "binary is not Linux amd64 ($arch)";; esac
   fi
   if [ -f "$RELEASES/$REL_ID/build-manifest.json" ]; then
-    want=$("$PY" -I -c "import json,sys;print(json.load(open(sys.argv[1]))['binary_sha256'])" "$RELEASES/$REL_ID/build-manifest.json" 2>/dev/null)
+    want=$("$PY" -I -c "import json,sys;m=json.load(open(sys.argv[1]));print(m['server']['hyperliquid-server'] if 'server' in m else m['binary_sha256'])" "$RELEASES/$REL_ID/build-manifest.json" 2>/dev/null)
     have=$(sha_of "$RELEASES/$REL_ID/hyperliquid-server")
     [ -n "$want" ] && [ "$want" = "$have" ] && check PASS release_binary "digest matches the build manifest" || { staged=0; check BLOCK release_binary "binary digest does not match its build manifest"; }
   fi
