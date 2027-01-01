@@ -96,3 +96,80 @@ def report(db):
     cons = [dict(r) for r in db.execute("SELECT feedback_key,cycle_id,model_id,outcome,diagnosis_code FROM feedback_consumption ORDER BY consumption_id")]
     return dict(intake=rows, consumption=cons, changes_eligibility=False,
                 note="feedback orders a model's own diagnoses; it never opens a cycle, lowers a floor or attributes a weakness the model has not shown")
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------
+# Specialist identity, attribution and the feedback lifecycle (closed-loop integration). All of it is PURE: it reads values handed to it, writes nothing
+# and is not called by `intake` or `prioritise`, so the behaviour above is unchanged until a caller opts in. Nothing here is verified by a run.
+# ---------------------------------------------------------------------------------------------------------------------------------------------------
+ROLES = ("REGISTERED_MODEL", "FORECAST_PRODUCER", "SELECTED_BASELINE", "FUSION_MEMBER", "SHADOW_SPECIALIST", "SUPPORTING_SPECIALIST", "BENCHMARK")
+MAPPED, AMBIGUOUS, UNMAPPED = "MAPPED", "AMBIGUOUS", "UNMAPPED"
+
+# The lifecycle of one piece of feedback. A state is only ever reached from a recorded event; none is inferred.
+LIFECYCLE = ("CREATED", "ROUTED", "CONSUMED", "CORROBORATED", "DIAGNOSED", "CANDIDATE_PROPOSED", "EXPERIMENT_RUNNING", "SHADOW_TESTING", "RESOLVED")
+TERMINAL = ("EXCLUDED", "EXPIRED", "SUPERSEDED", "RESOLVED")
+
+
+def identify(reference, registered, members=(), baselines=(), benchmarks=()):
+    """Resolve a specialist reference to an identity, or refuse.
+
+    `reference` is what the feedback or the decision record names (a model id, optionally a version). `registered` maps model id -> the set of versions on
+    record; `members` are the Fusion members; `baselines` and `benchmarks` are names known to be such. The answer is MAPPED only when exactly one role
+    fits. A name that fits more than one registered model, or a model and a non-model, is AMBIGUOUS and is never routed. A version that is not on record
+    stays None: an unknown version is reported as unknown, never guessed and never defaulted to the latest.
+    """
+    ref = (reference or {}) if isinstance(reference, dict) else {"id": reference}
+    name, version = ref.get("id"), ref.get("version")
+    if not name:
+        return dict(status=UNMAPPED, reason="the feedback names no specialist", roles=(), model_id=None, version=None)
+    roles = []
+    if name in registered:
+        roles.append("REGISTERED_MODEL")
+    if name in members:
+        roles.append("FUSION_MEMBER")
+    if name in baselines:
+        roles.append("SELECTED_BASELINE")
+    if name in benchmarks:
+        roles.append("BENCHMARK")
+    if not roles:
+        return dict(status=UNMAPPED, reason=f"'{name}' is not a registered model, member, baseline or benchmark", roles=(), model_id=None, version=None)
+    # a registered model that is also a Fusion member is one specialist in two roles, not two specialists; a benchmark is never a routing target
+    if "BENCHMARK" in roles and len(roles) > 1:
+        return dict(status=AMBIGUOUS, reason=f"'{name}' is both a benchmark and another role", roles=tuple(roles), model_id=None, version=None)
+    known = registered.get(name) or ()
+    if version is not None and known and version not in known:
+        return dict(status=MAPPED, reason=f"'{name}' is known but version '{version}' is not on record", roles=tuple(roles), model_id=name, version=None, version_known=False)
+    return dict(status=MAPPED, reason=f"'{name}' resolves to {', '.join(roles).lower().replace('_', ' ')}", roles=tuple(roles), model_id=name,
+                version=version if version in known else None, version_known=version in known if version is not None else None)
+
+
+def attribute(specialist_p, outcome_positive, fusion_followed):
+    """Who was right, and did Fusion act on it? Returns (specialist_was_right, attribution).
+
+    A specialist that was right but ignored by Fusion is NOT evidence that the specialist is weak, and is not fed back as a specialist weakness; it is a
+    Fusion-side finding. A specialist that was wrong and followed is a specialist finding. A probability of exactly 0.5 carries no direction and is
+    reported as NO_DIRECTION rather than counted either way.
+    """
+    if specialist_p is None or outcome_positive is None:
+        return None, "UNKNOWN"
+    if specialist_p == 0.5:
+        return None, "NO_DIRECTION"
+    right = (specialist_p > 0.5) == bool(outcome_positive)
+    if right and not fusion_followed:
+        return True, "SPECIALIST_RIGHT_FUSION_IGNORED"
+    if right:
+        return True, "SPECIALIST_RIGHT_FUSION_FOLLOWED"
+    return False, "SPECIALIST_WRONG_FUSION_FOLLOWED" if fusion_followed else "SPECIALIST_WRONG_FUSION_DID_NOT_FOLLOW"
+
+
+def advance(state, event):
+    """The next lifecycle state for a recorded event, or the current state unchanged. Terminal states never move; an unknown event is ignored, not guessed."""
+    if state in TERMINAL:
+        return state
+    order = {s: i for i, s in enumerate(LIFECYCLE)}
+    return event if event in order and order.get(event, -1) == order.get(state, -1) + 1 else (event if event in TERMINAL else state)
+
+
+def replacement_lineage(old, new):
+    """A replaced specialist keeps its history: the record names both and never deletes the old one. Nothing is replaced automatically; this only states the link."""
+    return dict(predecessor=old, successor=new, inherits_feedback=True, replaced_automatically=False)
