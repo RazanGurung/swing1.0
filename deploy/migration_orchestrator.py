@@ -37,6 +37,9 @@ import sys
 import time
 from contextlib import contextmanager
 
+# Where the coordinator keeps its own state (lock, in-progress marker, journal, authorisations, final backups) when --state-dir is not given: under the installation root, never inside an engine directory.
+STATE_DEFAULT = "migration-state"
+
 # component -> (relative database path under --root, version mechanism, target version, owner/writer, module directory under research/ubuntu, import line to obtain migrate)
 # `target` is the highest migration the release source defines (read from each database module's MIGRATIONS).
 REGISTRY = {
@@ -495,10 +498,13 @@ def write_receipt(path, body):
 
 
 def load_receipt(path, kind):
+    """Returns a receipt that is intact and of the expected kind. The digest is verified over the body WITHOUT `receipt_digest` and then restored on the returned dictionary: `apply` records the
+    verified digests of the backup and rehearsal receipts in its journal, so a caller must be able to read them. A missing or mismatching digest, or another kind, is refused."""
     r = read_json(path)
     d = r.pop("receipt_digest", None)
-    if d != digest_json(r) or r.get("receipt") != kind:
+    if not isinstance(d, str) or d != digest_json(r) or r.get("receipt") != kind:
         raise SystemExit("refusing: %s is not an intact %s receipt" % (path, kind))
+    r["receipt_digest"] = d
     return r
 
 
@@ -754,7 +760,7 @@ def cmd_apply(a, rows, src_root, state):
                 b = bk["items"].get(s["component"])
                 if not b or (b["device"], b["inode"]) != tuple(rows[s["component"]]["identity"][:2]):
                     raise SystemExit("refusing: the backup receipt does not match the current identity of " + s["component"])
-            migration_id = "%s-%s" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), revision[:8])
+            migration_id = "%s-%s-%s" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), revision[:8], secrets.token_hex(3))   # unique even for two attempts in one second: a retry never reuses a backup directory
             keep = {s["component"]: rows[s["component"]] for s in steps}
             if "fusion" in keep:                                  # Fusion is the only writer of evaluator.db and its lock is held: back it up consistently with the final Fusion backup
                 keep.update(gather_protected(a.root))
