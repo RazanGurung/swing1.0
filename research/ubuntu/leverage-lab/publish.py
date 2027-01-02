@@ -100,7 +100,7 @@ def run(eng, now, light=False):
                    scenarios=dict(registered=one("SELECT count(*) FROM leverage_scenario_specs"), feasible=one("SELECT count(*) FROM leverage_scenario_specs WHERE feasible=1"),
                                   infeasible=one("SELECT count(*) FROM leverage_scenario_specs WHERE feasible=0"), settled=one("SELECT count(*) FROM leverage_scenario_results WHERE final=1 AND evidence IN ('CONFIRMED_SIMULATION','POSITION_SPECIFIC_ESTIMATE')"),
                                   liquidated=one("SELECT count(*) FROM leverage_liquidations"), by_evidence=ev_counts),
-                   backlog=backlog, portfolios=one("SELECT count(*) FROM leverage_portfolios"), mistakes=one("SELECT count(*) FROM leverage_mistakes"), challengers=one("SELECT count(*) FROM leverage_challengers"),
+                   settlement_quality=settlement_quality(db, now), backlog=backlog, portfolios=one("SELECT count(*) FROM leverage_portfolios"), mistakes=one("SELECT count(*) FROM leverage_mistakes"), challengers=one("SELECT count(*) FROM leverage_challengers"),
                    adaptive_policy=eng.meta("adaptive_policy"), latest_opportunity=iso(one("SELECT max(decided_ms) FROM leverage_opportunities")), explanation=NOTE)
     files["summary"] = summary
 
@@ -253,6 +253,29 @@ def _heavy(eng, now, env, ref, sid):
     files["versions"] = dict(software=SOFTWARE_VERSION, protocol=proto["protocol"], protocol_sha=eng.proto_sha, schema=db.execute("SELECT max(version) FROM schema_migrations").fetchone()[0],
                              policies=[dict(r) for r in db.execute("SELECT policy_id,params_hash,parent,created_ms,reason FROM leverage_policy_versions ORDER BY created_ms,policy_id")], hard_limits=proto["hard_limits"])
     return files
+
+
+COMPLETE_EVIDENCE = ("CONFIRMED_SIMULATION",)
+ESTIMATE_EVIDENCE = ("POSITION_SPECIFIC_ESTIMATE",)
+PARTIAL_EVIDENCE = ("PARTIAL_EVIDENCE",)
+MISSING_EVIDENCE = ("UNRESOLVED", "MISSING_MARKET_DATA")
+
+
+def settlement_quality(db, now):
+    """Operational completion and evidence completeness are different questions and are answered separately. A settlement can be DONE (nothing overdue, nothing left to run) while its evidence is partial because
+    part of the price path was missing; 'nothing overdue' must never be read as 'the evidence is complete'. Usable independent learning evidence is a third, stricter count and lives with the evidence census."""
+    q = {r[0]: r[1] for r in db.execute("SELECT state,count(*) FROM leverage_settlement_queue GROUP BY state")}
+    overdue = db.execute("SELECT count(*) FROM leverage_settlement_queue WHERE state='PENDING' AND due_ms<=?", (now,)).fetchone()[0]
+    ev = {r[0]: r[1] for r in db.execute("SELECT evidence,count(*) FROM leverage_scenario_results WHERE final=1 GROUP BY evidence")}
+    gap = db.execute("SELECT count(*) FROM leverage_scenario_results WHERE final=1 AND flags LIKE '%PATH_COVERAGE_GAP%'").fetchone()[0]
+    done = q.get("DONE", 0)
+    n = lambda names: sum(ev.get(k, 0) for k in names)
+    complete, estimate, partial, missing = n(COMPLETE_EVIDENCE), n(ESTIMATE_EVIDENCE), n(PARTIAL_EVIDENCE), n(MISSING_EVIDENCE)
+    finals = sum(ev.values())
+    return dict(operational=dict(done=done, pending=q.get("PENDING", 0), overdue=overdue, gave_up=q.get("GAVE_UP", 0)),
+                evidence=dict(final_results=finals, complete=complete, position_specific_estimate=estimate, partial=partial, missing_or_unresolved=missing, with_path_coverage_gap=gap,
+                              complete_share=round(complete / finals, 4) if finals else None, partial_share=round(partial / finals, 4) if finals else None),
+                reading="Operational completion (the queue) says the work ran. Evidence completeness says whether the price path was fully observed. Neither implies the other, and neither is usable independent learning evidence on its own.")
 
 
 def _port_rows(db, kinds):
