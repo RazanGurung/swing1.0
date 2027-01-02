@@ -31,8 +31,9 @@ const IDS = ['ux_executive', 'ux_decisions', 'ux_lifecycle', 'ux_registry', 'ux_
 const gated = (id) => Object.fromEntries(PAGES[id].needs.map((k) => [k, { state: 'unavailable', message: 'x', data: {} }]));
 
 describe('unified navigation', () => {
-  it('organises the lab into eight sections with every page reachable exactly once', () => {
-    expect(NAV.map((g) => g.group)).toHaveLength(8);
+  it('organises the lab into the twelve sections with every page reachable exactly once', () => {
+    expect(NAV.map((g) => g.group)).toEqual(['01 Executive Overview', '02 Market Data', '03 AI Research', '04 Specialist Agents', '05 Central Brain', '06 Trade Management', '07 Paper Trading',
+      '08 Performance Evaluation', '09 Autonomous Learning', '10 Knowledge & Skills', '11 Independent Verification', '12 System Health']);
     const keys = FLAT.map((i) => i.key);
     expect(new Set(keys).size).toBe(keys.length);
     for (const id of IDS) { expect(PAGES[id], id).toBeTruthy(); expect(FLAT.some((i) => i.id === id), id).toBe(true); }

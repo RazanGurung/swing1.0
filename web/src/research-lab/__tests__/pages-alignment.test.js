@@ -68,6 +68,7 @@ describe('production-shaped evidence (synthetic input, not product values)', () 
     a.fuContrib.data.effects = { 'fusion-ablation-no-rehabilitation': { kind: 'ABLATION', matched: 68, forecast_changed: 30, uncertainty_changed: 30, action_changed: 0, size_changed: 0 },
       'fusion-ablation-no-weighting': { kind: 'ABLATION', matched: 68, forecast_changed: 0, uncertainty_changed: 68, action_changed: 0, size_changed: 0 } };
     a.deHealth = { state: 'ok', data: { health: { state: 'WATCH', findings: [{ code: 'FUSION_ABSTENTION_REPLAY_STALLED', severity: 'WATCH', detail: 'x' }] } }, freshness: { stale: false } };
+    a.deSummary = { state: 'ok', data: { generated_at: '2027-01-01T00:00:00Z' }, freshness: { stale: false } };   // the component's own publication is present and fresh, so health is what lowers the status
     a.evaluation = null; return a;
   };
   it('separates consulted, available-but-unused, and influential', () => {
