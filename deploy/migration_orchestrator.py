@@ -704,6 +704,13 @@ def lock_file(path):
         os.close(fd)
 
 
+def verify_applied(name, e, step, backup_file):
+    """The protected-record verification shared by `rehearse` and `apply`: the migrated database against the consistent pre-migration backup, with the exact expected migration ids."""
+    exp = list(range(step["from_version"] + 1, step["to_version"] + 1)) if e["mech"] == "schema_migrations" else None
+    rep = {}
+    return preservation_problems(name, backup_file, step["path"], expected_versions=exp, report=rep), rep, exp
+
+
 def cmd_apply(a, rows, src_root, state):
     if not (a.authorize and a.backup_receipt and a.rehearsal_receipt):
         raise SystemExit("--authorize, --backup-receipt and --rehearsal-receipt are mandatory")
@@ -752,6 +759,7 @@ def cmd_apply(a, rows, src_root, state):
             if "fusion" in keep:                                  # Fusion is the only writer of evaluator.db and its lock is held: back it up consistently with the final Fusion backup
                 keep.update(gather_protected(a.root))
             final = snapshot(keep, os.path.join(state, "final-backup-" + migration_id), revision, pdig)   # consistent, AFTER isolation
+            preserved = {}
             with open(marker, "w") as f:
                 json.dump(dict(migration_id=migration_id, revision=revision, steps=steps, final_backup=final["receipt_digest"], started=now_iso()), f)
             journal(state, dict(event="MIGRATION_START", migration_id=migration_id, revision=revision, mode=mode, package_identity=rid, launchers=[x["identity"] for x in launch], backup_receipt=bk["receipt_digest"], rehearsal_receipt=rh["receipt_digest"], final_backup=final["receipt_digest"], aliases=aliases))
@@ -764,12 +772,27 @@ def cmd_apply(a, rows, src_root, state):
                 now_v = version(s["path"], e["mech"])
                 info = schema_info(s["path"])
                 ok = res.returncode == 0 and now_v == e["target"] and info["fingerprint"] == rh["components"][name]["result_fingerprint"] and info["integrity"] == "ok" and not info["foreign_key_violations"]
-                journal(state, dict(event="COMPLETE" if ok else "FAILED", migration_id=migration_id, component=name, resulting_version=now_v, error=None if res.returncode == 0 else res.stderr[-400:], recovery_state="NONE" if ok else "RECOVERY_REQUIRED"))
-                print(name, "applied and verified" if ok else "FAILED (no automatic rollback; run recover)")
+                # The same protected-record verification as `rehearse`, against the FINAL consistent pre-migration backup taken under the locks. A success is never recorded without it.
+                pbad, rep = [], {}
+                if ok:
+                    pbad, rep, exp = verify_applied(name, e, s, final["items"][name]["backup_file"])
+                    ok = not pbad
+                    preserved[name] = dict(problems=pbad, table_checksums=rep, expected_migrations=exp)
+                journal(state, dict(event="COMPLETE" if ok else "FAILED", migration_id=migration_id, component=name, resulting_version=now_v, error=None if res.returncode == 0 else res.stderr[-400:],
+                                    preservation_problems=pbad, recovery_state="NONE" if ok else "RECOVERY_REQUIRED"))
+                print(name, "applied and verified" if ok else ("FAILED preservation verification (no automatic rollback; run recover)" if pbad else "FAILED (no automatic rollback; run recover)"))
                 if not ok:
-                    return 3                      # the marker stays: a blind retry is refused
+                    return 3                      # the marker stays: a blind retry is refused; activation must not proceed (see `verify`)
+            # Data that was not migrated but was backed up with it (evaluator.db under Fusion's lock) must be byte-for-byte content-identical, including no added rows.
+            for pname in [k for k in keep if k not in {x["component"] for x in steps}]:
+                pbad = preservation_problems(pname, final["items"][pname]["backup_file"], keep[pname]["path"], declared={}, expected_versions=None)
+                preserved[pname] = dict(problems=pbad)
+                if pbad:
+                    journal(state, dict(event="FAILED", migration_id=migration_id, component=pname, preservation_problems=pbad, recovery_state="RECOVERY_REQUIRED"))
+                    print(pname, "FAILED protected-data verification (run recover)")
+                    return 3
             os.unlink(marker)
-            receipt = write_receipt(os.path.join(state, "migration-receipt-%s.json" % migration_id), dict(receipt="migration", migration_id=migration_id, revision=revision, steps=steps, final_backup=final["receipt_digest"], completed_utc=now_iso()))
+            receipt = write_receipt(os.path.join(state, "migration-receipt-%s.json" % migration_id), dict(receipt="migration", migration_id=migration_id, revision=revision, steps=steps, final_backup=final["receipt_digest"], preservation=preserved, completed_utc=now_iso()))
             journal(state, dict(event="MIGRATION_COMPLETE", migration_id=migration_id, receipt=receipt["receipt_digest"]))
             print("migration", migration_id, "complete")
     return 0
@@ -816,7 +839,19 @@ def cmd_recover(a, rows, src_root, state):
         r = rows.get(s["component"], {})
         v = r.get("version")
         info = schema_info(r["path"]) if r.get("exists") else None
-        report[s["component"]] = dict(version=v, baseline=s["from_version"], target=s["to_version"], consistent=isinstance(v, int) and v in (s["from_version"], s["to_version"]) and bool(info) and info["integrity"] == "ok")
+        consistent = isinstance(v, int) and v in (s["from_version"], s["to_version"]) and bool(info) and info["integrity"] == "ok"
+        pbad = []
+        bk_file = os.path.join(state, "final-backup-" + m["migration_id"], s["component"] + ".sqlite")
+        if consistent and v == s["to_version"] and s["to_version"] != s["from_version"]:
+            # A database at its target version is NOT thereby intact: its research data must still equal the final pre-migration backup, or it may not be cleared.
+            if not os.path.isfile(bk_file):
+                pbad = [(s["component"], "FINAL_BACKUP_MISSING", bk_file)]
+            else:
+                e = REGISTRY[s["component"]]
+                exp = list(range(s["from_version"] + 1, s["to_version"] + 1)) if e["mech"] == "schema_migrations" else None
+                pbad = preservation_problems(s["component"], bk_file, r["path"], expected_versions=exp)
+            consistent = consistent and not pbad
+        report[s["component"]] = dict(version=v, baseline=s["from_version"], target=s["to_version"], consistent=consistent, preservation_problems=pbad)
     print(json.dumps(dict(interrupted=True, migration_id=m["migration_id"], components=report, final_backup_receipt_digest=m["final_backup"]), indent=2, default=str))
     if a.clear:
         release_integrity(src_root, a.authorize)
