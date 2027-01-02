@@ -79,7 +79,7 @@ describe('Central Decision Fusion in the controller', () => {
     document.querySelector('[data-rl-ptview="fusion"]').click(); await flush(); await flush();
     expect(text()).toContain('AUTONOMOUS PAPER TRADING ONLY');
     document.querySelector('[data-rl-ptview="compare"]').click(); await flush(); await flush();
-    expect(text()).toContain('Central versus Fusion');
+    expect(text()).toContain('Original CI vs JEV Brain');
     document.querySelector('[data-rl-ptview="central"]').click(); await flush(); await flush();
     expect(text()).toContain('Open simulated positions');
     expect(text()).not.toContain('AUTONOMOUS PAPER TRADING ONLY');
@@ -92,7 +92,7 @@ describe('Central Decision Fusion in the controller', () => {
     expect(text()).toContain('not available on the running server build');
     document.querySelector('[data-rl-tab="pt_overview"]').click(); await flush(); await flush();
     document.querySelector('[data-rl-ptview="fusion"]').click(); await flush(); await flush();
-    expect(text()).toContain('Original Central');
+    expect(text()).toContain('Original CI');
     expect(text()).toContain('not available on the running server build');
   });
 });

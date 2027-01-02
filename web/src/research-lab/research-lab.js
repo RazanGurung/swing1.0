@@ -16,7 +16,7 @@ import {
 import {
   renderModelOverview, renderModelList, renderModelDetail, renderMLEngine, renderValidation, renderImprovement, modelToolbar,
 } from './render-models.js';
-import { fmtAge, fmtTimeOnly } from './format.js';
+import { fmtAge, fmtTimeOnly, brand, brandDom } from './format.js';
 import { escapeHtml as esc } from '../utils/html.js';
 import { NAV, FLAT, keyOf, PRESETS, PRESET_NOTE, API, DEFAULT_PAGE } from './nav.js';
 import { PAGES, extraNeeds } from './pages.js';
@@ -385,13 +385,14 @@ export function createResearchLab({
     if (forceToolbar || toolbarKey !== lastToolbarKey) {
       lastToolbarKey = toolbarKey;
       const tb = $('rlToolbar');
-      if (tb) tb.innerHTML = toolbarHtml();
+      if (tb) { tb.innerHTML = toolbarHtml(); brandDom(tb); }
     }
     const sig = signature();
     if (sig === lastPanelSig && !forceToolbar) return;
     lastPanelSig = sig;
     const guard = renderListPanelGuard(state.lists[state.tab]?.resp, state.tab);
     panel.innerHTML = (state.error ? `<div class="rl-warnbox">${esc(state.error)}</div>` : '') + (guard ?? panelHtml());
+    brandDom(panel);                                                        // official product names, at presentation time only
   }
 
   function renderHeader() {
@@ -425,9 +426,10 @@ export function createResearchLab({
     return `<button type="button" role="tab" class="rl-tab ${key === activeKey ? 'active' : ''}" data-rl-tab="${esc(it.id)}" ${it.preset ? `data-rl-preset="${esc(it.preset)}"` : ''} aria-selected="${key === activeKey}" tabindex="${key === activeKey ? 0 : -1}">${esc(it.label)}</button>`;
   }).join('')}</div></div>`;
     }).join('');
+    brandDom(nav);
     const cur = FLAT.find((it) => it.key === activeKey);
     const mb = $('rlMenuLabel');
-    if (mb) mb.textContent = cur?.label || 'Menu';
+    if (mb) mb.textContent = brand(cur?.label) || 'Menu';
   }
 
   // ---------- interaction ----------

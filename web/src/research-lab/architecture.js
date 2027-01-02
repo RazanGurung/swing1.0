@@ -95,7 +95,7 @@ export const CONNECTIONS = [
   { id: 'c35', from: 'data_hist', to: 'promotion', label: 'depth evidence \u2192 promotion', source: { state: 'CONFIRMED_IN_SOURCE', ref: 'promotion-lab consumes depth evidence; reported ineligible for promotion' } },
   { id: 'c36', from: 'fusion', to: 'promotion', label: 'Fusion path \u2192 promotion', source: { state: 'CONFIRMED_IN_SOURCE', ref: 'promotion-lab/promotionlab/config.py fusion_db, fusion_code (read-only)' } },
   { id: 'c37', from: 'leverage', to: 'evaluation', label: 'leverage scenarios \u2192 evaluation', source: { state: 'CONFIRMED_IN_SOURCE', ref: 'decision-evaluation evaluates rejections from leverage scenarios when Fusion\u2019s own replay is missing' } },
-  { id: 'c38', from: 'central', to: 'fusion', label: 'benchmark context', kind: 'benchmark', source: { state: 'CONFIRMED_IN_SOURCE', ref: 'fusion-lab/central_view.py: Central decision and outcome used as context and comparison' } },
+  { id: 'c38', from: 'central', to: 'fusion', label: 'Benchmark context \u2014 comparison only', kind: 'benchmark', source: { state: 'CONFIRMED_IN_SOURCE', ref: 'fusion-lab/central_view.py: Central decision and outcome used as context and comparison' } },
   { id: 'c39', from: 'investigation', to: 'replay', label: 'investigation \u2192 paired replay', source: { state: 'CONFIRMED_IN_SOURCE', ref: 'paired replay records reference research questions and experiment requests' } },
   { id: 'c40', from: 'findings', to: 'knowledge', label: 'findings \u2192 knowledge policy', kind: 'feedback', source: { state: 'NOT_TRACED', ref: 'transfer of a retained finding into Fusion\u2019s active knowledge policy is unconfirmed; the two systems are separate' } },
 ];

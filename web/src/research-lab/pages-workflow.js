@@ -195,7 +195,7 @@ const lineageCell = (api, de, NR, f) => {
   const r = f(api, de);
   return `${r.text || ''}${r.missing.length ? `${r.text ? '<br>' : ''}${NR} <span class="rl-dim">Missing: ${r.missing.map((m) => esc(m)).join(' ')}</span>` : ''}`;
 };
-const STAGES = ['Market conditions', 'Specialist recommendations', 'Central Brain assessment', 'Trade management', 'Final decision', 'Outcome', 'Investigation', 'Correction', 'Learning'];
+const STAGES = ['Market conditions', 'Specialist recommendations', 'JEV Brain assessment', 'Trade management', 'Final decision', 'Outcome', 'Investigation', 'Correction', 'Learning'];
 function journey(ctx, s) {
   const items = asArr(U(ctx.api.fuDecisions)?.items).filter((d) => d.role === 'PRIMARY');
   const listed = items.slice(0, 12);
@@ -209,7 +209,7 @@ function journey(ctx, s) {
   const fact = (v, f = (x) => esc(String(x))) => (v === null || v === undefined || v === '' ? NR : f(v));
   const rows = [
     [STAGES[0], `${fact(d.asset)} at ${fact(d.target)}; regime ${fact(d.regime)}${d.regime_fallback ? ` (fallback: ${esc(d.regime_fallback)})` : ''}`],
-    [STAGES[1], fact(d.central_p === null ? null : 1, () => `Central benchmark p ${isNum(d.central_p) ? esc(d.central_p.toFixed(3)) : NR}; per-specialist forecasts are in the decision drill-down`)],
+    [STAGES[1], 'Specialist forecasts supplied to JEV Brain are in the decision drill-down. The Original CI is not a specialist and is not listed here.'],
     [STAGES[2], `Fused probability ${isNum(d.p_fused) ? esc(d.p_fused.toFixed(3)) : NR}; uncertainty ${isNum(d.uncertainty) ? esc(d.uncertainty.toFixed(3)) : NR}. Engines: ${eng.length ? eng.map((e) => `${esc(e.engine)} ${e.used ? 'used' : `not used (${esc(e.fallback || e.status)})`}`).join('; ') : NR}`],
     [STAGES[3], `Expected value ${isNum(d.ev_usd) ? esc(`$${d.ev_usd.toFixed(2)}`) : NR}; leverage ${fact(d.leverage)}\u00d7; margin ${isNum(d.margin_usd) ? esc(`$${d.margin_usd.toFixed(2)}`) : NR}`],
     [STAGES[4], d.action === 'TRADE' ? `Trade, side ${fact(d.side)}` : `No trade${d.reason ? `: ${esc(d.reason)}` : ''}`],
@@ -217,6 +217,7 @@ function journey(ctx, s) {
     [STAGES[6], de ? `Review ${esc(de.review_id)}: ${esc(humanize(txt(de.learning_disposition || 'none')))}` : NR],
     [STAGES[7], lineageCell(ctx.api, de, NR, lineageStage8)],
     [STAGES[8], lineageCell(ctx.api, de, NR, lineageStage9)],
+    ['Original CI \u2014 benchmark path', fact(d.central_p === null ? null : 1, () => `Comparison only: the benchmark\u2019s own probability was ${isNum(d.central_p) ? esc(d.central_p.toFixed(3)) : NR}. It is recorded beside this decision and did not enter it.`)],
   ];
   return `${pick}${table({ id: 'wf-journey', rows: rows.map(([a, b]) => ({ a, b })), cols: [{ key: 'a', label: 'Stage' }, { key: 'b', label: 'Recorded evidence', fmt: (r) => r.b }] })}${note('Stages 8 and 9 follow explicit identities only: decision review, the research question that cites it, and the correction proposal linked to that question. The matching rule is the canonical portfolio, asset and slot, never a nearby timestamp.')}`;
 }
