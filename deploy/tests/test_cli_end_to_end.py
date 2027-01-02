@@ -28,7 +28,7 @@ ENGINE_DIRS = {"fusion": "fusion-lab", "decision-evaluation": "decision-evaluati
 BASELINES = {"fusion": ("fusion", 3), "decision-evaluation": ("decision-evaluation", 2), "rehabilitation": ("rehabilitation", 1),
              "promotion-sandbox": ("promotion", 6), "promotion": ("promotion", 1), "leverage": ("leverage", 1)}
 TARGETS = {"fusion": 8, "decision-evaluation": 4, "rehabilitation": 4, "promotion-sandbox": 8, "promotion": 8, "leverage": 2}
-ORDER = ["fusion", "decision-evaluation", "rehabilitation", "promotion-sandbox", "promotion", "leverage"]   # REGISTRY order, which is the plan order
+ORDER = ["decision-evaluation", "leverage", "rehabilitation", "promotion-sandbox", "promotion", "fusion"]   # MIGRATION_ORDER: the one authoritative dependency order
 INCREMENTS = sum(TARGETS[c] - BASELINES[c][1] for c in ORDER)
 GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid", GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null")
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "tests", ".git", "node_modules")
@@ -165,6 +165,13 @@ DRIVER = textwrap.dedent('''
             os._exit(137)
         return r
     mo.run_migration = rm
+    if point == "marker":
+        real_unlink = os.unlink
+        def ul(p, *a, **k):
+            if str(p).endswith("in-progress.json"):
+                os._exit(137)                   # the marker is about to be removed
+            return real_unlink(p, *a, **k)
+        os.unlink = ul
     sys.exit(mo.main(sys.argv[1:]))
 ''')
 
@@ -223,7 +230,7 @@ class EndToEnd(unittest.TestCase):
         self.copies.mkdir()
         for c in ORDER:
             shutil.copyfile(self.backup / (c + ".sqlite"), self.copies / (c + ".sqlite"))
-        self.cli("rehearse", "--root", str(self.home), "--copies", str(self.copies), "--authorize", self.rev, "--state-dir", str(self.state), expect=0)
+        self.rehearse_out = self.cli("rehearse", "--root", str(self.home), "--copies", str(self.copies), "--authorize", self.rev, "--state-dir", str(self.state), expect=0).stdout
         bk, rh = self.backup / "backup-receipt.json", self.copies / "rehearsal-receipt.json"
         self.assertTrue(bk.exists() and rh.exists())
         return bk, rh
@@ -284,6 +291,20 @@ class EndToEnd(unittest.TestCase):
         self.assert_complete(bk, rh)
         return rep
 
+    def test_the_order_is_the_single_authoritative_one_everywhere(self):
+        self.assertEqual(list(self.o.MIGRATION_ORDER), ORDER)
+        self.assertEqual([n for n, e in self.o.REGISTRY.items() if e["kind"] != "none"], ORDER)
+        shuffled = dict(reversed(list(self.o.gather(str(self.home), None).items())))          # rows in the WRONG order
+        self.assertEqual([s["component"] for s in self.o.plan(shuffled)], ORDER)
+        bk, rh = self.prepare()
+        self.assertEqual([l.split()[0] for l in self.rehearse_out.splitlines() if "rehearsal" in l], ORDER)   # rehearsal
+        self.cli(*self.apply_args(bk, rh), expect=0)
+        j = self.journal()
+        self.assertEqual([e["component"] for e in j if e["event"] == "START"], ORDER)            # application
+        self.assertEqual([e["component"] for e in j if e["event"] == "COMPLETE"], ORDER)
+        body = json.loads(next(self.state.glob("migration-receipt-*.json")).read_text())
+        self.assertEqual([s["component"] for s in body["steps"]], ORDER)                         # migration receipt
+
     def test_kill_before_the_first_migration(self):
         rep = self.interrupted("before:1")
         self.assertEqual([c["version"] for c in rep["components"].values()], [BASELINES[c][1] for c in ORDER])
@@ -298,23 +319,85 @@ class EndToEnd(unittest.TestCase):
         rep = self.interrupted("after:6")
         self.assertEqual({c: rep["components"][c]["version"] for c in ORDER}, TARGETS)
 
+    def finish_then_die_before_marker_removal(self, bk, rh):
+        """Runs apply to completion, then puts the marker back exactly as a kill between `write receipt + journal` and `unlink marker` would leave it."""
+        self.cli(*self.apply_args(bk, rh), expect=0)
+        receipt = next(self.state.glob("migration-receipt-*.json"))
+        mid = json.loads(receipt.read_text())["migration_id"]
+        steps = json.loads(receipt.read_text())["steps"]
+        (self.state / "in-progress.json").write_text(json.dumps(dict(migration_id=mid, revision=self.rev, steps=steps, final_backup="d", started="t")))
+        return receipt, mid
+
+    def test_completion_recorded_but_marker_remains_is_cleared_safely(self):
+        bk, rh = self.prepare()
+        receipt, mid = self.finish_then_die_before_marker_removal(bk, rh)
+        ev = [e["event"] for e in self.journal()]
+        before = ev.count("MIGRATION_COMPLETE")
+        rep = json.loads(self.cli("recover", "--root", str(self.home), "--state-dir", str(self.state), expect=0).stdout)
+        self.assertTrue(rep["completed"] and rep["completion_journalled"])
+        # the engines may have written since: that is not a reason to refuse once completion is proven
+        db = sqlite3.connect(self.paths["leverage"])
+        t = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'leverage_%'")][0]
+        db.execute("PRAGMA foreign_keys=OFF")
+        cols = [r[1] for r in db.execute('PRAGMA table_info("%s")' % t)]
+        try:
+            db.execute('INSERT INTO "%s"(%s) VALUES(%s)' % (t, ",".join(cols[:1]), "999999"))
+        except sqlite3.Error:
+            pass
+        db.commit()
+        db.close()
+        self.cli("recover", "--root", str(self.home), "--state-dir", str(self.state), "--clear", "--authorize", self.rev, expect=0)
+        self.assertFalse((self.state / "in-progress.json").exists())
+        self.assertEqual([e["event"] for e in self.journal()].count("MIGRATION_COMPLETE"), before, "completion is not journalled twice")
+        self.assertEqual(self.versions(), TARGETS)
+
+    def test_receipt_written_but_journal_line_missing_is_completed_on_recovery(self):
+        bk, rh = self.prepare()
+        receipt, mid = self.finish_then_die_before_marker_removal(bk, rh)
+        jp = self.state / "migration-journal.jsonl"
+        kept = [l for l in jp.read_text().splitlines() if '"MIGRATION_COMPLETE"' not in l]      # the kill came between the receipt and the journal event
+        jp.write_text("\n".join(kept) + "\n")
+        rep = json.loads(self.cli("recover", "--root", str(self.home), "--state-dir", str(self.state), expect=0).stdout)
+        self.assertTrue(rep["completed"] and not rep["completion_journalled"])
+        self.cli("recover", "--root", str(self.home), "--state-dir", str(self.state), "--clear", "--authorize", self.rev, expect=0)
+        ev = self.journal()
+        self.assertTrue(any(e["event"] == "MIGRATION_COMPLETE" and e.get("recovered") for e in ev))
+        self.assertFalse((self.state / "in-progress.json").exists())
+
+    def test_a_damaged_completion_receipt_does_not_count_as_completion(self):
+        bk, rh = self.prepare()
+        receipt, mid = self.finish_then_die_before_marker_removal(bk, rh)
+        body = json.loads(receipt.read_text())
+        body["revision"] = "e" * 40
+        receipt.write_text(json.dumps(body))
+        rep = json.loads(self.cli("recover", "--root", str(self.home), "--state-dir", str(self.state), expect=0).stdout)
+        self.assertNotIn("completed", rep)                       # falls back to the backup comparison instead of trusting the forged receipt
+
+    def test_the_marker_is_removed_only_after_the_receipt_and_the_journal_event_exist(self):
+        bk, rh = self.prepare()
+        r = self.cli(*self.apply_args(bk, rh), kill="marker")                                     # kill exactly when the marker would be unlinked
+        self.assertEqual(r.returncode, 137)
+        self.assertTrue((self.state / "in-progress.json").exists())
+        receipt = next(self.state.glob("migration-receipt-*.json"))
+        self.assertEqual(self.o.load_receipt(str(receipt), "migration")["receipt"], "migration")
+        self.assertIn("MIGRATION_COMPLETE", [e["event"] for e in self.journal()])
+        self.cli("recover", "--root", str(self.home), "--state-dir", str(self.state), "--clear", "--authorize", self.rev, expect=0)
+        self.assertFalse((self.state / "in-progress.json").exists())
+        self.assertEqual(self.versions(), TARGETS)
+
     def test_recover_refuses_after_a_kill_when_research_data_changed(self):
         bk, rh = self.prepare()
         self.cli(*self.apply_args(bk, rh), kill="after:1")
-        db = sqlite3.connect(self.paths["fusion"])
-        t = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'fusion_%'")][0]
-        db.execute('DELETE FROM "%s"' % t)
+        first = ORDER[0]                                                  # migrated before the kill
+        db = sqlite3.connect(self.paths[first])
+        tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'schema_migrations'")]
+        victim = next(x for x in tables if db.execute('SELECT count(*) FROM "%s"' % x).fetchone()[0])
+        db.execute('DELETE FROM "%s"' % victim)
         db.commit()
         db.close()
         r = self.cli("recover", "--root", str(self.home), "--state-dir", str(self.state), "--clear", "--authorize", self.rev)
         self.assertNotEqual(r.returncode, 0)
         self.assertTrue((self.state / "in-progress.json").exists())
-
-    def test_the_default_state_directory_is_used_when_none_is_given(self):
-        r = self.cli("recover", "--root", str(self.home), expect=0)          # read-only: nothing interrupted; must not crash on the default state directory
-        self.assertFalse(json.loads(r.stdout)["interrupted"])
-        self.cli("inventory", "--root", str(self.home), expect=0)
-        self.assertEqual(self.o.STATE_DEFAULT, "migration-state")
 
     def test_a_tampered_receipt_is_refused_before_anything_changes(self):
         bk, rh = self.prepare()

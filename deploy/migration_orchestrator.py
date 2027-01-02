@@ -42,13 +42,20 @@ STATE_DEFAULT = "migration-state"
 
 # component -> (relative database path under --root, version mechanism, target version, owner/writer, module directory under research/ubuntu, import line to obtain migrate)
 # `target` is the highest migration the release source defines (read from each database module's MIGRATIONS).
+# THE authoritative migration order (plan, rehearsal, apply, receipts, journal and recovery all follow it; REGISTRY lists the migrating components in exactly this order and the assertion below enforces it).
+#   1. decision-evaluation, 2. leverage   independent of every other database and of each other (neither reads, and neither is read by, another migrated schema); any fixed order is safe, this one is kept.
+#   3. rehabilitation                      before everything that reads specialist feedback (Promotion, Fusion).
+#   4. promotion-sandbox                   the correction sandbox's copy of the Promotion database, migrated before production Promotion so a fault is met on the copy first.
+#   5. promotion                           after Rehabilitation; Promotion reads Fusion and the others read-only and writes only its own database.
+#   6. fusion                              last, so that everything it reads has reached its target before its own tables and switches exist.
+MIGRATION_ORDER = ("decision-evaluation", "leverage", "rehabilitation", "promotion-sandbox", "promotion", "fusion")
 REGISTRY = {
-    "fusion": dict(path="fusion-lab/state/fusion.db", mech="schema_migrations", target=8, owner="fusion-lab", module="fusion-lab", kind="fusion"),
     "decision-evaluation": dict(path="decision-evaluation/state/evaluation.db", mech="schema_migrations", target=4, owner="decision-evaluation", module="decision-evaluation", kind="de"),
+    "leverage": dict(path="leverage-lab/state/leverage.db", mech="schema_migrations", target=2, owner="leverage-lab", module="leverage-lab", kind="leverage"),
     "rehabilitation": dict(path="rehabilitation-lab/state/rehabilitation.db", mech="user_version", target=4, owner="rehabilitation-lab", module="rehabilitation-lab", kind="rehab"),
     "promotion-sandbox": dict(path="correction-shadow-f43e4ce/sandbox/promotion-lab/state/promotion.db", mech="schema_migrations", target=8, owner="promotion-lab", module="promotion-lab", kind="promotion"),
     "promotion": dict(path="promotion-lab/state/promotion.db", mech="schema_migrations", target=8, owner="promotion-lab", module="promotion-lab", kind="promotion"),
-    "leverage": dict(path="leverage-lab/state/leverage.db", mech="schema_migrations", target=2, owner="leverage-lab", module="leverage-lab", kind="leverage"),
+    "fusion": dict(path="fusion-lab/state/fusion.db", mech="schema_migrations", target=8, owner="fusion-lab", module="fusion-lab", kind="fusion"),
     "weighting": dict(path="weighting-lab/state/weighting.db", mech="user_version", target=2, owner="weighting-lab", module="weighting-lab", kind="none"),
     "risk": dict(path="risk-lab/state/risk.db", mech="user_version", target=1, owner="risk-lab", module="risk-lab", kind="none"),
     "execution": dict(path="execution-lab/state/execution.db", mech="user_version", target=1, owner="execution-lab", module="execution-lab", kind="none"),
@@ -56,6 +63,7 @@ REGISTRY = {
     "replay": dict(path="replay-lab/state/replay.db", mech="schema_migrations", target=1, owner="replay-lab", module="replay-lab", kind="none"),
     "economics": dict(path="economics-lab/state/economics.db", mech="eco_meta", target=1, owner="economics-lab", module="economics-lab", kind="none"),
 }
+assert [n for n, e in REGISTRY.items() if e["kind"] != "none"] == list(MIGRATION_ORDER), "REGISTRY must list the migrating components in MIGRATION_ORDER"
 # Databases that are protected and backed up but have NO registered migration. Read from source (research/ubuntu/fusion-lab/evaluator.py): evaluator.db holds two tables (ev_reports, ev_runs) created with
 # CREATE TABLE IF NOT EXISTS by Fusion's evaluator, which is its only writer (it runs under the fusion launch lock). It has no version table and no schema change in this release, so no schema version is
 # invented for it. Its reports are append-only by UNIQUE(at_ms, subject, versus, window). The correction sandbox references the same production file read-only. Class: NO_SCHEMA_CHANGE + backup required.
@@ -165,7 +173,8 @@ def plan(rows):
         v, t = r.get("version"), r["target"]
         if r["exists"] and isinstance(v, int) and isinstance(t, int) and v < t:
             steps.append(dict(component=name, owner=r["owner"], from_version=v, to_version=t, applications=t - v, path=r["path"]))
-    return steps
+    rank = {n: i for i, n in enumerate(MIGRATION_ORDER)}
+    return sorted(steps, key=lambda x: rank.get(x["component"], len(rank)))          # the one authoritative order, whatever order `rows` arrived in
 
 
 # ---------------------------------------------------------------- RC2 safeguards -------------------------------------------------------------------------------------------------------------
@@ -494,7 +503,22 @@ def write_receipt(path, body):
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
+    fsync_dir(os.path.dirname(os.path.abspath(path)))
     return body
+
+
+def fsync_dir(d):
+    """Makes a rename or an unlink durable. Best effort only where a platform cannot open a directory."""
+    try:
+        fd = os.open(d, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
 
 
 def load_receipt(path, kind):
@@ -797,9 +821,16 @@ def cmd_apply(a, rows, src_root, state):
                     journal(state, dict(event="FAILED", migration_id=migration_id, component=pname, preservation_problems=pbad, recovery_state="RECOVERY_REQUIRED"))
                     print(pname, "FAILED protected-data verification (run recover)")
                     return 3
-            os.unlink(marker)
-            receipt = write_receipt(os.path.join(state, "migration-receipt-%s.json" % migration_id), dict(receipt="migration", migration_id=migration_id, revision=revision, steps=steps, final_backup=final["receipt_digest"], preservation=preserved, completed_utc=now_iso()))
+            # Completion evidence is made durable and verified BEFORE the marker is removed: the marker is the last thing to go, so no interruption can leave a finished migration with neither a marker nor a receipt.
+            rpath = os.path.join(state, "migration-receipt-%s.json" % migration_id)
+            receipt = write_receipt(rpath, dict(receipt="migration", migration_id=migration_id, revision=revision, steps=steps, final_backup=final["receipt_digest"], preservation=preserved, completed_utc=now_iso()))
+            if load_receipt(rpath, "migration")["receipt_digest"] != receipt["receipt_digest"]:
+                raise SystemExit("refusing to clear the marker: the migration receipt did not read back intact")
             journal(state, dict(event="MIGRATION_COMPLETE", migration_id=migration_id, receipt=receipt["receipt_digest"]))
+            if not completion_recorded(state, migration_id):
+                raise SystemExit("refusing to clear the marker: the completion event did not read back from the journal")
+            os.unlink(marker)
+            fsync_dir(state)
             print("migration", migration_id, "complete")
     return 0
 
@@ -834,12 +865,60 @@ def guard_consistency(src_root):
     return [] if len(set(texts.values())) == 1 and None not in texts.values() else sorted(f for f, v in texts.items())
 
 
+def completion_recorded(state, migration_id):
+    """True when the journal holds a MIGRATION_COMPLETE event for this migration."""
+    p = os.path.join(state, "migration-journal.jsonl")
+    if not os.path.isfile(p):
+        return False
+    for line in read_bytes(p).split(b"\n"):
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get("event") == "MIGRATION_COMPLETE" and e.get("migration_id") == migration_id:
+            return True
+    return False
+
+
+def finished_receipt(state, migration_id):
+    """The verified migration receipt of a migration that finished (it is written only after every preservation check passed), or None."""
+    rp = os.path.join(state, "migration-receipt-%s.json" % migration_id)
+    if not os.path.isfile(rp):
+        return None
+    try:
+        return load_receipt(rp, "migration")
+    except SystemExit:
+        return None
+
+
 def cmd_recover(a, rows, src_root, state):
     marker = os.path.join(state, "in-progress.json")
     if not os.path.exists(marker):
         print(json.dumps(dict(interrupted=False)))
         return 0
     m = read_json(marker)
+    done = finished_receipt(state, m["migration_id"])
+    if done is not None:
+        # The migration finished and its receipt is intact; only the marker (and possibly the journal line) is missing. The receipt proves the preservation checks passed at the time, and the engines may
+        # legitimately have written since, so the databases are held only to "at target and intact", never compared with the backup again.
+        report = {}
+        for s in m["steps"]:
+            r = rows.get(s["component"], {})
+            info = schema_info(r["path"]) if r.get("exists") else None
+            report[s["component"]] = dict(version=r.get("version"), baseline=s["from_version"], target=s["to_version"], consistent=r.get("version") == s["to_version"] and bool(info) and info["integrity"] == "ok", preservation_problems=[])
+        print(json.dumps(dict(interrupted=True, completed=True, completion_journalled=completion_recorded(state, m["migration_id"]), receipt=done["receipt_digest"], migration_id=m["migration_id"], components=report), indent=2, default=str))
+        if a.clear:
+            release_integrity(src_root, a.authorize)
+            if not all(c["consistent"] for c in report.values()):
+                raise SystemExit("refusing to clear: a database is not at its target or fails integrity although a completion receipt exists. Investigate before clearing.")
+            if not completion_recorded(state, m["migration_id"]):
+                journal(state, dict(event="MIGRATION_COMPLETE", migration_id=m["migration_id"], receipt=done["receipt_digest"], recovered=True))
+            journal(state, dict(event="RECOVERED", migration_id=m["migration_id"], completed=True, components=report))
+            os.unlink(marker)
+            fsync_dir(state)
+            sweep_authorizations(state, everything=True)
+            print("marker cleared; the migration had completed")
+        return 0
     report = {}
     for s in m["steps"]:
         r = rows.get(s["component"], {})
@@ -863,9 +942,10 @@ def cmd_recover(a, rows, src_root, state):
         release_integrity(src_root, a.authorize)
         if not all(c["consistent"] for c in report.values()):
             raise SystemExit("refusing to clear: a database is neither at its baseline nor at its target, or fails integrity. Restore from the final backup or repair by hand.")
-        os.unlink(marker)
+        journal(state, dict(event="RECOVERED", migration_id=m["migration_id"], components=report))      # the record first, the marker last: an interruption here leaves a marker that recovery can clear again
         sweep_authorizations(state, everything=True)
-        journal(state, dict(event="RECOVERED", migration_id=m["migration_id"], components=report))
+        os.unlink(marker)
+        fsync_dir(state)
         print("marker cleared; a later `apply` must repeat its receipt checks")
     return 0
 
