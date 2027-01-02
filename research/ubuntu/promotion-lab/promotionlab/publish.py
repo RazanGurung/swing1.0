@@ -13,6 +13,7 @@ from . import routing
 from . import verdict as VER
 from .config import BANNER, sha
 from .evolution import contract as CT
+from .evolution import paired as PAIRED
 
 SECTIONS = ("summary", "health", "knowledge", "candidates", "evidence", "champions", "rollbacks", "lineage", "improvement", "audit", "integrity")
 UPSTREAM_NOT_CONNECTED = (
@@ -74,7 +75,7 @@ def knowledge(ctl):
     try:
         transfer = dict(paired={r["outcome"]: r["n"] for r in q(ctl.db, "SELECT outcome,count(*) n FROM ev_memory WHERE kind='PAIRED_REPLAY' GROUP BY outcome")},
                         shadow_requests=ctl.db.execute("SELECT count(*) FROM ev_memory WHERE kind='SHADOW_REQUEST'").fetchone()[0],
-                        ownership=__import__("promotionlab.evolution.paired", fromlist=["ownership"]).ownership(ctl.paths))
+                        ownership=PAIRED.ownership(ctl.paths))
     except Exception as e:  # noqa: BLE001
         transfer = dict(status="NOT_AVAILABLE", reason=f"{type(e).__name__}")
     try:

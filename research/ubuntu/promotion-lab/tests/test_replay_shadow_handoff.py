@@ -55,13 +55,16 @@ class PublishedHandoff(unittest.TestCase):
     """publish.handoff derives the reading from lifecycle history only. Written, not run."""
     def test_waiting_for_shadow_is_requested_not_collecting(self):
         from promotionlab import publish as P
+        # The decision effect is not stored in the controller, so it is reported unknown; the reading refuses to claim a shadow request it cannot support (see KNOWN_LIMITATIONS: effect not yet fed in).
         r = P.handoff("AWAITING_PROSPECTIVE_SHADOW", ["CANDIDATE_CREATED", "HISTORICAL_SCREENING", "WALK_FORWARD_TESTING"], [], None)
-        self.assertEqual(r["state"], "SHADOW_REQUESTED")
+        self.assertEqual(r["state"], "EXPERIMENT_COMPLETED")
+        self.assertFalse(r["effect_known"])
 
     def test_running_without_a_fusion_candidate_is_not_accepted(self):
         from promotionlab import publish as P
         r = P.handoff("PROSPECTIVE_SHADOW_RUNNING", ["HISTORICAL_SCREENING", "WALK_FORWARD_TESTING", "AWAITING_PROSPECTIVE_SHADOW"], [], None)
-        self.assertEqual(r["state"], "SHADOW_REQUESTED")
+        self.assertEqual(r["state"], "EXPERIMENT_COMPLETED")          # never SHADOW_ACCEPTED or later without a registered Fusion candidate
+        self.assertFalse(r["effect_known"])
 
     def test_a_behavioural_no_effect_failure_is_not_eligible(self):
         from promotionlab import publish as P

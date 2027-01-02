@@ -135,7 +135,12 @@ class StaticSafety(unittest.TestCase):
             t = p.read_text(encoding="utf-8")
             if re.search(r"\.write_text|\.write_bytes|open\([^)]*['\"][wa]", t):
                 writers.add(p.name)
-        self.assertLessEqual(writers, {"publish.py", "resources.py"}, writers)
+        # database.py may write exactly one thing: the operator marker "<db>.maintenance-required" left beside the database when the migration guard refuses a start (asserted by the migration tests).
+        self.assertLessEqual(writers, {"publish.py", "resources.py", "database.py"}, writers)
+        db_text = (LAB / "database.py").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"\.write_text|\.write_bytes|open\([^)]*['\"][wa]", db_text)), 1)
+        self.assertIn('with open(marker, "w", encoding="utf-8") as f:', db_text)
+        self.assertIn('marker = mine + ".maintenance-required"', db_text)
 
     def test_central_and_other_engines_are_only_ever_opened_read_only(self):
         t = (LAB / "central_view.py").read_text()
