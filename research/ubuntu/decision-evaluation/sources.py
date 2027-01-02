@@ -213,6 +213,9 @@ def central_decisions_after(path, rowid, limit):
     return out
 
 
+CENTRAL_LIVE_STATES = frozenset({"pending", "open", "closed"})
+
+
 def central_order(path, asset, target_ms):
     try:
         with read_only(path) as db:
@@ -220,7 +223,10 @@ def central_order(path, asset, target_ms):
             if not r:
                 return None
             ent = _j(r[2], {}) or {}
-            return dict(status=r[0], pnl=r[1] if r[0] == "closed" else None, leverage=ent.get("leverage"), margin=ent.get("margin"))
+            # Central's orders.status is 'pending', 'open' or 'closed', or a terminal reason the order was never entered ('already exposed', 'loss limit', 'missed entry window', 'within neutral band', ...).
+            # A never-entered order will not close, so it must not be waited for: it is reported as not_entered_reason.
+            never = None if r[0] in CENTRAL_LIVE_STATES else r[0]
+            return dict(status=r[0], pnl=r[1] if r[0] == "closed" else None, leverage=ent.get("leverage"), margin=ent.get("margin"), not_entered_reason=never)
     except (sqlite3.Error, OSError):
         return None
 

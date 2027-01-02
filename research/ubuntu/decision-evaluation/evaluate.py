@@ -296,13 +296,17 @@ def evaluate_one(eng, r, st, now, cache):
                    status=fr["status"], attribution=fr["attribution"])
     else:
         o = S.central_order(eng.paths.central_ledger, r["asset"], r["target_ms"])
-        if not o or o["status"] != "closed" or o["pnl"] is None:
+        if o and o.get("not_entered_reason"):
+            # Central's own ledger says this order was never entered (for example 'already exposed'): there is no position to close, so nothing is waited for. Recorded as a non-fill, never as a result.
+            res = dict(net=0.0, liquidated=0, mae=None, mfe=None, funding=None, evidence="CENTRAL_PAPER", status="NOT_FILLED", attribution=None, central_not_entered=o["not_entered_reason"])
+        elif not o or o["status"] != "closed" or o["pnl"] is None:
             if gave_up:
                 return _write(eng, r, st, "UNRESOLVED", "UNRESOLVED_AFTER_48H: Central order never closed", now,
                               ev=dict(financial="UNRESOLVED", quality="INSUFFICIENT_EVIDENCE", disposition="CONTINUE_OBSERVING", causes=[dict(cause="INFRASTRUCTURE", evidence="open order", confidence="ASSOCIATION")],
                                       supporting={}, limitations=["order not closed"], provenance=prov))
             return _write(eng, r, st, "AWAITING_EXECUTION_EVIDENCE", "CENTRAL_ORDER_NOT_CLOSED", now)
-        res = dict(net=o["pnl"], liquidated=0, mae=None, mfe=None, funding=None, evidence="CENTRAL_PAPER", status="SETTLED", attribution=None)
+        else:
+            res = dict(net=o["pnl"], liquidated=0, mae=None, mfe=None, funding=None, evidence="CENTRAL_PAPER", status="SETTLED", attribution=None)
     margin = r["margin_usd"] or proto["alternatives"]["ORIGINAL_1X"]["margin_usd"]
     band = _band(proto, margin)
     if res["status"] == "NOT_FILLED":
@@ -315,6 +319,12 @@ def evaluate_one(eng, r, st, now, cache):
     ev = dict(financial=fin, realized=res["net"], alt_name=primary_name, alt_net=(primary or {}).get("net"), alt_margin=(primary or {}).get("margin"), alt_evidence=(primary or {}).get("evidence"),
               alt_mae=(primary or {}).get("mae"), hind_cell=(hind or {}).get("cell"), hind_net=(hind or {}).get("net"), quality=qual, disposition=disposition(qual, fin, poor_exec), causes=causes,
               supporting=dict(support, leverage=r["leverage"], margin_usd=r["margin_usd"], liquidated=res["liquidated"], settlement_status=res["status"]), limitations=lim, provenance=prov)
+    if res.get("central_not_entered"):
+        ev["limitations"] = list(ev["limitations"]) + [f"Central never entered this order ({res['central_not_entered']}); there was no position, so no realised result exists"]
+        ev["supporting"]["central_not_entered_reason"] = res["central_not_entered"]
+        if str(st.get("prior_reason") or "").startswith("UNRESOLVED_AFTER_48H"):
+            ev["limitations"].append("reclassified by reconciliation: an earlier revision recorded UNRESOLVED_AFTER_48H: Central order never closed; that revision is preserved")
+        lim = ev["limitations"]
     have_alt = primary is not None and primary["status"] == "OK"
     if not have_alt:
         ev["limitations"] = lim + [f"comparison with the 1x alternative unavailable: {(primary or {}).get('reason', 'not registered')}"]
@@ -333,16 +343,29 @@ def _profit_notes(r, res, alts):
     return out or [dict(cause="UNEXPLAINED", evidence="success not decomposed; no evidence yet that it is repeatable", confidence="NONE")]
 
 
+def central_reclassification_candidates(eng, now, limit):
+    """Reviews an earlier release closed as 'UNRESOLVED_AFTER_48H: Central order never closed' although Central's ledger shows the order was never entered. Bounded and idempotent: once re-evaluated
+    the review is EVALUATED and is not selected again. The earlier revision is append-only and stays; the new revision records the reclassification."""
+    out = []
+    for r in eng.db.execute("""SELECT r.*, s.status AS st_status, s.reason AS st_reason, s.matured_ms, s.rev, s.attempts FROM decision_reviews r JOIN review_status s ON s.review_id=r.review_id
+                               WHERE r.source_engine='CENTRAL' AND s.status='UNRESOLVED' AND s.reason LIKE 'UNRESOLVED_AFTER_48H: Central order never closed%' ORDER BY s.matured_ms LIMIT ?""", (limit,)).fetchall():
+        o = S.central_order(eng.paths.central_ledger, r["asset"], r["target_ms"])
+        if o and o.get("not_entered_reason"):
+            out.append(r)
+    return out
+
+
 def run(eng, now):
     proto = eng.proto
     cache = {}
     lim = proto["resources"]["max_rows_per_run"]
-    rows = eng.db.execute("""SELECT r.*, s.status AS st_status, s.matured_ms, s.rev, s.attempts FROM decision_reviews r JOIN review_status s ON s.review_id=r.review_id
+    rows = eng.db.execute("""SELECT r.*, s.status AS st_status, s.reason AS st_reason, s.matured_ms, s.rev, s.attempts FROM decision_reviews r JOIN review_status s ON s.review_id=r.review_id
                              WHERE s.status NOT IN ('EVALUATED','UNRESOLVED','EXCLUDED_WITH_REASON') AND s.matured_ms<=? ORDER BY s.matured_ms LIMIT ?""", (now, lim)).fetchall()
+    rows = list(rows) + central_reclassification_candidates(eng, now, lim)
     done = 0
     counts = {}
     for r in rows:
-        st = dict(matured_ms=r["matured_ms"], rev=r["rev"], attempts=r["attempts"])
+        st = dict(matured_ms=r["matured_ms"], rev=r["rev"], attempts=r["attempts"], prior_reason=r["st_reason"])
         try:
             with D.tx(eng.db):
                 evaluate_one(eng, r, st, now, cache)
