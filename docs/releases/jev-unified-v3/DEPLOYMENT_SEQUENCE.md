@@ -9,3 +9,10 @@
 6. Dashboard: matching backend and frontend pair, port 5001, authentication and remote access preserved, rollback retained.
 7. Observation: scheduled runs, publication freshness, decision continuity, evidence integrity, existing research activity.
 8. Optional capability activation: documented separately in FEATURE_FLAG_REGISTER.md and requiring separate authorisation.
+
+## Upgrade ordering and stop conditions (verified against real copies)
+1. Take the backup and rehearse on restored copies (`rehearse`); a receipt with any `preservation_problems` must not be used.
+2. Stop the writers for the component set being migrated. Shared sandbox: migrating Fusion, Rehabilitation or Leverage also holds the correction-sandbox lock (`correction-shadow-f43e4ce/own.lock`); the V5 launcher redirects to V6 and must stay in place.
+3. `apply` in dependency order: Decision Evaluation and Leverage (independent), Rehabilitation, Promotion, Fusion last. `apply` takes its own final backup under the locks and now verifies preservation against it after each step; a failed step stops everything, keeps the marker, and requires `recover`.
+4. `verify`, then link the new engine releases (`current` pointers) only after every database verifies. Do not overwrite the deployed Fusion pre-decision integration (`fusion_predecision.py`, `receiver.py`, `pre/`); the source copies are byte-identical.
+5. Let each engine run once and confirm the five new publications appear before restarting dashboards; expected result 148/148.
