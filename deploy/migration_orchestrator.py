@@ -262,7 +262,7 @@ def resolve_locks(root, components):
         if os.stat(p).st_nlink != 1:
             raise SystemExit("refusing: lock %s has extra hard links (alias); blocking component: %s" % (d["path"], d["owner"]))
         real, ident = resolve_launcher(root, d)
-        text = open(real, encoding="utf-8", errors="replace").read()
+        text = read_text(real, errors="replace")
         if not takes_lock(text, d["lock_re"]):
             raise SystemExit("refusing: launcher %s of %s does not visibly acquire %s (exec N>lock followed by flock -n N); the lock owner is not established" % (d["launcher"], d["owner"], d["path"]))
         st = os.stat(p)
@@ -276,6 +276,22 @@ def assert_launchers_unchanged(root, components, before):
     now_ = resolve_locks(root, components)
     if [(x["key"], x["identity"]) for x in now_] != [(x["key"], x["identity"]) for x in before]:
         raise SystemExit("refusing: an installed launcher, release pointer or lock changed during the protected operation; isolation must be established again")
+
+
+
+def read_text(path, **kw):
+    with open(path, encoding=kw.pop("encoding", "utf-8"), **kw) as f:
+        return f.read()
+
+
+def read_bytes(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def sha_file(p):
@@ -406,7 +422,7 @@ def release_integrity(src_root, authorize):
     mpath = os.path.join(src_root, "manifest", "build-manifest.json")
     if not os.path.isfile(mpath):
         raise SystemExit("refusing: neither a Git checkout nor a packaged release (no manifest/build-manifest.json)")
-    m = json.load(open(mpath, encoding="utf-8"))
+    m = read_json(mpath)
     if m.get("revision") != authorize:
         raise SystemExit("refusing: the package is revision %s, not the authorised %s" % (str(m.get("revision"))[:12], authorize[:12]))
     for rel, want in m["artifacts"].items():
@@ -479,7 +495,7 @@ def write_receipt(path, body):
 
 
 def load_receipt(path, kind):
-    r = json.load(open(path, encoding="utf-8"))
+    r = read_json(path)
     d = r.pop("receipt_digest", None)
     if d != digest_json(r) or r.get("receipt") != kind:
         raise SystemExit("refusing: %s is not an intact %s receipt" % (path, kind))
@@ -523,7 +539,7 @@ AUTH_TTL = 900          # seconds a single step's authorisation lives; the coord
 def release_identity(src_root, mode):
     """The identity the engines are told to trust: the package IDENTITY digest (package mode) or the Git tree hash of the verified clean checkout (git mode). Computed after release_integrity()."""
     if mode == "package":
-        return open(os.path.join(src_root, "manifest", "IDENTITY"), encoding="utf-8").read().strip()
+        return read_text(os.path.join(src_root, "manifest", "IDENTITY")).strip()
     return subprocess.run(["git", "-C", src_root, "rev-parse", "HEAD^{tree}"], capture_output=True, text=True, check=True).stdout.strip()
 
 
@@ -768,7 +784,7 @@ def guard_deployment_journal(a):
     if not j or not os.path.isfile(j):
         return
     last = None
-    for line in open(j, "rb").read().split(b"\n"):
+    for line in read_bytes(j).split(b"\n"):
         try:
             last = json.loads(line)
         except ValueError:
@@ -782,7 +798,7 @@ def guard_consistency(src_root):
     base = os.path.join(src_root, "research", "ubuntu")
     texts = {}
     for f in sorted({v[0] for v in MIGRATION_FILES.values()}):
-        t = open(os.path.join(base, f), encoding="utf-8").read()
+        t = read_text(os.path.join(base, f))
         i = t.find("def _pending_guard")
         j = t.find("\n\n\ndef ", i)
         texts[f] = t[i:j] if i >= 0 and j > i else None
@@ -794,7 +810,7 @@ def cmd_recover(a, rows, src_root, state):
     if not os.path.exists(marker):
         print(json.dumps(dict(interrupted=False)))
         return 0
-    m = json.load(open(marker))
+    m = read_json(marker)
     report = {}
     for s in m["steps"]:
         r = rows.get(s["component"], {})

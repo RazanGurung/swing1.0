@@ -43,8 +43,10 @@ class Launchers(unittest.TestCase):
 
     def test_production_current_launch_sh_layout_resolves(self):                                  # 1
         r = self.o.resolve_locks(str(self.root), ["fusion", "rehabilitation"])
-        self.assertEqual([x["key"] for x in r], ["fusion", "rehabilitation"])
-        self.assertTrue(r[0]["identity"]["launcher"].endswith(os.path.join("releases", "v1", "launch.sh")))
+        # Fusion and Rehabilitation share directories with the correction sandbox, so its lock is held too (SANDBOX_SHARED); keys are returned sorted
+        self.assertEqual([x["key"] for x in r], ["correction-sandbox", "fusion", "rehabilitation"])
+        fusion = next(x for x in r if x["key"] == "fusion")
+        self.assertTrue(fusion["identity"]["launcher"].endswith(os.path.join("releases", "v1", "launch.sh")))
 
     def test_correction_sandbox_own_lock_resolves(self):                                          # 2
         r = self.o.resolve_locks(str(self.root), ["promotion-sandbox"])
@@ -144,7 +146,9 @@ class Launchers(unittest.TestCase):
         self.addCleanup(other.cleanup)
         build(Path(other.name), version="rehearsal-1")
         r = self.o.resolve_locks(other.name, ["fusion", "leverage"])
-        self.assertTrue(all(x["identity"]["launcher"].find("rehearsal-1") >= 0 for x in r))
+        engines = [x for x in r if x["key"] != "correction-sandbox"]       # the sandbox launcher is a fixed script, not a release directory
+        self.assertEqual(sorted(x["key"] for x in engines), ["fusion", "leverage"])
+        self.assertTrue(all(x["identity"]["launcher"].find("rehearsal-1") >= 0 for x in engines))
 
     def test_an_unfinished_deployment_journal_blocks_a_migration(self):                           # concurrent release swap
         j = self.root / "journal.jsonl"
