@@ -17,7 +17,11 @@ mkdir -p "$root/state" "$root/locks" "$root/logs" "$root/reports" "$pub" "$pub/r
 
 extra=""
 # Read-only sources, each added only when its path exists (a Landlock rule on a missing path makes setpriv fail).
-for d in "$home/fusion-lab/state" "$home/depth-evidence-v1/state" "$home/jev-lab/research/runtime/decision-evaluation" "$home/jev-lab/research/runtime/replay" "$home/central-lab/state"; do
+# decision-evaluation/state, leverage-lab/state and the published leverage-intelligence folder are read by the Evidence Integrity providers (which count revisions and compare the leverage summary with its
+# database); rehabilitation-lab/state by the knowledge receipts and the autonomy gate. All READ-ONLY and each a single directory; none grants write access, and no code directory of another engine is granted
+# (the code directories named in config.py are used only by the autonomy executor, which is disabled by default and is not part of this tick).
+for d in "$home/fusion-lab/state" "$home/depth-evidence-v1/state" "$home/jev-lab/research/runtime/decision-evaluation" "$home/jev-lab/research/runtime/replay" "$home/central-lab/state" \
+         "$home/decision-evaluation/state" "$home/leverage-lab/state" "$home/rehabilitation-lab/state" "$home/jev-lab/research/runtime/leverage-intelligence"; do
   [ -d "$d" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$d"
 done
 

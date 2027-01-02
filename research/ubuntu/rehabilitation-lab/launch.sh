@@ -14,6 +14,9 @@ mkdir -p "$root/state" "$root/locks" "$root/logs" "$root/artifacts" "$root/repor
 # Optional Market Regime Intelligence labels (read-only). A Landlock rule on a path that does not exist makes setpriv fail, so the rule exists only when the folder does.
 extra=""
 [ -d "$home/jev-lab/research/runtime/regime" ] && extra="--landlock-rule path-beneath:read-file,read-dir:$home/jev-lab/research/runtime/regime"
+# The Promotion Controller's state directory, READ-ONLY, for specialist feedback (configuration.py: promotion_db). The capability stays off until an operator creates configuration/specialist_feedback.enabled;
+# granting the read here changes no behaviour while the flag is absent. Only this one directory; no write access to another engine.
+[ -d "$home/promotion-lab/state" ] && extra="$extra --landlock-rule path-beneath:read-file,read-dir:$home/promotion-lab/state"
 exec 9>"$root/locks/launch.lock"
 flock -n 9 || { echo "another tick is running"; exit 0; }
 exec /usr/bin/systemd-run --user --quiet --collect --wait --unit=rehabilitation-engine-tick \
