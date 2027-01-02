@@ -332,9 +332,17 @@ def _columns(db, table):
     return [r[1] for r in db.execute('PRAGMA table_info("%s")' % table.replace('"', '""'))]
 
 
-def preservation_problems(component, before_path, after_path, declared=None):
+def table_checksum(bag):
+    """One order-independent digest of a table's row multiset (the per-row digests, sorted, with multiplicities)."""
+    return digest_json(sorted([h, n] for h, n in bag.items()))
+
+
+def preservation_problems(component, before_path, after_path, declared=None, expected_versions=None, report=None):
     """Compares a database before and after migration, read-only. Research data must be preserved exactly: every earlier row still present with identical content, judged on the columns
-    that existed before. Migration metadata may only gain rows. Added columns are allowed; added rows outside metadata are not unless declared. Returns [(table, reason, detail)]; empty means preserved."""
+    that existed before. Added columns are allowed; added rows outside migration metadata are not unless declared.
+    Migration metadata is held to an exact expectation: schema_migrations may gain EXACTLY the rows for expected_versions (when given), each once, and no other metadata table may gain rows unless
+    declared. An unexpected, missing or duplicated metadata insertion fails. report, when a dict, receives per-table before/after checksums for the receipt.
+    Returns [(table, reason, detail)]; empty means preserved."""
     declared = declared if declared is not None else DECLARED_ADDITIONS.get(component, {})
     b, a = ro(before_path), ro(after_path)
     bad = []
@@ -350,12 +358,28 @@ def preservation_problems(component, before_path, after_path, declared=None):
                 bad.append((t, "COLUMN_LOST", ",".join(gone)))
                 continue
             bb, ab = _bag(b, t, cols), _bag(a, t, cols)
+            if report is not None:
+                report[t] = dict(before_sha256=table_checksum(bb), after_sha256=table_checksum(ab), before_rows=sum(bb.values()), after_rows=sum(ab.values()))
             lost = sum(max(0, n - ab.get(h, 0)) for h, n in bb.items())
             if lost:
                 bad.append((t, "ROWS_LOST_OR_CHANGED", "%d earlier row(s) no longer present unchanged" % lost))
             added = max(0, sum(ab.values()) - sum(bb.values()))   # a changed row is already reported as lost; only net growth counts as added
-            if added > 0 and t not in METADATA_TABLES and added > declared.get(t, 0):
-                bad.append((t, "UNDECLARED_ROWS_ADDED", "%d row(s)" % added))
+            if t == "schema_migrations" and expected_versions is not None:
+                have = [r[0] for r in a.execute("SELECT version FROM schema_migrations ORDER BY version")]
+                prior = {r[0] for r in b.execute("SELECT version FROM schema_migrations")}
+                new = [v for v in have if v not in prior]
+                want = sorted(expected_versions)
+                if len(have) != len(set(have)):
+                    bad.append((t, "DUPLICATE_MIGRATION_ID", str(have)))
+                if new != want:
+                    unexpected = sorted(set(new) - set(want))
+                    missing = sorted(set(want) - set(new))
+                    if unexpected:
+                        bad.append((t, "UNEXPECTED_METADATA_INSERTION", "versions %s" % unexpected))
+                    if missing:
+                        bad.append((t, "EXPECTED_MIGRATION_NOT_RECORDED", "versions %s" % missing))
+            elif added > 0 and (t not in METADATA_TABLES or t != "schema_migrations") and added > declared.get(t, 0):
+                bad.append((t, "UNDECLARED_ROWS_ADDED" if t not in METADATA_TABLES else "UNEXPECTED_METADATA_INSERTION", "%d row(s)" % added))
     finally:
         b.close()
         a.close()
@@ -632,14 +656,16 @@ def cmd_rehearse(a, rows, src_root, state):
             res = run_migration(name, e, c, src_root, state, revision, st["from_version"], st["to_version"], mode, rid, "rehearse-%s-%s" % (time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), name), "rehearse")
             after = schema_info(c)
             try:
-                pbad = preservation_problems(name, pre_copy, c)
+                pres_report = {}
+                exp = list(range(st["from_version"] + 1, st["to_version"] + 1)) if e["mech"] == "schema_migrations" else None
+                pbad = preservation_problems(name, pre_copy, c, expected_versions=exp, report=pres_report)
             finally:
                 os.remove(pre_copy)
             pres = {t: not any(x[0] == t for x in pbad) for t in before["tables"]}
             ok = res.returncode == 0 and version(c, e["mech"]) == e["target"] and after["integrity"] == "ok" and not after["foreign_key_violations"] and all(pres.values())
             comps[name] = dict(baseline_version=rows[name]["version"], baseline_fingerprint=before["fingerprint"], result_version=version(c, e["mech"]), result_fingerprint=after["fingerprint"],
                                result_tables=after["tables"], result_triggers=after["triggers"], preserved_row_counts=pres, integrity=after["integrity"], succeeded=ok,
-                               rollback_classification=ROLLBACK_CLASS.get(name, "UNKNOWN"), preservation_problems=pbad, error=None if res.returncode == 0 else res.stderr[-400:])
+                               rollback_classification=ROLLBACK_CLASS.get(name, "UNKNOWN"), preservation_problems=pbad, table_checksums=pres_report, expected_migrations=exp, error=None if res.returncode == 0 else res.stderr[-400:])
             print(name, "rehearsal", "ok" if ok else "FAILED")
     rec = write_receipt(os.path.join(a.copies, "rehearsal-receipt.json"), dict(receipt="rehearsal", revision=revision, mode=mode, plan_digest=plan_digest(revision, steps, mdig), migrations=mdig, components=comps, created_utc=now_iso()))
     return 0 if all(c["succeeded"] for c in comps.values()) else 3
