@@ -67,6 +67,23 @@ def _diagnose_zero(eng, now, cov):
     return d, dict(reasons)
 
 
+def waiting_blockers(eng, now):
+    """What the reviews awaiting execution evidence are blocked on, independent of how many attempts were made. likely_permanent counts reviews whose evidence is a record the source never registered although
+    the source kept publishing well after the decision: waiting will not produce it (it is still retried at a capped interval, and finalised at the give-up time)."""
+    from evaluate import blocker_of
+    by, combos, top, permanent = Counter(), set(), 0, 0
+    lev, fus = S.leverage_latest_ms(eng.paths.leverage_db), S.fusion_latest_ms(eng.paths.fusion_db)
+    for r in eng.db.execute("SELECT r.asset,r.target_ms,r.source_engine,s.reason,s.attempts FROM review_status s JOIN decision_reviews r ON r.review_id=s.review_id WHERE s.status='AWAITING_EXECUTION_EVIDENCE'"):
+        klass = blocker_of(r["reason"])
+        by[klass] += 1
+        combos.add((r["asset"], r["target_ms"]))
+        top = max(top, r["attempts"] or 0)
+        latest = fus if (r["reason"] or "").startswith(("POSITION_NOT_RECORDED",)) else lev
+        if klass == "MISSING_SOURCE_RECORD" and latest is not None and latest > r["target_ms"] + 2 * B:
+            permanent += 1
+    return dict(total=sum(by.values()), by_blocker=dict(by), asset_target_combinations=len(combos), max_attempts=top, likely_permanent=permanent)
+
+
 def fusion_replay_backlog(eng, now):
     """Fusion's own abstention replay: matured NO_TRADE decisions of its primary portfolio that have no recorded counterfactual, and what its last analysis run reported."""
     n = 0
@@ -117,6 +134,10 @@ def health(eng, now, cov):
         findings.append(dict(code="FUSION_ABSTENTION_REPLAY_STALLED" if ran else "FUSION_ABSTENTION_REPLAY_PENDING", severity="DEGRADED" if ran else "WATCH",
                              detail=f"{fr['pending']} matured Fusion rejections have no counterfactual in Fusion's own analysis" + (f"; its last analysis completed ({(t.get('detail') or '')[:120]})" if ran else ""),
                              diagnosis=[dict(code="SEE_DECISION_EVALUATION", detail="this engine evaluates those rejections from the leverage engine's scenarios regardless")]))
+    wb = waiting_blockers(eng, now)
+    if wb["likely_permanent"]:
+        findings.append(dict(code="EVIDENCE_LIKELY_PERMANENTLY_UNAVAILABLE", severity="WATCH", waiting=wb,
+                             detail=f"{wb['likely_permanent']} of {wb['total']} reviews wait for a source record that was never registered although the source has published since; retries are capped and they are finalised as unresolved at the give-up time, never counted as evidence"))
     last_run = eng.db.execute("SELECT status FROM de_runs ORDER BY run_id DESC LIMIT 1").fetchone()
     if last_run and last_run["status"] == "FAILED":
         findings.append(dict(code="LAST_RUN_FAILED", severity="FAILED", detail="the most recent run of this engine failed; see incidents"))

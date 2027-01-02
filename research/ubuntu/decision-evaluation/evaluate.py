@@ -343,6 +343,23 @@ def _profit_notes(r, res, alts):
     return out or [dict(cause="UNEXPLAINED", evidence="success not decomposed; no evidence yet that it is repeatable", confidence="NONE")]
 
 
+RETRY_FREE_ATTEMPTS = 2
+RETRY_BASE_MS = 15 * 60 * 1000
+RETRY_CAP_MS = 6 * 3600 * 1000
+
+# What a waiting review is waiting FOR. The class says whether waiting can ever help (a record that is missing at the source will not appear by itself) and is published, never stored in a frozen record.
+BLOCKER_CLASSES = {
+    "LEVERAGE_OPPORTUNITY_NOT_REGISTERED": "MISSING_SOURCE_RECORD", "NO_COMPARABLE_SCENARIO_REGISTERED": "MISSING_SOURCE_RECORD", "NO_DIRECTION_FOR_COMPARISON": "MISSING_SOURCE_RECORD",
+    "POSITION_NOT_RECORDED": "MISSING_SOURCE_RECORD", "NO_EVIDENCE": "MISSING_SOURCE_RECORD",
+    "SCENARIO_NOT_YET_SETTLED": "PENDING_SETTLEMENT", "SETTLEMENT_PENDING": "PENDING_SETTLEMENT", "CENTRAL_ORDER_NOT_CLOSED": "PENDING_SETTLEMENT",
+    "LEVERAGE_SOURCE_UNAVAILABLE": "SOURCE_UNREADABLE",
+}
+
+
+def blocker_of(reason):
+    return BLOCKER_CLASSES.get((reason or "").split(":")[0].strip(), "UNCLASSIFIED")
+
+
 def central_reclassification_candidates(eng, now, limit):
     """Reviews an earlier release closed as 'UNRESOLVED_AFTER_48H: Central order never closed' although Central's ledger shows the order was never entered. Bounded and idempotent: once re-evaluated
     the review is EVALUATED and is not selected again. The earlier revision is append-only and stays; the new revision records the reclassification."""
@@ -359,8 +376,14 @@ def run(eng, now):
     proto = eng.proto
     cache = {}
     lim = proto["resources"]["max_rows_per_run"]
+    give_up = proto["maturity"]["unresolved_after_ms"]
+    # Bounded exponential backoff for reviews waiting on evidence: the first RETRY_FREE_ATTEMPTS are immediate, then the wait doubles from RETRY_BASE_MS up to RETRY_CAP_MS. The give-up time always overrides
+    # the wait, so a review is never held past the moment it must be finalised. Evidence that has not changed is not re-read every tick.
+    due = ("(s.status<>'AWAITING_EXECUTION_EVIDENCE' OR s.attempts<? OR s.last_attempt_ms IS NULL OR ?-s.last_attempt_ms >= MIN(?, ?*(1<<MIN(s.attempts-?,10))) OR ?-s.matured_ms > ?)")
+    dparams = (RETRY_FREE_ATTEMPTS, now, RETRY_CAP_MS, RETRY_BASE_MS, RETRY_FREE_ATTEMPTS, now, give_up)
     rows = eng.db.execute("""SELECT r.*, s.status AS st_status, s.reason AS st_reason, s.matured_ms, s.rev, s.attempts FROM decision_reviews r JOIN review_status s ON s.review_id=r.review_id
-                             WHERE s.status NOT IN ('EVALUATED','UNRESOLVED','EXCLUDED_WITH_REASON') AND s.matured_ms<=? ORDER BY s.matured_ms LIMIT ?""", (now, lim)).fetchall()
+                             WHERE s.status NOT IN ('EVALUATED','UNRESOLVED','EXCLUDED_WITH_REASON') AND s.matured_ms<=? AND """ + due + """ ORDER BY s.matured_ms LIMIT ?""", (now,) + dparams + (lim,)).fetchall()
+    deferred = eng.db.execute("""SELECT count(*) FROM review_status s WHERE s.status='AWAITING_EXECUTION_EVIDENCE' AND s.matured_ms<=? AND NOT """ + due, (now,) + dparams).fetchone()[0]
     rows = list(rows) + central_reclassification_candidates(eng, now, lim)
     done = 0
     counts = {}
@@ -376,4 +399,4 @@ def run(eng, now):
         s = eng.db.execute("SELECT status FROM review_status WHERE review_id=?", (r["review_id"],)).fetchone()[0]
         counts[s] = counts.get(s, 0) + 1
         done += s in FINAL
-    return dict(examined=len(rows), finalised=done, by_status=counts)
+    return dict(examined=len(rows), finalised=done, by_status=counts, deferred_by_backoff=deferred)
