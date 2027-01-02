@@ -20,3 +20,11 @@ Fusion and Promotion engine releases must be installed together with their migra
 
 ## Open or deferred
 JEV Brain naming is a separate commit (`e5599f6`; JEV_BRAIN_NAMING.md). Audit findings 1, 3, 6, 7 and 9 are not implemented (AUDIT_FINDINGS_STATUS.md); they need Codex's consent and production evidence. Browser screenshots of the naming changes were not taken.
+
+## Repair of the 2027-01-02 apply blocker (branch `fix/receipt-digest-blocker`)
+1. `load_receipt` restores the verified `receipt_digest` (root cause of `KeyError` at `MIGRATION_START`); integrity, kind and missing-digest refusals unchanged; `cmd_verify` was the only other caller and was unaffected.
+2. `STATE_DEFAULT` was undefined (any command without `--state-dir` crashed): now `migration-state` under the installation root.
+3. Migration ids carry a random suffix (a retry in the same second could reuse a backup directory).
+4. Completion durability and recovery of the intermediate states; one authoritative dependency order (DEPLOYMENT_SEQUENCE.md, "Coordinator reference").
+5. Promotion and Rehabilitation launcher read-only grants.
+6. New `deploy/tests/test_cli_end_to_end.py` drives inventory, plan, preflight, backup, rehearse, apply, verify and recover through the real CLI, in a Git-checkout and a packaged layout, with hard kills before the first migration, between migrations, after the last migration and at marker removal. `JEV_E2E_REAL_DBS=<dir>` runs it on consistent copies of real databases.
