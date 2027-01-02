@@ -4,7 +4,7 @@ All runs used synthetic fixtures and temporary databases. Ubuntu was not contact
 
 | Suite | Result |
 |---|---|
-| deploy (migration, preservation, rehearsal matrix, workspaces, launchers, apply preservation) | 53 passed on Linux before the apply tests were added; 58 on Windows now (17 POSIX tests skip), including 5 new apply/recover preservation tests. A Linux re-run of the 5 is still needed. |
+| deploy (migration, preservation, rehearsal matrix, workspaces, launchers, apply/recover preservation) | 58 passed, 0 skipped on Linux (isolated WSL, Python 3.10.12, ResourceWarning as error); on Windows 17 POSIX tests skip |
 | decision-evaluation | 104 passed |
 | leverage-lab | 99 passed |
 | promotion-lab | 357 passed |
